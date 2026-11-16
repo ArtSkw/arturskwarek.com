@@ -1,0 +1,57 @@
+name: Build & deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Turn on once the legacy routes exist (repo variable CHECK_URLS=true).
+      - if: vars.CHECK_URLS == 'true'
+        run: npm run check:urls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true # keeps .htaccess
+
+  deploy:
+    # Off until OVH credentials are set and repo variable DEPLOY_ENABLED=true.
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Upload to OVH
+        env:
+          LFTP_PASSWORD: ${{ secrets.OVH_PASSWORD }}
+          HOST: ${{ secrets.OVH_HOST }}
+          USER: ${{ secrets.OVH_USER }}
+          PROTOCOL: ${{ vars.OVH_PROTOCOL || 'sftp' }}
+          REMOTE_DIR: ${{ vars.OVH_REMOTE_DIR || 'www' }}
+        run: |
+          lftp --env-password -u "$USER" "$PROTOCOL://$HOST" -e "
+            set sftp:auto-confirm yes;
+            set ftp:ssl-force true;
+            mirror --reverse --verbose --parallel=4 dist/ $REMOTE_DIR/;
+            quit"

@@ -1,0 +1,69 @@
+# Portfolio 2026 — arturskwarek.com
+
+Artur Skwarek's personal portfolio (senior product designer with a web
+development background). A full redesign of the current Framer site, moved to a
+GitHub repo and self-hosted so the Framer subscription can be cancelled.
+
+Status: **pre-design**. Empty Astro scaffold; waiting for the creative brief
+and references (`docs/BRIEF.md`, `references/`).
+
+Stack: Astro 7 (static output, `build.format: 'directory'`), Node ≥ 22.
+Hosting: author's OVH web hosting (Apache), deployed by GitHub Actions over
+SFTP/FTP. Repo: `github.com/ArtSkw/portfolio-2026` (private until launch).
+
+Commands: `npm run dev` (agents: `npx astro dev --background`, then
+`astro dev stop|status|logs`) · `npm run build` · `npm run check:urls` ·
+docs: https://docs.astro.build
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `docs/BRIEF.md` | Creative brief: goals, audience, tone, structure, references. Source of truth for direction. |
+| `docs/DECISIONS.md` | Approved decisions and open questions, dated. Read before changing direction or stack. |
+| `docs/CONTENT-INVENTORY.md` | Every page, text and media file of the current Framer site. Source for migrating copy. |
+| `docs/MIGRATION.md` | Framer exit plan: URLs to keep, DNS, cutover, cancelling Framer. |
+| `references/` | Visual references from the author (images, links in `references/README.md`). |
+| `archive/framer/` | 44 media files downloaded from the current site (git-ignored; copy what we keep into `src/assets/`). |
+| `src/pages/` | Routes. `public/` is copied as-is (includes `.htaccess`: https + www→apex redirects, 404). |
+| `scripts/` | `archive-framer.sh` (media backup), `check-urls.mjs` (legacy URL gate). |
+| `.github/workflows/deploy.yml` | Build on every push/PR; deploy to OVH from `main` (setup in `docs/MIGRATION.md`). |
+
+## How we work here
+
+- Global rules: `~/.claude/CLAUDE.md`. Quality bar: `~/.claude/REFERENCES.md`.
+  Before any UI, motion or 3D work read `~/.claude/CRAFT.md`.
+- Explore 2–3 directions (safe / bold / medium-native) before building; the
+  author picks at a gate with screenshots.
+- Real assets only: never invent project screens, logos, metrics or client
+  names. Metrics in case studies come from `docs/CONTENT-INVENTORY.md` or the
+  author.
+- Copy on the site is in English (as today) unless the brief says otherwise.
+  Chat with the author is in Polish; code, commits and docs are in English.
+- Decisions the author approves go into `docs/DECISIONS.md` the same day.
+
+## Must not break
+
+- Existing public URLs keep working after cutover: `/`, `/projects`,
+  `/projects/docplanner-payments`, `/projects/docplanner-web`,
+  `/projects/twisto`, `/projects/schneider-electric` (or 301 to their new home).
+- The site works without JavaScript for content (case studies readable, links
+  usable); motion is an enhancement and respects `prefers-reduced-motion`.
+- Accessibility: WCAG 2.2 AA contrast, keyboard navigation, alt text on every
+  meaningful image.
+- Don't cancel Framer until the new site is live on the domain and verified
+  (see `docs/MIGRATION.md`).
+
+## Verify
+
+`npm run build` passes; `npm run check:urls` passes (fails until the legacy
+routes and `404` exist — then set repo variable `CHECK_URLS=true` so CI
+enforces it); Lighthouse ≥ 95 on
+performance/accessibility/SEO for home and one case study, screenshots at
+390 px, 768 px and 1440 px reviewed by a fresh-context reviewer.
+
+## Non-goals (for now)
+
+- A CMS. Content lives in the repo as files.
+- A blog, unless the brief asks for one.
+- Analytics or cookies that need a consent banner.
