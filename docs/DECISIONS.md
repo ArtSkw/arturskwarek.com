@@ -18,7 +18,7 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Hosting: the author's OVH web hosting**, deployed from GitHub Actions
   (`lftp` mirror of `dist/` over SFTP/FTP). Apache `.htaccess` handles https,
   www→apex and the 404 page.
-- **Repo: `ArtSkw/portfolio-2026`, private** until launch; can go public as a
+- **Repo: `ArtSkw/personal-website`, private** until launch; can go public as a
   showcase afterwards.
 - **Framer media archived** to `archive/framer/` (44 files, 19 MB), git-ignored.
 - Leave Framer completely: code in the author's GitHub, site self-hosted,

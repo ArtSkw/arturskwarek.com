@@ -9,7 +9,7 @@ and references (`docs/BRIEF.md`, `references/`).
 
 Stack: Astro 7 (static output, `build.format: 'directory'`), Node ≥ 22.
 Hosting: author's OVH web hosting (Apache), deployed by GitHub Actions over
-SFTP/FTP. Repo: `github.com/ArtSkw/portfolio-2026` (private until launch).
+SFTP/FTP. Repo: `github.com/ArtSkw/personal-website` (private until launch).
 
 Commands: `npm run dev` (agents: `npx astro dev --background`, then
 `astro dev stop|status|logs`) · `npm run build` · `npm run check:urls` ·
