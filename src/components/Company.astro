@@ -1,0 +1,26 @@
+---
+// A company name as a link to its site, a one-colour mark on its left (after micka.design):
+// full text colour against muted prose, underline only on hover, the mark nudges on hover.
+import Icon from './Icon.astro';
+import NewTab from './NewTab.astro';
+import { companies, newTab, type CompanyName } from '../data/site';
+
+interface Props { name: CompanyName }
+const { name } = Astro.props;
+const co = companies[name];
+---
+
+<a class="co" href={co.url} {...newTab}><Icon name={co.mono} class="mark" /><span class="nm">{name}</span><NewTab /></a>
+
+<style>
+  .co { white-space: nowrap; color: var(--text); text-decoration: none; border-radius: 0.25em; }
+  .co :global(.mark) {
+    display: inline-block; width: 0.875em; height: 0.875em; margin-right: 0.3em; vertical-align: -0.1em;
+    transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .nm { text-decoration: underline 1px; text-decoration-color: transparent; text-underline-offset: 0.35em; transition: text-decoration-color 150ms ease-out, text-underline-offset 200ms var(--ease-out); }
+  .co:is(:hover, :focus-visible) .nm { text-decoration-color: currentColor; text-underline-offset: 0.2em; }
+  .co:focus-visible :global(.mark) { transform: rotate(-8deg) scale(1.12); }
+  @media (hover: hover) and (pointer: fine) { .co:hover :global(.mark) { transform: rotate(-8deg) scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .co :global(.mark) { transition: none; } .co:is(:hover, :focus-visible) :global(.mark) { transform: none; } }
+</style>

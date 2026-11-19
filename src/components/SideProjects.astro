@@ -1,0 +1,67 @@
+---
+// Side projects ("after hours"): a centred heading, then a mosaic of cards (two columns
+// of uneven heights) that link straight to the live project, GitHub as a second link.
+// The card surface is reserved for an animated preview later.
+import { headings } from '../data/site';
+import { sideProjects } from '../data/side-projects';
+import { newTab } from '../data/site';
+import NewTab from './NewTab.astro';
+---
+
+<section id="side-projects" class="side" aria-labelledby="after-h">
+  <h2 id="after-h" class="column head">{headings.after}</h2>
+
+  <ul class="cards bleed">
+    {sideProjects.map((s) => (
+      <li class="card">
+        <div class="art" aria-hidden="true"></div>
+        <div class="info">
+          <h3><a href={s.url} class="card-link" {...newTab}>{s.name}<span class="arrow" aria-hidden="true"> ↗</span><NewTab /></a></h3>
+          <p class="soft">{s.description}</p>
+          <a class="repo" href={s.repo} {...newTab}>GitHub<span class="sr-only"> repository for {s.name}</span><NewTab /></a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .side { margin-top: clamp(5rem, 11vw, 8rem); }
+  .head { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); text-align: center; font-size: var(--fs-6); letter-spacing: var(--tracking-snug); }
+
+  /* Cards */
+  .cards { list-style: none; margin-block: 0; display: grid; gap: var(--gutter); }
+  .card {
+    position: relative; display: flex; flex-direction: column; min-height: 15rem; border-radius: var(--radius);
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden;
+    transition: transform 250ms var(--ease-out), box-shadow 250ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover { transform: translateY(-0.25rem); box-shadow: inset 0 0 0 1px var(--line), 0 12px 32px rgb(0 0 0 / 0.08); }
+    }
+  .card:has(.card-link:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+  .art { flex: 1; min-height: 6rem; }
+  .info { padding: 1.25rem 1.375rem 1.25rem; display: grid; gap: 0.25rem; max-width: 34rem; }
+  h3 { font-size: var(--fs-5); }
+  .card-link { text-decoration: none; }
+  .card-link:focus-visible { outline: none; }
+  .card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .arrow { display: inline-block; color: var(--soft); transition: transform 250ms var(--ease-out); }
+  .info p { font-size: var(--fs-3); line-height: var(--lh-snug); }
+  .repo { position: relative; z-index: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 1.5rem; margin-top: 0.25rem; font-size: var(--fs-2); color: var(--soft); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; transition: color 150ms, text-decoration-color 150ms; }
+  .repo:hover { color: var(--text); text-decoration-color: currentColor; }
+
+  /* Mosaic: two columns of uneven heights that end level. */
+  @media (min-width: 48rem) {
+    .cards { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, minmax(clamp(5rem, 7vw, 6.5rem), auto)); }
+    /* Rows of 7 per column: Dino Mazes 3 · Gustav's Forge 4 | Magical Tales 4 · ZEN Design Team 3. */
+    .card:nth-child(1) { grid-area: 1 / 1 / 4 / 2; }
+    .card:nth-child(2) { grid-area: 1 / 2 / 5 / 3; }
+    .card:nth-child(3) { grid-area: 4 / 1 / 8 / 2; }
+    .card:nth-child(4) { grid-area: 5 / 2 / 8 / 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .arrow { transition: none; }
+    .card:hover, .card:hover .arrow { transform: none; }
+  }
+</style>

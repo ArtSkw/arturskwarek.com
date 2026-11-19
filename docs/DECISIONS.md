@@ -6,12 +6,249 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 - **OVH hosting plan.** Which plan (Perso / Pro / Performance) decides SFTP vs
   FTP for deploys and whether SSH is available. Needed before the first deploy.
-- **Site language.** English only (as today) or EN + PL.
-- **"Request full case study".** Keep gated by email, or publish full case
-  studies (with NDA-safe material).
+- **"Request full case study".** NDA is cleared (see below); decide whether the
+  email gate goes away and case studies are fully public.
+- **Figma files.** The author sends the links later. ZEN.COM is not among the
+  Figma account's plans (Docplanner is a view-only guest seat).
+
+## 2026-11-20
+
+- **Case-study header keeps the facts card on the right** (title + intro left;
+  card text at `--fs-4`, 15.5rem wide; the title is trimmed to cap height so it
+  lines up with the card). Explored and set aside for now: a spec strip under the
+  intro, a sticky side rail, a Stripe-style wide header, designme-style
+  "LABEL — value" marks, a Linear-style visual-first header. Open: the first
+  visual still sits low on a laptop screen.
+- **Reading size:** intro and chapters at `--fs-read` (17 → 18 px, line-height
+  1.5, tracking −0.008em), after apple.com's section copy. Supersedes `--fs-5`
+  for case-study prose (2026-11-18).
+- **Case-study nav:** no dividers; the reading-progress bar is hidden at rest and
+  grows in between the arrows once the page scrolls (the pill turns to glass).
+- **Twisto team:** "Startup" (was "Typical startup").
+
+## 2026-11-19
+
+- **Visual slots are deliberately wider than the text column**, on every project:
+  visuals carry the story, text describes what, how and the result. References:
+  dallasbarnes.com/widgets, damianskotzke.com/projects/miro-spaces.
+- **Old presentation pattern is out.** The Dribbble-era framing of the Framer site
+  (a white card on a pastel-blob background) is dated; visuals show the work itself,
+  framed by the new site.
+- **Motion ships as video, not GIF:** AV1 + H.264 fallback, muted, looped, loaded
+  near the viewport, paused off-screen, poster frame, starts paused with reduced
+  motion, native controls without JS.
+- **Twisto slot 02 = two motion pieces** (Apple Watch social ad, Szopi.pl video ad;
+  sources in `2025_assets/twisto/` of the main checkout), each cropped out of its
+  old card and set on its own plate (`VideoPair.astro`, data in `src/data/visuals.ts`):
+  - Plates: a subtle tint of the brand hue with soft light from one corner and a
+    fine grain, mixed into the page colour, so light and dark themes each get their
+    own variant (Twisto purple / violet, Twisto green).
+  - No captions under visuals: what a piece is belongs in the copy (to fix when the
+    texts are revised).
+  - Play/pause after apple.com: a round frosted button in the plate's bottom-right
+    corner, shown on hover (always on touch), kept visible with Play while paused;
+    a click anywhere on the plate does the same. Plate radius is concentric with it
+    (button radius + inset = 30px).
+
+## 2026-11-18
+
+- **Nav home button = the author's face** (the hero video's poster frame, 28px in the
+  round button), not a house icon.
+- **Research on 1X, Teenage Engineering, Sandbar, Not Boring** (art-direction brief by
+  a Fable agent: `docs/research/2026-11-18-explorations.md`), tried as live variants.
+  Picks (2026-11-19):
+  - **Case header H1:** title and intro in the left column, the facts card beside both
+    (rows 12px), so the two sides end close to level and the first visual sits higher.
+  - **Reading progress in the nav:** a continuous 40px bar between the arrows fills
+    smoothly from the start to the end of the case study (CSS scroll timeline on the
+    article; JS fallback). Replaces the three-dot idea; no chapter chips on visuals.
+  - Not taken now: quiet catalogue (index numbers, two-tone titles, always-on tile
+    captions), loud numbers, H2–H4. Blueprint switch (D4) stays in the brief for when
+    the living visuals are built. The exploration page and Lab were removed.
+- **Case study page, round 2:** intro and chapter text one step up (`--fs-5`); the
+  bottom "Next / All work" nav is gone; the footer keeps the home page's width.
+  The header turns into a floating nav on scroll.
+- **Case study nav: icon tile → glass pill.** Home · previous · next · theme, icons
+  only, each with a tooltip naming the destination; centred. At rest the icons sit
+  on a tile the colour of the home bubble (`--surface`, 1rem corners); on scroll it
+  morphs into a floating frosted-glass pill (55% background, 12px blur).
+- **Case study layout: one column** (picked over the aligned split): text in
+  `--measure`, visuals the same width as the home work grid.
+- **Wide content max-width: 1280** (`--wide` 80rem): work grid, side projects,
+  case-study visuals.
+- **Case study intro: side by side** (after the current site): intro on the left, a
+  facts card in the bubble's colour on the right (stacked on phones). No company line
+  above the title (the title already names it); years moved into the card ("Years").
+- End of a case study: three quiet dots (the hero's typing dots at rest) centred
+  between the last chapter and the footer, equal space above and below.
+- Nav corners are concentric with the round buttons (outer radius = button radius +
+  padding) at rest and floating; buttons 40px, 44px on touch screens.
+- Polish pass (make-interfaces-feel-better + Emil Kowalski's design engineering):
+  press feedback `scale(0.96)`; hover-only motion gated to `(hover: hover) and
+  (pointer: fine)`; tooltips exit with ease-out, later tooltips on the nav show
+  instantly; theme icons outlined (one stroke weight with the nav icons) and
+  cross-faded on switch; headings `text-wrap: balance`, prose `pretty`.
+- **Case study layout: sticky side** (restored from the earlier "split" variant).
+  From 64rem the title, intro and Role/Team/Scope stay pinned on the left while the
+  three chapters scroll on the right, in an 80rem frame. One column below 64rem.
+- **Résumé: not published for now.** The author decides whether the PDF keeps
+  his phone number; until a file is in `public/artur-skwarek-resume.pdf`, the
+  footer's resume link is left out of the build (Footer.astro checks the file).
+- **Metrics:** the NDA no longer applies; results from the CV (e.g. ZEN.COM cash
+  gross profit +67% to €290K/month by Jun 2026) may be shown on the site.
+- **Schneider Electric mark:** the "SE" symbol from the 2007 logo (Wikimedia
+  Commons), one-colour for links and brand green for the placeholder tile.
+- **Intro animation: "message arrives"** (picked over "words stream in" and "call
+  connects"): face → typing dots → bubble → page, ~3 s. Rules: home only, once per
+  session, any input skips it, off with reduced motion, content in the HTML from
+  the start, 4 s fail-safe. The Lab panel is removed.
+- **Theme rule:** the site follows the device/browser setting by default. The
+  toggle switches it for the current visit only (sessionStorage); the next visit
+  follows the device again.
+- **Final picks:** intro "Hi! I'm Artur, a design engineer and tinkerer. These
+  days I'm building everyday payments at ZEN.COM. Before that I built web
+  services, then designed payments at Docplanner, helped launch Twisto in Poland,
+  and worked on marketing and web projects at Schneider Electric." (Schneider is
+  not framed as a first job). Headings: "At work" / "After hours, mostly inspired
+  by my son". The Lab panel is removed.
+- **Bubble and "Let's talk" tail corners** a little sharper: 6 px → 3 px.
+- **Under the hero bubble (picked):** timestamp on the left, a "Let's talk" reply
+  to cal.com on the right; when not looking, a red-dot "Not looking right now" instead.
+- **Intro rewritten, newest first:** "Hi! I'm Artur, a design engineer and
+  tinkerer. These days I'm building everyday payments at ZEN.COM. Before that I
+  went from building websites to designing payments at Docplanner, helped launch
+  Twisto in Poland, and started out on marketing sites at Schneider Electric."
+- **Heading above the work grid:** no "payments" in it (author). Work and side-project
+  headings are chosen as a matching pair; candidates in the Lab.
+- **Intro wording:** keep Docplanner (code, then payments design) and Schneider
+  Electric (marketing + web) distinct; never repeat "websites". The author's own
+  wording is the default; two shorter alternatives are in the Lab.
+- **Status copy, job-focused and short:** "Open to new roles · Book a call";
+  when not looking: "Not looking right now" (red dot, no call to action).
+- **Variant in the Lab:** a chat-style "Let's talk" reply on the right, with the
+  theme switch + clock moved to the bubble's left edge.
+- **Every link that leaves the site opens in a new tab** (`newTab` in
+  `src/data/site.ts`, plus a screen-reader hint). Applies to company links,
+  cal.com, LinkedIn/GitHub/X and side projects.
+- **Proportions:** Docplanner Payments larger than Websites, Twisto larger than
+  Schneider Electric (so ZENimator is now taller than Cash to keep both columns
+  level); Dino Mazes smaller than The Book of Magical Tales, Gustav's Forge
+  larger than ZEN Design Team.
+
+## 2026-11-17 (late night)
+
+- **Picked from the Lab:** Geist only; hero status line (green dot + "Book a
+  call"); "After hours" heading centred; side projects as a mosaic; footer as one
+  sentence. The Lab panel, its data and the candidate fonts were removed.
+- **Mini design system** in `docs/DESIGN.md`, tokens in `src/styles/global.css`:
+  seven type sizes (`--fs-1`…`--fs-7`), two weights, four line heights.
+- **Footer one step up:** sentence 15 → 16 px (`--fs-5`), last row 13 → 14 px (`--fs-3`).
+- **Availability status** (`src/data/site.ts` → `availability`): available =
+  green pulsing dot + "Book a call"; not available = red dot, no call to action.
+
+## 2026-11-17 (night)
+
+- **Footer:** no icons on links. Last row: "Made with love in ≈ Gdańsk" on the
+  left (a small sea wave that moves, in Gdańsk blue, like shwn.design's coloured
+  words) and "© year Artur Skwarek" on the right.
+- **Theme switch:** one style everywhere — icon shows the current theme, a soft
+  circle and a small tooltip ("Switch to dark mode") on hover/focus, 36 px target.
+- **"Let's talk" (cal.com) returns** under the hero bubble; style in the Lab
+  (reply bubble / pill / text link / status).
+- **Typeface candidates in the Lab:** Geist (current), Geist Serif for headings
+  with Geist body (Vercel's new display serif, OFL, file copied from the `geist`
+  npm package into `src/assets/fonts/`), Lora, Lato.
+
+## 2026-11-17 (evening)
+
+- **Picked from the Lab:** hero = speech bubble (face 7 rem, video slightly
+  zoomed), intro = "Timeline", work grid = staggered, case study = wide visuals.
+  The other variants were deleted.
+- **Company links:** small one-colour marks (`src/assets/icons/`), full text
+  colour against muted prose, underline only on hover (after micka.design).
+  Schneider Electric has no vector mark yet — the author will send one.
+- **Hero timestamp:** under the bubble, bottom right, like a chat message: a
+  sun/moon theme switch and the visitor's local time. Home has no header.
+- **Removed:** the "Selected work" label (kept for screen readers), the
+  "Playground" label and its subtext, the Experience section, the Astro dev toolbar.
+- **Side projects:** heading "After hours, mostly inspired by my son" and
+  animated bento cards (variants in the Lab).
+- **Footer:** résumé (PDF in `public/artur-skwarek-resume.pdf`, linked only once
+  the file exists), email, LinkedIn, GitHub, X (variants in the Lab).
+
+## 2026-11-17 (later)
+
+- **Schneider Electric is back** (reverses 2026-11-16): six case studies — Cash,
+  ZENimator (ZEN.COM), Docplanner Payments, Docplanner Websites, Twisto,
+  Schneider Electric. The 301 is removed; `/projects/schneider-electric` is a page again.
+- **Work grid is irregular** for six projects (no equal 2×N tiles).
+- **Case-study structure = the current site's:** title, short intro, Role / Team /
+  Scope, then three paragraphs each opened by a visual (placeholders now, animated
+  Figma-built assets later). Copy for the four existing studies is verbatim from
+  the current site; Cash and ZENimator wait for the author.
+- **Header:** no name at the top of home; the author's face (looped video,
+  larger) is the identity, followed by a friendly "Hi! I'm Artur…" intro. Inner
+  pages show a small face + name linking home.
+- **Company names are links** to the companies' sites, each with its icon mark
+  (from the current site's "I worked for" row), subtly animated.
+- **A line about side projects inspired by being a dad** to the author's son —
+  in the hero, above Playground, or both (author picks).
+- **Working rule (author):** for every section, show several stylistic variants,
+  inspired by the references but original. Variants live in the dev-only Lab
+  panel (`src/data/lab.ts`); production renders only each section's default.
+
+## 2026-11-17
+
+- **Visual direction: style A** (Geist), chosen from three variants (A Geist,
+  B Inter dark index, C Instrument bento). Variants B/C and their fonts removed.
+- **Light and dark mode.** Follows the system by default; a header toggle
+  remembers the choice (localStorage), applied before first paint.
+- **Simple, small type for now** after jakubantalik.com and jakub.kr: 15/25 body,
+  14 px name at 500, two tones (text + muted), ~36 rem text column.
+- **Project previews break out of the column** (after jakubantalik.com): a
+  full-width 2-column grid, the first project spans both when the count is odd.
+  Hover/focus shows a soft caption along the bottom edge (name + company · years);
+  on touch screens it is always visible. Click opens the case study; the preview
+  morphs into the case-study hero with a CSS cross-document view transition
+  (no JS; off with reduced motion).
+
+## 2026-11-16 (structure)
+
+- **Site structure approved:** home = hero (round video, intro, "Let's talk") →
+  Selected work → Playground → Experience → footer; `/projects` index; case
+  study = header + facts → hero visual → outcomes → body → next project. The old
+  "I specialize in", "I believe in" and "I also enjoy" sections are dropped.
+- **Schneider Electric dropped for now.** `/projects/schneider-electric` 301s to
+  `/projects/` (`.htaccess` + Astro `redirects`). Revert by adding
+  `src/content/projects/schneider-electric.md` and removing both redirects.
+- **Hero video downloaded** to `src/assets/hero-loop.mp4` (+ poster frame).
+- **ZEN Design Team** joins Playground: github.com/ArtSkw/zen-design-team.
+- **Fonts** come through Astro's built-in fonts API (Google provider, downloaded
+  at build, self-hosted) — no npm dependency. Geist is the author's pick for one
+  variant.
+
+## 2026-11-16 (later)
+
+- **Hero living element:** the author's looped video from the current site, in a
+  round frame (Framer asset `RPrLVwuptXiNSZg201TiCNO8.mp4`, 607 KB).
+- **NDA:** the author checked; showing the projects publicly is fine.
+- **ZEN.COM case studies (working names):** *Cash* — the cash products the author
+  designed; *ZENimator* — a tool built for the whole team, public on GitHub
+  (`ArtSkw/zenimator-app`).
+- **Playground (side projects):** Dino Mazes, The Book of Magical Tales,
+  Gustav's Forge; maybe ZEN Design Team. Castle Atlas joins when finished.
+- **Purpose:** a calling card in the spirit of the references, not a job-hunt
+  or sales page.
+- **Language:** English only for now (closes the earlier open question).
+- **Framer renewal date:** not a concern for now.
 
 ## 2026-11-16
 
+- **Direction (brief):** minimal, stylish, subtle; the work is the hero.
+  Case studies get living, animated product views built from the author's
+  Figma files instead of static images. Two ZEN.COM case studies are added.
+  Side projects appear as single animated cards linking to GitHub or a URL.
+  References: `references/README.md`.
 - **Stack: Astro** (static output). Zero JS by default, case studies as
   Markdown/MDX content collections, interactive islands (GSAP, three.js,
   React) only where a section needs them; output is plain files.

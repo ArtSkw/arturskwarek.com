@@ -1,0 +1,81 @@
+# Design system — arturskwarek.com
+
+The site's small design system. Tokens live in `src/styles/global.css` (`:root`);
+use them instead of raw values. Change a value here and there together.
+
+## Type
+
+One family: **Geist** (self-hosted through Astro's fonts API, weights 400–600).
+Seven sizes plus a fluid reading size for case studies; "one step up" means the next token.
+
+| Token | Size | Use |
+|---|---|---|
+| `--fs-1` | 12 px · 0.75rem | Timestamp, tooltip, figure caption |
+| `--fs-2` | 13 px · 0.8125rem | Meta: preview caption (company · years), status line, small links |
+| `--fs-3` | 14 px · 0.875rem | Secondary: card text, case-study facts and meta, footer last row |
+| `--fs-4` | 15 px · 0.9375rem | Body (default) |
+| `--fs-5` | 16 px · 1rem | Card titles, footer sentence |
+| `--fs-6` | 17 px · 1.0625rem | Lead: hero bubble, section heading |
+| `--fs-7` | 28 px · 1.75rem | Page title (case study) |
+| `--fs-read` | 17 → 18 px (fluid) | Case-study reading text: intro and chapters (with `--lh-read` 1.5, `--tracking-read` −0.008em), after apple.com's section copy (17/25) |
+
+| Token | Value | Use |
+|---|---|---|
+| `--fw-regular` | 400 | Everything by default |
+| `--fw-medium` | 500 | Names, headings, the greeting, emphasis — the only other weight |
+| `--lh-tight` | 1.25 | Page title |
+| `--lh-snug` | 1.5 | Text at 14 px and below |
+| `--lh-lead` | 1.6 | Lead |
+| `--lh-base` | 1.6667 | Body (15 / 25) |
+| `--tracking-tight` | −0.025em | Page title |
+| `--tracking-snug` | −0.005em | Lead |
+
+Two tones: `--text` for what matters (greeting, names, links), `--soft` for the
+rest. Links are `--text` against `--soft` prose; the underline appears only on
+hover/focus (1 px, slides up from 0.35em to 0.2em).
+
+## Colour
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | #fcfcfc | #0f0f0f | Page |
+| `--surface` | #f1f1f1 | #1a1a1a | Bubbles, cards, previews |
+| `--line` | #e8e8e8 | #242424 | Hairlines, card edges |
+| `--text` | #171717 | #e8e8e8 | Primary text |
+| `--soft` | #6b6b6b | #9e9e9e | Muted text (5.2:1 / 7.15:1 on `--bg`) |
+| `--sea` | #2a74b0 | #6cb2e8 | "Gdańsk" and its wave only (4.85:1 / 8.4:1) |
+
+Status dots: available #2fbf71 (pulses), not available #e5484d (still).
+
+## Layout
+
+- Text column `--measure` 36rem; gutters `--gutter` clamp(1rem, 2vw, 1.5rem).
+- Wide content (`.bleed`: work previews, side-project cards, case-study visuals) is
+  capped at `--wide` (80rem · 1280 px) plus gutters.
+- Case studies: one column; prose is `--fs-read`; from 48rem title + intro on the left and
+  a facts card (`--surface`, 1.25rem corners) beside both; a centred nav (face · previous
+  · reading progress · next · theme) on a `--surface` tile that turns into a
+  frosted-glass pill on scroll. The progress bar is 40×4px, track `--text` at 14%.
+- Nested corners are concentric: outer radius = inner radius + padding.
+- Icons: 24-grid outline, stroke 2 (renders 1.5 px at 18 px), `currentColor`.
+- Hit areas: icon buttons ≥ 40 px, 44 px on touch (`pointer: coarse`).
+- Radius `--radius` 1rem for previews and cards; bubbles 1.5rem with one 0.1875rem
+  "tail" corner toward the speaker.
+
+## Motion
+
+- Easing `--ease-out` cubic-bezier(0.2, 0, 0, 1); springy pops
+  cubic-bezier(0.34, 1.36–1.56, 0.64, 1) for small objects (bubble, marks, icons).
+- UI feedback 150–250 ms; the bubble pop 640 ms; ambient loops (wave, status
+  ping) 2.4–2.8 s.
+- Text never fades in from invisible: entrances animate transform only.
+  Exception: the home intro, which hides then reveals content once per session,
+  is skippable by any input and has a 4 s fail-safe (Base.astro).
+- Press: `scale(0.96)` on buttons, never smaller. Hover-only movement sits behind
+  `@media (hover: hover) and (pointer: fine)` (no sticky hover after a tap).
+- Tooltips: 400 ms delay on the first, then instant while the pointer stays on the
+  group; enter and exit with ease-out (never ease-in).
+- Icon swaps cross-fade: opacity 0 → 1, scale 0.25 → 1, blur 4 px → 0, 300 ms
+  cubic-bezier(0.2, 0, 0, 1).
+- Name transitioned properties; never `transition: all`.
+- Everything has a `prefers-reduced-motion: reduce` path.

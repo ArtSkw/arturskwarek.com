@@ -1,0 +1,145 @@
+---
+// Two looping motion pieces side by side, each on its own plate
+// (case-study visual slot; pattern after dallasbarnes.com/widgets).
+// Plates: a quiet tint of the project's brand hue with soft light from one corner
+// and a fine grain (no banding), built from page tokens so light and dark themes
+// each get their own variant.
+// Videos load only near the viewport, pause off-screen and start paused with reduced
+// motion. Play/pause as on apple.com: a round button in the plate's bottom-right corner
+// shows on hover (always on touch screens); once paused it stays, showing Play, until
+// the video runs again. A click anywhere on the plate does the same.
+// Without JS the videos keep their native controls.
+import type { MotionItem as Item } from '../data/visuals';
+interface Props { items: [Item, Item]; label: string }
+const { items, label } = Astro.props;
+---
+
+<section class="pair" aria-label={label} data-motion-pair>
+  {items.map((it) => (
+    <div
+      class:list={['plate', it.width < it.height ? 'is-portrait' : 'is-landscape']}
+      style={`--hue: ${it.hue}; --glow: ${it.glow ?? it.hue}`}
+      data-noun={it.noun}
+    >
+      <video
+        class="media"
+        style={`aspect-ratio: ${it.width} / ${it.height}`}
+        muted loop playsinline controls preload="none"
+        poster={it.poster}
+        width={it.width} height={it.height}
+        aria-label={it.label}
+      >
+        {it.sources.map((s) => <source src={s.src} type={s.type} />)}
+      </video>
+      <button class="toggle" type="button" hidden aria-label={`Pause ${it.noun}`}>
+        <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+        <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+      </button>
+    </div>
+  ))}
+</section>
+
+<style>
+  .pair { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 37.5rem) { .pair { grid-template-columns: 1fr 1fr; } }
+
+  .plate {
+    /* One inset on the constrained axis for both pieces. */
+    --inset: 8cqh;
+    /* How much of the brand hue goes into the page colour (light theme). */
+    --k-base: 6%;
+    --k-glow: 24%;
+    --k-deep: 12%;
+    /* Play/pause button: size and inset from the corner. The plate's radius is
+       concentric with it (outer radius = button radius + inset). */
+    --btn: 2.25rem;
+    --btn-inset: 0.75rem;
+    position: relative;
+    container-type: size;
+    aspect-ratio: 1 / 1;
+    display: grid; place-items: center;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      var(--grain),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Dark theme: the same recipe on the dark page colour, a little more hue so it reads. */
+  :global(:root[data-theme='dark']) .plate { --k-base: 10%; --k-glow: 34%; --k-deep: 20%; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .plate { --k-base: 10%; --k-glow: 34%; --k-deep: 20%; }
+  }
+  @media (max-width: 37.4375rem) { .plate.is-landscape { aspect-ratio: 4 / 3; } }
+  @media (min-width: 56.25rem) { .plate { aspect-ratio: 6 / 5; --inset: 12cqh; } }
+
+  /* No border or shadow: the plate is the frame. Inner radius < plate radius. */
+  .media { display: block; object-fit: cover; border-radius: 0.875rem; background: #fff; }
+  .is-portrait .media { height: calc(100cqh - 2 * var(--inset)); width: auto; }
+  .is-landscape .media { width: calc(100cqw - 2 * var(--inset)); height: auto; }
+
+  /* With JS a click anywhere on the plate plays/pauses (the button is the keyboard target). */
+  .plate.is-live { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  /* Play/pause, after apple.com: a 36px frosted circle in the bottom-right corner
+     (44px hit area). Hidden until hover; once paused it stays, showing Play. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 2;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: color-mix(in srgb, #000 72%, transparent);
+    background: color-mix(in srgb, #e8e8ed 72%, transparent);
+    backdrop-filter: blur(10px) saturate(1.6); -webkit-backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9;
+    transition: opacity 200ms ease-out, scale 200ms var(--ease-out), background-color 150ms ease-out;
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  :global(:root[data-theme='dark']) .toggle { color: color-mix(in srgb, #fff 86%, transparent); background: color-mix(in srgb, #424245 72%, transparent); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .toggle { color: color-mix(in srgb, #fff 86%, transparent); background: color-mix(in srgb, #424245 72%, transparent); }
+  }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:hover { background: color-mix(in srgb, #e8e8ed 92%, transparent); }
+  :global(:root[data-theme='dark']) .toggle:hover { background: color-mix(in srgb, #424245 92%, transparent); }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .toggle:hover { background: color-mix(in srgb, #424245 92%, transparent); } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* Icon swap: cross-fade with scale and blur (docs/DESIGN.md). */
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .toggle, .i { transition-property: opacity; }
+    .toggle, .i, .is-paused .i-pause, .i-play { scale: 1; filter: none; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const plate of document.querySelectorAll<HTMLElement>('[data-motion-pair] .plate')) {
+    const video = plate.querySelector('video')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const noun = plate.dataset.noun;
+    video.removeAttribute('controls');
+    btn.hidden = false;
+    plate.classList.add('is-live');
+    let inView = false;
+    let userPaused = reduce.matches; // reduced motion: start paused, the visitor opts in
+
+    const sync = () => {
+      const play = inView && !userPaused;
+      if (play && video.paused) video.play().catch(() => {});
+      if (!play && !video.paused) video.pause();
+      plate.classList.toggle('is-paused', userPaused);
+      btn.setAttribute('aria-label', `${userPaused ? 'Play' : 'Pause'} ${noun}`);
+    };
+    // One handler: the button's click bubbles to the plate.
+    plate.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(plate);
+    sync();
+  }
+</script>

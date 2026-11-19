@@ -1,0 +1,181 @@
+---
+// Case-study nav: the author's face (home) · previous · reading progress · next · theme,
+// centred at the top, no dividers. The progress bar appears only once the page scrolls
+// (it grows in between the arrows as the tile turns into the floating pill) and fills
+// smoothly from the start to the end of the case study (CSS scroll timeline on <article class="case">; a few lines of JS where
+// scroll timelines are not supported).
+// At rest they sit on a soft tile the colour of the home bubble; once the page scrolls
+// the tile morphs into a floating frosted-glass pill (content shows through, blurred).
+// Every button names its destination in a tooltip; after the first tooltip the next
+// ones appear at once while the pointer stays on the pill.
+// Without JS it is a plain row that scrolls away with the page.
+import type { CollectionEntry } from 'astro:content';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
+import { getImage } from 'astro:assets';
+import posterSrc from '../assets/hero-poster.jpg';
+
+type Entry = CollectionEntry<'projects'>;
+interface Props { prev: Entry; next: Entry }
+const { prev, next } = Astro.props;
+// Home is the face from the hero video (its poster frame), not a generic house icon.
+const face = await getImage({ src: posterSrc, width: 64, height: 64, fit: 'cover', format: 'webp' });
+const links = [
+  { href: '/', icon: 'home', tip: 'Home', label: 'Home', cls: 'home' },
+  { href: `/projects/${prev.id}/`, icon: 'arrow-left', tip: `Previous: ${prev.data.title}`, label: `Previous project: ${prev.data.title}`, cls: 'prev', rel: 'prev' },
+  { href: `/projects/${next.id}/`, icon: 'arrow-right', tip: `Next: ${next.data.title}`, label: `Next project: ${next.data.title}`, cls: 'next', rel: 'next' },
+];
+---
+
+<header class="cnav" data-cnav>
+  <span class="sentinel" data-cnav-sentinel aria-hidden="true"></span>
+  <nav class="pill" aria-label="Site" data-pill>
+    {links.map((l, i) => (
+      <>
+        <a class:list={['btn', l.cls]} href={l.href} rel={l.rel} aria-label={l.label}>
+          {l.cls === 'home' ? <img class="face" src={face.src} alt="" width="28" height="28" /> : <Icon name={l.icon} />}
+          <span class="tip" aria-hidden="true">{l.tip}</span>
+        </a>
+        {i === 1 && <span class="progress" aria-hidden="true"><i data-progress></i></span>}
+      </>
+    ))}
+    <ThemeToggle />
+  </nav>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-cnav]');
+  if (nav) {
+    const pill = nav.querySelector<HTMLElement>('[data-pill]')!;
+    let first = true;
+    new IntersectionObserver(([e]) => {
+      if (first) {
+        // A reload in the middle of the page lands in place, without the glide.
+        first = false;
+        nav.classList.add('live', 'instant');
+        requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.remove('instant')));
+      }
+      nav.toggleAttribute('data-floating', !e.isIntersecting);
+    }).observe(nav.querySelector('[data-cnav-sentinel]')!);
+
+    // Reading progress fallback: browsers without CSS scroll timelines get --p from scroll.
+    const bar = nav.querySelector<HTMLElement>('[data-progress]');
+    const story = document.querySelector<HTMLElement>('.case');
+    if (bar && story && !CSS.supports('animation-timeline: view()')) {
+      let raf = 0;
+      const tick = () => {
+        raf = 0;
+        const r = story.getBoundingClientRect();
+        const span = r.height - innerHeight;
+        bar.style.setProperty('--p', String(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1));
+      };
+      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+      addEventListener('resize', tick, { passive: true });
+      tick();
+    }
+
+    // Tooltip warm-up: the first one waits, the neighbours follow at once.
+    let cool = 0;
+    pill.addEventListener('pointerover', (e) => {
+      if (!(e.target as HTMLElement).closest('.btn, .theme')) return;
+      clearTimeout(cool);
+      cool = window.setTimeout(() => pill.setAttribute('data-warm', ''), 450);
+    });
+    pill.addEventListener('pointerleave', () => {
+      clearTimeout(cool);
+      cool = window.setTimeout(() => pill.removeAttribute('data-warm'), 300);
+    });
+  }
+</script>
+
+<style>
+  .cnav {
+    --glide: cubic-bezier(0.32, 0.72, 0, 1);
+    position: relative; z-index: 20; height: 4.25rem;
+  }
+  .sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1.5rem; }
+  /* Rest: a tile in the bubble's colour. Floating: the same box, a touch smaller, lifted,
+     turned to glass. Corners stay concentric with the round buttons in both states:
+     outer radius = button radius + padding. Buttons are 40px (44px on touch screens). */
+  .pill {
+    --btn: 2.5rem; --pad: 0.375rem;
+    --hover: color-mix(in srgb, var(--text) 7%, transparent);
+    position: absolute; top: 1.25rem; left: 50%; translate: -50% 0;
+    display: flex; align-items: center; gap: 0.125rem; padding: var(--pad); border-radius: calc(var(--btn) / 2 + var(--pad));
+    background: var(--surface); box-shadow: 0 0 0 1px transparent, 0 0 0 transparent;
+    transition: translate 350ms var(--glide), padding 350ms var(--glide), border-radius 350ms var(--glide),
+      background-color 250ms ease-out, box-shadow 250ms ease-out, backdrop-filter 250ms ease-out;
+  }
+  @media (pointer: coarse) { .pill { --btn: 2.75rem; } }
+  .live .pill { position: fixed; }
+  .instant, .instant * { transition: none !important; }
+  [data-floating] .pill {
+    --pad: 0.25rem;
+    translate: -50% -0.5rem;
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    backdrop-filter: blur(12px) saturate(1.8); -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent), 0 8px 24px rgb(0 0 0 / 0.1);
+  }
+
+
+  .btn, .pill :global(.theme) { width: var(--btn); height: var(--btn); }
+  .btn {
+    position: relative; display: grid; place-items: center; border-radius: 50%;
+    color: var(--soft); transition: background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out;
+  }
+  .btn:is(:hover, :focus-visible), .pill :global(.theme:is(:hover, :focus-visible)) { background: var(--hover); color: var(--text); }
+  .btn:active { scale: 0.96; }
+  /* The face: 28px, so the hover circle shows as a ring around it; a gentle lift on hover. */
+  .face { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--surface); outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; transition: scale 250ms var(--ease-out); }
+  :global(:root[data-theme='dark']) .face { outline-color: oklch(1 0 0 / 0.1); }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .face { outline-color: oklch(1 0 0 / 0.1); } }
+  .btn :global(.icon) { width: 1.125rem; height: 1.125rem; transition: transform 250ms var(--ease-out); }
+  /* Arrows lean toward where they lead (pointer devices only: no sticky hover on touch). */
+  @media (hover: hover) and (pointer: fine) {
+    .prev:hover :global(.icon) { transform: translateX(-0.125rem); }
+    .next:hover :global(.icon) { transform: translateX(0.125rem); }
+    .home:hover .face { scale: 1.08; }
+  }
+
+  /* Reading progress between the arrows: a 40px track; the fill slides in from the left
+     (translate keeps its rounded leading edge). 0 when the article's top meets the top
+     of the window, 1 when its end meets the bottom. */
+  .progress {
+    position: relative; width: 0; height: 0.25rem; margin-inline: 0; border-radius: 0.125rem; overflow: hidden;
+    background: color-mix(in srgb, var(--text) 14%, transparent);
+    opacity: 0;
+    transition: width 350ms var(--glide), margin 350ms var(--glide), opacity 200ms ease-out;
+  }
+  /* At rest (top of the page) there is nothing to report yet: the bar opens with the pill. */
+  [data-floating] .progress { width: 2.5rem; margin-inline: 0.375rem; opacity: 1; transition-delay: 60ms; }
+  .progress i { position: absolute; inset: 0; border-radius: inherit; background: var(--text); transform: translateX(calc((var(--p, 0) - 1) * 100%)); }
+  @supports (animation-timeline: view()) {
+    :global(html) { timeline-scope: --case; }
+    .progress i { animation: read linear both; animation-timeline: --case; animation-range: contain 0% contain 100%; }
+    @keyframes read { from { transform: translateX(-100%); } to { transform: none; } }
+  }
+
+  /* Tooltips: centred under each button (the theme switch's too). The first waits 400ms;
+     while the pointer stays on the pill the next ones show at once, without animation. */
+  .tip, .pill :global(.theme .tip) {
+    position: absolute; top: calc(100% + 0.5rem); left: 50%; right: auto; translate: -50% 0; z-index: 5;
+    white-space: nowrap; pointer-events: none;
+    padding: 0.25rem 0.5rem; border-radius: 0.5rem; background: var(--text); color: var(--bg);
+    font-size: var(--fs-1); line-height: var(--lh-snug);
+    opacity: 0; transform: translateY(-0.25rem) scale(0.96); transform-origin: 50% 0;
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+  }
+  .btn:hover .tip { transition: opacity 160ms ease-out 400ms, transform 200ms var(--ease-out) 400ms; }
+  .btn:is(:hover, :focus-visible) .tip { opacity: 1; transform: none; }
+  .btn:focus-visible .tip { transition-delay: 0ms; }
+  .pill[data-warm] .tip, .pill[data-warm] :global(.theme .tip) { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+  @media (hover: none) { .tip { display: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pill { transition: background-color 150ms linear, box-shadow 150ms linear; }
+    .progress { transition: opacity 150ms linear; }
+    .btn :global(.icon), .tip { transition: opacity 150ms linear; }
+    .btn:active, .home:hover .face { scale: none; }
+    .btn:is(:hover, :active) :global(.icon), .tip, .btn:is(:hover, :focus-visible) .tip { transform: none; }
+  }
+</style>

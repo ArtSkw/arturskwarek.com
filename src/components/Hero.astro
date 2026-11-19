@@ -1,0 +1,151 @@
+---
+// Home hero: the author's face (looped video) "says" the intro in a speech bubble.
+// Under the bubble, like a chat: on the left a timestamp (theme switch + the viewer's
+// clock, JS only); on the right a "Let's talk" reply to cal.com, or a red "not looking"
+// status when site.ts → availability.open is false.
+import HeroVideo from './HeroVideo.astro';
+import Company from './Company.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import NewTab from './NewTab.astro';
+import { site, intro, availability, newTab } from '../data/site';
+---
+
+<section class="column hero" aria-labelledby="hero-h">
+  <h1 id="hero-h" class="sr-only">{site.name}</h1>
+  <HeroVideo size="7rem" class="face" />
+  <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
+  <p class="bubble">
+    <span class="greet">{intro.greeting}</span>{' '}
+    {intro.parts.map((p) => (typeof p === 'string' ? p : <Company name={p.company} />))}
+  </p>
+  <div class="stamp">
+    {availability.open ? (
+      <a class="reply" href={site.bookingUrl} {...newTab}>{availability.cta} <span class="arr" aria-hidden="true">→</span><NewTab /></a>
+    ) : (
+      <p class="status closed"><span class="dot" aria-hidden="true"></span>{availability.closedText}</p>
+    )}
+    <span class="time" data-stamp hidden><ThemeToggle /><time data-clock></time></span>
+  </div>
+</section>
+
+<script>
+  // Intro choreography (html.intro is set in Base.astro before first paint).
+  // Steps add classes to <html>; any key, click, wheel or touch skips to the end.
+  const root = document.documentElement;
+  if (root.classList.contains('intro')) {
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const step = (c: string) => root.classList.add(c);
+    const events = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
+    const finish = () => {
+      timers.forEach(clearTimeout);
+      root.classList.remove('intro', 'i-face', 'i-typing', 'i-said', 'i-rest');
+      for (const e of events) removeEventListener(e, finish);
+    };
+    for (const e of events) addEventListener(e, finish, { passive: true, once: true });
+    at(100, () => step('i-face'));
+    at(650, () => step('i-typing'));
+    at(1650, () => step('i-said'));
+    at(2150, () => step('i-rest'));
+    at(3000, finish);
+  }
+
+  // The visitor's local time, as if the message just arrived.
+  const stamp = document.querySelector<HTMLElement>('[data-stamp]');
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock]');
+  if (stamp && clock) {
+    const fmt = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+    const tick = () => {
+      const now = new Date();
+      clock.textContent = fmt.format(now);
+      clock.dateTime = now.toISOString();
+      setTimeout(tick, 60_000 - (now.getTime() % 60_000)); // next minute boundary
+    };
+    tick();
+    stamp.hidden = false;
+  }
+</script>
+
+<style>
+  .hero { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 0.75rem; row-gap: 0.5rem; }
+  .hero > :global(.face) { grid-row: 1; grid-column: 1; }
+  .bubble, .stamp { grid-column: 2; }
+  .bubble {
+    grid-row: 1; background: var(--surface); color: var(--soft); padding: 1rem 1.25rem 1.125rem;
+    border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; transform-origin: 0 100%;
+    font-size: var(--fs-6); line-height: var(--lh-lead); letter-spacing: var(--tracking-snug);
+  }
+  .greet { color: var(--text); font-weight: var(--fw-medium); }
+
+  .stamp { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-height: 2.25rem; font-size: var(--fs-1); color: var(--soft); }
+  .time { order: -1; display: inline-flex; align-items: center; gap: 0.125rem; font-variant-numeric: tabular-nums; }
+  .time[hidden] { display: none; }
+
+  /* Not looking: a quiet red-dot status instead of the reply. */
+  .status { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding-right: 0.5rem; color: var(--soft); font-size: var(--fs-2); line-height: 1; }
+  .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #e5484d; }
+  .reply, .closed { margin-left: auto; }
+
+  /* "Let's talk": a sent reply on the right; the visitor's turn to answer. */
+  .reply {
+    display: inline-flex; align-items: center; gap: 0.375rem; height: 2.25rem; padding: 0 1rem;
+    border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem; transform-origin: 100% 100%;
+    background: var(--text); color: var(--bg); text-decoration: none; font-size: var(--fs-4); font-weight: var(--fw-medium);
+    transition: transform 200ms var(--ease-out);
+  }
+  .reply:active { transform: scale(0.96); }
+  .arr { display: inline-block; transition: transform 250ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .reply:hover:not(:active) { transform: translateY(-1px); }
+    .reply:hover .arr { transform: translateX(0.15rem); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Transform only: the text is readable even if the animation never runs. */
+    .bubble { animation: pop 640ms cubic-bezier(0.34, 1.36, 0.64, 1) 200ms both; }
+    .reply { animation: pop 560ms cubic-bezier(0.34, 1.36, 0.64, 1) 900ms both; }
+    @keyframes pop { from { transform: scale(0.9) translateY(0.5rem); } }
+  }
+  /* ---------- Intro "message arrives" (html.intro → i-face, i-typing, i-said, i-rest) ---------- */
+  .typing { display: none; }
+  :global(html.intro-ran) .bubble, :global(html.intro-ran) .reply { animation: none; }
+  .hero :global(.face), .bubble, .stamp, .typing {
+    transition: transform 600ms cubic-bezier(0.34, 1.36, 0.64, 1), opacity 250ms ease-out;
+  }
+  .bubble { transform-origin: 0 100%; }
+
+  /* Before each step: the face is a dot, the bubble and the rest wait. */
+  :global(html.intro:not(.i-face)) .hero :global(.face) { transform: scale(0.2); opacity: 0; }
+  :global(html.intro:not(.i-said)) .bubble { transform: scale(0.85) translateY(0.5rem); opacity: 0; }
+  :global(html.intro:not(.i-said)) .stamp { transform: translateY(0.5rem); opacity: 0; }
+  :global(html.intro.i-said) .stamp { transition-delay: 300ms; }
+
+  /* Three typing dots, then the bubble. */
+  :global(html.intro.i-typing:not(.i-said)) .typing {
+    display: inline-flex; grid-row: 1; grid-column: 2; align-self: end; justify-self: start; gap: 0.3rem; align-items: center;
+    height: 2.75rem; padding: 0 1.125rem; border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; background: var(--surface);
+    animation: pop 500ms cubic-bezier(0.34, 1.36, 0.64, 1) both; transform-origin: 0 100%;
+  }
+  .typing i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--soft); animation: dot 1.1s ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: 140ms; }
+  .typing i:nth-child(3) { animation-delay: 280ms; }
+  @keyframes dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.2rem); } }
+
+  /* The rest of the page rises in once the message is said. */
+  :global(html.intro:not(.i-rest)) :global(main > :not(.hero)), :global(html.intro:not(.i-rest) body > footer) { opacity: 0; transform: translateY(1.25rem); }
+  :global(main > :not(.hero)), :global(body > footer) { transition: opacity 600ms ease-out, transform 700ms var(--ease-out); }
+  :global(html.i-rest main > :nth-child(3)) { transition-delay: 120ms; }
+
+  @media (max-width: 40rem) {
+    .hero { grid-template-columns: 1fr; }
+    .hero > * { grid-column: 1 !important; }
+    .hero > :global(.face) { grid-row: 1 !important; }
+    .bubble, .typing { grid-row: 2 !important; }
+    .stamp { grid-row: 3 !important; }
+    .bubble { border-radius: 0.1875rem 1.5rem 1.5rem 1.5rem; transform-origin: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reply, .arr { transition: none; }
+    .reply:is(:hover, :active), .reply:hover .arr { transform: none; }
+  }
+</style>

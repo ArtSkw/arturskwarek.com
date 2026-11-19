@@ -1,0 +1,92 @@
+---
+// Full-bleed project previews that break out of the text column. Hover/focus reveals
+// a soft caption along the bottom edge (always visible on touch). Click opens the case
+// study; the preview morphs into its first visual (cross-document view transition).
+// Layout for six projects: two offset columns of different heights that end level.
+import type { CollectionEntry } from 'astro:content';
+import { companies } from '../data/site';
+interface Props { projects: CollectionEntry<'projects'>[]; headingLevel?: 'h2' | 'h3' }
+const { projects, headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<ul class:list={['grid bleed', { six: projects.length === 6 }]}>
+  {projects.map((p) => {
+    const co = companies[p.data.company];
+    return (
+      <li>
+        <a href={`/projects/${p.id}/`} class="preview">
+          <div class="surface" style={`view-transition-name: project-${p.id}`}>
+            {/* Placeholder until the Figma-built living visual exists: the company mark only. */}
+            <span class="ph" aria-hidden="true">
+              <span class="tile"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
+              <span class="ph-title">{p.data.title}</span>
+            </span>
+          </div>
+          <div class="caption">
+            <Heading>{p.data.title}</Heading>
+            <span>{[p.data.company, p.data.years].filter(Boolean).join(' · ')}</span>
+          </div>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .grid { list-style: none; margin-block: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
+  li { min-width: 0; }
+  .preview { position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none; isolation: isolate; }
+  .surface {
+    height: 100%; min-height: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius);
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center;
+  }
+  .tile {
+    width: 4.5rem; aspect-ratio: 1; border-radius: 1.25rem; display: grid; place-items: center;
+    background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .ph { display: grid; justify-items: center; gap: 0.875rem; }
+  .ph-title { color: var(--soft); font-size: var(--fs-3); }
+  .tile img { width: 2.25rem; height: 2.25rem; border-radius: 0.375rem; }
+  .preview:focus-visible .tile { transform: translateY(-0.5rem) scale(1.04); }
+  @media (hover: hover) and (pointer: fine) { .preview:hover .tile { transform: translateY(-0.5rem) scale(1.04); } }
+  :global(:root[data-theme='dark']) .invert { filter: invert(1); }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .invert { filter: invert(1); } }
+
+  /* Layouts for exactly six projects, from tablet width up. */
+  @media (min-width: 48rem) {
+    .six .surface { aspect-ratio: auto; }
+
+    .six { grid-template-rows: repeat(15, minmax(0, 1fr)); aspect-ratio: 1; }
+    /* Rows of 15 per column: Cash 4 · Payments 5 · Twisto 6 | ZENimator 6 · Websites 4 · Schneider 5. */
+    .six > :nth-child(1) { grid-area: 1 / 1 / 5 / 2; }
+    .six > :nth-child(2) { grid-area: 1 / 2 / 7 / 3; }
+    .six > :nth-child(3) { grid-area: 5 / 1 / 10 / 2; }
+    .six > :nth-child(4) { grid-area: 7 / 2 / 11 / 3; }
+    .six > :nth-child(5) { grid-area: 10 / 1 / 16 / 2; }
+    .six > :nth-child(6) { grid-area: 11 / 2 / 16 / 3; }
+  }
+
+  .caption {
+    position: absolute; inset: auto 0 0 0; z-index: 1;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 4rem 1.25rem 1rem; color: #fff; font-size: var(--fs-4);
+    /* ≥ 0.62 black under the text band keeps white text ≥ 4.5:1 even on light previews. */
+    background: linear-gradient(to top, rgb(0 0 0 / 0.66) 0%, rgb(0 0 0 / 0.62) 40%, rgb(0 0 0 / 0.25) 70%, rgb(0 0 0 / 0.08) 88%, transparent);
+    opacity: 0; transform: translateY(0.375rem);
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+  }
+  .caption :is(h2, h3) { font-size: inherit; }
+  .caption span { color: rgb(255 255 255 / 0.9); font-size: var(--fs-2); white-space: nowrap; }
+  .preview:hover .caption, .preview:focus-visible .caption {
+    opacity: 1; transform: none;
+    transition: opacity 200ms ease-out, transform 250ms var(--ease-out);
+  }
+  .preview:focus-visible { outline-offset: 4px; }
+  @media (hover: none) { .caption { opacity: 1; transform: none; } }
+  @media (max-width: 40rem) { .grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .caption, .preview:hover .caption { transform: none; transition: opacity 150ms linear; }
+    .tile, .preview:is(:hover, :focus-visible) .tile { transform: none; transition: none; }
+  }
+</style>

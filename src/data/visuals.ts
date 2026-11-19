@@ -1,0 +1,53 @@
+// Real case-study visuals, by project slug and slot index (0–2).
+// A slot without an entry keeps the placeholder in pages/projects/[slug].astro.
+import watchAv1 from '../assets/projects/twisto/apple-watch-social.av1.mp4';
+import watchH264 from '../assets/projects/twisto/apple-watch-social.h264.mp4';
+import watchPoster from '../assets/projects/twisto/apple-watch-social.poster.jpg';
+import szopiAv1 from '../assets/projects/twisto/szopi-video.av1.mp4';
+import szopiH264 from '../assets/projects/twisto/szopi-video.h264.mp4';
+import szopiPoster from '../assets/projects/twisto/szopi-video.poster.jpg';
+
+// Plate hues from the Twisto brand book: purple #4E0F89, light purple #795CD3,
+// green #2ECD5C. VideoPair mixes them into the page colour, per theme.
+const TWISTO = { purple: '#4e0f89', violet: '#795cd3', green: '#2ecd5c' };
+
+export interface MotionItem {
+  sources: { src: string; type: string }[]; // best first (AV1, then H.264)
+  poster: string;
+  width: number; // intrinsic video size
+  height: number;
+  label: string; // accessible description of what plays
+  noun: 'animation' | 'video'; // for "Pause animation" / "Play video"
+  hue: string; // plate tint and the light in its far corner
+  glow?: string; // the light in its near corner (defaults to hue)
+}
+export type Visual = { type: 'video-pair'; label: string; items: [MotionItem, MotionItem] };
+
+export const visuals: Record<string, Record<number, Visual>> = {
+  twisto: {
+    1: {
+      type: 'video-pair',
+      label: 'Motion work for Twisto',
+      items: [
+        {
+          sources: [
+            { src: watchAv1, type: 'video/mp4; codecs="av01.0.04M.08"' },
+            { src: watchH264, type: 'video/mp4' },
+          ],
+          poster: watchPoster.src, width: 696, height: 872,
+          label: 'Animated social ad: Twisto Apple Watch giveaway, ending on the #Twistuj hashtag',
+          noun: 'animation', hue: TWISTO.purple, glow: TWISTO.violet,
+        },
+        {
+          sources: [
+            { src: szopiAv1, type: 'video/mp4; codecs="av01.0.05M.08"' },
+            { src: szopiH264, type: 'video/mp4' },
+          ],
+          poster: szopiPoster.src, width: 1184, height: 662,
+          label: 'Video ad: shopping on Szopi.pl, ending on the Twisto logo',
+          noun: 'video', hue: TWISTO.green,
+        },
+      ],
+    },
+  },
+};

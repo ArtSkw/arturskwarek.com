@@ -1,16 +1,27 @@
 ---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import SideProjects from '../components/SideProjects.astro';
+import { headings } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base>
+  <Hero />
+
+  <section id="work" class="work" aria-labelledby="work-h">
+    <h2 id="work-h" class="column head">{headings.work}</h2>
+    <ProjectGrid projects={projects} />
+  </section>
+
+  <SideProjects />
+</Base>
+
+<style>
+  .work { margin-top: clamp(4rem, 9vw, 6rem); }
+  /* Same as the "After hours" heading (SideProjects.astro). */
+  .head { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); text-align: center; font-size: var(--fs-6); letter-spacing: var(--tracking-snug); }
+</style>

@@ -4,8 +4,12 @@ Artur Skwarek's personal portfolio (senior product designer with a web
 development background). A full redesign of the current Framer site, moved to a
 GitHub repo and self-hosted so the Framer subscription can be cancelled.
 
-Status: **pre-design**. Empty Astro scaffold; waiting for the creative brief
-and references (`docs/BRIEF.md`, `references/`).
+Status: **skeleton with six case studies; every section picked** (see
+`docs/DECISIONS.md`; type and colour tokens in `docs/DESIGN.md`). Visuals are
+placeholders; next: Figma-built living visuals, side-project previews, copy for
+Cash and ZENimator, the résumé PDF, Schneider's vector mark.
+Case studies: `src/content/projects/*.md` (file name = URL slug). Side
+projects and site facts: `src/data/`.
 
 Stack: Astro 7 (static output, `build.format: 'directory'`), Node ≥ 22.
 Hosting: author's OVH web hosting (Apache), deployed by GitHub Actions over
@@ -21,6 +25,7 @@ docs: https://docs.astro.build
 |---|---|
 | `docs/BRIEF.md` | Creative brief: goals, audience, tone, structure, references. Source of truth for direction. |
 | `docs/DECISIONS.md` | Approved decisions and open questions, dated. Read before changing direction or stack. |
+| `docs/DESIGN.md` | Mini design system: type scale, weights, colours, layout, motion. Use its tokens, not raw values. |
 | `docs/CONTENT-INVENTORY.md` | Every page, text and media file of the current Framer site. Source for migrating copy. |
 | `docs/MIGRATION.md` | Framer exit plan: URLs to keep, DNS, cutover, cancelling Framer. |
 | `references/` | Visual references from the author (images, links in `references/README.md`). |
@@ -34,13 +39,19 @@ docs: https://docs.astro.build
 - Global rules: `~/.claude/CLAUDE.md`. Quality bar: `~/.claude/REFERENCES.md`.
   Before any UI, motion or 3D work read `~/.claude/CRAFT.md`.
 - Explore 2–3 directions (safe / bold / medium-native) before building; the
-  author picks at a gate with screenshots.
+  author picks at a gate with screenshots. For every section, offer several
+  stylistic variants (inspired by the references, but original), switchable on
+  localhost; after the pick, delete the losing variants.
 - Real assets only: never invent project screens, logos, metrics or client
   names. Metrics in case studies come from `docs/CONTENT-INVENTORY.md` or the
   author.
 - Copy on the site is in English (as today) unless the brief says otherwise.
   Chat with the author is in Polish; code, commits and docs are in English.
 - Decisions the author approves go into `docs/DECISIONS.md` the same day.
+- Theme follows the device/browser setting by default; the toggle only changes it
+  for the current visit (no long-term storage).
+- Links that leave the site open in a new tab: spread `newTab` from `src/data/site.ts`
+  and add `<NewTab />` inside the link.
 
 ## Must not break
 
