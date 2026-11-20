@@ -25,6 +25,23 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Case-study nav:** no dividers; the reading-progress bar is hidden at rest and
   grows in between the arrows once the page scrolls (the pill turns to glass).
 - **Twisto team:** "Startup" (was "Typical startup").
+- **Twisto slot 01 is a film** (`TwistoFilm.astro`, 17.2 s loop, pause control):
+  twistuj.pl (Figma 875:30322 layout) in a browser window scrolled top to bottom
+  with the prize tiles and the open feature card lifting; three app screens in
+  device frames (onboarding, bill split, overview); the two cards; a shop cart →
+  "Płatność online" with the campaign figures; the partner-shop page rejoined into
+  one long screen and scrolled in a phone. Four shapes from the twistuj.pl source
+  (pac, yellow crossed circle, red hollow L, green quarter + violet ring) float
+  behind the content for the whole loop. Chosen over a scroll-scrubbed story, a 3D
+  cover flow, a reshuffling bento and the calm collage (all in commit 0d92ab6).
+- **Slot 03 plate is green** (slot 02's second video plate), balancing two purple
+  and two green plates on the page; the wall is zoomed in 8% so no page slivers
+  show in the corners.
+- **Dark theme:** purple plates use the light violet with a stronger mix so they
+  read as purple, not black, next to the green ones.
+- **Motion rules for case-study visuals** (spotlight only product value, never a
+  plain button; lifts cover their original; shapes live through the loop):
+  `docs/DESIGN.md › Motion › Case-study visuals`.
 
 ## 2026-11-19
 

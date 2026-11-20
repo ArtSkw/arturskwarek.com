@@ -1,5 +1,5 @@
 ---
-// Twisto slot 01, variant B — a cut of the launch: a 16 s loop, calm-but-lively shots, no big zooms.
+// Twisto slot 01 — a cut of the launch: a 17.2 s loop, calm-but-lively shots, no big zooms.
 //   1 twistuj.pl (Figma layout, 2019) in a browser window, scrolled top to bottom: the four prize
 //     tiles lift one by one; at the features the open card ("Najbardziej korzystne zakupy za
 //     granicą") lifts; the scroll ends on the sign-up section and footer. Lifts only scale up in
@@ -36,6 +36,8 @@ import frame from '../assets/projects/twisto/launch/phone-frame.png';
 import scrPay from '../assets/projects/twisto/launch/screen-payment.png';
 import scrSplit from '../assets/projects/twisto/launch/screen-split.png';
 import stats from '../assets/projects/twisto/launch/stats.png';
+interface Props { vt?: string } // view-transition name: the home card morphs into this plate
+const { vt } = Astro.props;
 
 // Fragments on the page, in px of the 1137 × 2830 layout: [x, y, w].
 const PW = 1137, PH = 2830;
@@ -67,7 +69,7 @@ const live = [shapes[0], shapes[1], redL, pair];
 ---
 
 <figure class="film" data-film>
-  <div class="plate">
+  <div class="plate" style={vt ? `view-transition-name: ${vt}` : undefined}>
     <div class="win" data-k="win" aria-hidden="true">
       <div class="bar"><i></i><i></i><i></i><span>twistuj.pl</span></div>
       <div class="view">

@@ -27,11 +27,11 @@ export interface MotionItem {
 export type Visual =
   | { type: 'video-pair'; label: string; items: [MotionItem, MotionItem] }
   | { type: 'twisto-brand' } // TwistoBrand.astro: the guidebook as a living collage
-  | { type: 'twisto-launch' }; // TwistoLaunch.astro: twistuj.pl, the app and the cards
+  | { type: 'twisto-film' }; // TwistoFilm.astro: twistuj.pl, the app, the cards, the campaign
 
 export const visuals: Record<string, Record<number, Visual>> = {
   twisto: {
-    0: { type: 'twisto-launch' },
+    0: { type: 'twisto-film' },
     1: {
       type: 'video-pair',
       label: 'Motion work for Twisto',
