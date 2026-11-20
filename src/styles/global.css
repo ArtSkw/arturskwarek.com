@@ -72,6 +72,21 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .skip:focus { left: var(--gutter); top: 0.5rem; background: var(--bg); padding: 0.5rem; z-index: 10; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* Play/pause on visual plates (VideoPair, TwistoFilm, TwistoBrand; layout lives in each).
+   Inverse of the theme so it reads on any plate: light theme, a deep glass tinted with the
+   plate's brand hue (--hue) and a white icon; dark theme, a light glass and a dark icon. */
+.media-toggle {
+  --tg: color-mix(in oklch, var(--hue, #1d1d1f) 26%, #1d1d1f);
+  color: #fff;
+  background: color-mix(in srgb, var(--tg) 74%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.media-toggle:hover { background: color-mix(in srgb, var(--tg) 90%, transparent); }
+:root[data-theme='dark'] .media-toggle { --tg: #f5f5f7; color: #1d1d1f; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .media-toggle { --tg: #f5f5f7; color: #1d1d1f; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+}
+
 /* Cross-document view transitions: the preview morphs into the case-study hero. No JS. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }

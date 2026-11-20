@@ -54,7 +54,7 @@ const rows = [
         </div>
       ))}
     </div>
-    <button class="toggle" type="button" hidden aria-label="Pause animation">
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
       <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
       <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
     </button>
@@ -69,7 +69,7 @@ const rows = [
 <style>
   .brand { margin: 0; }
   .stage {
-    --btn: 2.25rem; --btn-inset: 0.75rem;
+    --btn: 2.25rem; --btn-inset: 1rem;
     /* Plate: the green plate of slot 02's second video (VideoPair) — brand green tint, soft
        light from one corner, fine grain; mixed into the page colour, so each theme gets its
        own. Green here balances the purple plates of slots 01 and 02. */
@@ -135,16 +135,12 @@ const rows = [
     position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 2;
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
-    color: color-mix(in srgb, #000 72%, transparent);
-    background: color-mix(in srgb, #e8e8ed 72%, transparent);
     backdrop-filter: blur(10px) saturate(1.6); -webkit-backdrop-filter: blur(10px) saturate(1.6);
     opacity: 0; scale: 0.9;
     transition: opacity 200ms ease-out, scale 200ms var(--ease-out), background-color 150ms ease-out;
   }
   .toggle[hidden] { display: none; }
   .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
-  :global(:root[data-theme='dark']) .toggle { color: color-mix(in srgb, #fff 86%, transparent); background: color-mix(in srgb, #424245 72%, transparent); }
-  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .toggle { color: color-mix(in srgb, #fff 86%, transparent); background: color-mix(in srgb, #424245 72%, transparent); } }
   .stage:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
   @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
   .toggle:active { scale: 0.96; }

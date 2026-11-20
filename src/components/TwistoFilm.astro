@@ -110,7 +110,7 @@ const live = [shapes[0], shapes[1], redL, pair];
         </span>
       </span>
     ))}
-    <button class="toggle" type="button" hidden aria-label="Pause animation">
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
       <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
       <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
     </button>
@@ -127,7 +127,7 @@ const live = [shapes[0], shapes[1], redL, pair];
 <style>
   .film { margin: 0; }
   .plate {
-    --btn: 2.25rem; --btn-inset: 0.75rem;
+    --btn: 2.25rem; --btn-inset: 1rem;
     --hue: #4e0f89; --glow: #795cd3; --k-base: 6%; --k-glow: 24%; --k-deep: 12%;
     position: relative; overflow: hidden; isolation: isolate;
     container-type: inline-size; aspect-ratio: 16 / 9;
@@ -203,8 +203,6 @@ const live = [shapes[0], shapes[1], redL, pair];
     position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
-    color: color-mix(in srgb, #000 72%, transparent);
-    background: color-mix(in srgb, #e8e8ed 72%, transparent);
     backdrop-filter: blur(10px) saturate(1.6); -webkit-backdrop-filter: blur(10px) saturate(1.6);
     opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
   }
