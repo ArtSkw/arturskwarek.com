@@ -78,4 +78,22 @@ Status dots: available #2fbf71 (pulses), not available #e5484d (still).
 - Icon swaps cross-fade: opacity 0 → 1, scale 0.25 → 1, blur 4 px → 0, 300 ms
   cubic-bezier(0.2, 0, 0, 1).
 - Name transitioned properties; never `transition: all`.
+- `@keyframes` names are global even in scoped component styles: prefix them with the
+  component (`tb-drift`, `tl-back`). Two components once shared `drift` and one silently
+  overrode the other.
 - Everything has a `prefers-reduced-motion: reduce` path.
+
+### Case-study visuals (approved 2026-11-20)
+
+- Spotlight (lift, zoom, pop) only what shows product value: a feature, data, a real
+  interface state, content. Never a plain button or CTA on its own; it says nothing
+  about the product.
+- A lifted fragment scales up in place over its own copy (no offset), so the static
+  original never shows underneath.
+- Decorative brand shapes: a few (3–4, mixed colours and forms, taken from the brand's
+  own files) that live through the whole loop behind the content: glide in once from
+  beyond the nearest edge, then float loosely near the corners, each at its own pace,
+  spinning about their own centres (one turn per ~6–9 s) while the content changes. Per-shot sets flying in and out, and shapes
+  travelling on arcs, were tried and rejected: they read as orbiting, not floating.
+- Transitions: entrances 0.75–0.9 s ease-out, exits 0.55–0.65 s ease-in; anything
+  faster reads as frantic, slower as a slideshow.

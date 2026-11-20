@@ -1,0 +1,130 @@
+---
+// Twisto slot 01, variant C — "the twist" as a cover-flow turntable.
+// Five real pieces stand in a row in 3D — the twistuj.pl hero, the app's payment screen, the
+// campaign figures, the merchant pages, the app's bill-splitting screen. The reader's scroll
+// turns the row: the piece in the middle faces you, large; its neighbours turn away and
+// recede. A soft follow (critically damped) keeps it fluid. Brand shapes ride between pieces.
+// Scroll-driven (no loop, no pause control). Reduced motion / no JS: a still row.
+import { Image } from 'astro:assets';
+import hero from '../assets/projects/twisto/launch/landing-hero-3x.jpg';
+import frame from '../assets/projects/twisto/launch/phone-frame.png';
+import scrPay from '../assets/projects/twisto/launch/screen-payment.png';
+import scrSplit from '../assets/projects/twisto/launch/screen-split.png';
+import stats from '../assets/projects/twisto/launch/stats.png';
+import merch from '../assets/projects/twisto/launch/merchant-pages.jpg';
+---
+
+<figure class="turn" data-turn>
+  <div class="plate">
+    <div class="ring" data-ring aria-hidden="true">
+      <div class="panel p-hero" style="--i: 0"><Image src={hero} alt="" widths={[960, 1920]} sizes="(min-width: 80rem) 32rem, 70vw" /></div>
+      <div class="panel p-phone" style="--i: 1">
+        <div class="vp"><Image src={scrPay} alt="" widths={[436, 872]} sizes="(min-width: 80rem) 12rem, 30vw" /></div>
+        <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes="(min-width: 80rem) 12rem, 30vw" />
+      </div>
+      <div class="panel p-stats" style="--i: 2"><Image src={stats} alt="" widths={[600, 1190]} sizes="(min-width: 80rem) 22rem, 50vw" /></div>
+      <div class="panel p-merch" style="--i: 3"><Image src={merch} alt="" widths={[1280, 2560]} sizes="(min-width: 80rem) 34rem, 70vw" /></div>
+      <div class="panel p-phone" style="--i: 4">
+        <div class="vp"><Image src={scrSplit} alt="" widths={[436, 872]} sizes="(min-width: 80rem) 12rem, 30vw" /></div>
+        <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes="(min-width: 80rem) 12rem, 30vw" />
+      </div>
+      <svg class="sat" style="--a: 36deg; --y: -9cqi" viewBox="0 0 48 51"><path d="M46.0388 13.2542L25.2542 25.2542L37.2542 46.0388C25.7752 52.6662 11.097 48.7332 4.46961 37.2542C-2.15781 25.7752 1.77519 11.097 13.2542 4.46961C24.7332 -2.15781 39.4114 1.77519 46.0388 13.2542Z" fill="none" stroke="#2ECD5C" stroke-width="2.5" /></svg>
+      <svg class="sat" style="--a: 108deg; --y: 10cqi" viewBox="0 0 65 65"><circle cx="32.5" cy="32.5" r="32.5" fill="#FDCA3D" /><path d="M32.5 0v65M0 32.5h65" stroke="#fff" stroke-width="1.25" transform="rotate(30 32.5 32.5)" /></svg>
+      <svg class="sat" style="--a: 180deg; --y: -11cqi" viewBox="-2 -2 82 82"><path d="M2.48973 46.7166C-2.67206 27.4526 8.76009 7.65152 28.0241 2.48973C47.2882 -2.67206 67.0892 8.76009 72.251 28.0241C77.4128 47.2882 65.9807 67.0892 46.7166 72.251C27.4526 77.4128 7.65152 65.9807 2.48973 46.7166Z" fill="none" stroke="#795CD3" stroke-width="2.5" /></svg>
+      <svg class="sat" style="--a: 252deg; --y: 8cqi" viewBox="0 0 51 76"><path d="M21.7182 29.0426L4.38846 19.0373L14.3938 1.70753L49.0533 21.7182L19.0373 73.7075L1.70753 63.7022L21.7182 29.0426Z" fill="none" stroke="#FDCA3D" stroke-width="2.5" /></svg>
+      <svg class="sat" style="--a: 324deg; --y: -6cqi" viewBox="0 0 56 69"><path d="M41.1905 0L55.5693 53.6625L1.9068 68.0414C-6.03441 38.4044 11.5535 7.94121 41.1905 0Z" fill="#2ECD5C" /></svg>
+    </div>
+  </div>
+  <figcaption class="sr-only">
+    The twistuj.pl landing page, the Twisto app's payment and bill-splitting screens, the campaign
+    figures and the information pages for partner shops, arranged on a turning ring.
+  </figcaption>
+</figure>
+
+<style>
+  .turn { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 0.75rem;
+    --hue: #4e0f89; --glow: #795cd3; --k-base: 6%; --k-glow: 24%; --k-deep: 12%;
+    --R: 36cqi;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    perspective: 130cqi; perspective-origin: 50% 40%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(70% 60% at 50% 100%, color-mix(in oklch, var(--glow) calc(var(--k-glow) * 1.2), var(--bg)), transparent 70%),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .plate { --hue: #795cd3; --glow: #9d86f0; --k-base: 20%; --k-glow: 40%; --k-deep: 30%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #795cd3; --glow: #9d86f0; --k-base: 20%; --k-glow: 40%; --k-deep: 30%; } }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; --R: 44cqi; perspective: 160cqi; } }
+
+  .ring { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .panel, .sat { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; will-change: transform, opacity; }
+  /* Rest pose (no JS / reduced motion): a still row. JS takes over the transforms. */
+  .panel { transform: translate(-50%, -50%) translateX(calc((var(--i) - 2) * 30cqi)) rotateY(calc((var(--i) - 2) * -32deg)) scale(calc(1 - (var(--i) - 2) * (var(--i) - 2) * 0.06)); }
+  .panel :global(img) { display: block; width: 100%; height: auto; }
+  .p-hero { width: 40cqi; border-radius: 1cqi; overflow: hidden; aspect-ratio: 16 / 10; box-shadow: 0 2cqi 5cqi -1.4cqi rgb(20 10 50 / 0.35); }
+  .p-hero :global(img) { height: 100%; object-fit: cover; object-position: top; }
+  .p-merch { width: 44cqi; border-radius: 1cqi; overflow: hidden; box-shadow: 0 2cqi 5cqi -1.4cqi rgb(20 10 50 / 0.35); }
+  .p-stats { width: 28cqi; }
+  .p-phone { width: 16.5cqi; aspect-ratio: 1006 / 2008; filter: drop-shadow(0 1.6cqi 2.4cqi rgb(20 10 50 / 0.35)); }
+  .p-phone .vp { position: absolute; left: 6.76%; top: 2.89%; width: 86.68%; height: 93.87%; overflow: hidden; border-radius: 12% / 5.6%; background: #fff; }
+  .p-phone .vp :global(img) { height: 100%; object-fit: cover; }
+  .p-phone :global(.frame) { position: absolute; inset: 0; height: 100%; }
+  @media (max-width: 37.4375rem) {
+    .p-hero { width: 74cqi; } .p-merch { width: 80cqi; } .p-stats { width: 56cqi; } .p-phone { width: 34cqi; }
+  }
+  .sat { width: 2.4cqi; height: auto; transform: translate(-50%, -50%) scale(0); }
+  @media (max-width: 37.4375rem) { .sat { width: 5cqi; } }
+</style>
+
+<script>
+  const plate = document.querySelector<HTMLElement>('[data-turn] .plate');
+  if (plate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const panels = [...plate.querySelectorAll<HTMLElement>('.panel')];
+    const sats = [...plate.querySelectorAll<SVGElement>('.sat')];
+    const n = panels.length;
+    let target = 0, pos = 0, raf = 0, W = plate.clientWidth;
+
+    // Scroll → which piece faces the reader (0 … n-1), over the plate's pass through the viewport.
+    const read = () => {
+      const r = plate.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+      target = Math.min(1, Math.max(0, (p - 0.14) / 0.72)) * (n - 1);
+    };
+    const render = () => {
+      const narrow = W < 600, gap = narrow ? 54 : 31; // cqi between neighbours
+      panels.forEach((el, i) => {
+        const d = i - pos, a = Math.abs(d);
+        const x = Math.sign(d) * Math.min(a, 1) * gap + Math.sign(d) * Math.max(0, a - 1) * gap * 0.55;
+        const ry = -Math.max(-1, Math.min(1, d)) * 48;
+        const z = -Math.min(a, 2.2) * (narrow ? 26 : 18);
+        el.style.transform = `translate(-50%, -50%) translateX(${x}cqi) translateZ(${z}cqi) rotateY(${ry}deg)`;
+        el.style.opacity = String(Math.max(0, 1 - Math.max(0, a - 1.6) * 1.4));
+        el.style.zIndex = String(100 - Math.round(a * 10));
+      });
+      // Shapes ride the gaps between pieces, turning as they go.
+      sats.forEach((el, k) => {
+        const d = k + 0.5 - pos, a = Math.abs(d);
+        const x = Math.sign(d) * Math.min(a, 1) * (narrow ? 40 : 22) + Math.sign(d) * Math.max(0, a - 1) * (narrow ? 26 : 15);
+        const y = (k % 2 ? 1 : -1) * (narrow ? 36 : 19);
+        const sc = Math.max(0, 1 - Math.max(0, a - 1.2));
+        el.style.transform = `translate(-50%, -50%) translate(${x}cqi, ${y}cqi) rotate(${pos * 90 + k * 40}deg) scale(${sc})`;
+      });
+    };
+    // Critically damped follow: fluid, never overshoots.
+    const loop = () => {
+      pos += (target - pos) * 0.14;
+      if (Math.abs(target - pos) < 0.0005) pos = target;
+      render();
+      raf = pos === target ? 0 : requestAnimationFrame(loop);
+    };
+    const kick = () => { read(); if (!raf) raf = requestAnimationFrame(loop); };
+    addEventListener('scroll', kick, { passive: true });
+    new ResizeObserver(() => { W = plate.clientWidth; kick(); }).observe(plate);
+    read(); pos = target; render();
+  }
+</script>

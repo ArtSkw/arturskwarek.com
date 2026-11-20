@@ -20,11 +20,18 @@ export interface MotionItem {
   noun: 'animation' | 'video'; // for "Pause animation" / "Play video"
   hue: string; // plate tint and the light in its far corner
   glow?: string; // the light in its near corner (defaults to hue)
+  // Dark theme: a lighter hue/glow and a stronger mix where the brand hue is too deep to read
+  // on the dark page (the brand purple mixed into near-black reads as black).
+  dark?: { hue: string; glow?: string; boost: number };
 }
-export type Visual = { type: 'video-pair'; label: string; items: [MotionItem, MotionItem] };
+export type Visual =
+  | { type: 'video-pair'; label: string; items: [MotionItem, MotionItem] }
+  | { type: 'twisto-brand' } // TwistoBrand.astro: the guidebook as a living collage
+  | { type: 'twisto-launch' }; // TwistoLaunch.astro: twistuj.pl, the app and the cards
 
 export const visuals: Record<string, Record<number, Visual>> = {
   twisto: {
+    0: { type: 'twisto-launch' },
     1: {
       type: 'video-pair',
       label: 'Motion work for Twisto',
@@ -37,6 +44,7 @@ export const visuals: Record<string, Record<number, Visual>> = {
           poster: watchPoster.src, width: 696, height: 872,
           label: 'Animated social ad: Twisto Apple Watch giveaway, ending on the #Twistuj hashtag',
           noun: 'animation', hue: TWISTO.purple, glow: TWISTO.violet,
+          dark: { hue: TWISTO.violet, glow: '#9d86f0', boost: 1.8 },
         },
         {
           sources: [
@@ -49,5 +57,6 @@ export const visuals: Record<string, Record<number, Visual>> = {
         },
       ],
     },
+    2: { type: 'twisto-brand' },
   },
 };

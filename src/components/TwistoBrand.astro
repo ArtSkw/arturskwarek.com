@@ -1,0 +1,177 @@
+---
+// Twisto, slot 03 — the brand book for the Polish market, as a living collage.
+// The old Framer asset showed the guidebook as a wall of pages; this brings it to life:
+// real guidebook pages in rows that bleed off the plate and drift very slowly, alternate
+// rows in opposite directions.
+// The wall leans away to the right, like looking along a gallery wall, and straightens
+// part of the way (26° → 10°) as the slot scrolls through the viewport. Chosen
+// 2026-11-20 over gentle / diagonal / isometric tilts and the flat wall.
+// Motion runs only with JS and only on screen, and has a pause button (WCAG 2.2.2);
+// with reduced motion or without JS the wall stands still.
+import { Image } from 'astro:assets';
+import p01 from '../assets/projects/twisto/brand/page-01.jpg';
+import p04 from '../assets/projects/twisto/brand/page-04.jpg';
+import p05 from '../assets/projects/twisto/brand/page-05.jpg';
+import p06 from '../assets/projects/twisto/brand/page-06.jpg';
+import p07 from '../assets/projects/twisto/brand/page-07.jpg';
+import p09 from '../assets/projects/twisto/brand/page-09.jpg';
+import p11 from '../assets/projects/twisto/brand/page-11.jpg';
+import p12 from '../assets/projects/twisto/brand/page-12.jpg';
+import p13 from '../assets/projects/twisto/brand/page-13.jpg';
+import p14 from '../assets/projects/twisto/brand/page-14.jpg';
+import p15 from '../assets/projects/twisto/brand/page-15.jpg';
+import p16 from '../assets/projects/twisto/brand/page-16.jpg';
+import p17 from '../assets/projects/twisto/brand/page-17.jpg';
+import p18 from '../assets/projects/twisto/brand/page-18.jpg';
+import p19 from '../assets/projects/twisto/brand/page-19.jpg';
+import p21 from '../assets/projects/twisto/brand/page-21.jpg';
+import p22 from '../assets/projects/twisto/brand/page-22.jpg';
+import p25 from '../assets/projects/twisto/brand/page-25.jpg';
+
+// Seven rows (the steeper takes need them all to cover the corners). Each row is a
+// different order, so neighbours never repeat; each belt holds its row four times.
+const rows = [
+  [p18, p05, p11, p25, p07, p14],
+  [p15, p09, p22, p04, p16, p11],
+  [p12, p14, p17, p11, p06, p22],
+  [p05, p01, p16, p21, p13, p09],
+  [p07, p19, p25, p15, p18, p04],
+  [p21, p06, p13, p01, p25, p17],
+  [p09, p17, p04, p12, p19, p01],
+];
+---
+
+<figure class="brand" data-brand aria-label="The Twisto guidebook 2019">
+  <div class="stage">
+    <div class="wall" aria-hidden="true">
+      {rows.map((row) => (
+        <div class="row" style={`--n: ${row.length}`}>
+          <div class="belt">
+            {[...row, ...row, ...row, ...row].map((src) => (
+              <Image class="pg" src={src} alt="" widths={[480, 800]} sizes="(min-width: 80rem) 26rem, 34vw" loading="lazy" decoding="async" />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <button class="toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    Pages from the Twisto guidebook 2019, a brand book for partner e-shops in Poland: the cover, logo
+    and its versions, colours and gradients, banners, social media examples, campaign slogans and
+    how Twisto works.
+  </figcaption>
+</figure>
+
+<style>
+  .brand { margin: 0; }
+  .stage {
+    --btn: 2.25rem; --btn-inset: 0.75rem;
+    /* Plate: the green plate of slot 02's second video (VideoPair) — brand green tint, soft
+       light from one corner, fine grain; mixed into the page colour, so each theme gets its
+       own. Green here balances the purple plates of slots 01 and 02. */
+    --hue: #2ecd5c; --glow: #2ecd5c;
+    --k-base: 6%; --k-glow: 24%; --k-deep: 12%;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(170% 120% at 30% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 70%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  /* The glow is spread wider than VideoPair's (170% × 120% from 30% across the top) and, in
+     dark, the base mixed in harder: the wall covers most of this wide plate and only the gaps
+     between pages show, so with VideoPair's exact recipe the right side read darker than the
+     slot 02 plate. Tuned by sampling the gaps against slot 02's green plate. */
+  :global(:root[data-theme='dark']) .stage { --k-base: 16%; --k-glow: 38%; --k-deep: 26%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .stage { --k-base: 16%; --k-glow: 38%; --k-deep: 26%; } }
+  @media (max-width: 37.4375rem) { .stage { aspect-ratio: 1; } }
+
+  /* The wall: rows of pages, bleeding off every edge, alternate rows offset by half a page. */
+  .wall {
+    position: absolute; left: 50%; top: 50%;
+    translate: -50% -50%;
+    display: grid; gap: var(--gap);
+  }
+  .row:nth-child(even) { translate: calc(var(--w) / -2) 0; }
+  .belt { display: flex; gap: var(--gap); width: max-content; }
+  .pg {
+    flex: none; display: block; width: var(--w); height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+    border-radius: 1.1cqi; background: #fff;
+    box-shadow: 0 0.1cqi 0.3cqi rgb(0 0 0 / 0.05), 0 1cqi 3cqi -1cqi rgb(30 20 60 / 0.12);
+  }
+
+  /* Lean: the wall turned to the side, receding to the right. This is the resting angle,
+     used where scroll timelines are not supported; elsewhere the scroll animation drives it. */
+  .stage { perspective: 110cqi; perspective-origin: 0% 50%; }
+  .wall { --w: 28cqi; --gap: 1.6cqi; width: 260cqi; transform: rotateY(-18deg) rotateX(4deg) scale(1.21); }
+  @container (max-width: 37.5rem) { .wall { --w: 46cqi; --gap: 2.6cqi; width: 300cqi; } }
+
+  /* ---- Motion (JS adds .is-live; nothing moves without it) ---- */
+  .is-live .belt { animation: tb-drift 150s linear infinite; animation-play-state: paused; }
+  /* One period = one copy of the row, however wide the wall is. */
+  .is-live .row:nth-child(even) .belt { animation-direction: reverse; animation-duration: 175s; }
+  .is-live .row:nth-child(3) .belt { animation-duration: 160s; }
+  .is-live.is-running .belt { animation-play-state: running; }
+  @keyframes tb-drift { to { translate: calc(var(--n) * -1 * (var(--w) + var(--gap))) 0; } }
+
+  /* Tied to scroll: the wall straightens part of the way as the slot passes through view. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .wall { animation: tb-straighten linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      @keyframes tb-straighten { from { transform: rotateY(-26deg) rotateX(6deg) scale(1.275); } to { transform: rotateY(-10deg) rotateX(2deg) scale(1.145); } }
+    }
+  }
+
+  /* Pause/play — same control as the motion pair in slot 02. */
+  .stage.is-live { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 2;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: color-mix(in srgb, #000 72%, transparent);
+    background: color-mix(in srgb, #e8e8ed 72%, transparent);
+    backdrop-filter: blur(10px) saturate(1.6); -webkit-backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9;
+    transition: opacity 200ms ease-out, scale 200ms var(--ease-out), background-color 150ms ease-out;
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  :global(:root[data-theme='dark']) .toggle { color: color-mix(in srgb, #fff 86%, transparent); background: color-mix(in srgb, #424245 72%, transparent); }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .toggle { color: color-mix(in srgb, #fff 86%, transparent); background: color-mix(in srgb, #424245 72%, transparent); } }
+  .stage:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+
+</style>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-brand] .stage');
+  if (stage) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const btn = stage.querySelector<HTMLButtonElement>('.toggle')!;
+      stage.classList.add('is-live');
+      btn.hidden = false;
+      let inView = false, paused = false;
+      const sync = () => {
+        stage.classList.toggle('is-running', inView && !paused);
+        stage.classList.toggle('is-paused', paused);
+        btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+      };
+      stage.addEventListener('click', () => { paused = !paused; sync(); });
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe(stage);
+      sync();
+    }
+
+  }
+</script>

@@ -18,7 +18,7 @@ const { items, label } = Astro.props;
   {items.map((it) => (
     <div
       class:list={['plate', it.width < it.height ? 'is-portrait' : 'is-landscape']}
-      style={`--hue: ${it.hue}; --glow: ${it.glow ?? it.hue}`}
+      style={`--hue-l: ${it.hue}; --glow-l: ${it.glow ?? it.hue}` + (it.dark ? `; --hue-d: ${it.dark.hue}; --glow-d: ${it.dark.glow ?? it.dark.hue}; --kd: ${it.dark.boost}` : '')}
       data-noun={it.noun}
     >
       <video
@@ -66,10 +66,19 @@ const { items, label } = Astro.props;
       color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  /* Dark theme: the same recipe on the dark page colour, a little more hue so it reads. */
-  :global(:root[data-theme='dark']) .plate { --k-base: 10%; --k-glow: 34%; --k-deep: 20%; }
+  .plate { --hue: var(--hue-l); --glow: var(--glow-l); }
+  /* Dark theme: the same recipe on the dark page colour, a little more hue so it reads.
+     An item can swap in a lighter hue and a stronger mix (--hue-d, --glow-d, --kd): the
+     brand purple mixed into near-black otherwise reads as black next to the green. */
+  :global(:root[data-theme='dark']) .plate {
+    --hue: var(--hue-d, var(--hue-l)); --glow: var(--glow-d, var(--glow-l));
+    --k-base: calc(10% * var(--kd, 1)); --k-glow: calc(34% * var(--kd, 1)); --k-deep: calc(20% * var(--kd, 1));
+  }
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .plate { --k-base: 10%; --k-glow: 34%; --k-deep: 20%; }
+    :global(:root:not([data-theme='light'])) .plate {
+      --hue: var(--hue-d, var(--hue-l)); --glow: var(--glow-d, var(--glow-l));
+      --k-base: calc(10% * var(--kd, 1)); --k-glow: calc(34% * var(--kd, 1)); --k-deep: calc(20% * var(--kd, 1));
+    }
   }
   @media (max-width: 37.4375rem) { .plate.is-landscape { aspect-ratio: 4 / 3; } }
   @media (min-width: 56.25rem) { .plate { aspect-ratio: 6 / 5; --inset: 12cqh; } }

@@ -1,0 +1,437 @@
+---
+// Twisto slot 01, variant B — a cut of the launch: a 16 s loop, calm-but-lively shots, no big zooms.
+//   1 twistuj.pl (Figma layout, 2019) in a browser window, scrolled top to bottom: the four prize
+//     tiles lift one by one; at the features the open card ("Najbardziej korzystne zakupy za
+//     granicą") lifts; the scroll ends on the sign-up section and footer. Lifts only scale up in
+//     place, so the lifted copy always covers the page's own. Only parts that show product value
+//     get a lift — never a plain button (docs/DESIGN.md › Motion).
+//   2 the window slides away; three phones with app screens glide in (onboarding, bill split,
+//     account overview) — sample screens, not a flow
+//   3 the two Twisto cards turn in, large
+//   4 a phone rises on a shop's cart; it swipes to "Płatność online"; the campaign figures pop in
+//   5 one phone with the page made for partner shops (one long screen) rises and scrolls through
+//     it; the window comes back (loop)
+// Four brand shapes live through the whole loop behind the content: they glide in once from
+// beyond the nearest edge, then float loosely near the plate's corners, each at its own pace,
+// and spin about their own centres, while the content in front of them changes.
+// All motion is transform/opacity (WAAPI). Pause control (WCAG 2.2.2); paused off-screen.
+// Reduced motion / no JS: the twistuj.pl window, still.
+// Assets: twistuj.pl layout (Figma 875:30322, 2× upscale), app onboarding (Figma 772:59057),
+// account overview (Figma 1096:33928),
+// the app's payment and split screens, the twisto.pl demo cart, twisto.pl card art, the campaign
+// creative, the partner-shop page (its three Dribbble crops rejoined into the original long screen).
+import { Image } from 'astro:assets';
+import page from '../assets/projects/twisto/launch/web/page.jpg';
+import tile1 from '../assets/projects/twisto/launch/web/tile-1.png';
+import tile2 from '../assets/projects/twisto/launch/web/tile-2.png';
+import tile3 from '../assets/projects/twisto/launch/web/tile-3.png';
+import tile4 from '../assets/projects/twisto/launch/web/tile-4.png';
+import acc from '../assets/projects/twisto/launch/web/acc.png';
+import onb1 from '../assets/projects/twisto/launch/web/screen-onb-1.png';
+import overview from '../assets/projects/twisto/launch/web/screen-overview.png';
+import shopLong from '../assets/projects/twisto/launch/web/screen-shop-long.jpg';
+import cards from '../assets/projects/twisto/launch/web/cards.png';
+import scrCart from '../assets/projects/twisto/launch/web/screen-cart.png';
+import frame from '../assets/projects/twisto/launch/phone-frame.png';
+import scrPay from '../assets/projects/twisto/launch/screen-payment.png';
+import scrSplit from '../assets/projects/twisto/launch/screen-split.png';
+import stats from '../assets/projects/twisto/launch/stats.png';
+
+// Fragments on the page, in px of the 1137 × 2830 layout: [x, y, w].
+const PW = 1137, PH = 2830;
+const frags = [
+  { k: 't1', src: tile1, box: [634, 68, 140] },
+  { k: 't2', src: tile2, box: [792, 68, 140] },
+  { k: 't3', src: tile3, box: [634, 227, 140] },
+  { k: 't4', src: tile4, box: [792, 227, 140] },
+  { k: 'acc', src: acc, box: [608, 835, 394] },
+];
+const pos = ([x, y, w]: number[]) => `left: ${(x / PW) * 100}%; top: ${(y / PH) * 100}%; width: ${(w / PW) * 100}%`;
+const phones = [
+  { k: 'g1', cls: 'gal', screens: [onb1] },
+  { k: 'g2', cls: 'gal', screens: [scrSplit] },
+  { k: 'g3', cls: 'gal', screens: [overview] },
+];
+// Brand shapes (twistuj.pl / Twisto illustration kit). The crossed circles' lines run past the rim.
+const cross = (fill: string) => `<circle cx="32.5" cy="32.5" r="32.5" fill="${fill}" /><g transform="rotate(-12 32.5 32.5)" stroke="#fff" stroke-width="1.6"><path d="M32.5 -6.5v78" /><path d="M-6.5 32.5h78" /></g>`;
+const shapes = [
+  { vb: '0 0 48 51', w: 1, svg: '<path d="M46.0388 13.2542L25.2542 25.2542L37.2542 46.0388C25.7752 52.6662 11.097 48.7332 4.46961 37.2542C-2.15781 25.7752 1.77519 11.097 13.2542 4.46961C24.7332 -2.15781 39.4114 1.77519 46.0388 13.2542Z" fill="none" stroke="#2ECD5C" stroke-width="3" />' },
+  { vb: '-8 -8 81 81', w: 1.15, svg: cross('#FDCA3D') },
+];
+// The four that live in the film: green pac, yellow crossed circle, and two straight from the
+// twistuj.pl source (index.html): the red hollow L ("symbol-3-yellow", stroked red there) and the
+// green quarter joined with a violet ring ("symbol-2-with-circle").
+const redL = { vb: '0 0 51 76', w: 0.9, svg: '<polygon fill="none" points="454 502 454 542 474 542 474 482 434 482 434 502" stroke="#F6586A" stroke-width="2.6" transform="rotate(30 1119.996 -540.453)" />' };
+const pair = { vb: '0 0 92 92', w: 1.5, svg: '<g fill="none" transform="rotate(15 50.798 55.894)"><path fill="#2ECD5C" d="M41.5490267,0.801359008 L55.9278625,54.4639049 L2.26531663,68.8427408 C-5.67589513,39.205735 11.912021,8.74257076 41.5490267,0.801359008 Z" /><path stroke="#795CD3" stroke-width="2.5" d="M19.0059662,62.6316369 C13.8441786,43.3675832 25.2763241,23.5665264 44.5403778,18.4047388 C63.8044315,13.2429511 83.6054883,24.6750966 88.7672759,43.9391503 C93.9290636,63.203204 82.4969181,83.0042608 63.2328644,88.1660484 C43.9688106,93.3278361 24.1677539,81.8956906 19.0059662,62.6316369 Z" /></g>' };
+const live = [shapes[0], shapes[1], redL, pair];
+---
+
+<figure class="film" data-film>
+  <div class="plate">
+    <div class="win" data-k="win" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>twistuj.pl</span></div>
+      <div class="view">
+        <div class="doc" data-k="doc">
+          <Image src={page} alt="" widths={[1137, 2274]} sizes="(min-width: 80rem) 50rem, 90vw" loading="eager" />
+          {frags.map((f) => (
+            <div class="frag" data-k={f.k} style={pos(f.box)}>
+              <span class="sh" data-k={`${f.k}-sh`}></span>
+              <Image src={f.src} alt="" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    {phones.map((p) => (
+      <div class:list={['mv phone', p.cls]} data-k={p.k} aria-hidden="true">
+        <div class="vp"><Image src={p.screens[0]} alt="" widths={[360, 720]} sizes="(min-width: 80rem) 18rem, 40vw" /></div>
+        <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes="(min-width: 80rem) 20rem, 44vw" />
+      </div>
+    ))}
+    <div class="mv phone shop" data-k="m1" aria-hidden="true">
+      <div class="vp"><div class="long" data-k="mscroll"><Image src={shopLong} alt="" widths={[366, 731]} sizes="(min-width: 80rem) 18rem, 46vw" /></div></div>
+      <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes="(min-width: 80rem) 20rem, 50vw" />
+    </div>
+    <Image class="mv cards" data-k="cards" src={cards} alt="" widths={[611, 1222]} sizes="(min-width: 80rem) 30rem, 70vw" aria-hidden="true" />
+    <div class="mv phone device" data-k="device" aria-hidden="true">
+      <div class="vp"><div class="strip" data-k="strip">
+        <Image src={scrCart} alt="" widths={[375, 750]} sizes="(min-width: 80rem) 18rem, 42vw" />
+        <Image src={scrPay} alt="" widths={[436, 872]} sizes="(min-width: 80rem) 18rem, 42vw" />
+      </div></div>
+      <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes="(min-width: 80rem) 20rem, 46vw" />
+    </div>
+    <div class="mv stats" data-k="stats" aria-hidden="true"><Image src={stats} alt="" widths={[600, 1190]} sizes="(min-width: 80rem) 32rem, 80vw" /></div>
+    {live.map((s, i) => (
+      <span class="shape" data-k={`s${i}`} style={`--w: ${s.w}`} aria-hidden="true">
+        <span class="in" data-in>
+          <svg data-k={`s${i}-spin`} viewBox={s.vb} overflow="visible" set:html={s.svg} />
+        </span>
+      </span>
+    ))}
+    <button class="toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    The twistuj.pl landing page designed and coded by Artur, scrolled from the prize contest through
+    the features to the sign-up form; then Twisto app screens (onboarding, splitting a bill, the
+    account overview), the
+    Twisto cards, a shop checkout paid with Twisto, the campaign figures, and the mobile pages made
+    for partner shops.
+  </figcaption>
+</figure>
+
+<style>
+  .film { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 0.75rem;
+    --hue: #4e0f89; --glow: #795cd3; --k-base: 6%; --k-glow: 24%; --k-deep: 12%;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .plate { --hue: #795cd3; --glow: #9d86f0; --k-base: 26%; --k-glow: 44%; --k-deep: 38%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #795cd3; --glow: #9d86f0; --k-base: 26%; --k-glow: 44%; --k-deep: 38%; } }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+
+  /* Everything is centred on the plate; JS moves it with translate(-50%, -50%) + offsets. */
+  .win, .mv, .shape { position: absolute; left: 50%; top: 50%; will-change: transform, opacity; }
+  .mv { transform: translate(-50%, -50%) translateY(200cqi); }
+  .shape { width: calc(2.1cqi * var(--w)); z-index: 0; transform: translate(-50%, -50%) translateY(200cqi); }
+  .shape .in { display: block; transform: translateY(200cqi); }
+  .shape svg { display: block; width: 100%; height: auto; transform-origin: 50% 50%; will-change: transform; }
+
+  /* 1 · the twistuj.pl window */
+  .win {
+    --bar: 2.2cqi;
+    width: 66cqi; height: 44cqi; z-index: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 1cqi; overflow: hidden; background: #fff;
+    box-shadow: 0 0.15cqi 0.4cqi rgb(0 0 0 / 0.06), 0 2.4cqi 5cqi -1.4cqi rgb(30 15 70 / 0.32);
+  }
+  .bar { height: var(--bar); display: flex; align-items: center; gap: 0.45cqi; padding: 0 1cqi; background: #f3f1f7; border-bottom: 1px solid #e6e2ee; }
+  .bar i { width: 0.6cqi; height: 0.6cqi; border-radius: 50%; background: #d9d4e3; }
+  .bar span { margin: 0 auto; transform: translateX(-1.5cqi); padding: 0.2cqi 2.4cqi; border-radius: 99px; background: #fff; color: #6e6880; font: 500 0.85cqi/1 system-ui, sans-serif; letter-spacing: 0.01em; }
+  .view { position: absolute; inset: var(--bar) 0 0 0; overflow: hidden; }
+  .doc { position: relative; will-change: transform; }
+  .doc > :global(img) { display: block; width: 100%; height: auto; }
+  .frag { position: absolute; transform-origin: 50% 50%; will-change: transform; }
+  .frag :global(img) { position: relative; display: block; width: 100%; height: auto; border-radius: 0.22cqi; }
+  .sh { position: absolute; inset: 0; border-radius: 0.22cqi; opacity: 0; box-shadow: 0 1cqi 2.2cqi -0.5cqi rgb(30 15 70 / 0.42); }
+
+  /* 2–5 · phones, cards, figures */
+  .phone { aspect-ratio: 1006 / 2008; }
+  .gal { width: 23cqi; z-index: 2; }
+  .gal[data-k='g2'] { z-index: 3; }
+  .shop { width: 23.5cqi; z-index: 4; }
+  .device { width: 23cqi; z-index: 4; }
+  .vp { position: absolute; left: 6.76%; top: 2.89%; width: 86.68%; height: 93.87%; overflow: hidden; border-radius: 12% / 5.6%; background: #fff; }
+  .vp > :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .long { will-change: transform; }
+  .long :global(img) { display: block; width: 100%; height: auto; }
+  .strip { display: flex; width: 200%; height: 100%; will-change: transform; }
+  .strip :global(img) { width: 50%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .phone :global(.frame) { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1.6cqi 2.4cqi rgb(20 5 50 / 0.32)); }
+  .cards { width: 38cqi; height: auto; z-index: 3; filter: drop-shadow(0 1.6cqi 2cqi rgb(20 5 50 / 0.3)); }
+  .stats { width: 40cqi; z-index: 5; }
+  .stats :global(img) { display: block; width: 100%; height: auto; }
+
+  @media (max-width: 37.4375rem) {
+    .win { --bar: 4.4cqi; width: 88cqi; height: 104cqi; border-radius: 2cqi; }
+    .bar { gap: 0.9cqi; padding: 0 2cqi; }
+    .bar i { width: 1.2cqi; height: 1.2cqi; }
+    .bar span { font-size: 1.9cqi; padding: 0.5cqi 4cqi; transform: translateX(-3cqi); }
+    .frag :global(img), .sh { border-radius: 0.3cqi; }
+    .gal { width: 33cqi; }
+    .shop { width: 50cqi; }
+    .device { width: 46cqi; }
+    .cards { width: 70cqi; }
+    .stats { width: 60cqi; }
+    .shape { width: calc(4.4cqi * var(--w)); }
+  }
+
+  /* Pause/play — the control used in slots 02 and 03. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: color-mix(in srgb, #000 72%, transparent);
+    background: color-mix(in srgb, #e8e8ed 72%, transparent);
+    backdrop-filter: blur(10px) saturate(1.6); -webkit-backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+</style>
+
+<script>
+  const D = 17200; // loop length, ms
+  const ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const EXIT = 'cubic-bezier(0.64, 0, 0.78, 0)';
+  const IO = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const SLIDE = 'cubic-bezier(0.55, 0, 0.45, 1)';
+  const LIFT = 'cubic-bezier(0.34, 1.35, 0.64, 1)';
+  const POP = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
+  const SCROLL = 'cubic-bezier(0.65, 0, 0.2, 1)';
+
+  type P = { transform?: string; opacity?: number };
+  type Step = [number, P, string?];
+  // Steps at absolute ms → WAAPI keyframes on 0–1. Missing props carry forward; 0 and D are filled.
+  // An easing on a step applies to the segment that starts there.
+  function track(steps: Step[]): Keyframe[] {
+    const out: Keyframe[] = [];
+    let cur: P = {};
+    for (const [t, p, e] of steps) {
+      cur = { ...cur, ...p };
+      out.push({ offset: Math.min(1, Math.max(0, t / D)), ...cur, easing: e ?? 'linear' });
+    }
+    if ((out[0].offset as number) > 0) out.unshift({ ...out[0], offset: 0, easing: 'linear' });
+    if ((out[out.length - 1].offset as number) < 1) out.push({ ...out[out.length - 1], offset: 1 });
+    return out;
+  }
+  const T = (x: number, y: number, r = 0, s = 1) => `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r}deg) scale(${s})`;
+  const S = (r = 0, s = 1) => `rotate(${r}deg) scale(${s})`;
+
+  // Shapes float around a home near each corner: two sines per axis whose periods divide the loop,
+  // so the drift is seamless when the loop restarts. [hx, hy] in fractions of the plate.
+  const HOME = [[-0.43, -0.33], [0.43, -0.34], [0.42, 0.33], [-0.41, 0.34]];
+  // Per shape: [x freq A, x freq B, y freq A, y freq B] in cycles per loop — all different, so no
+  // two shapes move in step; integers keep each path seamless across the loop restart.
+  const FREQ = [[2, 5, 3, 7], [3, 7, 2, 5], [1, 4, 4, 9], [4, 9, 1, 6]];
+  function floatTrack(k: number, W: number, H: number): Keyframe[] {
+    const [hx, hy] = HOME[k], [fa, fb, ga, gb] = FREQ[k], ph = k * 1.9, TAU = Math.PI * 2;
+    const frames: Keyframe[] = [];
+    const N = 300; // samples per loop; the last one sits exactly at the loop's end
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * D, u = (i / N) * TAU;
+      const x = hx * W + 0.026 * W * Math.sin(u * fa + ph) + 0.01 * W * Math.sin(u * fb + ph * 2);
+      const y = hy * H + 0.045 * H * Math.sin(u * ga + ph * 1.4) + 0.016 * H * Math.sin(u * gb + ph);
+      frames.push({ offset: t / D, transform: T(x, y) });
+    }
+    return frames;
+  }
+
+  function choreography(plate: HTMLElement): Record<string, Keyframe[]> {
+    const W = plate.clientWidth, H = plate.clientHeight, n = W < 600;
+    const view = plate.querySelector<HTMLElement>('.view')!;
+    const vw = view.clientWidth, vh = view.clientHeight, docH = (vw * 2830) / 1137;
+    const scrollTo = (y: number) => -Math.min((y / 1137) * vw, docH - vh);
+    const yFeatures = scrollTo(n ? 600 : 640), yBottom = scrollTo(2696 - (vh / vw) * 1137);
+    // ↑ the sign-up card sits 95 px in from each side of the page (x 95–1041) and ends at y 2601:
+    //   stop where the window's bottom edge is the same 95 px below it (y 2696).
+    const off = 1.25 * H;
+    const tl: Record<string, Keyframe[]> = {};
+
+    // 1 · the window: top → features → sign-up form, then it slides away; back up from below.
+    tl.win = track([
+      [0, { transform: T(0, 0), opacity: 1 }],
+      [5700, {}, SLIDE],
+      [6350, { transform: T(-1.08 * W, 0.02 * H, -5, 0.94) }],
+      [6351, { opacity: 0 }],
+      [9000, { transform: T(0, off) }],
+      [15900, { opacity: 1 }, ENTER],
+      [16650, { transform: T(0, 0) }],
+    ]);
+    tl.doc = track([
+      [0, { transform: 'translateY(0px)' }],
+      [1650, {}, SCROLL],
+      [2450, { transform: `translateY(${yFeatures}px)` }],
+      [3600, {}, SCROLL],
+      [4600, { transform: `translateY(${yBottom}px)` }],
+      [9000, {}],
+      [9001, { transform: 'translateY(0px)' }],
+    ]);
+    // Lifts scale up in place (no offset), so the lifted copy always covers the page's own.
+    const rest = S(0, 1);
+    ['t1', 't2', 't3', 't4'].forEach((k, i) => {
+      const up = S([-2.5, 2, 2.5, -2][i], 1.1);
+      const a = 200 + i * 90, b = 1050 + i * 60;
+      tl[k] = track([[0, { transform: rest }], [a, {}, LIFT], [a + 520, { transform: up }], [b, {}, IO], [b + 380, { transform: rest }]]);
+      tl[`${k}-sh`] = track([[0, { opacity: 0 }], [a, {}, ENTER], [a + 520, { opacity: 1 }], [b, {}, IO], [b + 380, { opacity: 0 }]]);
+    });
+    tl.acc = track([[0, { transform: rest }], [2550, {}, LIFT], [3000, { transform: S(0, 1.06) }], [3250, {}, IO], [3550, { transform: rest }]]);
+    tl['acc-sh'] = track([[0, { opacity: 0 }], [2550, {}, ENTER], [3000, { opacity: 1 }], [3250, {}, IO], [3550, { opacity: 0 }]]);
+
+    // 2 · three app screens glide in from the right as the window leaves, drift, drop away.
+    const G = n ? [[-0.3, 0.07, 0.86], [0, -0.05, 1], [0.3, 0.07, 0.86]] : [[-0.27, 0.02, 1], [0, -0.02, 1], [0.27, 0.02, 1]];
+    G.forEach(([x, y, sc], i) => {
+      const t0 = 5850 + i * 120, t1 = 8000 + i * 70;
+      tl[`g${i + 1}`] = track([
+        [0, { transform: T((x + 1.1) * W, y * H, 6, sc) }],
+        [t0, {}, ENTER],
+        [t0 + 900, { transform: T((x + 0.02) * W, y * H, 0, sc) }],
+        [t1, { transform: T((x - 0.02) * W, y * H, 0, sc) }, EXIT],
+        [t1 + 560, { transform: T((x - 0.02) * W, y * H + off, 4, sc) }],
+      ]);
+    });
+
+    // 3 · the cards turn in, float, slide out left.
+    tl.cards = track([
+      [0, { transform: T(0.6 * W, -0.95 * H, -36, 0.85) }],
+      [8450, {}, ENTER],
+      [9300, { transform: T(0, 0, -4, 1) }],
+      [9850, { transform: T(0.01 * W, -0.015 * H, 1, 1.02) }, SLIDE],
+      [10450, { transform: T(-1.08 * W, 0.08 * H, -18, 0.9) }],
+    ]);
+
+    // 4 · a phone on a shop's cart → swipe → "Płatność online"; the figures pop in beside it.
+    const aside = n ? T(-0.2 * W, -0.13 * H, 0, 0.75) : T(-0.2 * W, 0);
+    const asideUp = n ? T(-0.2 * W, -0.13 * H - off, 0, 0.75) : T(-0.2 * W, -off);
+    tl.device = track([
+      [0, { transform: T(0, off) }],
+      [10000, {}, ENTER],
+      [10800, { transform: T(0, 0) }],
+      [11650, {}, IO],
+      [12200, { transform: aside }],
+      [12900, {}, EXIT],
+      [13450, { transform: asideUp }],
+    ]);
+    tl.strip = track([
+      [0, { transform: 'translateX(0%)' }],
+      [11050, {}, 'cubic-bezier(0.32, 0.72, 0, 1)'],
+      [11550, { transform: 'translateX(-50%)' }],
+      [13500, {}],
+      [13501, { transform: 'translateX(0%)' }],
+    ]);
+    const [sx, sy] = n ? [0.17 * W, 0.2 * H] : [0.15 * W, 0];
+    tl.stats = track([
+      [0, { transform: T(sx, sy, -6, 0.6), opacity: 0 }],
+      [11850, {}, POP],
+      [12450, { transform: T(sx, sy, 0, 1), opacity: 1 }],
+      [12920, {}, EXIT],
+      [13470, { transform: T(sx, sy - off) }],
+      [13471, { opacity: 0 }],
+    ]);
+
+    // 5 · one phone with the partner-shop page rises and scrolls it top → middle → bottom.
+    tl.m1 = track([
+      [0, { transform: T(0, off) }],
+      [13050, {}, ENTER],
+      [13900, { transform: T(0, 0.01 * H) }],
+      [15800, { transform: T(0, -0.01 * H) }, EXIT],
+      [16350, { transform: T(0, -0.01 * H - off) }],
+    ]);
+    tl.mscroll = track([
+      [0, { transform: 'translateY(0%)' }],
+      [14000, {}, SCROLL],
+      [14650, { transform: 'translateY(-32.7%)' }],
+      [14950, {}, SCROLL],
+      [15600, { transform: 'translateY(-67.3%)' }],
+      [16400, {}],
+      [16401, { transform: 'translateY(0%)' }],
+    ]);
+
+    for (let k = 0; k < 4; k++) tl[`s${k}`] = floatTrack(k, W, H);
+    return tl;
+  }
+
+  // Each shape's own spin: constant, about its centre, independent of where it travels.
+  const SPIN = [6200, -7400, 5600, -8600]; // ms per turn (sign = direction)
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-film]')) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    let anims: Animation[] = [];
+    let inView = false, paused = false;
+    // The shapes glide in once from beyond the nearest edge (along the ray from the plate's
+    // centre through their home), the first time the film runs, then stay for good.
+    let appear: Animation[] = [];
+    const sync = () => {
+      const run = inView && !paused;
+      if (run && !appear.length) {
+        const W = plate.clientWidth, H = plate.clientHeight, m = 0.08 * W;
+        appear = [...plate.querySelectorAll<HTMLElement>('[data-in]')].map((el, i) => {
+          const hx = HOME[i][0] * W, hy = HOME[i][1] * H;
+          const f = Math.min((W / 2 + m) / Math.abs(hx), (H / 2 + m) / Math.abs(hy));
+          return el.animate(
+            [{ transform: `translate(${(hx * f - hx).toFixed(1)}px, ${(hy * f - hy).toFixed(1)}px)` }, { transform: 'translate(0px, 0px)' }],
+            { duration: 1600, delay: 300 + i * 260, easing: ENTER, fill: 'both' });
+        });
+      }
+      anims.forEach((a) => (run ? a.play() : a.pause()));
+      // A finished entry stays finished: play() would rewind it and send the shapes off-screen.
+      appear.forEach((a) => { if (a.playState !== 'finished') run ? a.play() : a.pause(); });
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+    const build = () => {
+      const keep = (anims[0]?.currentTime as number) ?? 0;
+      anims.forEach((a) => a.cancel());
+      anims = Object.entries(choreography(plate)).map(([k, frames]) => {
+        const a = plate.querySelector<HTMLElement>(`[data-k="${k}"]`)!.animate(frames, { duration: D, iterations: Infinity, fill: 'both' });
+        a.currentTime = keep;
+        return a;
+      });
+      SPIN.forEach((ms, k) => {
+        if (!ms) return;
+        const a = plate.querySelector<SVGElement>(`[data-k="s${k}-spin"]`)!.animate(
+          [{ transform: 'rotate(0deg)' }, { transform: `rotate(${ms > 0 ? 360 : -360}deg)` }],
+          { duration: Math.abs(ms), iterations: Infinity });
+        a.currentTime = keep;
+        anims.push(a);
+      });
+      sync();
+    };
+
+    btn.hidden = false;
+    plate.style.cursor = 'pointer';
+    plate.addEventListener('click', () => { paused = !paused; sync(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    let w = 0;
+    new ResizeObserver(() => { if (plate.clientWidth !== w) { w = plate.clientWidth; build(); } }).observe(plate);
+  }
+</script>

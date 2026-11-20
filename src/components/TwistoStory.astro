@@ -1,0 +1,332 @@
+---
+// Twisto slot 01 — "the story": one choreography, two drivers.
+//   mode="scroll" (A): the plate sticks while the reader scrolls ~1.6 screens; scroll scrubs the
+//                      story (Scroll-driven Animations via ViewTimeline; JS fallback).
+//   mode="film"   (B): the same story plays by itself as a 20 s loop, with a cursor click and a
+//                      pause control (WCAG 2.2.2); paused off-screen.
+// Scenes: the twistuj.pl hero in full → the camera flies into the prize tiles → on to the
+// "Dołącz do Twisto" button → a purple iris opens from the button (brand shapes burst out) →
+// the app rises on a phone ("Płatność online") → the screen swipes to splitting a bill → the
+// phone steps aside as the campaign figures bloom → the merchant pages rise → the iris closes
+// back on the hero (so the film loops and the scroll story bookends).
+// All motion is transform/opacity. Reduced motion: the hero, still. No JS: the hero, still.
+import { Image } from 'astro:assets';
+import hero from '../assets/projects/twisto/launch/landing-hero-3x.jpg';
+import frame from '../assets/projects/twisto/launch/phone-frame.png';
+import scrPay from '../assets/projects/twisto/launch/screen-payment.png';
+import scrSplit from '../assets/projects/twisto/launch/screen-split.png';
+import stats from '../assets/projects/twisto/launch/stats.png';
+import merch from '../assets/projects/twisto/launch/merchant-pages.jpg';
+interface Props { mode: 'scroll' | 'film'; vt?: string }
+const { mode, vt } = Astro.props;
+---
+
+<figure class:list={['story', `is-${mode}`]} data-story={mode}>
+  <div class="track">
+    <div class="plate" style={vt ? `view-transition-name: ${vt}` : undefined}>
+      <div class="cam" data-k="cam" aria-hidden="true">
+        <div class="sheet" data-sheet>
+          <Image src={hero} alt="" widths={[1440, 2880, 4320]} sizes="(min-width: 80rem) 160rem, 300vw" loading="eager" fetchpriority={mode === 'scroll' ? 'high' : 'auto'} />
+        </div>
+      </div>
+      <div class="iris" data-k="iris" aria-hidden="true"></div>
+      <svg class="shape" data-k="s0" viewBox="0 0 48 51" aria-hidden="true"><path d="M46.0388 13.2542L25.2542 25.2542L37.2542 46.0388C25.7752 52.6662 11.097 48.7332 4.46961 37.2542C-2.15781 25.7752 1.77519 11.097 13.2542 4.46961C24.7332 -2.15781 39.4114 1.77519 46.0388 13.2542Z" fill="none" stroke="#2ECD5C" stroke-width="2.5" /></svg>
+      <svg class="shape" data-k="s1" viewBox="0 0 65 65" aria-hidden="true"><circle cx="32.5" cy="32.5" r="32.5" fill="#FDCA3D" /><path d="M32.5 0v65M0 32.5h65" stroke="#fff" stroke-width="1.25" transform="rotate(30 32.5 32.5)" /></svg>
+      <svg class="shape" data-k="s2" viewBox="-2 -2 82 82" aria-hidden="true"><path d="M2.48973 46.7166C-2.67206 27.4526 8.76009 7.65152 28.0241 2.48973C47.2882 -2.67206 67.0892 8.76009 72.251 28.0241C77.4128 47.2882 65.9807 67.0892 46.7166 72.251C27.4526 77.4128 7.65152 65.9807 2.48973 46.7166Z" fill="none" stroke="#B9A6F5" stroke-width="2.5" /></svg>
+      <svg class="shape" data-k="s3" viewBox="0 0 51 76" aria-hidden="true"><path d="M21.7182 29.0426L4.38846 19.0373L14.3938 1.70753L49.0533 21.7182L19.0373 73.7075L1.70753 63.7022L21.7182 29.0426Z" fill="none" stroke="#FDCA3D" stroke-width="2.5" /></svg>
+      <div class="device" data-k="device" aria-hidden="true">
+        <div class="vp"><div class="strip" data-k="strip">
+          <Image src={scrPay} alt="" widths={[436, 872]} sizes="(min-width: 80rem) 18rem, 40vw" />
+          <Image src={scrSplit} alt="" widths={[436, 872]} sizes="(min-width: 80rem) 18rem, 40vw" />
+        </div></div>
+        <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes="(min-width: 80rem) 18rem, 46vw" />
+      </div>
+      <div class="stats" data-k="stats" aria-hidden="true"><Image src={stats} alt="" widths={[600, 1190]} sizes="(min-width: 80rem) 30rem, 70vw" /></div>
+      <div class="merch" data-k="merch" aria-hidden="true"><Image src={merch} alt="" widths={[1280, 2560, 3680]} sizes="(min-width: 80rem) 76rem, 92vw" /></div>
+      {mode === 'film' && (
+        <>
+          <svg class="cursor" data-k="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10 19z" fill="#fff" stroke="#1d1d1f" stroke-width="1.4" stroke-linejoin="round" /></svg>
+          <button class="toggle" type="button" hidden aria-label="Pause animation">
+            <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+            <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+          </button>
+        </>
+      )}
+    </div>
+  </div>
+  <figcaption class="sr-only">
+    The twistuj.pl landing page designed and coded by Artur, its prize contest and sign-up button,
+    then the Twisto app on a phone (online payment, splitting a bill), the campaign figures, and
+    the information pages made for partner shops.
+  </figcaption>
+</figure>
+
+<style>
+  .story { margin: 0; }
+  /* A: the plate sticks while the track scrolls past (track = plate + ~1.6 screens). */
+  .is-scroll { container-type: inline-size; }
+  .is-scroll .track { height: calc(56.25cqi + 160vh); position: relative; }
+  .is-scroll .plate { position: sticky; top: max(5rem, calc(50vh - 28.125cqi)); }
+  @media (max-width: 37.4375rem) {
+    .is-scroll .track { height: calc(125cqi + 160vh); }
+    .is-scroll .plate { top: max(4.5rem, calc(50vh - 62.5cqi)); }
+  }
+
+  .plate {
+    --btn: 2.25rem; --btn-inset: 0.75rem;
+    --hue: #4e0f89; --glow: #795cd3; --k-base: 6%; --k-glow: 24%; --k-deep: 12%;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .plate { --hue: #795cd3; --glow: #9d86f0; --k-base: 20%; --k-glow: 40%; --k-deep: 30%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #795cd3; --glow: #9d86f0; --k-base: 20%; --k-glow: 40%; --k-deep: 30%; } }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+
+  [data-k] { will-change: transform, opacity; }
+  .cam { position: absolute; inset: 0; transform-origin: 0 0; }
+  .sheet {
+    position: absolute; left: 4%; top: 6.5%; width: 92%;
+    border-radius: 1.2cqi; overflow: hidden; background: #fff;
+    box-shadow: 0 0.15cqi 0.4cqi rgb(0 0 0 / 0.06), 0 2.2cqi 5cqi -1.4cqi rgb(30 20 60 / 0.28);
+  }
+  .sheet :global(img) { display: block; width: 100%; height: auto; }
+
+  /* The iris: the brand purple, opening from the button the camera stopped on. */
+  .iris {
+    position: absolute; width: 132cqi; aspect-ratio: 1; left: calc(50% - 66cqi); top: calc(50% - 66cqi);
+    border-radius: 50%; transform: scale(0);
+    background: radial-gradient(closest-side, #6a32c2 0%, #551a9b 55%, #4e0f89 100%);
+  }
+  .shape { position: absolute; left: calc(50% - 1.5cqi); top: calc(50% - 1.5cqi); width: 3cqi; height: auto; transform: scale(0); }
+
+  /* The phone: one device, two screens under one frame. */
+  .device { position: absolute; width: 22cqi; aspect-ratio: 1006 / 2008; left: 39cqi; top: calc(50% - 21.96cqi); transform: translateY(80cqi); }
+  .vp { position: absolute; left: 6.76%; top: 2.89%; width: 86.68%; height: 93.87%; overflow: hidden; border-radius: 12% / 5.6%; background: #fff; }
+  .strip { display: flex; width: 200%; height: 100%; }
+  .strip :global(img) { width: 50%; height: 100%; object-fit: cover; display: block; }
+  .device :global(.frame) { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1.6cqi 2.6cqi rgb(10 0 30 / 0.35)); }
+
+  .stats { position: absolute; width: 34cqi; left: 54cqi; top: calc(50% - 16.4cqi); opacity: 0; }
+  .stats :global(img) { display: block; width: 100%; height: auto; }
+  .merch {
+    position: absolute; left: 4%; top: 7%; width: 92%; border-radius: 1.2cqi; overflow: hidden;
+    transform: translateY(120cqi);
+    box-shadow: 0 2.2cqi 5cqi -1.4cqi rgb(10 0 30 / 0.35);
+  }
+  .merch :global(img) { display: block; width: 100%; height: auto; }
+
+  @media (max-width: 37.4375rem) {
+    .device { width: 44cqi; left: 28cqi; top: calc(50% - 43.9cqi); }
+    .stats { width: 70cqi; left: 15cqi; top: calc(50% - 33.8cqi); }
+    .merch { top: 22%; }
+    .shape { width: 6cqi; left: calc(50% - 3cqi); top: calc(50% - 3cqi); }
+    .iris { width: 170cqi; left: calc(50% - 85cqi); top: calc(50% - 85cqi); }
+  }
+
+  .cursor { position: absolute; left: 0; top: 0; width: 2.4cqi; height: auto; opacity: 0; filter: drop-shadow(0 0.2cqi 0.4cqi rgb(0 0 0 / 0.3)); }
+  @media (max-width: 37.4375rem) { .cursor { width: 5cqi; } }
+
+  /* Pause/play (film only) — the control used in slots 02 and 03. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 5;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: color-mix(in srgb, #000 72%, transparent);
+    background: color-mix(in srgb, #e8e8ed 72%, transparent);
+    backdrop-filter: blur(10px) saturate(1.6); -webkit-backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-scroll .track { height: auto; }
+    .is-scroll .plate { position: relative; top: auto; }
+  }
+</style>
+
+<script>
+  // Target points on the twistuj.pl hero (CSS px of the 1440 × 1100 render).
+  const PAGE = { w: 1440, h: 1100 };
+  const PRIZES = { x: 1025.5, y: 293.5, h: 495 };
+  const CTA = { x: 231.5, y: 520, w: 223 };
+  const IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const OUT = 'cubic-bezier(0.2, 0, 0, 1)';
+  const IN = 'cubic-bezier(0.55, 0, 1, 0.45)';
+
+  type Frame = { offset: number; transform?: string; opacity?: number; easing?: string };
+
+  // The whole story as keyframes on one 0–1 axis, measured from the live layout.
+  function choreography(plate: HTMLElement, film: boolean): Record<string, Frame[]> {
+    const W = plate.clientWidth, H = plate.clientHeight, cx = W / 2, cy = H / 2;
+    const sheet = plate.querySelector<HTMLElement>('[data-sheet]')!;
+    const sl = sheet.offsetLeft, st = sheet.offsetTop, sw = sheet.offsetWidth, sh = sw * PAGE.h / PAGE.w;
+    const pt = (x: number, y: number) => [sl + (x / PAGE.w) * sw, st + (y / PAGE.h) * sh];
+    const cam = (k: number, [px, py]: number[]) => `translate(${cx - k * px}px, ${cy - k * py}px) scale(${k})`;
+    const kP = Math.min(3, Math.max(1.2, (0.86 * H) / ((PRIZES.h / PAGE.h) * sh)));
+    const kC = Math.max(1.6, (W < 600 ? 0.62 : 0.34) * W / ((CTA.w / PAGE.w) * sw));
+    const pP = pt(PRIZES.x, PRIZES.y), pC = pt(CTA.x, CTA.y);
+    const id = 'translate(0px, 0px) scale(1)';
+    const narrow = W < 600;
+    const aside = narrow ? `translate(0px, ${-0.2 * H}px) scale(0.78)` : `translate(${-0.21 * W}px, 0px) scale(0.96)`;
+    const asideOut = narrow ? `translate(0px, ${-1.3 * H}px) scale(0.78)` : `translate(${-0.21 * W}px, ${-1.15 * H}px) scale(0.96)`;
+    const statsIn = narrow ? `translate(0px, ${0.26 * H}px) scale(0.8)` : 'translate(0px, 0px) scale(1)';
+    const statsFrom = narrow ? `translate(0px, ${0.32 * H}px) scale(0.72)` : `translate(0px, ${0.06 * H}px) scale(0.92)`;
+    const statsOut = narrow ? `translate(0px, ${-1.0 * H}px) scale(0.8)` : `translate(0px, ${-1.15 * H}px) scale(1)`;
+    const shape = (dx: number, dy: number, a: number): Frame[] => [
+      { offset: 0, transform: 'translate(0px, 0px) rotate(0deg) scale(0)' },
+      { offset: 0.45, transform: 'translate(0px, 0px) rotate(0deg) scale(0)', easing: OUT },
+      { offset: 0.57, transform: `translate(${dx * W}px, ${dy * H}px) rotate(${a}deg) scale(1)` },
+      { offset: 0.86, transform: `translate(${dx * W * 1.06}px, ${dy * H * 1.06}px) rotate(${a + 110}deg) scale(1)`, easing: IN_OUT },
+      { offset: 0.93, transform: `translate(${dx * W}px, ${dy * H - 1.15 * H}px) rotate(${a + 150}deg) scale(1)` },
+      { offset: 0.94, transform: `translate(${dx * W}px, ${dy * H - 1.15 * H}px) rotate(${a + 150}deg) scale(0)` },
+      { offset: 1, transform: 'translate(0px, 0px) rotate(0deg) scale(0)' },
+    ];
+    const tl: Record<string, Frame[]> = {
+      cam: [
+        { offset: 0, transform: id },
+        { offset: 0.06, transform: id, easing: IN_OUT },
+        { offset: 0.2, transform: cam(kP, pP) },
+        { offset: 0.27, transform: cam(kP * 1.03, pP), easing: IN_OUT },
+        { offset: 0.38, transform: cam(kC, pC) },
+        { offset: 0.44, transform: cam(kC * 1.05, pC), easing: IN },
+        { offset: 0.525, transform: cam(kC * 1.35, pC) },
+        { offset: 0.53, transform: id }, // reset, hidden under the iris
+        { offset: 1, transform: id },
+      ],
+      iris: [
+        { offset: 0, transform: 'scale(0)' },
+        { offset: 0.43, transform: 'scale(0)', easing: 'cubic-bezier(0.7, 0, 0.2, 1)' },
+        { offset: 0.52, transform: 'scale(1)' },
+        { offset: 0.955, transform: 'scale(1)', easing: 'cubic-bezier(0.7, 0, 0.3, 1)' },
+        { offset: 1, transform: 'scale(0)' },
+      ],
+      device: [
+        { offset: 0, transform: `translate(0px, ${1.1 * H}px) scale(1)` },
+        { offset: 0.49, transform: `translate(0px, ${1.1 * H}px) scale(1)`, easing: OUT },
+        { offset: 0.59, transform: id },
+        { offset: 0.72, transform: id, easing: IN_OUT },
+        { offset: 0.8, transform: aside },
+        { offset: 0.86, transform: aside, easing: IN },
+        { offset: 0.93, transform: asideOut },
+        { offset: 1, transform: asideOut },
+      ],
+      strip: [
+        { offset: 0, transform: 'translateX(0%)' },
+        { offset: 0.62, transform: 'translateX(0%)', easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+        { offset: 0.69, transform: 'translateX(-50%)' },
+        { offset: 0.94, transform: 'translateX(-50%)' },
+        { offset: 0.945, transform: 'translateX(0%)' },
+        { offset: 1, transform: 'translateX(0%)' },
+      ],
+      stats: [
+        { offset: 0, transform: statsFrom, opacity: 0 },
+        { offset: 0.73, transform: statsFrom, opacity: 0, easing: OUT },
+        { offset: 0.81, transform: statsIn, opacity: 1 },
+        { offset: 0.86, transform: statsIn, opacity: 1, easing: IN },
+        { offset: 0.93, transform: statsOut, opacity: 1 },
+        { offset: 0.94, transform: statsOut, opacity: 0 },
+        { offset: 1, transform: statsFrom, opacity: 0 },
+      ],
+      merch: [
+        { offset: 0, transform: `translateY(${1.15 * H}px)` },
+        { offset: 0.86, transform: `translateY(${1.15 * H}px)`, easing: OUT },
+        { offset: 0.95, transform: 'translateY(0px)' },
+        { offset: 0.955, transform: 'translateY(0px)', easing: IN },
+        { offset: 1, transform: `translateY(${-1.15 * H}px)` },
+      ],
+      s0: shape(-0.36, -0.3, -30),
+      s1: shape(0.37, 0.31, 20),
+      s2: shape(0.34, -0.33, 0),
+      s3: shape(-0.31, 0.33, 40),
+    };
+    if (film) {
+      const from = `translate(${cx + 0.24 * W}px, ${cy + 0.32 * H}px) scale(1)`;
+      const at = `translate(${cx + 0.012 * W}px, ${cy + 0.012 * H}px) scale(1)`;
+      tl.cursor = [
+        { offset: 0, transform: from, opacity: 0 },
+        { offset: 0.33, transform: from, opacity: 0 },
+        { offset: 0.35, transform: from, opacity: 1, easing: IN_OUT },
+        { offset: 0.41, transform: at, opacity: 1 },
+        { offset: 0.425, transform: at.replace('scale(1)', 'scale(0.82)'), opacity: 1 },
+        { offset: 0.44, transform: at, opacity: 1 },
+        { offset: 0.47, transform: at, opacity: 0 },
+        { offset: 1, transform: from, opacity: 0 },
+      ];
+    }
+    return tl;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-story]')) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const film = root.dataset.story === 'film';
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const track = root.querySelector<HTMLElement>('.track')!;
+    let anims: Animation[] = [];
+    const DURATION = film ? 20000 : 1000;
+    let scrollTl: AnimationTimeline | null = null;
+    const VT = (window as any).ViewTimeline;
+    if (!film && VT) scrollTl = new VT({ subject: track, axis: 'block' });
+
+    const build = () => {
+      const keep = anims[0]?.currentTime ?? 0;
+      anims.forEach((a) => a.cancel());
+      const tl = choreography(plate, film);
+      anims = Object.entries(tl).map(([k, frames]) => {
+        const el = plate.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+        const opts: any = film
+          ? { duration: DURATION, iterations: Infinity, fill: 'both' }
+          : scrollTl
+            ? { timeline: scrollTl, rangeStart: 'contain 0%', rangeEnd: 'contain 100%', fill: 'both' }
+            : { duration: DURATION, fill: 'both' };
+        const a = el.animate(frames as Keyframe[], opts);
+        if (film) a.currentTime = keep as number;
+        if (!film && !scrollTl) a.pause();
+        return a;
+      });
+      if (film) sync();
+      if (!film && !scrollTl) scrub();
+    };
+
+    // A without scroll timelines: scrub by hand.
+    const scrub = () => {
+      const r = track.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      anims.forEach((a) => (a.currentTime = p * DURATION));
+    };
+    if (!film && !scrollTl) addEventListener('scroll', () => requestAnimationFrame(scrub), { passive: true });
+
+    // B: pause control and off-screen pause.
+    let inView = false, paused = false;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle');
+    function sync() {
+      const run = inView && !paused;
+      anims.forEach((a) => (run ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn?.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    }
+    if (film && btn) {
+      btn.hidden = false;
+      plate.addEventListener('click', () => { paused = !paused; sync(); });
+      plate.style.cursor = 'pointer';
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    }
+
+    let w = 0;
+    new ResizeObserver(() => { if (plate.clientWidth !== w) { w = plate.clientWidth; build(); } }).observe(plate);
+  }
+</script>

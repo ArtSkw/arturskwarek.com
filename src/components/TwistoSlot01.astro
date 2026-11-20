@@ -1,0 +1,59 @@
+---
+// TEMP (2026-11-20): Twisto slot 01 explorations behind a switch (?s01=a|b|c|d|collage, or
+// the dev switcher at the bottom left). Keep the chosen one, delete the rest.
+//   A  Scroll story  — sticky plate, the reader's scroll scrubs the story (TwistoStory mode=scroll)
+//   B  Film          — a fast-cut ~10 s loop of the site, app, cards and campaign (TwistoFilm)
+//   C  Turntable     — five pieces on a 3D ring turned by scroll (TwistoTurntable)
+//   D  Bento         — six pieces reshuffling every ~4 s (TwistoBento)
+//   collage          — the calm collage approved as "ok but safe" (TwistoLaunch)
+import TwistoStory from './TwistoStory.astro';
+import TwistoFilm from './TwistoFilm.astro';
+import TwistoTurntable from './TwistoTurntable.astro';
+import TwistoBento from './TwistoBento.astro';
+import TwistoLaunch from './TwistoLaunch.astro';
+---
+
+<div class="s01" data-s01="a">
+  <script is:inline>
+    try { const v = new URLSearchParams(location.search).get('s01') || sessionStorage.getItem('s01'); if (/^(a|b|c|d|collage)$/.test(v)) document.currentScript.parentElement.dataset.s01 = v; } catch {}
+  </script>
+  <div class="v" data-v="a"><TwistoStory mode="scroll" /></div>
+  <div class="v" data-v="b"><TwistoFilm /></div>
+  <div class="v" data-v="c"><TwistoTurntable /></div>
+  <div class="v" data-v="d"><TwistoBento /></div>
+  <div class="v" data-v="collage"><TwistoLaunch /></div>
+</div>
+
+{import.meta.env.DEV && (
+  <div class="switch01" role="group" aria-label="Slot 01 variant (dev)">
+    <span>Slot 01</span>
+    {[['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['collage', 'Collage']].map(([v, l]) => <button type="button" data-v={v}>{l}</button>)}
+  </div>
+  <script is:inline>
+    (() => {
+      const root = document.querySelector('.s01'); const sw = document.querySelector('.switch01');
+      const mark = () => sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === root.dataset.s01)));
+      sw.addEventListener('click', (e) => {
+        const v = e.target.closest('button')?.dataset.v; if (!v) return;
+        root.dataset.s01 = v; try { sessionStorage.setItem('s01', v); } catch {}
+        const u = new URL(location.href); u.searchParams.set('s01', v); history.replaceState(null, '', u); mark();
+      });
+      mark();
+    })();
+  </script>
+)}
+
+<style>
+  .v { display: none; }
+  .s01[data-s01='a'] .v[data-v='a'], .s01[data-s01='b'] .v[data-v='b'], .s01[data-s01='c'] .v[data-v='c'],
+  .s01[data-s01='d'] .v[data-v='d'], .s01[data-s01='collage'] .v[data-v='collage'] { display: block; }
+  .switch01 {
+    position: fixed; left: 1rem; bottom: 1rem; z-index: 30; display: flex; align-items: center; gap: 0.25rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem; border-radius: 999px; font-size: var(--fs-2);
+    background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.12);
+  }
+  .switch01 span { color: var(--soft); margin-right: 0.25rem; }
+  .switch01 button { height: 2rem; min-width: 2rem; padding: 0 0.6rem; border: 0; border-radius: 999px; background: none; color: var(--soft); font: inherit; cursor: pointer; }
+  .switch01 button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+</style>
