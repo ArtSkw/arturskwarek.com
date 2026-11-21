@@ -1,10 +1,20 @@
 ---
-// Full-bleed project previews that break out of the text column. Hover/focus reveals
-// a soft caption along the bottom edge (always visible on touch). Click opens the case
-// study; the preview morphs into its first visual (cross-document view transition).
+// Full-bleed project previews that break out of the text column. Click opens the case study;
+// the preview morphs into its first visual (cross-document view transition on .surface, which
+// holds only the cover — the hover glass and caption sit above it, outside the morph).
+// Hover/focus (after Apple's Liquid Glass, "Regular" milky material): a glass mat flows in from
+// the side the pointer entered (6 px on top and sides) and the bottom becomes a 60 px bar — the
+// project on the left, its sector and years on the right. A specular lip on the window's rim
+// follows the pointer; one pass of light crosses the bar; the text materialises (rises out of a
+// slight blur); the cover eases 3% closer and slows to a stop. See-through glass: in the light
+// theme a light tint, in the dark a light dark tint over a dimmed backdrop (as Apple's dark glass);
+// text stays ≥ 4.5:1 over the covers' darkest brand colour (#4E0F89) and over white.
+// Touch: the bar is simply there. Keyboard: the same state, entering from the bottom.
+// Reduced motion: no scale, no flow, fades only. Designed with Fable 5.2 (2026-11-21).
 // Layout for six projects: two offset columns of different heights that end level.
 import type { CollectionEntry } from 'astro:content';
 import { companies } from '../data/site';
+import TwistoCover from './TwistoCover.astro';
 interface Props { projects: CollectionEntry<'projects'>[]; headingLevel?: 'h2' | 'h3' }
 const { projects, headingLevel: Heading = 'h3' } = Astro.props;
 ---
@@ -16,15 +26,18 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
       <li>
         <a href={`/projects/${p.id}/`} class="preview">
           <div class="surface" style={`view-transition-name: project-${p.id}`}>
-            {/* Placeholder until the Figma-built living visual exists: the company mark only. */}
-            <span class="ph" aria-hidden="true">
-              <span class="tile"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
-              <span class="ph-title">{p.data.title}</span>
-            </span>
+            {p.id === 'twisto' ? <TwistoCover /> : (
+              /* Placeholder until the project's living cover exists: the company mark only. */
+              <span class="ph" aria-hidden="true">
+                <span class="tile"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
+                <span class="ph-title">{p.data.title}</span>
+              </span>
+            )}
           </div>
+          <span class="glass" aria-hidden="true"><span class="lip"></span><span class="sweep"></span></span>
           <div class="caption">
             <Heading>{p.data.title}</Heading>
-            <span>{[p.data.company, p.data.years].filter(Boolean).join(' · ')}</span>
+            <span class="meta"><span class="sector">{p.data.sector}</span>{p.data.years && <span class="yrs">{p.data.years}</span>}</span>
           </div>
         </a>
       </li>
@@ -32,31 +45,80 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   })}
 </ul>
 
+<script>
+  // Which side the pointer came in from (the mat flows from there; keyboard: the bottom), and
+  // where it is across the card (the lip highlight follows it).
+  for (const a of document.querySelectorAll<HTMLElement>('.preview')) {
+    let raf = 0;
+    a.addEventListener('pointerenter', (e) => {
+      const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      a.dataset.from = Object.entries({ l: x, r: 1 - x, t: y, b: 1 - y }).sort((p, q) => p[1] - q[1])[0][0];
+      a.style.setProperty('--px', x.toFixed(3));
+    });
+    a.addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; const r = a.getBoundingClientRect(); a.style.setProperty('--px', ((e.clientX - r.left) / r.width).toFixed(3)); });
+    });
+    a.addEventListener('focus', () => { a.dataset.from = 'b'; });
+  }
+</script>
+
 <style>
+  @property --mt { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --mr { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --ml { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --b { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
   .grid { list-style: none; margin-block: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
   li { min-width: 0; }
-  .preview { position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none; isolation: isolate; }
+  .preview {
+    position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none; isolation: isolate;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -8px rgb(30 10 60 / 0.12);
+    /* Glass recipe per theme (see the dark override below). */
+    --g-bg: rgb(255 255 255 / 0.46); --g-blur: blur(24px) saturate(1.9) brightness(1.05);
+    --g-title: rgb(0 0 0 / 0.88); --g-sector: rgb(0 0 0 / 0.78); --g-years: rgb(0 0 0 / 0.72);
+    --g-lip: 0 1px 1px rgb(255 255 255 / 0.85), 0 -1px 2px rgb(255 255 255 / 0.35), 0 3px 8px -2px rgb(255 255 255 / 0.4);
+    --g-glint: rgb(255 255 255 / 0.16); --g-sweep: rgb(255 255 255 / 0.2);
+    --g-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -6px rgb(30 10 60 / 0.18);
+    --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; --bar: 60px;
+    transition: box-shadow 240ms ease-out;
+  }
+  :global(:root[data-theme='dark']) .preview {
+    --g-bg: rgb(20 18 28 / 0.55); --g-blur: blur(24px) saturate(1.4) brightness(0.7);
+    --g-title: rgb(255 255 255 / 0.95); --g-sector: rgb(255 255 255 / 0.85); --g-years: rgb(255 255 255 / 0.8);
+    --g-lip: 0 1px 1px rgb(255 255 255 / 0.22), 0 -1px 2px rgb(255 255 255 / 0.1), 0 3px 8px -2px rgb(255 255 255 / 0.1);
+    --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
+    --g-card: 0 10px 30px -6px rgb(0 0 0 / 0.55);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .preview {
+      --g-bg: rgb(20 18 28 / 0.55); --g-blur: blur(24px) saturate(1.4) brightness(0.7);
+      --g-title: rgb(255 255 255 / 0.95); --g-sector: rgb(255 255 255 / 0.85); --g-years: rgb(255 255 255 / 0.8);
+      --g-lip: 0 1px 1px rgb(255 255 255 / 0.22), 0 -1px 2px rgb(255 255 255 / 0.1), 0 3px 8px -2px rgb(255 255 255 / 0.1);
+      --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
+        --g-card: 0 10px 30px -6px rgb(0 0 0 / 0.55);
+    }
+  }
   .surface {
     height: 100%; min-height: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius);
-    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center;
+    background: var(--surface); display: grid; place-items: center;
+    position: relative; overflow: hidden;
   }
+  /* The cover (or placeholder) is what scales; the card itself never moves. */
+  .surface > :global(*) { transition: transform 240ms ease-out; transform-origin: 50% 50%; }
   .tile {
     width: 4.5rem; aspect-ratio: 1; border-radius: 1.25rem; display: grid; place-items: center;
     background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
-    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .ph { display: grid; justify-items: center; gap: 0.875rem; }
   .ph-title { color: var(--soft); font-size: var(--fs-3); }
   .tile img { width: 2.25rem; height: 2.25rem; border-radius: 0.375rem; }
-  .preview:focus-visible .tile { transform: translateY(-0.5rem) scale(1.04); }
-  @media (hover: hover) and (pointer: fine) { .preview:hover .tile { transform: translateY(-0.5rem) scale(1.04); } }
   :global(:root[data-theme='dark']) .invert { filter: invert(1); }
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .invert { filter: invert(1); } }
 
   /* Layouts for exactly six projects, from tablet width up. */
   @media (min-width: 48rem) {
     .six .surface { aspect-ratio: auto; }
-
     .six { grid-template-rows: repeat(15, minmax(0, 1fr)); aspect-ratio: 1; }
     /* Rows of 15 per column: Cash 4 · Payments 5 · Twisto 6 | ZENimator 6 · Websites 4 · Schneider 5. */
     .six > :nth-child(1) { grid-area: 1 / 1 / 5 / 2; }
@@ -67,26 +129,88 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     .six > :nth-child(6) { grid-area: 11 / 2 / 16 / 3; }
   }
 
+  /* ---- The glass mat ---- */
+  .glass { position: absolute; pointer-events: none; z-index: 1; }
+  .glass {
+    inset: 0; border-radius: inherit;
+    background: var(--g-bg);
+    -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+    /* Everything except a rounded window (concentric: 16 − 6 = 10 px). */
+    --win: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='10'/%3E%3C/svg%3E") var(--ml) var(--mt) / calc(100% - var(--ml) - var(--mr)) calc(100% - var(--mt) - var(--b)) no-repeat;
+    -webkit-mask: linear-gradient(#000 0 0), var(--win); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0), var(--win); mask-composite: exclude;
+    transition: --mt 240ms ease-out, --mr 240ms ease-out, --ml 240ms ease-out, --b 240ms ease-out;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .preview { --g-bg: rgb(255 255 255 / 0.9); }
+    :global(:root[data-theme='dark']) .preview { --g-bg: rgb(18 18 20 / 0.9); }
+  }
+  /* Specular lip: light on the glass along the window's rim (offset down-right, never a centred
+     ring), with a glint that follows the pointer along the top. */
+  .lip {
+    position: absolute; inset: var(--mt) var(--mr) var(--b) var(--ml); border-radius: 10px;
+    box-shadow: var(--g-lip);
+    background: radial-gradient(140px 70px at calc(var(--px, 0.5) * 100%) 0, var(--g-glint), transparent);
+  }
+  /* One pass of light across the bar on the way in. */
+  .sweep {
+    position: absolute; inset: auto 0 0 0; height: var(--bar);
+    background: linear-gradient(105deg, transparent 36%, var(--g-sweep) 50%, transparent 64%) 100% 0 / 250% 100% no-repeat;
+  }
+
+  /* ---- Caption: project left; sector over years right ---- */
   .caption {
-    position: absolute; inset: auto 0 0 0; z-index: 1;
-    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-    padding: 4rem 1.25rem 1rem; color: #fff; font-size: var(--fs-4);
-    /* ≥ 0.62 black under the text band keeps white text ≥ 4.5:1 even on light previews. */
-    background: linear-gradient(to top, rgb(0 0 0 / 0.66) 0%, rgb(0 0 0 / 0.62) 40%, rgb(0 0 0 / 0.25) 70%, rgb(0 0 0 / 0.08) 88%, transparent);
-    opacity: 0; transform: translateY(0.375rem);
-    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    position: absolute; z-index: 2; inset: auto 0 0 0; height: var(--bar); padding: 0 20px;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    opacity: 0; transform: translateY(6px); filter: blur(4px);
+    transition: opacity 100ms ease-in, transform 100ms ease-in, filter 100ms ease-in;
   }
-  .caption :is(h2, h3) { font-size: inherit; }
-  .caption span { color: rgb(255 255 255 / 0.9); font-size: var(--fs-2); white-space: nowrap; }
-  .preview:hover .caption, .preview:focus-visible .caption {
-    opacity: 1; transform: none;
-    transition: opacity 200ms ease-out, transform 250ms var(--ease-out);
+  .caption :is(h2, h3) {
+    margin: 0; font-size: var(--fs-6); line-height: 1; font-weight: 600; letter-spacing: -0.015em;
+    color: var(--g-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .preview:focus-visible { outline-offset: 4px; }
-  @media (hover: none) { .caption { opacity: 1; transform: none; } }
-  @media (max-width: 40rem) { .grid { grid-template-columns: 1fr; } }
+  .meta { display: grid; justify-items: end; gap: 0.25rem; flex: none; line-height: 1.1; }
+  .sector { font-size: var(--fs-2); color: var(--g-sector); white-space: nowrap; }
+  .yrs { font-size: var(--fs-1); color: var(--g-years); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .preview:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+  /* ---- Hover (fine pointers) and keyboard focus ---- */
+  @media (hover: hover) and (pointer: fine) {
+    .preview:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--g-card); }
+    /* The mat flows in from the entry side: that side first, the neighbours 30 ms later, the far
+       side 60 ms later; the bar settles with a barely-there spring. 60 ms of hover intent. */
+    .preview:hover .glass { --e: cubic-bezier(0.2, 0.8, 0.2, 1); --spring: linear(0, 0.45 18%, 0.88 38%, 1.02 56%, 1.005 72%, 1); }
+    .preview[data-from='l']:hover .glass { transition: --ml 360ms var(--e) 60ms, --mt 360ms var(--e) 90ms, --mr 360ms var(--e) 120ms, --b 560ms var(--spring) 90ms; }
+    .preview[data-from='r']:hover .glass { transition: --mr 360ms var(--e) 60ms, --mt 360ms var(--e) 90ms, --ml 360ms var(--e) 120ms, --b 560ms var(--spring) 90ms; }
+    .preview[data-from='t']:hover .glass { transition: --mt 360ms var(--e) 60ms, --ml 360ms var(--e) 90ms, --mr 360ms var(--e) 90ms, --b 560ms var(--spring) 120ms; }
+    .preview[data-from='b']:hover .glass { transition: --b 560ms var(--spring) 60ms, --ml 360ms var(--e) 90ms, --mr 360ms var(--e) 90ms, --mt 360ms var(--e) 120ms; }
+    .preview:hover .surface > :global(*) { transform: scale(1.03); transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1) 60ms; }
+    .preview:hover .sweep { background-position: 0 0; transition: background-position 1100ms cubic-bezier(0.4, 0, 0.2, 1) 240ms; }
+  }
+  .preview:focus-visible { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--g-card); }
+  .preview:is(:hover, :focus-visible) .caption {
+    opacity: 1; transform: none; filter: none;
+    transition: opacity 260ms var(--ease-out) 200ms, transform 260ms var(--ease-out) 200ms, filter 260ms var(--ease-out) 200ms;
+  }
+
+  /* Narrow cards: a smaller title and bar. */
+  @media (max-width: 40rem) {
+    .grid { grid-template-columns: 1fr; }
+    .preview { --bar: 56px; }
+    .caption { padding: 0 16px; }
+  }
+  /* Touch: no hover, so the bar is simply there (no mat). */
+  @media (hover: none) {
+    .preview { --b: var(--bar); }
+    .surface > :global(.cv) { bottom: var(--bar); }
+    .caption { opacity: 1; transform: none; filter: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .caption, .preview:hover .caption { transform: none; transition: opacity 150ms linear; }
-    .tile, .preview:is(:hover, :focus-visible) .tile { transform: none; transition: none; }
+    .surface > :global(*), .preview:hover .surface > :global(*) { transform: none !important; transition: none !important; }
+    .preview, .preview:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); }
+    .glass { opacity: 0; transition: opacity 150ms linear !important; }
+    .preview:is(:hover, :focus-visible) .glass { opacity: 1; }
+    .caption, .preview:hover .caption { transform: none; filter: none; transition: opacity 150ms linear; }
+    .sweep { display: none; }
   }
 </style>

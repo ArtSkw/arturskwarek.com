@@ -11,6 +11,28 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Figma files.** The author sends the links later. ZEN.COM is not among the
   Figma account's plans (Docplanner is a view-only guest seat).
 
+## 2026-11-21
+
+- **Twisto home cover: "the long take"** (`TwistoCover.astro`, 15.5 s loop). All the
+  pieces lie on one plate and only the camera moves, on a new axis each time: down the
+  twistuj.pl page (large, running off the bottom) → right to the phone (5% closer,
+  rising through the frame while Przegląd → Płatność online → Podziel rachunek dissolve
+  in place) → diagonally to the Apple Watch social ad → right to guidebook page 04
+  filling the card → the same camera pulls back over the grid of guidebook pages; the
+  grid dims away and the site settles back in (no layers crossing). Directions explored
+  with Fable 5.2. Rejected along the way: a trailer of cuts, a quarter-circle window, a
+  3D turntable, a board flight over every piece at once, shape morphs (page → phone →
+  landscape → page), cross-fades with double exposure, a vertical scroll, a stack of
+  sheets.
+- **Project card hover** (`ProjectGrid.astro`): Apple Liquid-Glass-like mat (6 px) that
+  flows in from the side the pointer entered and becomes a 60 px bar at the bottom —
+  title left (`--fs-6`, 600), sector over years right; a faint lip glint follows the
+  pointer, one soft light pass, text materialises, the cover eases 3% closer and slows to
+  a stop. Light glass / dark text in the light theme, translucent dark glass over a
+  dimmed backdrop / light text in the dark. Touch: the bar is always shown. The company
+  is no longer repeated: the label is the project and its `sector`.
+- **Elevation:** subtle shadows, never borders (`docs/DESIGN.md`).
+
 ## 2026-11-20
 
 - **Case-study header keeps the facts card on the right** (title + intro left;

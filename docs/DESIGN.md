@@ -97,3 +97,5 @@ Status dots: available #2fbf71 (pulses), not available #e5484d (still).
   travelling on arcs, were tried and rejected: they read as orbiting, not floating.
 - Transitions: entrances 0.75–0.9 s ease-out, exits 0.55–0.65 s ease-in; anything
   faster reads as frantic, slower as a slideshow.
+- Elevation is a subtle shadow, never a border; an element with a shadow gets no border,
+  hairline or white backing that reads as a rim (approved 2026-11-21).
