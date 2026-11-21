@@ -68,6 +68,10 @@ Author quotes are translated from Polish.
   camera moves, a new axis each beat (down, right, diagonal, pull back). No cuts.
 - **Change screens in place** with a dissolve. To show more of a screen, move the whole
   device, never the screen inside its frame (that left a white gap under the bezel).
+- **Stay close on UI.** Pages, screens and interfaces are shown near, filling the plate, so
+  their detail reads. No full pull-back to a "wall" of small pages with empty plate around them
+  (author, Schneider 2026-11-21: "a full zoom-out for assets like these doesn't appeal to me";
+  a brand-book grid as on Twisto was the exception, not the rule).
 - **Give each beat time.** Show more of a page before zooming out. Let the phone rise
   until its bottom edge and a little space below it show.
 - **Close loops cleanly.** The outgoing layer fully fades before the opening frame returns

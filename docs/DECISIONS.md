@@ -14,16 +14,15 @@ Dated log of what the author approved, plus open questions. Newest first.
 ## 2026-11-21
 
 - **Schneider Electric slot 01 = "the long take" over the APC campaign websites**
-  (`SchneiderWeb.astro`, 19.6 s, Life Green plate). Five public APC pages from the author's
-  2018 full-length captures lie on one plate; only the camera moves: APC home → APC shop
-  (product categories) → Edge Computing partners → Local Edge Configurator, each read to its
-  footer with a little plate below (sine-like reads), calm moves between pages (1.6 s, soft
-  start, long landing, a ~4% lift mid-move), a pull-back to whole pages with even margins (all
-  five on wide screens, the middle three on narrow), then the camera turns back and flies into
-  the first frame — one continuous move, no fade (replaced a drift right + fade the author
-  found odd). Narrow screens open just overfilling the plate's width and ease out to the whole
-  home page. Picked over "two pages, alive" (today's static composition, scrolling) and
-  "three widths" (desktop / tablet / phone captures).
+  (`SchneiderWeb.astro`, 16.6 s, Life Green plate). Public APC pages from the author's 2018
+  full-length captures lie side by side; only the camera moves, always close: APC home → APC
+  shop (product categories) → Edge Computing partners → Local Edge Configurator, each read to its
+  footer with a little plate below (sine-like reads), calm moves between pages (1.6 s, soft start,
+  long landing, a ~4% lift mid-move), then on to the APC home page once more, whose hero is
+  exactly the first frame: a seamless loop that always moves forward. Narrow screens open just
+  overfilling the plate's width and ease out to the whole home page. Picked over "two pages,
+  alive" and "three widths"; endings tried and dropped: a wide pull-back over all pages
+  (**rule: UI stays close, no full zoom-out** — playbook), flying back left, fading to the start.
   - Pages chosen for looks: the Edge Computing solutions and Easy UPS pages were dropped (broken
     icon tiles; plain). Retouches, all removals or plain spacing, nothing drawn: the broken
     icon-tile row cut from the partners page, 18 px added under its three-column photos (titles

@@ -3,9 +3,11 @@
 // (Bootstrap + Salesforce, 2016–2018), as full-length page captures on a Life Green plate.
 // "The long take" (approved 2026-11-21): five campaign pages laid out on one plate and only the
 // camera moves — down the APC home page to its footer, the APC shop, Edge Computing partners,
-// Local Edge Configurator (each read to its very end, a slight lift on each move between pages),
-// then a pull-back over all five pages (StruxureOn only shows there), and the camera turns back
-// and flies into the first frame. 19.6 s, one continuous move.
+// Local Edge Configurator (each read to its very end, a slight lift on each move between pages).
+// No pull-back: UI stays close. After Local Edge the camera carries on to the APC home page
+// again, and landing on its hero is exactly the first frame, so the 16.6 s loop has no seam and
+// always moves forward. (Endings tried: a wide pull-back over all pages, rejected — "UI stays
+// close"; flying back left; fading to the first frame.)
 // Chosen over "two pages, alive" (today's static composition, scrolling) and "three widths"
 // (desktop / tablet / phone captures).
 import { Image } from 'astro:assets';
@@ -13,13 +15,13 @@ import home from '../assets/projects/schneider-electric/web/apc-home.png';
 import cats from '../assets/projects/schneider-electric/web/apc-categories.png';
 import partners from '../assets/projects/schneider-electric/web/edge-partners.png'; // retouched: the broken icon-tile row (y 2951–3295 of the capture) cut out; 18 px of card added under the three-column photos (the titles touched them); its MSP banner moved to local-edge.png (the two banners were stacked)
 import local from '../assets/projects/schneider-electric/web/local-edge.png'; // retouched: + the MSP banner from the partners page, 40 px under the content and 40 px above the footer; the gap above the video block 72 → 30 px
-import strux from '../assets/projects/schneider-electric/web/struxureon.png';
 
 const W = [960, 1440, 1920];
 const SIZES = '(min-width: 80rem) 68rem, 92vw';
 const page = (k: string, src: ImageMetadata) => ({ k, src, r: src.height / src.width });
 // Left to right in the order the camera visits them.
-const pages = [page('home', home), page('shop', cats), page('part', partners), page('local', local), page('strux', strux)];
+// 'again' is the APC home page once more after the last page: the loop's seamless ending.
+const pages = [page('home', home), page('shop', cats), page('part', partners), page('local', local), page('again', home)];
 ---
 
 <figure class="sew" data-sew>
@@ -112,8 +114,6 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
   // and land long, no hard accelerations anywhere.
   const READ = bez(0.37, 0, 0.63, 1);   // down a page (ease-in-out sine)
   const MOVE = bez(0.45, 0, 0.2, 1);    // page → page: gentle start, long soft landing
-  const PULL = bez(0.5, 0, 0.2, 1);     // out to the wide shot
-  const HOME = bez(0.42, 0, 0.12, 1);   // back to the first frame, settling into it
   type Cam = { cx: number; cy: number; s: number };
   type Stop = [number, number, number, number, Ease?]; // t, cx, cy, scale, easing of the move that starts here
   const camera = (stops: Stop[]) => (t: number): Cam => {
@@ -131,8 +131,7 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
   function longTake(W: number, H: number, n: boolean, r: (k: string) => number): { D: number; layers: Record<string, Layer> } {
     const pw = 0.62 * W, col = (i: number) => i * 0.7 * W;
     const box = (k: string, i: number, y: number): Box => ({ x: col(i), y: y * W, w: pw, h: pw * r(k) });
-    // Tops staggered but all inside the final wide shot, so every page shows its header there.
-    const P = { home: box('home', 0, 0.1), shop: box('shop', 1, 0.04), part: box('part', 2, 0.16), local: box('local', 3, 0.03), strux: box('strux', 4, 0.12) };
+    const P = { home: box('home', 0, 0.1), shop: box('shop', 1, 0.04), part: box('part', 2, 0.16), local: box('local', 3, 0.03), again: box('again', 4, 0.1) };
     const s = n ? 1.42 : 1.35, kz = n ? 1.16 : 1, vh = H / s; // visible world height at s
     const cxOf = (b: Box) => b.x + b.w / 2;
     // Camera y that puts a page's top in frame / its end (footer and a little plate below) in
@@ -145,20 +144,10 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
     // down and out to the whole page; elsewhere it reads straight down.
     const z0 = fits(P.home, 1) ? 1.16 : 1;
     const frame0: Cam = { cx: cxOf(P.home), cy: P.home.y + vh / (2 * z0) - 0.02 * W - (z0 > 1 ? 0 : 0.01 * W), s: s * z0 };
-    const z = 0.96;
-    // Every page is read from its top to its very end; between pages the camera lifts a little
-    // (see lift) and glides on. At the end it pulls back over all five pages, then turns back and
-    // flies into the first frame: the loop closes in one continuous move, no fade.
-    const D = 19600;
-    const MOVES: [number, number][] = [[3300, 4900], [7100, 8700], [12100, 13700]]; // page → page
-    // The wide shot: whole pages with even margins and every corner inside the plate — all five on
-    // wide screens; on narrow ones the middle three (five would be too small), the outer two fully
-    // out of frame.
-    const shown = n ? [P.shop, P.part, P.local] : Object.values(P);
-    const bx0 = Math.min(...shown.map((b) => b.x)), bx1 = Math.max(...shown.map((b) => b.x + b.w));
-    const by0 = Math.min(...shown.map((b) => b.y)), by1 = Math.max(...shown.map((b) => b.y + b.h)), m = 0.08 * W;
-    const sw = Math.min(W / (bx1 - bx0 + 2 * m), H / (by1 - by0 + 2 * m)), wx = (bx0 + bx1) / 2, wy = (by0 + by1) / 2;
-    const base = camera([
+    // Every page is read from its top to its very end at the same close zoom; between pages the
+    // camera lifts a little (see lift) and glides on. No pull-back: UI stays close.
+    const z = 1;
+    const story: Stop[] = [
       [0, frame0.cx, frame0.cy, frame0.s, READ], [300, frame0.cx, frame0.cy, frame0.s, READ],
       [3300, cxOf(P.home), end(P.home, 1), s, MOVE],                            // down the APC home page
       [4900, cxOf(P.shop), top(P.shop, z), s * z, READ],                        // → the APC shop
@@ -166,14 +155,14 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
       [8700, cxOf(P.part), top(P.part, z), s * z, READ],                        // → Edge Computing partners
       [12100, cxOf(P.part), end(P.part, z), s * z, MOVE],                       // … down to its footer
       [13700, cxOf(P.local), top(P.local, z), s * z, READ],                     // → Local Edge Configurator
-      [15000, cxOf(P.local), end(P.local, z), s * z, PULL],                     // … to its footer
-      [16900, wx, wy, sw, READ],                                                // pull back over the pages
-      [17500, wx - 0.04 * W, wy, sw * 1.02, HOME],                              // a breath, already turning home
-      [D, frame0.cx, frame0.cy, frame0.s],                                      // … and home, into the first frame
-    ]);
-    // The lift: during each page → page move the camera rises ~4% and comes back down.
+    ];
+    const atEnd: Stop = [15000, cxOf(P.local), end(P.local, z), s * z];        // … to its footer
+    // Then on to the APC home page again: landing on its hero is exactly the first frame.
+    const D = 16600, dx = P.again.x - P.home.x;
+    const MOVES: [number, number, number][] = [[3300, 4900, 0.04], [7100, 8700, 0.04], [12100, 13700, 0.04], [15000, D, 0.04]]; // page → page, lift
+    const base = camera([...story, [...atEnd, MOVE], [D, frame0.cx + dx, frame0.cy, frame0.s]]);
     const lift = (t: number) => {
-      for (const [a, b] of MOVES) if (t > a && t < b) { const u = Math.sin(Math.PI * (t - a) / (b - a)); return 1 - 0.04 * u * u; }
+      for (const [a, b, l] of MOVES) if (t > a && t < b) { const u = Math.sin(Math.PI * (t - a) / (b - a)); return 1 - l * u * u; }
       return 1;
     };
     const cam = (t: number): Cam => { const c = base(t); return { ...c, s: c.s * lift(t) }; };
