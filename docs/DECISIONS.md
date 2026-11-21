@@ -13,6 +13,15 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-21
 
+- **Page transitions: a quiet page change, no shared element.** The card's cover no
+  longer morphs into the case study's first visual (they show different things). Into a
+  case study the home page steps back and dims, the case study rises 8 px in; back home
+  it mirrors. ≈ 0.35 s in all, cross-document view transitions (no JS to run them), off
+  with reduced motion. A page is prerendered when the pointer rests on its link, so the
+  change starts at once. Tried and not chosen: the title travelling from the card's glass
+  bar into the H1, and the card's frame opening into the page.
+- **The home intro plays only on arrival** (a link from elsewhere, the address bar, a
+  search), once per session; never when coming back from a case study.
 - **Twisto home cover: "the long take"** (`TwistoCover.astro`, 15.5 s loop). All the
   pieces lie on one plate and only the camera moves, on a new axis each time: down the
   twistuj.pl page (large, running off the bottom) → right to the phone (5% closer,

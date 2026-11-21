@@ -51,8 +51,8 @@ const real = visuals[project.id] ?? {};
       {slots.map((text, i) => (
         <section class="chapter">
           <div class="bleed">
-            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm vt={i === 0 ? `project-${project.id}` : undefined} /> : (
-            <figure class="visual" style={i === 0 ? `view-transition-name: project-${project.id}` : undefined}>
+            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : (
+            <figure class="visual">
               <span class="tile" aria-hidden="true"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
               <figcaption class="soft">Visual {i + 1} of 3 · coming soon</figcaption>
             </figure>

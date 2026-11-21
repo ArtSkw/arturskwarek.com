@@ -51,15 +51,37 @@ const avatar = await getImage({ src: posterSrc, width: 96, height: 96, fit: 'cov
         }
       } catch {}
     </script>
+    <!-- Page transitions: a cross-document view transition (CSS in global.css). This script
+         only tags the direction — forward into a case study or back to a grid — so the CSS can
+         mirror the motion. -->
+    <script is:inline>
+      const home = (p) => p === '/' || p === '/projects/';
+      addEventListener('pagereveal', (e) => { e.viewTransition?.types.add(home(location.pathname) ? 'back' : 'forward'); });
+      addEventListener('pageswap', (e) => {
+        if (!e.viewTransition) return;
+        let to = ''; try { to = new URL(e.activation.entry.url).pathname; } catch {}
+        e.viewTransition.types.add(home(to) ? 'back' : 'forward');
+      });
+    </script>
+    <!-- Prerender a page when the pointer rests on its link (~200 ms) or it's pressed, so the
+         transition starts at once instead of waiting for the next page to load. Same-site pages
+         only, not files. Chrome-family; others ignore it. -->
+    <script type="speculationrules" is:inline set:html={'{\"prerender\":[{\"source\":\"document\",\"where\":{\"and\":[{\"href_matches\":\"/*\"},{\"not\":{\"href_matches\":\"/*.*\"}}]},\"eagerness\":\"moderate\"}]}'} />
     {isHome && (
       <script is:inline define:vars={{ dev }}>
         // Intro (home only), "message arrives": the face appears, three typing dots,
         // then the speech bubble, then the rest of the page.
-        // Once per session in production (every load in dev); never with reduced motion.
+        // Only when someone arrives at the site (a link from elsewhere, the address bar, a search):
+        // never when moving within it (back from a case study, the logo, the nav), and once per
+        // session. In dev a reload replays it, for testing. Never with reduced motion.
         // Fail-safe: the page is fully shown after 4 s even if the choreography never runs.
         try {
           const d = document.documentElement;
-          if (!matchMedia('(prefers-reduced-motion: reduce)').matches && (dev || !sessionStorage.getItem('intro'))) {
+          let internal = false;
+          try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
+          const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+          const arriving = (dev && reload) || (!internal && !sessionStorage.getItem('intro'));
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches && arriving) {
             sessionStorage.setItem('intro', '1');
             d.classList.add('intro', 'intro-ran');
             setTimeout(() => d.classList.remove('intro'), 4000);
