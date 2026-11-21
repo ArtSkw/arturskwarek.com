@@ -1,0 +1,227 @@
+---
+// Schneider Electric · slot 01 — the APC campaign websites the author designed and built
+// (Bootstrap + Salesforce, 2016–2018), as full-length page captures on a Life Green plate.
+// "The long take" (approved 2026-11-21): five campaign pages laid out on one plate and only the
+// camera moves — down the APC home page to its footer, the APC shop, Edge Computing partners,
+// Local Edge Configurator (each read to its very end, a slight lift on each move between pages),
+// then a pull-back over all five pages (StruxureOn only shows there), and the camera turns back
+// and flies into the first frame. 19.6 s, one continuous move.
+// Chosen over "two pages, alive" (today's static composition, scrolling) and "three widths"
+// (desktop / tablet / phone captures).
+import { Image } from 'astro:assets';
+import home from '../assets/projects/schneider-electric/web/apc-home.png';
+import cats from '../assets/projects/schneider-electric/web/apc-categories.png';
+import partners from '../assets/projects/schneider-electric/web/edge-partners.png'; // retouched: the broken icon-tile row (y 2951–3295 of the capture) cut out; 18 px of card added under the three-column photos (the titles touched them); its MSP banner moved to local-edge.png (the two banners were stacked)
+import local from '../assets/projects/schneider-electric/web/local-edge.png'; // retouched: + the MSP banner from the partners page, 40 px under the content and 40 px above the footer; the gap above the video block 72 → 30 px
+import strux from '../assets/projects/schneider-electric/web/struxureon.png';
+
+const W = [960, 1440, 1920];
+const SIZES = '(min-width: 80rem) 68rem, 92vw';
+const page = (k: string, src: ImageMetadata) => ({ k, src, r: src.height / src.width });
+// Left to right in the order the camera visits them.
+const pages = [page('home', home), page('shop', cats), page('part', partners), page('local', local), page('strux', strux)];
+---
+
+<figure class="sew" data-sew>
+  <div class="plate">
+    <div class="v" aria-hidden="true">
+      {pages.map((p) => (
+        <div class="pg" data-k={p.k} data-r={p.r.toFixed(5)}>
+          <Image src={p.src} alt="" widths={[...W.filter((w) => w < p.src.width), p.src.width]} sizes={SIZES} loading="eager" />
+        </div>
+      ))}
+    </div>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    APC by Schneider Electric campaign websites designed and built by Artur: the APC home page,
+    APC shop's product categories, the Edge Computing partners page, Local Edge Configurator and
+    StruxureOn, each scrolled to its footer, then all five side by side.
+  </figcaption>
+</figure>
+
+
+<style>
+  .sew { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem;
+    /* Schneider "Life Green". Light: a pale mint; dark: a deep green that still reads as green. */
+    --hue: #3dcd58; --glow: #9be8aa; --k-base: 9%; --k-glow: 30%; --k-deep: 16%;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .plate { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; } }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+
+  .v { position: absolute; inset: 0; }
+  /* Pages: placed by JS (translate + scale from the top-left); a soft shadow, never a border. */
+  .pg {
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden;
+    border-radius: 1.2cqi; background: #fff; /* scaled with the page: still round when pulled back */
+    box-shadow: 0 0.15cqi 0.4cqi rgb(0 0 0 / 0.06), 0 2cqi 5cqi -1.6cqi rgb(10 60 25 / 0.32);
+  }
+  .pg :global(img) { display: block; width: 100%; height: auto; }
+  /* No JS: the first frame — the APC home page, large, running off the bottom. */
+  .pg { width: 83.7cqi; transform: translate(8.15cqi, 4cqi); }
+  .pg:not([data-k='home']) { opacity: 0; }
+
+  /* Pause/play — the same control as the other visuals. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+
+</style>
+
+<script>
+  // ---------- tiny motion kit (as in TwistoCover) ----------
+  const bez = (x1: number, y1: number, x2: number, y2: number) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  };
+  type Ease = (u: number) => number;
+  const LIN: Ease = (u) => u;
+  // The camera should feel slow and nearly invisible: sine-like reads, moves that start softly
+  // and land long, no hard accelerations anywhere.
+  const READ = bez(0.37, 0, 0.63, 1);   // down a page (ease-in-out sine)
+  const MOVE = bez(0.45, 0, 0.2, 1);    // page → page: gentle start, long soft landing
+  const PULL = bez(0.5, 0, 0.2, 1);     // out to the wide shot
+  const HOME = bez(0.42, 0, 0.12, 1);   // back to the first frame, settling into it
+  type Cam = { cx: number; cy: number; s: number };
+  type Stop = [number, number, number, number, Ease?]; // t, cx, cy, scale, easing of the move that starts here
+  const camera = (stops: Stop[]) => (t: number): Cam => {
+    let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+    const [t0, x0, y0, s0, e = LIN] = stops[i], [t1, x1, y1, s1] = stops[i + 1];
+    const u = e(Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))));
+    return { cx: x0 + (x1 - x0) * u, cy: y0 + (y1 - y0) * u, s: Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * u) };
+  };
+  type Box = { x: number; y: number; w: number; h: number };
+  // A page on the plate: its box (world px), the scale it is laid out at (k), and its camera and
+  // opacity at time t.
+  type Layer = { box: Box; k: number; at: (t: number) => { cam: Cam; o: number } };
+
+  // ---------- the long take ----------
+  function longTake(W: number, H: number, n: boolean, r: (k: string) => number): { D: number; layers: Record<string, Layer> } {
+    const pw = 0.62 * W, col = (i: number) => i * 0.7 * W;
+    const box = (k: string, i: number, y: number): Box => ({ x: col(i), y: y * W, w: pw, h: pw * r(k) });
+    // Tops staggered but all inside the final wide shot, so every page shows its header there.
+    const P = { home: box('home', 0, 0.1), shop: box('shop', 1, 0.04), part: box('part', 2, 0.16), local: box('local', 3, 0.03), strux: box('strux', 4, 0.12) };
+    const s = n ? 1.42 : 1.35, kz = n ? 1.16 : 1, vh = H / s; // visible world height at s
+    const cxOf = (b: Box) => b.x + b.w / 2;
+    // Camera y that puts a page's top in frame / its end (footer and a little plate below) in
+    // frame. A page shorter than the frame (narrow screens) is simply centred.
+    const fits = (b: Box, z: number) => b.h + 0.05 * W <= vh / z;
+    const top = (b: Box, z: number) => (fits(b, z) ? b.y + b.h / 2 : b.y + vh / (2 * z) - 0.02 * W);
+    const end = (b: Box, z: number) => (fits(b, z) ? b.y + b.h / 2 : Math.max(top(b, z), b.y + b.h - vh / (2 * z) + 0.03 * W));
+    // Narrow screens show the whole home page at once, so its beat opens closer on the top of the
+    // page — just overfilling the plate's width, so no rim of plate shows at the sides — and eases
+    // down and out to the whole page; elsewhere it reads straight down.
+    const z0 = fits(P.home, 1) ? 1.16 : 1;
+    const frame0: Cam = { cx: cxOf(P.home), cy: P.home.y + vh / (2 * z0) - 0.02 * W - (z0 > 1 ? 0 : 0.01 * W), s: s * z0 };
+    const z = 0.96;
+    // Every page is read from its top to its very end; between pages the camera lifts a little
+    // (see lift) and glides on. At the end it pulls back over all five pages, then turns back and
+    // flies into the first frame: the loop closes in one continuous move, no fade.
+    const D = 19600;
+    const MOVES: [number, number][] = [[3300, 4900], [7100, 8700], [12100, 13700]]; // page → page
+    // The wide shot: whole pages with even margins and every corner inside the plate — all five on
+    // wide screens; on narrow ones the middle three (five would be too small), the outer two fully
+    // out of frame.
+    const shown = n ? [P.shop, P.part, P.local] : Object.values(P);
+    const bx0 = Math.min(...shown.map((b) => b.x)), bx1 = Math.max(...shown.map((b) => b.x + b.w));
+    const by0 = Math.min(...shown.map((b) => b.y)), by1 = Math.max(...shown.map((b) => b.y + b.h)), m = 0.08 * W;
+    const sw = Math.min(W / (bx1 - bx0 + 2 * m), H / (by1 - by0 + 2 * m)), wx = (bx0 + bx1) / 2, wy = (by0 + by1) / 2;
+    const base = camera([
+      [0, frame0.cx, frame0.cy, frame0.s, READ], [300, frame0.cx, frame0.cy, frame0.s, READ],
+      [3300, cxOf(P.home), end(P.home, 1), s, MOVE],                            // down the APC home page
+      [4900, cxOf(P.shop), top(P.shop, z), s * z, READ],                        // → the APC shop
+      [7100, cxOf(P.shop), end(P.shop, z), s * z, MOVE],                        // … down its products to the end
+      [8700, cxOf(P.part), top(P.part, z), s * z, READ],                        // → Edge Computing partners
+      [12100, cxOf(P.part), end(P.part, z), s * z, MOVE],                       // … down to its footer
+      [13700, cxOf(P.local), top(P.local, z), s * z, READ],                     // → Local Edge Configurator
+      [15000, cxOf(P.local), end(P.local, z), s * z, PULL],                     // … to its footer
+      [16900, wx, wy, sw, READ],                                                // pull back over the pages
+      [17500, wx - 0.04 * W, wy, sw * 1.02, HOME],                              // a breath, already turning home
+      [D, frame0.cx, frame0.cy, frame0.s],                                      // … and home, into the first frame
+    ]);
+    // The lift: during each page → page move the camera rises ~4% and comes back down.
+    const lift = (t: number) => {
+      for (const [a, b] of MOVES) if (t > a && t < b) { const u = Math.sin(Math.PI * (t - a) / (b - a)); return 1 - 0.04 * u * u; }
+      return 1;
+    };
+    const cam = (t: number): Cam => { const c = base(t); return { ...c, s: c.s * lift(t) }; };
+    const layers: Record<string, Layer> = {};
+    for (const [k, b] of Object.entries(P)) layers[k] = { box: b, k: s * kz, at: (t) => ({ cam: cam(t), o: 1 }) };
+    return { D, layers };
+  }
+
+  // A page's screen transform: camera (world → screen), at its layout scale k (≥ every camera
+  // scale, so pages only ever scale down and stay sharp).
+  function frameOf(L: Layer, t: number, W: number, H: number) {
+    const { cam, o } = L.at(t);
+    const x = W / 2 + cam.s * (L.box.x - cam.cx), y = H / 2 + cam.s * (L.box.y - cam.cy);
+    return { transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(cam.s / L.k).toFixed(5)})`, opacity: o };
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sew]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anims: Animation[] = [], inView = false, paused = false;
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+    const build = () => {
+      anims.forEach((a) => a.cancel()); anims = [];
+      const W = plate.clientWidth, H = plate.clientHeight;
+      const r = (k: string) => Number(plate.querySelector<HTMLElement>(`[data-k="${k}"]`)!.dataset.r);
+      const take = longTake(W, H, W < 600, r), D = take.D, STEP = 1000 / 30;
+      const times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      for (const [name, L] of Object.entries(take.layers)) {
+        const el = plate.querySelector<HTMLElement>(`[data-k="${name}"]`)!;
+        el.style.width = `${(L.box.w * L.k).toFixed(1)}px`;
+        // Reduced motion: hold the first frame.
+        if (still) { const f = frameOf(L, 0, W, H); el.style.transform = f.transform; el.style.opacity = String(f.opacity); continue; }
+        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...frameOf(L, t, W, H) })), { duration: D, iterations: Infinity, fill: 'both' }));
+      }
+      sync();
+    };
+    if (!still) {
+      btn.hidden = false;
+      plate.style.cursor = 'pointer';
+      plate.addEventListener('click', () => { paused = !paused; sync(); });
+    }
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    let w = 0;
+    new ResizeObserver(() => { if (plate.clientWidth !== w) { w = plate.clientWidth; build(); } }).observe(plate);
+  }
+</script>

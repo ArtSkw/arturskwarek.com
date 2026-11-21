@@ -159,7 +159,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   }
   .caption > * { opacity: 0; transition: opacity 120ms linear; }
   .caption :is(h2, h3) {
-    margin: 0; font-size: var(--fs-6); line-height: 1; font-weight: 600; letter-spacing: -0.015em;
+    margin: 0; font-size: var(--fs-6); line-height: 1; font-weight: var(--fw-medium); letter-spacing: -0.015em;
     color: var(--g-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .meta { display: grid; justify-items: end; gap: 0.1875rem; flex: none; line-height: 1.15; }

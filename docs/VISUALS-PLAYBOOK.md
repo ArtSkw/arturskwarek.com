@@ -115,7 +115,7 @@ Author quotes are translated from Polish.
   - Keeps playing under the hover glass.
 - **Hover (fine pointers):**
   - A 6 px glass mat flows in from the pointer's side; the bottom becomes a 60 px bar.
-  - Bar: title left (`--fs-6`, 600); sector over years right (13/12 px).
+  - Bar: title left (`--fs-6`, medium 500); sector over years right (13/12 px).
   - Cover 3% closer.
   - Touch: the bar is always visible and the cover ends above it.
 - **No repeated company name;** sector + years replace the old gradient overlay.

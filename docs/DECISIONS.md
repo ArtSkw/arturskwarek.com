@@ -13,6 +13,26 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-21
 
+- **Schneider Electric slot 01 = "the long take" over the APC campaign websites**
+  (`SchneiderWeb.astro`, 19.6 s, Life Green plate). Five public APC pages from the author's
+  2018 full-length captures lie on one plate; only the camera moves: APC home → APC shop
+  (product categories) → Edge Computing partners → Local Edge Configurator, each read to its
+  footer with a little plate below (sine-like reads), calm moves between pages (1.6 s, soft
+  start, long landing, a ~4% lift mid-move), a pull-back to whole pages with even margins (all
+  five on wide screens, the middle three on narrow), then the camera turns back and flies into
+  the first frame — one continuous move, no fade (replaced a drift right + fade the author
+  found odd). Narrow screens open just overfilling the plate's width and ease out to the whole
+  home page. Picked over "two pages, alive" (today's static composition, scrolling) and
+  "three widths" (desktop / tablet / phone captures).
+  - Pages chosen for looks: the Edge Computing solutions and Easy UPS pages were dropped (broken
+    icon tiles; plain). Retouches, all removals or plain spacing, nothing drawn: the broken
+    icon-tile row cut from the partners page, 18 px added under its three-column photos (titles
+    touched them), its stacked MSP banner moved to Local Edge above the footer (40 px either
+    side), Local Edge's gap above the video block 72 → 30 px. Originals stay in the Work folder.
+  - Assets: Fable's audit of the Schneider files (2026-11-21) — almost nothing needs cutting out;
+    best sources are full-page captures and originals embedded in `covers/digital_source_2.psd`;
+    flyers exist only at 595×842. The author made all the pieces himself (no co-credit needed).
+- **Project card titles** in the hover bar: medium weight (500), not 600.
 - **One glass material** (`--glass-*` tokens, see DESIGN.md): the project-card hover mat
   and the floating case-study nav use the same tint, blur, edge light and shadow; the
   nav's dark-mode hairline is gone. Card hover tightened: the caption rides the bar's top

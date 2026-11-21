@@ -27,9 +27,13 @@ export interface MotionItem {
 export type Visual =
   | { type: 'video-pair'; label: string; items: [MotionItem, MotionItem] }
   | { type: 'twisto-brand' } // TwistoBrand.astro: the guidebook as a living collage
-  | { type: 'twisto-film' }; // TwistoFilm.astro: twistuj.pl, the app, the cards, the campaign
+  | { type: 'twisto-film' } // TwistoFilm.astro: twistuj.pl, the app, the cards, the campaign
+  | { type: 'se-web' }; // SchneiderWeb.astro: the APC campaign websites
 
 export const visuals: Record<string, Record<number, Visual>> = {
+  'schneider-electric': {
+    0: { type: 'se-web' },
+  },
   twisto: {
     0: { type: 'twisto-film' },
     1: {
