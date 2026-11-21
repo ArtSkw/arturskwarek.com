@@ -153,10 +153,10 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
   }
 
   .item.page { background: #fafafa; }
-  /* The partners page's hero (y 190–640 of its 1920 × 1400 top) becomes a carousel. Its baked dots
+  /* The partners page's hero (y 190–640 of its 1920 × 1700 top) becomes a carousel. Its baked dots
      and arrow were painted out of the capture; these controls replace them (both arrows, as the
      slides now move). */
-  .carousel { position: absolute; left: 0; right: 0; top: calc(190 / 1400 * 100%); height: calc(450 / 1400 * 100%); overflow: hidden; }
+  .carousel { position: absolute; left: 0; right: 0; top: calc(190 / 1700 * 100%); height: calc(450 / 1700 * 100%); overflow: hidden; }
   .strip { display: flex; height: 100%; will-change: transform; }
   .strip :global(img) { flex: none; width: 100%; height: 100%; object-fit: cover; }
   .dots { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; display: flex; gap: 0.7cqi; }
@@ -255,28 +255,41 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
 
   // Scenes side by side on one line; the camera visits each, with a slight lift between them.
   function formats(W: number, H: number, n: boolean, r: (k: string) => number): Take {
-    const w = 0.92 * W, gap = 0.12 * W, s = n ? 1.0 : 1.04;
+    const w = 0.92 * W, gap = 0.12 * W, s = n ? 1.0 : 1.04, vw = W / s, vh = H / s; // the view, in world px
     // The camera travels key visual → PERFORMANCE → the page; then the page dips out to the plate
     // and the flyers settle in, filling the plate (no box, no edge); then they dip out and the key
     // visual settles in again (= the first frame). The last three scenes share one spot.
-    const hOf: Record<string, number> = { 'b-banner': w * r('b-banner'), 'b-perf': w * r('b-perf'), 'b-page': w * (1400 / 1920), 'b-tablebox': H / s, 'b-banner2': w * r('b-banner') };
+    // Phones (4:5): the landscape key visuals fill the plate's height and the camera pans across
+    // each, left to right; the page is shown 1.5× as large, framed on the carousel's text boxes.
     const keys = ['b-banner', 'b-perf', 'b-page', 'b-tablebox', 'b-banner2'];
-    const wOf = (k: string) => (k === 'b-tablebox' ? W / s : w);
-    const cx = keys.map((_, i) => Math.min(i, 2) * (w + gap) + w / 2);
+    const PAGE_W = n ? 1.5 * W : w, PAGE_FOCUS = n ? 0.465 : 0.5; // phones: every slide's text box (16–77% of the hero) in frame // camera x on the page (fraction of its width)
+    const wOf = (k: string) => (k === 'b-tablebox' ? vw : k === 'b-page' ? PAGE_W : n ? vh / r(k === 'b-banner2' ? 'b-banner' : k) : w);
+    const hOf: Record<string, number> = { 'b-banner': n ? vh : w * r('b-banner'), 'b-perf': n ? vh : w * r('b-perf'), 'b-page': PAGE_W * (1700 / 1920), 'b-tablebox': vh, 'b-banner2': n ? vh : w * r('b-banner') };
+    // Lay the first three scenes out left to right; the last two share the page's camera spot.
+    const left: Record<string, number> = {}; let x = 0;
+    for (const k of ['b-banner', 'b-perf', 'b-page']) { left[k] = x; x += wOf(k) + gap; }
+    const pageCam = left['b-page'] + PAGE_W * PAGE_FOCUS;
+    left['b-tablebox'] = pageCam - vw / 2;
+    left['b-banner2'] = n ? pageCam - vw / 2 : pageCam - w / 2;          // phones: left-aligned, as the loop starts
+    const cx = keys.map((k) => left[k] + wOf(k) / 2);
+    // Camera x at the start / end of each hold: a pan on phones' key visuals, else the centre.
+    const holdX = (k: string): [number, number] => (n && (k === 'b-banner' || k === 'b-perf') ? [left[k] + vw / 2, left[k] + wOf(k) - vw / 2] : k === 'b-page' ? [pageCam, pageCam] : [cx[keys.indexOf(k)], cx[keys.indexOf(k)]]);
     // Each scene is centred on the line, except the page: its top sits near the plate's top edge
     // and it runs on past the bottom.
-    const top = (k: string) => (k === 'b-page' ? -H / (2 * s) + (W - s * w) / (2 * s) : -hOf[k] / 2);
-    // Timing: hold on a scene, move 1.3 s to the next. The page holds long enough for the carousel.
-    const T = [0, 2000, 3300, 5300, 6600, 11600, 12900, 17400, 18700];
+    const top = (k: string) => (k === 'b-page' ? -vh / 2 + (n ? 0.04 * W : (W - s * w) / (2 * s)) : -hOf[k] / 2);
+    // Timing: hold on a scene, move 1.3 s to the next. The page holds long enough for the carousel;
+    // phones hold the key visuals a little longer for the pan.
+    const T = n ? [0, 2600, 3900, 6500, 7800, 12800, 14100, 18600, 19900] : [0, 2000, 3300, 5300, 6600, 11600, 12900, 17400, 18700];
     const D = T[T.length - 1];
-    const X = [cx[0], cx[0], cx[1], cx[1], cx[2], cx[2], cx[3], cx[3], cx[4]];
+    const b0 = holdX('b-banner'), p1 = holdX('b-perf');
+    const X = [b0[0], b0[1], p1[0], p1[1], pageCam, pageCam, pageCam, pageCam, pageCam];
     const E = [READ, MOVE, READ, MOVE, READ, MOVE, READ, MOVE];
     const camX = path(T.map((t, i) => [t, X[i], E[i]] as [number, number, Ease]));
     const lift = (t: number) => { if (t > T[4]) return 1; for (let i = 1; i < T.length; i += 2) { const a = T[i], b = T[i + 1]; if (t > a && t < b) { const u = Math.sin((Math.PI * (t - a)) / (b - a)); return 1 - 0.05 * u * u; } } return 1; };
     // Carousel: four slides on, 650 ms each, every ~1.05 s while the page is in frame; back to the
     // first once the page is out of frame.
-    const SL = [7200, 8250, 9300, 10350], slide = (t: number) => {
-      if (t > 13600) return 0;
+    const SL = [600, 1650, 2700, 3750].map((d) => T[4] + d), slide = (t: number) => {
+      if (t > T[6] + 700) return 0;
       let k = 0; // slide i → i+1 during the i-th transition
       SL.forEach((a, i) => { if (t >= a) k = i + MOVE(Math.min(1, (t - a) / 650)); });
       return k;
@@ -294,7 +307,7 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
       keys.forEach((key, k) => {
         if (k < 2) return;
         const h = hOf[key], ww = wOf(key), last = k === keys.length - 1;
-        const pos = `translate(${(cx[k] - ww / 2).toFixed(1)}px, ${top(key).toFixed(1)}px)`;
+        const pos = `translate(${left[key].toFixed(1)}px, ${top(key).toFixed(1)}px)`;
         // Out 380 ms (ease-in, 1 → 0.98); a 60 ms breath of plate; in 560 ms (fast start, long soft
         // settle, 1.04 → 1, opacity there a little ahead of the scale).
         const OUT = 380, IN = 560, inStart = k > 2 ? T[2 * k - 1] + OUT + 60 : -1, inEnd = inStart + IN, outStart = last ? Infinity : T[2 * k + 1];
@@ -311,7 +324,7 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
     return {
       D,
       size: (q) => {
-        keys.forEach((k, i) => { const e = q(k), h = hOf[k], ww = wOf(k); e.style.opacity = ''; e.style.width = `${ww}px`; e.style.height = `${h}px`; e.style.transform = `translate(${(cx[i] - ww / 2).toFixed(1)}px, ${top(k).toFixed(1)}px)`; });
+        keys.forEach((k) => { const e = q(k), h = hOf[k], ww = wOf(k); e.style.opacity = ''; e.style.width = `${ww}px`; e.style.height = `${h}px`; e.style.transform = `translate(${left[k].toFixed(1)}px, ${top(k).toFixed(1)}px)`; });
         P = placeTable(q('b-table'), wOf('b-tablebox'), hOf['b-tablebox'], n);
         dy = centreTable(q('b-table'), q('b-tablebox'), P, D);
       },
