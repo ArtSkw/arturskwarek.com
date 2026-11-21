@@ -25,6 +25,7 @@ docs: https://docs.astro.build
 |---|---|
 | `docs/BRIEF.md` | Creative brief: goals, audience, tone, structure, references. Source of truth for direction. |
 | `docs/DECISIONS.md` | Approved decisions and open questions, dated. Read before changing direction or stack. |
+| `docs/VISUALS-PLAYBOOK.md` | How we make case-study visuals, cover cards and motion: process, approved look, rejected directions, traps. Read before any project's visuals. |
 | `docs/DESIGN.md` | Mini design system: type scale, weights, colours, layout, motion. Use its tokens, not raw values. |
 | `docs/CONTENT-INVENTORY.md` | Every page, text and media file of the current Framer site. Source for migrating copy. |
 | `docs/MIGRATION.md` | Framer exit plan: URLs to keep, DNS, cutover, cancelling Framer. |
@@ -38,6 +39,7 @@ docs: https://docs.astro.build
 
 - Global rules: `~/.claude/CLAUDE.md`. Quality bar: `~/.claude/REFERENCES.md`.
   Before any UI, motion or 3D work read `~/.claude/CRAFT.md`.
+  Before visuals, cover cards or motion for a project read `docs/VISUALS-PLAYBOOK.md`.
 - Explore 2–3 directions (safe / bold / medium-native) before building; the
   author picks at a gate with screenshots. For every section, offer several
   stylistic variants (inspired by the references, but original), switchable on
