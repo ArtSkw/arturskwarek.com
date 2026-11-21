@@ -1,7 +1,6 @@
 ---
-// Full-bleed project previews that break out of the text column. Click opens the case study;
-// the preview morphs into its first visual (cross-document view transition on .surface, which
-// holds only the cover — the hover glass and caption sit above it, outside the morph).
+// Full-bleed project previews that break out of the text column. Click opens the case study
+// (a quiet page transition, see global.css; nothing morphs between the two pages).
 // Hover/focus (after Apple's Liquid Glass, "Regular" milky material): a glass mat flows in from
 // the side the pointer entered (6 px on top and sides) and the bottom becomes a 60 px bar — the
 // project on the left, its sector and years on the right. A specular lip on the window's rim
@@ -74,29 +73,24 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   .preview {
     position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none; isolation: isolate;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -8px rgb(30 10 60 / 0.12);
-    /* Glass recipe per theme (see the dark override below). */
-    --g-bg: rgb(255 255 255 / 0.46); --g-blur: blur(24px) saturate(1.9) brightness(1.05);
+    /* Glass material: global tokens (--glass-*); the card adds its text and light colours. */
     --g-title: rgb(0 0 0 / 0.88); --g-sector: rgb(0 0 0 / 0.78); --g-years: rgb(0 0 0 / 0.72);
-    --g-lip: 0 1px 1px rgb(255 255 255 / 0.85), 0 -1px 2px rgb(255 255 255 / 0.35), 0 3px 8px -2px rgb(255 255 255 / 0.4);
+    --g-lip: 0 1px 1px var(--glass-spec), 0 -1px 2px var(--glass-spec-soft), 0 3px 8px -2px color-mix(in srgb, var(--glass-spec) 45%, transparent);
     --g-glint: rgb(255 255 255 / 0.16); --g-sweep: rgb(255 255 255 / 0.2);
-    --g-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -6px rgb(30 10 60 / 0.18);
     --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; --bar: 60px;
-    transition: box-shadow 240ms ease-out;
+    /* The mat's edges animate here, on the card, so the glass and the caption (which rides the
+       bar) inherit one and the same moving edge. */
+    --out: cubic-bezier(0.3, 0, 0.2, 1);
+    transition: box-shadow 240ms ease-out, --mt 180ms var(--out), --mr 180ms var(--out), --ml 180ms var(--out), --b 200ms var(--out);
   }
   :global(:root[data-theme='dark']) .preview {
-    --g-bg: rgb(20 18 28 / 0.55); --g-blur: blur(24px) saturate(1.4) brightness(0.7);
     --g-title: rgb(255 255 255 / 0.95); --g-sector: rgb(255 255 255 / 0.85); --g-years: rgb(255 255 255 / 0.8);
-    --g-lip: 0 1px 1px rgb(255 255 255 / 0.22), 0 -1px 2px rgb(255 255 255 / 0.1), 0 3px 8px -2px rgb(255 255 255 / 0.1);
     --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
-    --g-card: 0 10px 30px -6px rgb(0 0 0 / 0.55);
   }
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .preview {
-      --g-bg: rgb(20 18 28 / 0.55); --g-blur: blur(24px) saturate(1.4) brightness(0.7);
       --g-title: rgb(255 255 255 / 0.95); --g-sector: rgb(255 255 255 / 0.85); --g-years: rgb(255 255 255 / 0.8);
-      --g-lip: 0 1px 1px rgb(255 255 255 / 0.22), 0 -1px 2px rgb(255 255 255 / 0.1), 0 3px 8px -2px rgb(255 255 255 / 0.1);
       --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
-        --g-card: 0 10px 30px -6px rgb(0 0 0 / 0.55);
     }
   }
   .surface {
@@ -133,17 +127,15 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   .glass { position: absolute; pointer-events: none; z-index: 1; }
   .glass {
     inset: 0; border-radius: inherit;
-    background: var(--g-bg);
-    -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     /* Everything except a rounded window (concentric: 16 − 6 = 10 px). */
     --win: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='10'/%3E%3C/svg%3E") var(--ml) var(--mt) / calc(100% - var(--ml) - var(--mr)) calc(100% - var(--mt) - var(--b)) no-repeat;
     -webkit-mask: linear-gradient(#000 0 0), var(--win); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0), var(--win); mask-composite: exclude;
-    transition: --mt 240ms ease-out, --mr 240ms ease-out, --ml 240ms ease-out, --b 240ms ease-out;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .preview { --g-bg: rgb(255 255 255 / 0.9); }
-    :global(:root[data-theme='dark']) .preview { --g-bg: rgb(18 18 20 / 0.9); }
+    .glass { background: color-mix(in srgb, var(--bg) 90%, transparent); }
   }
   /* Specular lip: light on the glass along the window's rim (offset down-right, never a centred
      ring), with a glint that follows the pointer along the top. */
@@ -162,36 +154,35 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   .caption {
     position: absolute; z-index: 2; inset: auto 0 0 0; height: var(--bar); padding: 0 20px;
     display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    opacity: 0; transform: translateY(6px); filter: blur(4px);
-    transition: opacity 100ms ease-in, transform 100ms ease-in, filter 100ms ease-in;
+    /* Attached to the glass: the caption sits on the bar and travels with its top edge. */
+    transform: translateY(calc(var(--bar) - var(--b)));
   }
+  .caption > * { opacity: 0; transition: opacity 120ms linear; }
   .caption :is(h2, h3) {
     margin: 0; font-size: var(--fs-6); line-height: 1; font-weight: 600; letter-spacing: -0.015em;
     color: var(--g-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .meta { display: grid; justify-items: end; gap: 0.25rem; flex: none; line-height: 1.1; }
+  .meta { display: grid; justify-items: end; gap: 0.1875rem; flex: none; line-height: 1.15; }
   .sector { font-size: var(--fs-2); color: var(--g-sector); white-space: nowrap; }
   .yrs { font-size: var(--fs-1); color: var(--g-years); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .preview:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
   /* ---- Hover (fine pointers) and keyboard focus ---- */
   @media (hover: hover) and (pointer: fine) {
-    .preview:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--g-card); }
-    /* The mat flows in from the entry side: that side first, the neighbours 30 ms later, the far
-       side 60 ms later; the bar settles with a barely-there spring. 60 ms of hover intent. */
-    .preview:hover .glass { --e: cubic-bezier(0.2, 0.8, 0.2, 1); --spring: linear(0, 0.45 18%, 0.88 38%, 1.02 56%, 1.005 72%, 1); }
-    .preview[data-from='l']:hover .glass { transition: --ml 360ms var(--e) 60ms, --mt 360ms var(--e) 90ms, --mr 360ms var(--e) 120ms, --b 560ms var(--spring) 90ms; }
-    .preview[data-from='r']:hover .glass { transition: --mr 360ms var(--e) 60ms, --mt 360ms var(--e) 90ms, --ml 360ms var(--e) 120ms, --b 560ms var(--spring) 90ms; }
-    .preview[data-from='t']:hover .glass { transition: --mt 360ms var(--e) 60ms, --ml 360ms var(--e) 90ms, --mr 360ms var(--e) 90ms, --b 560ms var(--spring) 120ms; }
-    .preview[data-from='b']:hover .glass { transition: --b 560ms var(--spring) 60ms, --ml 360ms var(--e) 90ms, --mr 360ms var(--e) 90ms, --mt 360ms var(--e) 120ms; }
-    .preview:hover .surface > :global(*) { transform: scale(1.03); transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1) 60ms; }
-    .preview:hover .sweep { background-position: 0 0; transition: background-position 1100ms cubic-bezier(0.4, 0, 0.2, 1) 240ms; }
+    .preview:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--glass-shadow); }
+    /* The mat flows in from the entry side: that side first, the others 25 / 50 ms later; the
+       bar rises with a barely-there spring. Snappy: everything has landed by ~0.4 s. */
+    .preview:hover { --e: cubic-bezier(0.2, 0.9, 0.25, 1); --spring: linear(0, 0.55 22%, 0.93 45%, 1.012 64%, 1); }
+    .preview[data-from='l']:hover { transition: box-shadow 240ms ease-out, --ml 260ms var(--e), --mt 260ms var(--e) 25ms, --mr 260ms var(--e) 50ms, --b 380ms var(--spring) 25ms; }
+    .preview[data-from='r']:hover { transition: box-shadow 240ms ease-out, --mr 260ms var(--e), --mt 260ms var(--e) 25ms, --ml 260ms var(--e) 50ms, --b 380ms var(--spring) 25ms; }
+    .preview[data-from='t']:hover { transition: box-shadow 240ms ease-out, --mt 260ms var(--e), --ml 260ms var(--e) 25ms, --mr 260ms var(--e) 25ms, --b 380ms var(--spring) 50ms; }
+    .preview[data-from='b']:hover { transition: box-shadow 240ms ease-out, --b 380ms var(--spring), --ml 260ms var(--e) 25ms, --mr 260ms var(--e) 25ms, --mt 260ms var(--e) 50ms; }
+    .preview:hover .surface > :global(*) { transform: scale(1.03); transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .preview:hover .sweep { background-position: 0 0; transition: background-position 900ms cubic-bezier(0.4, 0, 0.2, 1) 140ms; }
   }
-  .preview:focus-visible { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--g-card); }
-  .preview:is(:hover, :focus-visible) .caption {
-    opacity: 1; transform: none; filter: none;
-    transition: opacity 260ms var(--ease-out) 200ms, transform 260ms var(--ease-out) 200ms, filter 260ms var(--ease-out) 200ms;
-  }
+  .preview:focus-visible { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--glass-shadow); }
+  .preview:is(:hover, :focus-visible) .caption > * { opacity: 1; transition: opacity 200ms var(--ease-out) 90ms; }
+  .preview:is(:hover, :focus-visible) .caption > .meta { transition-delay: 130ms; }
 
   /* Narrow cards: a smaller title and bar. */
   @media (max-width: 40rem) {
@@ -203,14 +194,15 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   @media (hover: none) {
     .preview { --b: var(--bar); }
     .surface > :global(.cv) { bottom: var(--bar); }
-    .caption { opacity: 1; transform: none; filter: none; }
+    .caption > * { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
     .surface > :global(*), .preview:hover .surface > :global(*) { transform: none !important; transition: none !important; }
     .preview, .preview:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); }
     .glass { opacity: 0; transition: opacity 150ms linear !important; }
     .preview:is(:hover, :focus-visible) .glass { opacity: 1; }
-    .caption, .preview:hover .caption { transform: none; filter: none; transition: opacity 150ms linear; }
+    .caption { transform: none; }
+    .caption > *, .preview:hover .caption > * { transition: opacity 150ms linear; }
     .sweep { display: none; }
   }
 </style>

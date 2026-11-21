@@ -135,7 +135,7 @@ const rows = [
     position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 2;
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
-    backdrop-filter: blur(10px) saturate(1.6); -webkit-backdrop-filter: blur(10px) saturate(1.6);
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
     opacity: 0; scale: 0.9;
     transition: opacity 200ms ease-out, scale 200ms var(--ease-out), background-color 150ms ease-out;
   }

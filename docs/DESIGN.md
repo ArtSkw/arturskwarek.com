@@ -47,6 +47,23 @@ hover/focus (1 px, slides up from 0.35em to 0.2em).
 
 Status dots: available #2fbf71 (pulses), not available #e5484d (still).
 
+### Glass (approved 2026-11-21)
+
+One translucent material for anything that floats over content: the project-card hover
+mat and the floating case-study nav. Tokens in `global.css`, per theme:
+
+| Token | Light | Dark |
+|---|---|---|
+| `--glass-bg` | white 46% | rgb(20 18 28) 55% |
+| `--glass-blur` | blur 24px · saturate 1.9 · brightness 1.05 | blur 24px · saturate 1.4 · brightness 0.7 |
+| `--glass-spec` / `--glass-spec-soft` | white 85% / 35% | white 22% / 10% |
+| `--glass-shadow` | 0 1px 2px black 4% + 0 10px 30px −6px violet 18% | 0 10px 30px −6px black 55% |
+
+Light catches the edge facing up (`--glass-spec`, a softer glint below); a shadow lifts it;
+never a hairline. Write `-webkit-backdrop-filter` before `backdrop-filter`: the minifier
+keeps only the last of the pair, and Chrome reads only the unprefixed one. The small
+play/pause buttons on visuals are a separate, theme-inverted control, not this material.
+
 ## Layout
 
 - Text column `--measure` 36rem; gutters `--gutter` clamp(1rem, 2vw, 1.5rem).

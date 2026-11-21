@@ -13,6 +13,10 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-21
 
+- **One glass material** (`--glass-*` tokens, see DESIGN.md): the project-card hover mat
+  and the floating case-study nav use the same tint, blur, edge light and shadow; the
+  nav's dark-mode hairline is gone. Card hover tightened: the caption rides the bar's top
+  edge, no text blur, everything lands in ~0.4 s.
 - **Page transitions: a quiet page change, no shared element.** The card's cover no
   longer morphs into the case study's first visual (they show different things). Into a
   case study the home page steps back and dims, the case study rises 8 px in; back home
