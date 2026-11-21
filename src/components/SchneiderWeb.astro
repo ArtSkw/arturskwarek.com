@@ -193,7 +193,8 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
       anims.forEach((a) => a.cancel()); anims = [];
       const W = plate.clientWidth, H = plate.clientHeight;
       const r = (k: string) => Number(plate.querySelector<HTMLElement>(`[data-k="${k}"]`)!.dataset.r);
-      const take = longTake(W, H, W < 600, r), D = take.D, STEP = 1000 / 30;
+      // narrow = the 4:5 phone plate (its shape, not its width)
+      const take = longTake(W, H, H > W, r), D = take.D, STEP = 1000 / 30;
       const times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
       for (const [name, L] of Object.entries(take.layers)) {
         const el = plate.querySelector<HTMLElement>(`[data-k="${name}"]`)!;

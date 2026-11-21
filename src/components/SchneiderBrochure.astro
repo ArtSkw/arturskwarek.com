@@ -1,0 +1,303 @@
+---
+// Schneider Electric · slot 02 — the "Healthcare Edge Solutions" tri-fold brochure (APC, Dec 2017),
+// from the 300 dpi print files: outside = [inner flap | back | cover], inside = three panels.
+// "It opens" (approved 2026-11-21): a 3D paper model lying on the plate as on a table, corner to
+// corner; it unfolds like the real letter fold (cover, then flap), turning to lay the spread along
+// the diagonal, then straightens and the camera glides over the inside up close; it folds shut
+// again. 16.6 s. Chosen over "two sheets" (today's tilted composition, drifting) and "reading"
+// (a panel-by-panel long take).
+import { Image } from 'astro:assets';
+import outside from '../assets/projects/schneider-electric/brochure/outside.jpg';
+import inside from '../assets/projects/schneider-electric/brochure/inside.jpg';
+
+const SIZES = '(min-width: 80rem) 80rem, 100vw';
+const WIDTHS = [1200, 1800, 2400, 3508];
+// C: each face shows one third of a sheet. [face key, sheet, panel index]
+// The 4th field: which edges of that face are folds (for the crease), as seen on the face.
+const faces = {
+  m: [['m-front', inside, 1, 'lr'], ['m-back', outside, 1, 'lr']],
+  a: [['a-front', inside, 0, 'r'], ['a-back', outside, 2, 'l']],
+  b: [['b-front', inside, 2, 'l'], ['b-back', outside, 0, 'r']],
+} as const;
+---
+
+<figure class="seb" data-seb>
+  <div class="plate">
+    <!-- No JS: the open spread, still. -->
+    <Image class="still" src={inside} alt="" widths={[960, 1600, 2400]} sizes={SIZES} />
+    <div class="v stage" data-set="c" aria-hidden="true">
+      <span class="pool"></span>
+      <div class="cam" data-k="c-cam">
+        <div class="tilt" data-k="c-tilt">
+          <span class="ground" data-k="c-ground" aria-hidden="true"></span>
+          <span class="contact" data-k="c-contact" aria-hidden="true"></span>
+          {Object.entries(faces).map(([p, fs]) => (
+            <div class={`panel p-${p}`} data-k={`c-${p}`}>
+              {fs.map(([k, src, i, folds]) => (
+                <div class:list={['face', k.endsWith('back') && 'back', `fold-${folds}`]} style={`--i: ${i}`}>
+                  <Image src={src} alt="" widths={WIDTHS} sizes={SIZES} loading="eager" />
+                  <span class="paper"></span>
+                  <span class="shade" data-k={`c-${k}-shade`}></span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    "Healthcare Edge Solutions from APC by Schneider Electric", a tri-fold brochure designed by
+    Artur: the cover with two clinicians, the inside panels on connected medical devices, micro data
+    centers, EcoStruxure IT and NetBotz security, and the back panel pointing to apc.com.
+  </figcaption>
+</figure>
+
+<style>
+  @property --dim { syntax: '<number>'; inherits: true; initial-value: 0.9; }
+  .seb { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem;
+    --hue: #3dcd58; --glow: #9be8aa; --k-base: 9%; --k-glow: 30%; --k-deep: 16%;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .plate { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; } }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+
+  .v { position: absolute; inset: 0; display: none; }
+  .seb.js .v { display: block; }
+  .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .seb.js .still { display: none; }
+  :global(.seb img) { display: block; width: 100%; height: auto; }
+
+
+  /* C · a real letter fold in 3D. The middle panel stays; A (left) and B (right) hinge on its edges. */
+  .stage { perspective: 180cqi; perspective-origin: 50% 50%; }
+  .cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+  .tilt { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+  .panel { position: absolute; top: 0; width: var(--pw); height: var(--ph); transform-style: preserve-3d; }
+  .p-m { left: 0; }
+  .p-a { left: calc(-1 * var(--pw)); transform-origin: 100% 50%; }
+  .p-b { left: var(--pw); transform-origin: 0 50%; }
+  .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; }
+  .face.back { transform: rotateY(180deg); }
+  .face :global(img) { position: absolute; top: 0; left: calc(var(--i) * -1 * var(--pw)); width: calc(3 * var(--pw)); max-width: none; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.08)); opacity: 0; pointer-events: none; }
+  .p-b .shade { background: linear-gradient(270deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.08)); }
+
+  /* Paper: a fine grain, a soft sheen from the top-left light, and creases where the sheet folds
+     (a darker valley with a lighter lip, as on a real fold). */
+  .paper {
+    --crease: linear-gradient(90deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.04) 0.35%, rgb(255 255 255 / 0.22) 0.7%, transparent 1.4%);
+    --crease-r: linear-gradient(270deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.04) 0.35%, rgb(255 255 255 / 0.22) 0.7%, transparent 1.4%);
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+      linear-gradient(125deg, rgb(255 255 255 / 0.14), transparent 38%, transparent 62%, rgb(0 0 0 / 0.05));
+  }
+  .fold-l .paper { background: var(--crease), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"), linear-gradient(125deg, rgb(255 255 255 / 0.14), transparent 38%, transparent 62%, rgb(0 0 0 / 0.05)); }
+  .fold-r .paper { background: var(--crease-r), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"), linear-gradient(125deg, rgb(255 255 255 / 0.14), transparent 38%, transparent 62%, rgb(0 0 0 / 0.05)); }
+  .fold-lr .paper { background: var(--crease), var(--crease-r), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"), linear-gradient(125deg, rgb(255 255 255 / 0.14), transparent 38%, transparent 62%, rgb(0 0 0 / 0.05)); }
+  /* The brochure's shadow on the table: one soft blurred shape under its footprint (it widens as the
+     brochure opens), offset away from the top-left light. Not a box-shadow per panel. */
+  .ground, .contact {
+    position: absolute; left: 0; top: 0; width: var(--pw); height: var(--ph); transform-origin: 0 0;
+    --g: 12 55 24;
+  }
+  /* A wide, very soft ambient shadow… */
+  .ground { background: rgb(var(--g) / 0.2); border-radius: 3%; filter: blur(calc(var(--pw) * 0.1)); }
+  /* …and a thin contact shadow right at the paper's edge, which seats it on the table. */
+  .contact { background: rgb(var(--g) / 0.22); border-radius: 0.5%; filter: blur(calc(var(--pw) * 0.012)); }
+  /* Dark theme: the plate is a dark table, so the brochure gets a pool of light to lie in and a
+     deeper shadow; otherwise white paper on near-black floats. */
+  .pool { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  :global(:root[data-theme='dark']) .pool { opacity: 1; background: radial-gradient(58% 62% at 50% 52%, color-mix(in oklch, var(--glow) 30%, transparent), transparent 72%); }
+  :global(:root[data-theme='dark']) .ground { --g: 0 0 0; background: rgb(0 0 0 / 0.42); }
+  /* …and the paper a touch dimmer, as in a darker room, instead of a glowing white rectangle —
+     on the table only: it brightens as the camera comes in to read (--dim, animated on .cam). */
+  :global(:root[data-theme='dark']) .face { filter: brightness(var(--dim)); }
+  :global(:root[data-theme='dark']) .contact { --g: 0 0 0; background: rgb(0 0 0 / 0.4); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .pool { opacity: 1; background: radial-gradient(58% 62% at 50% 52%, color-mix(in oklch, var(--glow) 30%, transparent), transparent 72%); }
+    :global(:root:not([data-theme='light'])) .ground { background: rgb(0 0 0 / 0.42); }
+    :global(:root:not([data-theme='light'])) .contact { background: rgb(0 0 0 / 0.4); }
+    :global(:root:not([data-theme='light'])) .face { filter: brightness(var(--dim)); }
+  }
+
+  /* Pause/play — the same control as the other visuals. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+</style>
+
+<script>
+  const bez = (x1: number, y1: number, x2: number, y2: number) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  };
+  type Ease = (u: number) => number;
+  const LIN: Ease = (u) => u;
+  const READ = bez(0.37, 0, 0.63, 1), MOVE = bez(0.45, 0, 0.2, 1), FOLD = bez(0.55, 0, 0.25, 1);
+  // A value through stops [t, value, easing of the move that starts here].
+  const path = (stops: [number, number, Ease?][]) => (t: number) => {
+    let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+    const [t0, a, e = LIN] = stops[i], [t1, b] = stops[i + 1];
+    return a + (b - a) * e(Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))));
+  };
+  type Cam = { cx: number; cy: number; s: number };
+  type Stop = [number, number, number, number, Ease?];
+  const camera = (stops: Stop[]) => (t: number): Cam => {
+    let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+    const [t0, x0, y0, s0, e = LIN] = stops[i], [t1, x1, y1, s1] = stops[i + 1];
+    const u = e(Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))));
+    return { cx: x0 + (x1 - x0) * u, cy: y0 + (y1 - y0) * u, s: Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * u) };
+  };
+  const R = 2481 / 3508; // sheet height / width
+  type Take = { D: number; size: (q: (k: string) => HTMLElement) => void; tracks: Record<string, (t: number) => Keyframe> };
+
+
+  // The brochure lies on the plate as on a table, seen at an angle (rotateX) and turned on it
+  // (rotateZ) so it runs from the bottom-left corner to the top-right one and fills the plate.
+  // As it opens it turns to lay the spread along the same diagonal; to read, it straightens and the
+  // camera glides over the inside up close, never past its edges. Panning = the brochure sliding
+  // under the camera (the focus point, in brochure coordinates, stays centred).
+  function opens(W: number, H: number, n: boolean, off = { x: 0, y: 0 }): Take {
+    const D = 16600, pw = 0.31 * W, ph = 3 * pw * R, mid = pw / 2;
+    const rad = (d: number) => (d * Math.PI) / 180;
+    const box = (w: number, h: number, rz: number, rx: number) => {
+      const c = Math.abs(Math.cos(rad(rz))), s = Math.abs(Math.sin(rad(rz)));
+      return { w: w * c + h * s, h: (w * s + h * c) * Math.cos(rad(rx)) };
+    };
+    const fill = (b: { w: number; h: number }, f: number) => Math.min((f * W) / b.w, (f * H) / b.h);
+    // Poses: closed (cover leaning right, bottom-left → top-right), open (the spread along the same
+    // diagonal), read (straight, flat).
+    const C = { rz: n ? 18 : 60, rx: 28 }, O = { rz: n ? -3 : -4, rx: 24 };
+    const sClosed = fill(box(pw, ph, C.rz, C.rx), n ? 0.9 : 0.94); // big, but the cover's logo lock-up stays whole
+    const sOpen = fill(box(3 * pw, ph, O.rz, O.rx), n ? 1.15 : 1.3);
+    const sRead = (n ? 0.6 : 0.4) * W / pw;               // a panel ~40% of the plate wide (60% on phones)
+    const K = Math.max(sClosed, sOpen, sRead) * 1.02;     // layout scale: faces only ever scale down
+    // Reading: the focus stays where the plate is filled with the brochure, edge to edge.
+    const hw = W / (2 * sRead), hh = H / (2 * sRead);
+    const xL = -pw + hw, xR = 2 * pw - hw, yT = hh, yB = ph - hh;
+    const T = { c0: 1000, o: 3800, o1: 4600, r: 6400, bl: 8200, br: 9600, tr: 11400, o2: 13200, c: 16000 };
+    const rz = path([[0, C.rz], [T.c0, C.rz, MOVE], [T.o, O.rz], [T.o1, O.rz, MOVE], [T.r, 0], [T.tr, 0, MOVE], [T.o2, O.rz, MOVE], [T.c, C.rz], [D, C.rz]]);
+    const rx = path([[0, C.rx], [T.c0, C.rx, MOVE], [T.o, O.rx], [T.o1, O.rx, MOVE], [T.r, 0], [T.tr, 0, MOVE], [T.o2, O.rx, MOVE], [T.c, C.rx], [D, C.rx]]);
+    const sc = path([[0, sClosed], [T.c0, sClosed, MOVE], [T.o, sOpen], [T.o1, sOpen, MOVE], [T.r, sRead], [T.tr, sRead, MOVE], [T.o2, sOpen, MOVE], [T.c, sClosed], [D, sClosed]]);
+    const fx = path([[0, mid], [T.o1, mid, MOVE], [T.r, xL], [T.bl, xL, MOVE], [T.br, xR], [T.tr, xR, MOVE], [T.o2, mid], [D, mid]]);
+    // Closed, the turned and foreshortened cover sits a little off-centre; `off` (measured in the
+    // browser on build, see below) moves it so the plate shows evenly around it.
+    const closed = path([[0, 1], [T.c0, 1, MOVE], [T.o, 0], [T.o2, 0, MOVE], [T.c, 1], [D, 1]]);
+    // 0 on the table … 1 reading (dark theme: the paper brightens from 90% to 98% as we come in).
+    const reading = path([[0, 0], [T.o1, 0, MOVE], [T.r, 1], [T.tr, 1, MOVE], [T.o2, 0], [D, 0]]);
+    const yc = ph * 0.56; // closed: a touch lower on the cover, so its near (larger) end stays in frame
+    const fy = path([[0, yc], [T.c0, yc, MOVE], [T.o, ph / 2], [T.o1, ph / 2, MOVE], [T.r, yT], [T.r, yT, READ], [T.bl, yB], [T.br, yB, READ], [T.tr, yT], [T.tr, yT, MOVE], [T.o2, ph / 2, MOVE], [T.c, yc], [D, yc]]);
+    // Hinges: A (cover side) opens 1.3–2.6 s, then B (flap) 2.4–3.7 s; close B 13.2–14.4, A 14.2–15.4.
+    // Unfolded paper never lies quite flat: the outer panels rest lifted a few degrees.
+    const LA = 5, LB = -4;
+    const thA = path([[0, 180], [1300, 180, FOLD], [2600, LA], [14200, LA, FOLD], [15400, 180], [D, 180]]);
+    const thB = path([[0, -180], [2400, -180, FOLD], [3700, LB], [13200, LB, FOLD], [14400, -180], [D, -180]]);
+    // How far each outer panel is unfolded (0 folded … 1 open), for the shadow's footprint.
+    const openA = (t: number) => 1 - Math.min(1, Math.abs(thA(t)) / 180), openB = (t: number) => 1 - Math.min(1, Math.abs(thB(t)) / 180);
+    const shade = (th: (t: number) => number) => (t: number): Keyframe => ({ opacity: Math.sin((Math.abs(th(t)) * Math.PI) / 180) * 0.9 });
+    return {
+      D,
+      size: (q) => {
+        const st = q('c-cam').closest<HTMLElement>('.stage')!;
+        st.style.setProperty('--pw', `${pw * K}px`); st.style.setProperty('--ph', `${ph * K}px`);
+      },
+      tracks: {
+        'c-cam': (t) => { const u = closed(t); return { transform: `translate(${(W / 2 + off.x * u).toFixed(1)}px, ${(H / 2 + off.y * u).toFixed(1)}px) scale(${(sc(t) / K).toFixed(5)})`, '--dim': (0.9 + 0.08 * reading(t)).toFixed(3) } as Keyframe; },
+        'c-tilt': (t) => ({ transform: `rotateX(${rx(t).toFixed(2)}deg) rotateZ(${rz(t).toFixed(2)}deg) translate3d(${(-fx(t) * K).toFixed(1)}px, ${(-fy(t) * K).toFixed(1)}px, 0)` }),
+        'c-ground': (t) => {
+          const l = -pw * openA(t), r = pw + pw * openB(t), off = 0.035 * pw;
+          return { transform: `translate3d(${((l + off) * K).toFixed(1)}px, ${(off * 1.8 * K).toFixed(1)}px, -1px) scaleX(${((r - l) / pw).toFixed(4)})` };
+        },
+        'c-contact': (t) => {
+          const l = -pw * openA(t), r = pw + pw * openB(t), off = 0.004 * pw;
+          return { transform: `translate3d(${((l + off) * K).toFixed(1)}px, ${(off * 2 * K).toFixed(1)}px, -0.5px) scaleX(${((r - l) / pw).toFixed(4)})` };
+        },
+        'c-a': (t) => ({ transform: `translateZ(2px) rotateY(${thA(t).toFixed(2)}deg)` }),
+        'c-b': (t) => ({ transform: `translateZ(1px) rotateY(${thB(t).toFixed(2)}deg)` }),
+        'c-a-front-shade': shade(thA), 'c-b-front-shade': shade(thB), 'c-m-front-shade': (t) => ({ opacity: Math.max(Math.sin((Math.abs(thA(t)) * Math.PI) / 180), Math.sin((Math.abs(thB(t)) * Math.PI) / 180)) * 0.5 }),
+      },
+    };
+  }
+
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-seb]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anims: Animation[] = [], inView = false, paused = false;
+    root.classList.add('js');
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+    const build = () => {
+      anims.forEach((a) => a.cancel()); anims = [];
+      const W = plate.clientWidth, H = plate.clientHeight;
+      const set = plate.querySelector<HTMLElement>('[data-set="c"]')!;
+      const q = (k: string) => set.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+      // narrow = the 4:5 phone plate (its shape, not its width)
+      const n = H > W;
+      // Centre the closed cover: lay out frame 0, measure where the cover lands, then build with
+      // that offset (even plate above/below and left/right at any size and angle).
+      let take = opens(W, H, n);
+      take.size(q);
+      for (const [k, f] of Object.entries(take.tracks)) Object.assign(q(k).style, f(0));
+      const P = plate.getBoundingClientRect();
+      const rs = [...set.querySelectorAll<HTMLElement>('.p-a .face.back, .p-m .face.back')].map((e) => e.getBoundingClientRect());
+      const cx = (Math.min(...rs.map((r) => r.left)) + Math.max(...rs.map((r) => r.right))) / 2;
+      const cy = (Math.min(...rs.map((r) => r.top)) + Math.max(...rs.map((r) => r.bottom))) / 2;
+      take = opens(W, H, n, { x: P.left + P.width / 2 - cx, y: P.top + P.height / 2 - cy });
+      const D = take.D, STEP = 1000 / 30;
+      const times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      for (const [k, f] of Object.entries(take.tracks)) {
+        const el = q(k);
+        if (still) { Object.assign(el.style, f(0)); continue; }
+        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(t) })), { duration: D, iterations: Infinity, fill: 'both' }));
+      }
+      sync();
+    };
+    if (!still) {
+      btn.hidden = false;
+      plate.style.cursor = 'pointer';
+      plate.addEventListener('click', () => { paused = !paused; sync(); });
+    }
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    let w = 0;
+    new ResizeObserver(() => { if (plate.clientWidth !== w) { w = plate.clientWidth; build(); } }).observe(plate);
+  }
+</script>

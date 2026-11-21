@@ -28,11 +28,13 @@ export type Visual =
   | { type: 'video-pair'; label: string; items: [MotionItem, MotionItem] }
   | { type: 'twisto-brand' } // TwistoBrand.astro: the guidebook as a living collage
   | { type: 'twisto-film' } // TwistoFilm.astro: twistuj.pl, the app, the cards, the campaign
-  | { type: 'se-web' }; // SchneiderWeb.astro: the APC campaign websites
+  | { type: 'se-web' } // SchneiderWeb.astro: the APC campaign websites
+  | { type: 'se-brochure' }; // SchneiderBrochure.astro: the healthcare tri-fold
 
 export const visuals: Record<string, Record<number, Visual>> = {
   'schneider-electric': {
     0: { type: 'se-web' },
+    1: { type: 'se-brochure' },
   },
   twisto: {
     0: { type: 'twisto-film' },

@@ -13,6 +13,20 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-21
 
+- **Schneider slot 02 = "It opens"** (`SchneiderBrochure.astro`, 16.6 s): the healthcare
+  tri-fold (300 dpi print files extracted from `covers/digital_source_2.psd`) as a 3D paper model
+  lying on the plate like a table, the closed cover corner to corner (60°; 18° on the 4:5 phone
+  plate), centred by measurement in the browser. It unfolds like the real letter fold (cover,
+  then flap — the flap's back shows the real outside panel), turning to lay the spread along the
+  diagonal, then straightens and the camera glides close over the inside (a panel ≈ 40% of the
+  plate, never past the brochure's edges), then folds shut. Paper realism: fine grain, a soft
+  sheen, creases at the folds, outer panels resting lifted 4–5°, a two-layer table shadow (wide
+  soft + thin contact). Dark theme: a pool of light under it, a deeper shadow, the paper at 90%
+  on the table brightening to 98% for reading. Picked over "two sheets" (today's tilted
+  composition) and "reading" (panel-by-panel long take). No JS: the open spread, still.
+- **Narrow layout in the visuals is decided by the plate's shape (4:5), not its width** — at
+  600 px the plate is already 16:9.
+- **Floating nav shadow softer:** new `--glass-shadow-soft` (card hover keeps `--glass-shadow`).
 - **Schneider Electric slot 01 = "the long take" over the APC campaign websites**
   (`SchneiderWeb.astro`, 16.6 s, Life Green plate). Public APC pages from the author's 2018
   full-length captures lie side by side; only the camera moves, always close: APC home → APC

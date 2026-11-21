@@ -58,6 +58,7 @@ mat and the floating case-study nav. Tokens in `global.css`, per theme:
 | `--glass-blur` | blur 24px · saturate 1.9 · brightness 1.05 | blur 24px · saturate 1.4 · brightness 0.7 |
 | `--glass-spec` / `--glass-spec-soft` | white 85% / 35% | white 22% / 10% |
 | `--glass-shadow` | 0 1px 2px black 4% + 0 10px 30px −6px violet 18% | 0 10px 30px −6px black 55% |
+| `--glass-shadow-soft` (floating nav) | 0 1px 2px black 3% + 0 6px 20px −8px violet 12% | 0 6px 20px −8px black 40% |
 
 Light catches the edge facing up (`--glass-spec`, a softer glint below); a shadow lifts it;
 never a hairline. Write `-webkit-backdrop-filter` before `backdrop-filter`: the minifier
