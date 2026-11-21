@@ -8,7 +8,7 @@
 // back into frame 0. 15.5 s loop.
 // Every frame is sampled from functions of time (camera, opacities) into WAAPI keyframes, so moves
 // can overlap without fighting. Each piece is its own layer (no huge "world" layer); the grid is
-// laid out at its pulled-back size. Paused off-screen; hovering the card eases it to a stop.
+// laid out at its pulled-back size. Paused off-screen; it keeps playing under the hover glass.
 // Reduced motion and no JS show frame 0 (the site). Sits on slot 01's plate (the card morphs into
 // slot 01). Real assets only; guidebook page 30 stays out (personal data).
 import { Image } from 'astro:assets';
@@ -224,20 +224,5 @@ const SMALL = '(min-width: 48rem) 14vw, 28vw';
     }, { threshold: 0.15 }).observe(cv);
     let w = 0, h = 0;
     new ResizeObserver(() => { if (cv.clientWidth !== w || cv.clientHeight !== h) { w = cv.clientWidth; h = cv.clientHeight; build(); } }).observe(cv);
-
-    // Hovering the card eases the film to a stop instead of a hard pause, and eases it back on leave.
-    const card = cv.closest<HTMLElement>('.preview');
-    if (card && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      let rate = 1, target = 1, rafR = 0, intent = 0;
-      const step = () => {
-        rate += Math.sign(target - rate) * Math.min(Math.abs(target - rate), 16 / 250);
-        anims.forEach((a) => a.updatePlaybackRate(rate));
-        if (rate === 0) video.pause(); else if (inView && video.paused) video.play().catch(() => {});
-        rafR = rate === target ? 0 : requestAnimationFrame(step);
-      };
-      const to = (v: number) => { target = v; if (!rafR) rafR = requestAnimationFrame(step); };
-      card.addEventListener('pointerenter', () => { clearTimeout(intent); intent = window.setTimeout(() => to(0), 60); });
-      card.addEventListener('pointerleave', () => { clearTimeout(intent); to(1); });
-    }
   }
 </script>

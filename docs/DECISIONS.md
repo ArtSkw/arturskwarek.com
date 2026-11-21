@@ -27,8 +27,8 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Project card hover** (`ProjectGrid.astro`): Apple Liquid-Glass-like mat (6 px) that
   flows in from the side the pointer entered and becomes a 60 px bar at the bottom —
   title left (`--fs-6`, 600), sector over years right; a faint lip glint follows the
-  pointer, one soft light pass, text materialises, the cover eases 3% closer and slows to
-  a stop. Light glass / dark text in the light theme, translucent dark glass over a
+  pointer, one soft light pass, text materialises, the cover eases 3% closer and keeps
+  playing (the hover pause was dropped). Light glass / dark text in the light theme, translucent dark glass over a
   dimmed backdrop / light text in the dark. Touch: the bar is always shown. The company
   is no longer repeated: the label is the project and its `sector`.
 - **Elevation:** subtle shadows, never borders (`docs/DESIGN.md`).
