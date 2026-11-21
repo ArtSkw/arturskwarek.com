@@ -13,6 +13,22 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-21
 
+- **Schneider slot 03 = "Formats"** (`SchneiderCampaign.astro`, 18.7 s): the Edge Computing
+  campaign across formats. The camera travels key visual (the puzzle banner) → PERFORMANCE → the
+  Edge Computing partners page (running off the plate's bottom) whose header carousel slides
+  through the four campaign hero banners (the capture's own dots and arrow painted out; our
+  dots + both arrows on top); the page dips out (380 ms) and the flyers settle in (560 ms,
+  1.04 → 1) on a table filling the plate — seven sheets in two neat rows, no overlap, each with
+  its own paper character (curl corner and size, sheen, a soft wave, brightness); then the key
+  visual settles in again. Picked over a flyer-only table and a "crucial piece" puzzle motion.
+  Card rule reaffirmed: images carry only a soft wide shadow (no tight edge shadow, no white
+  backing); baked 1–3 px edges were trimmed from the key visuals.
+- **Placeholder copy on the author's templates may be replaced** (author's request,
+  2026-11-21) — with the campaign's own words only, never invented figures: the rack flyer's
+  lorem → NetShelter / Rack PDU lines from "Year of the Edge" and the skyscraper's "Racks and
+  PDUs from your trusted partner"; "Design edge solutions faster" lorem → its sibling flyer's
+  real copy; "XX/YY/ZZ% OFF" → "Special offer", "Now XX% OFF!" → "Ask your distributor about
+  this offer." Set in Helvetica Neue, matched in size, colour and baseline.
 - **Schneider slot 02 = "It opens"** (`SchneiderBrochure.astro`, 16.6 s): the healthcare
   tri-fold (300 dpi print files extracted from `covers/digital_source_2.psd`) as a 3D paper model
   lying on the plate like a table, the closed cover corner to corner (60°; 18° on the 4:5 phone

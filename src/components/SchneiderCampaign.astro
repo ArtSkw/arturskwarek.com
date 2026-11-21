@@ -1,0 +1,359 @@
+---
+// Schneider Electric · slot 03 — the Edge Computing campaign across formats: flyers (final copy),
+// web hero banners, the PERFORMANCE social image, the "crucial piece" puzzle key visual and banner.
+// "Formats" (approved 2026-11-21): the camera travels from the puzzle key visual to PERFORMANCE to
+// an APC page (running off the plate's bottom) whose header carousel slides through the
+// campaign's hero banners; the page dips out and the flyers settle in, laid out neatly on a table
+// that fills the plate, each sheet with its own paper character; then the key visual settles in
+// again (= the first frame). 18.7 s. Picked over a flyer-only table and the puzzle piece moving.
+// Flyers: four final ones; three templates whose placeholder copy was replaced (the author's
+// request) with the campaign's own words — no invented figures (see DECISIONS.md).
+import { Image } from 'astro:assets';
+import fGalaxy from '../assets/projects/schneider-electric/campaign/flyer-galaxy.png';
+import fDesign from '../assets/projects/schneider-electric/campaign/flyer-design.png';
+import fConfig from '../assets/projects/schneider-electric/campaign/flyer-configurator.png';
+import fPartner from '../assets/projects/schneider-electric/campaign/flyer-partner.png';
+import perf from '../assets/projects/schneider-electric/campaign/performance.png';
+import h1 from '../assets/projects/schneider-electric/campaign/hero-iot.jpg';
+import h2 from '../assets/projects/schneider-electric/campaign/hero-productivity.jpg';
+import h3 from '../assets/projects/schneider-electric/campaign/hero-latency.jpg';
+import h4 from '../assets/projects/schneider-electric/campaign/hero-move.jpg';
+import banner from '../assets/projects/schneider-electric/campaign/puzzle-banner.jpg';
+import fRacks from '../assets/projects/schneider-electric/campaign/flyer-racks.png';
+import fYear from '../assets/projects/schneider-electric/campaign/flyer-year-edge.png';
+import fFast from '../assets/projects/schneider-electric/campaign/flyer-design-fast.png';
+import pageTop from '../assets/projects/schneider-electric/campaign/page-partners-top.jpg';
+import pageHero from '../assets/projects/schneider-electric/campaign/page-partners-hero.jpg';
+
+const flyers = [fDesign, fYear, fConfig, fRacks, fGalaxy, fFast, fPartner];
+const NF = flyers.length;
+// The table: two rows, each flyer once per row per period, the second row in another order.
+const sheets = (periods: number) => Array.from({ length: periods }, (_, p) => [
+  ...flyers.map((_, i) => ({ f: i, row: 0, i: p * NF + i })),
+  ...flyers.map((_, i) => ({ f: (i + 3) % NF, row: 1, i: p * NF + i })),
+]).flat();
+const bSheets = sheets(2);
+const slides = [pageHero, h1, h2, h3, h4]; // the page's own hero first, then the campaign banners
+const SIZES = '(min-width: 80rem) 80rem, 100vw';
+---
+
+<figure class="sec" data-sec data-v="b">
+  <div class="plate">
+    <!-- No JS: the key visual, still. -->
+    <Image class="still" src={banner} alt="" widths={[960, 1600]} sizes={SIZES} />
+    <div class="v" data-set="b" aria-hidden="true">
+      <div class="world" data-k="b-world">
+        <div class="item" data-k="b-banner" data-r={(banner.height / banner.width).toFixed(5)}><Image src={banner} alt="" widths={[960, 1600]} sizes={SIZES} loading="eager" /></div>
+        <div class="item" data-k="b-perf" data-r={(perf.height / perf.width).toFixed(5)}><Image src={perf} alt="" widths={[960, 1600]} sizes={SIZES} loading="eager" /></div>
+        <div class="item page" data-k="b-page">
+          <Image src={pageTop} alt="" widths={[960, 1440, 1920]} sizes={SIZES} loading="eager" />
+          <div class="carousel">
+            <div class="strip" data-k="b-strip">
+              {slides.map((src) => <Image src={src} alt="" widths={[960, 1920]} sizes={SIZES} loading="eager" />)}
+            </div>
+            <span class="dots">{slides.map((_, i) => <i data-k={`b-dot${i}`}></i>)}</span>
+            <svg class="chev prev" viewBox="0 0 24 36" aria-hidden="true"><path d="M20 3 5 18l15 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="square" /></svg>
+            <svg class="chev next" viewBox="0 0 24 36" aria-hidden="true"><path d="M4 3l15 15L4 33" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="square" /></svg>
+          </div>
+        </div>
+        <div class="item stage tablebox" data-k="b-tablebox">
+          <span class="pool"></span>
+          <div class="table" data-k="b-table">
+            {bSheets.map((s, j) => (
+              <div class="flyer" data-row={s.row} data-i={s.i} style={`--z: ${j}`}>
+                <Image src={flyers[s.f]} alt="" widths={[flyers[s.f].width]} sizes="30vw" loading="eager" />
+                <span class="paper"></span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="item" data-k="b-banner2" data-r={(banner.height / banner.width).toFixed(5)}><Image src={banner} alt="" widths={[960, 1600]} sizes={SIZES} loading="eager" /></div>
+      </div>
+    </div>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    APC's Edge Computing campaign designed by Artur, across formats: printed flyers (Design Edge
+    Computing solutions faster, Local Edge Configurator, Galaxy 3500, the Channel Partner Program),
+    four web hero banners, the PERFORMANCE social image and the "crucial piece" puzzle key visual.
+  </figcaption>
+</figure>
+
+<style>
+  .sec { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem;
+    --hue: #3dcd58; --glow: #9be8aa; --k-base: 9%; --k-glow: 30%; --k-deep: 16%;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .plate { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; } }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+
+  .v { position: absolute; inset: 0; display: none; }
+  .sec.js [data-set='b'] { display: block; }
+  .still { position: absolute; left: 4%; top: 50%; width: 92%; height: auto; translate: 0 -50%; border-radius: 0.8cqi; box-shadow: 0 2.2cqi 5.5cqi -1.8cqi rgb(10 60 25 / 0.3); }
+  .sec.js .still { display: none; }
+  :global(.sec img) { display: block; width: 100%; height: auto; }
+
+  /* The table of flyers */
+  .stage { perspective: 180cqi; perspective-origin: 50% 50%; }
+  .table { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  .tablebox .table { left: 50%; top: 50%; }
+  .flyer > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* A printed sheet: two-layer shadow (thin contact + wide soft), a light paper edge, a lifted
+     corner, fine grain and a sheen whose angle differs per sheet (set by the layout). */
+  .flyer {
+    position: absolute; left: 0; top: 0; width: var(--fw); aspect-ratio: 595 / 842; transform-origin: 50% 50%;
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.05), 0 0.15cqi 0.35cqi rgb(12 55 24 / 0.16), 0 1.8cqi 4.5cqi -1.2cqi rgb(12 55 24 / 0.26);
+  }
+  /* Each sheet has its own character (set per sheet by the layout): which corner lifts and how
+     much (--curl, --cs), the light's angle and strength (--sheen, --sh), a soft wave in the paper
+     (--bend, --bo) and its brightness (--lum). */
+  .flyer { filter: brightness(var(--lum, 1)); }
+  .flyer::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(var(--curl, 135deg), transparent var(--cs, 84%), rgb(0 0 0 / 0.06) calc(var(--cs, 84%) + 8%), rgb(255 255 255 / 0.35) calc(var(--cs, 84%) + 12.5%), rgb(0 0 0 / 0.08)),
+      linear-gradient(var(--wave, 90deg), transparent calc(var(--bend, 50%) - 14%), rgb(0 0 0 / var(--bo, 0.04)) var(--bend, 50%), rgb(255 255 255 / calc(var(--bo, 0.04) * 1.6)) calc(var(--bend, 50%) + 4%), transparent calc(var(--bend, 50%) + 16%)),
+      linear-gradient(var(--sheen, 120deg), rgb(255 255 255 / var(--sh, 0.16)), transparent 40%, transparent 70%, rgb(0 0 0 / 0.06));
+    box-shadow: inset 0 0 0 0.6px rgb(255 255 255 / 0.5);
+  }
+  .paper {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+      linear-gradient(125deg, rgb(255 255 255 / 0.14), transparent 38%, transparent 62%, rgb(0 0 0 / 0.05));
+  }
+  .pool { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  :global(:root[data-theme='dark']) .pool { opacity: 1; background: radial-gradient(70% 70% at 50% 50%, color-mix(in oklch, var(--glow) 26%, transparent), transparent 75%); }
+  :global(:root[data-theme='dark']) .flyer { filter: brightness(0.94); box-shadow: 0 0.4cqi 0.8cqi rgb(0 0 0 / 0.25), 0 1.6cqi 4cqi -0.8cqi rgb(0 0 0 / 0.5); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .pool { opacity: 1; background: radial-gradient(70% 70% at 50% 50%, color-mix(in oklch, var(--glow) 26%, transparent), transparent 75%); }
+    :global(:root:not([data-theme='light'])) .flyer { filter: brightness(0.94); box-shadow: 0 0.4cqi 0.8cqi rgb(0 0 0 / 0.25), 0 1.6cqi 4cqi -0.8cqi rgb(0 0 0 / 0.5); }
+  }
+
+  /* B · formats */
+  .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  /* Cards: only a soft, wide shadow — no tight edge shadow, no white backing (either reads as a rim). */
+  .item {
+    position: absolute; left: 0; top: 0; overflow: hidden; border-radius: 0.8cqi;
+    box-shadow: 0 2.2cqi 5.5cqi -1.8cqi rgb(10 60 25 / 0.3);
+  }
+
+  .item.page { background: #fafafa; }
+  /* The partners page's hero (y 190–640 of its 1920 × 1400 top) becomes a carousel. Its baked dots
+     and arrow were painted out of the capture; these controls replace them (both arrows, as the
+     slides now move). */
+  .carousel { position: absolute; left: 0; right: 0; top: calc(190 / 1400 * 100%); height: calc(450 / 1400 * 100%); overflow: hidden; }
+  .strip { display: flex; height: 100%; will-change: transform; }
+  .strip :global(img) { flex: none; width: 100%; height: 100%; object-fit: cover; }
+  .dots { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; display: flex; gap: 0.7cqi; }
+  .dots i { width: 0.75cqi; height: 0.75cqi; border-radius: 50%; background: rgb(255 255 255 / 0.85); }
+  .chev { position: absolute; top: 50%; translate: 0 -50%; width: calc(23 / 1920 * 100%); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+  .chev.next { right: calc(16 / 1920 * 100%); }
+  .chev.prev { left: calc(16 / 1920 * 100%); }
+  /* The page isn't a closed card: it runs on past the bottom of the plate, like the pages in slot 01. */
+  .item.page { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  /* The table scene is clipped to its box, so flyers never spill into the neighbouring scenes. */
+  .tablebox { background: none; box-shadow: none; border-radius: 0; overflow: hidden; }
+
+
+
+  /* Pause/play — the same control as the other visuals. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+
+</style>
+
+<script>
+  const bez = (x1: number, y1: number, x2: number, y2: number) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  };
+  type Ease = (u: number) => number;
+  const LIN: Ease = (u) => u;
+  const READ = bez(0.37, 0, 0.63, 1), MOVE = bez(0.45, 0, 0.2, 1);
+  const SETTLE = bez(0.16, 1, 0.3, 1), AWAY = bez(0.5, 0, 0.9, 0.4);
+  const path = (stops: [number, number, Ease?][]) => (t: number) => {
+    let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+    const [t0, a, e = LIN] = stops[i], [t1, b] = stops[i + 1];
+    return a + (b - a) * e(Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))));
+  };
+  type Take = { D: number; size: (q: (k: string) => HTMLElement, all: HTMLElement) => void; tracks: Record<string, (t: number) => Keyframe> };
+
+  // ---------- the table of flyers (A, and B's last scene) ----------
+  // Lays the flyers out on a table of size bw × bh (two loose rows, a little jitter and turn per
+  // slot) and returns the period: the table drifts one period per loop, the pattern repeats.
+  const NF = 7;
+  function placeTable(table: HTMLElement, bw: number, bh: number, n: boolean) {
+    // Neatly laid out: two straight rows with even gaps, the second row offset by half a sheet;
+    // nothing overlaps or sticks out.
+    const fw = (n ? 0.42 : 0.25) * bw, fh = fw * (842 / 595), gx = 0.035 * bw, gy = 0.045 * bw, step = fw + gx;
+    const rowY = [-(fh + gy) / 2, (fh + gy) / 2];
+    table.style.setProperty('--fw', `${fw}px`);
+    table.querySelectorAll<HTMLElement>('.flyer').forEach((el) => {
+      const row = Number(el.dataset.row), i = Number(el.dataset.i);
+      const x = i * step + (row ? step / 2 : 0) - fw / 2, y = rowY[row] - fh / 2;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px)`;
+      // A sheet's character, from a small deterministic hash of its slot (no two neighbours alike).
+      const h = (k: number) => { const v = Math.sin((i * 12.9898 + row * 78.233 + k * 37.719) * 43758.5453); return v - Math.floor(v); };
+      const corner = [45, 135, 225, 315][Math.floor(h(1) * 4)];
+      el.style.setProperty('--curl', `${corner}deg`);
+      el.style.setProperty('--cs', `${(80 + h(2) * 8).toFixed(1)}%`);
+      el.style.setProperty('--sheen', `${(100 + h(3) * 40).toFixed(0)}deg`);
+      el.style.setProperty('--sh', (0.08 + h(4) * 0.12).toFixed(3));
+      el.style.setProperty('--wave', `${h(5) > 0.5 ? 90 : 0}deg`);
+      el.style.setProperty('--bend', `${(28 + h(6) * 44).toFixed(1)}%`);
+      el.style.setProperty('--bo', (0.02 + h(7) * 0.035).toFixed(3));
+      el.style.setProperty('--lum', (0.98 + h(8) * 0.04).toFixed(3));
+    });
+    return NF * step;
+  }
+  // The table slides along its own rows (after the turn), so the rows keep their height on screen.
+  const drift = (P: number, D: number, dy = 0) => (t: number): Keyframe => ({ transform: `translate(0px, ${dy.toFixed(1)}px) rotateX(26deg) rotateZ(-5deg) translate(${(-P * 0.35 - (P * t) / D).toFixed(2)}px, 0px)` });
+  // Centre the flyers vertically in their box: lay out frame 0, measure where the sheets land on
+  // screen (tilted, in perspective), and return the shift that makes the overhang even top and bottom.
+  function centreTable(table: HTMLElement, box: HTMLElement, P: number, D: number) {
+    Object.assign(table.style, drift(P, D)(0));
+    const B = box.getBoundingClientRect();
+    const rs = [...table.querySelectorAll<HTMLElement>('.flyer')].map((e) => e.getBoundingClientRect()).filter((r) => r.right > B.left && r.left < B.right);
+    const top = Math.min(...rs.map((r) => r.top)), bot = Math.max(...rs.map((r) => r.bottom));
+    const scale = B.height / box.offsetHeight || 1;
+    return ((B.top + B.height / 2) - (top + bot) / 2) / scale;
+  }
+
+  // Scenes side by side on one line; the camera visits each, with a slight lift between them.
+  function formats(W: number, H: number, n: boolean, r: (k: string) => number): Take {
+    const w = 0.92 * W, gap = 0.12 * W, s = n ? 1.0 : 1.04;
+    // The camera travels key visual → PERFORMANCE → the page; then the page dips out to the plate
+    // and the flyers settle in, filling the plate (no box, no edge); then they dip out and the key
+    // visual settles in again (= the first frame). The last three scenes share one spot.
+    const hOf: Record<string, number> = { 'b-banner': w * r('b-banner'), 'b-perf': w * r('b-perf'), 'b-page': w * (1400 / 1920), 'b-tablebox': H / s, 'b-banner2': w * r('b-banner') };
+    const keys = ['b-banner', 'b-perf', 'b-page', 'b-tablebox', 'b-banner2'];
+    const wOf = (k: string) => (k === 'b-tablebox' ? W / s : w);
+    const cx = keys.map((_, i) => Math.min(i, 2) * (w + gap) + w / 2);
+    // Each scene is centred on the line, except the page: its top sits near the plate's top edge
+    // and it runs on past the bottom.
+    const top = (k: string) => (k === 'b-page' ? -H / (2 * s) + (W - s * w) / (2 * s) : -hOf[k] / 2);
+    // Timing: hold on a scene, move 1.3 s to the next. The page holds long enough for the carousel.
+    const T = [0, 2000, 3300, 5300, 6600, 11600, 12900, 17400, 18700];
+    const D = T[T.length - 1];
+    const X = [cx[0], cx[0], cx[1], cx[1], cx[2], cx[2], cx[3], cx[3], cx[4]];
+    const E = [READ, MOVE, READ, MOVE, READ, MOVE, READ, MOVE];
+    const camX = path(T.map((t, i) => [t, X[i], E[i]] as [number, number, Ease]));
+    const lift = (t: number) => { if (t > T[4]) return 1; for (let i = 1; i < T.length; i += 2) { const a = T[i], b = T[i + 1]; if (t > a && t < b) { const u = Math.sin((Math.PI * (t - a)) / (b - a)); return 1 - 0.05 * u * u; } } return 1; };
+    // Carousel: four slides on, 650 ms each, every ~1.05 s while the page is in frame; back to the
+    // first once the page is out of frame.
+    const SL = [7200, 8250, 9300, 10350], slide = (t: number) => {
+      if (t > 13600) return 0;
+      let k = 0; // slide i → i+1 during the i-th transition
+      SL.forEach((a, i) => { if (t >= a) k = i + MOVE(Math.min(1, (t - a) / 650)); });
+      return k;
+    };
+    let P = 1, dy = 0;
+    const tracks: Record<string, (t: number) => Keyframe> = {
+      'b-world': (t) => { const z = s * lift(t); return { transform: `translate(${(W / 2 - z * camX(t)).toFixed(2)}px, ${(H / 2).toFixed(2)}px) scale(${z.toFixed(5)})` }; },
+      'b-strip': (t) => ({ transform: `translateX(${(-slide(t) * 100).toFixed(3)}%)` }),
+      'b-table': (t) => drift(P, D, dy)(t),
+    };
+    {
+      // Hold k = [T[2k], T[2k+1]]; the change k → k+1 = [T[2k+1], T[2k+2]] (1.3 s). From the page
+      // on, scene k dips out over the first 450 ms of it (1 → 0, scale 1 → 0.99); after a breath of
+      // plate, scene k+1 settles in over the last 550 ms (0 → 1, scale 1.02 → 1).
+      keys.forEach((key, k) => {
+        if (k < 2) return;
+        const h = hOf[key], ww = wOf(key), last = k === keys.length - 1;
+        const pos = `translate(${(cx[k] - ww / 2).toFixed(1)}px, ${top(key).toFixed(1)}px)`;
+        // Out 380 ms (ease-in, 1 → 0.98); a 60 ms breath of plate; in 560 ms (fast start, long soft
+        // settle, 1.04 → 1, opacity there a little ahead of the scale).
+        const OUT = 380, IN = 560, inStart = k > 2 ? T[2 * k - 1] + OUT + 60 : -1, inEnd = inStart + IN, outStart = last ? Infinity : T[2 * k + 1];
+        tracks[key] = (t) => {
+          let o = 1, z = 1;
+          if (k > 2 && t < inStart) o = 0;
+          else if (k > 2 && t < inEnd) { const u = SETTLE((t - inStart) / IN); o = Math.min(1, u * 1.25); z = 1.04 - 0.04 * u; }
+          else if (t > outStart) { const u = AWAY(Math.min(1, (t - outStart) / OUT)); o = 1 - u; z = 1 - 0.02 * u; }
+          return { transform: `${pos} scale(${z.toFixed(4)})`, opacity: o };
+        };
+      });
+    }
+    for (let i = 0; i < 5; i++) tracks[`b-dot${i}`] = (t) => { const a = Math.max(0, 1 - Math.abs(slide(t) - i)); return { backgroundColor: `color-mix(in srgb, #26cb60 ${(a * 100).toFixed(1)}%, rgb(255 255 255 / 0.85))` }; };
+    return {
+      D,
+      size: (q) => {
+        keys.forEach((k, i) => { const e = q(k), h = hOf[k], ww = wOf(k); e.style.opacity = ''; e.style.width = `${ww}px`; e.style.height = `${h}px`; e.style.transform = `translate(${(cx[i] - ww / 2).toFixed(1)}px, ${top(k).toFixed(1)}px)`; });
+        P = placeTable(q('b-table'), wOf('b-tablebox'), hOf['b-tablebox'], n);
+        dy = centreTable(q('b-table'), q('b-tablebox'), P, D);
+      },
+      tracks,
+    };
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sec]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anims: Animation[] = [], inView = false, paused = false;
+    root.classList.add('js');
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+    const build = () => {
+      anims.forEach((a) => a.cancel()); anims = [];
+      const W = plate.clientWidth, H = plate.clientHeight, n = H > W; // narrow = the 4:5 phone plate
+      const set = plate.querySelector<HTMLElement>('[data-set="b"]')!;
+      const q = (k: string) => set.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+      const r = (k: string) => Number(q(k).dataset.r);
+      const take = formats(W, H, n, r);
+      take.size(q, set);
+      const D = take.D, STEP = 1000 / 30;
+      const times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      for (const [k, f] of Object.entries(take.tracks)) {
+        const el = q(k);
+        if (still) { Object.assign(el.style, f(0)); continue; }
+        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(t) })), { duration: D, iterations: Infinity, fill: 'both' }));
+      }
+      sync();
+    };
+    if (!still) {
+      btn.hidden = false;
+      plate.style.cursor = 'pointer';
+      plate.addEventListener('click', () => { paused = !paused; sync(); });
+    }
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    let w = 0;
+    new ResizeObserver(() => { if (plate.clientWidth !== w) { w = plate.clientWidth; build(); } }).observe(plate);
+  }
+</script>

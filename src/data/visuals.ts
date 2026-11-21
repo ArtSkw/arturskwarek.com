@@ -29,12 +29,14 @@ export type Visual =
   | { type: 'twisto-brand' } // TwistoBrand.astro: the guidebook as a living collage
   | { type: 'twisto-film' } // TwistoFilm.astro: twistuj.pl, the app, the cards, the campaign
   | { type: 'se-web' } // SchneiderWeb.astro: the APC campaign websites
-  | { type: 'se-brochure' }; // SchneiderBrochure.astro: the healthcare tri-fold
+  | { type: 'se-brochure' } // SchneiderBrochure.astro: the healthcare tri-fold
+  | { type: 'se-campaign' }; // SchneiderCampaign.astro: the Edge Computing campaign across formats
 
 export const visuals: Record<string, Record<number, Visual>> = {
   'schneider-electric': {
     0: { type: 'se-web' },
     1: { type: 'se-brochure' },
+    2: { type: 'se-campaign' },
   },
   twisto: {
     0: { type: 'twisto-film' },

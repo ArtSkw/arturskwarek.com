@@ -10,6 +10,7 @@ import TwistoBrand from '../../components/TwistoBrand.astro';
 import TwistoFilm from '../../components/TwistoFilm.astro';
 import SchneiderWeb from '../../components/SchneiderWeb.astro';
 import SchneiderBrochure from '../../components/SchneiderBrochure.astro';
+import SchneiderCampaign from '../../components/SchneiderCampaign.astro';
 import { companies } from '../../data/site';
 import { visuals } from '../../data/visuals';
 
@@ -53,7 +54,7 @@ const real = visuals[project.id] ?? {};
       {slots.map((text, i) => (
         <section class="chapter">
           <div class="bleed">
-            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : real[i]?.type === 'se-web' ? <SchneiderWeb /> : real[i]?.type === 'se-brochure' ? <SchneiderBrochure /> : (
+            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : real[i]?.type === 'se-web' ? <SchneiderWeb /> : real[i]?.type === 'se-brochure' ? <SchneiderBrochure /> : real[i]?.type === 'se-campaign' ? <SchneiderCampaign /> : (
             <figure class="visual">
               <span class="tile" aria-hidden="true"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
               <figcaption class="soft">Visual {i + 1} of 3 · coming soon</figcaption>
