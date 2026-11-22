@@ -11,6 +11,20 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Figma files.** The author sends the links later. ZEN.COM is not among the
   Figma account's plans (Docplanner is a view-only guest seat).
 
+## 2026-11-22
+
+- **Schneider home cover = "The green thread"** (`SchneiderCover.astro`, 16.5 s; direction with
+  Fable 5.2, picked by the author over a long take — "the safe option" — and a single living
+  page). A montage of four moving scenes whose cuts are made of the assets' own Life Green:
+  the APC home page from slot 01 (lands on its green nav bar, scrolls to its green footer) → the
+  tri-fold (lands on its all-green back panel, holds ~0.75 s, turns over, cover then flap unfold,
+  a centred push until the spread is a touch wider than the card) → two flyers drifting (green
+  band) → PERFORMANCE panning (green stripe) → the home page = frame 0. Each cut: the shape's
+  text dissolves, the green (the file's measured colour) grows to the card as the scene dives
+  6% into the shape, recedes into the next shape as that scene releases from 6%, and dissolves
+  while settling. Sampled at 60 fps. Reduced motion / no JS: the home page, still.
+- The partners-page "long" crop made for the long-take direction was dropped with it.
+
 ## 2026-11-21
 
 - **Schneider slot 03 = "Formats"** (`SchneiderCampaign.astro`, 18.7 s): the Edge Computing

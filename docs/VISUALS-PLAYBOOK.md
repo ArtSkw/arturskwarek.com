@@ -123,13 +123,30 @@ Author quotes are translated from Polish.
   - Cover 3% closer.
   - Touch: the bar is always visible and the cover ends above it.
 - **No repeated company name;** sector + years replace the old gradient overlay.
+- **Second approved form — a montage with brand-colour cuts** (Schneider, "The green thread"):
+  four moving scenes, each cut made of a solid shape the assets share (Life Green). The green
+  grows from the outgoing piece's own green shape to the card while the scene dives ~6% into
+  it, then recedes into the incoming piece's green shape while that scene releases from 6%.
+  - Measure each shape's rect and median colour from the file; the green must land exactly.
+  - Text sitting on the shape dissolves under the green as it starts growing, and comes back
+    as the green dissolves while it settles (from ~70% of the recede): never a pop.
+  - A physical object can carry the cut: the brochure's all-green back panel → it turns over.
+  - Paper texture must ride on the green too (same grain and sheen), or the dissolve flashes.
+    Give the sheen corner-to-corner gradients (`to bottom right`): they survive the green's
+    non-uniform scale, an angle in `deg` does not. Paper dimmed in the dark theme dims its greens.
+  - Keep the green's colour on a child layer, so its transform and opacity stay composited.
+  - Keep every scene moving; no pause at either end of a scroll (run it into the next dive).
 
 ## 6. Technical lessons
 
-- **Choreography:** WAAPI with keyframes sampled from functions of time (every ~33 ms), one
-  layer per piece, a camera model `{cx, cy, s}`. Zoom is interpolated in log space.
+- **Choreography:** WAAPI with keyframes sampled from functions of time (every ~33 ms; 60 fps
+  for fast cuts, where linear steps between samples show), one layer per piece, a camera model `{cx, cy, s}`. Zoom is interpolated in log space.
 - **Images:** on hidden or rotated faces, lazy images never load, so use `loading="eager"`
   there.
+- **CSS 3D flattening:** `will-change: opacity` (or any grouping property: opacity < 1,
+  filter, overflow) on a 3D parent flattens it, and children of a flat parent paint in DOM
+  order, not by depth (a tri-fold showed its flap over its cover). Keep the panels inside one
+  `transform-style: preserve-3d` wrapper and give the 3D parent `will-change: transform` only.
 - **Shared moving edges:** animate registered `@property` values on the common ancestor,
   so every child (glass and caption) shares one moving edge.
 - **Minifier trap:** it keeps only the last of `-webkit-backdrop-filter` / `backdrop-filter`.
@@ -142,6 +159,8 @@ Author quotes are translated from Polish.
   - Headless Chrome aborts some cross-document view transitions; check in a headed
     window.
   - DevTools disables prerender.
+  - At DPR ≥ 2, after seeking animations, headless Chrome can draw the card's glass mat fully
+    blurred (Twisto too). Judge sharpness at DPR 1 or in a headed window.
 - **Judge on the production build** (`npm run build && npx astro preview`). The dev server
   is slower for transitions.
 

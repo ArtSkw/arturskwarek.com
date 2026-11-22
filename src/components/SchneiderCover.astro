@@ -1,0 +1,324 @@
+---
+// Schneider Electric home-card cover — "The green thread" (art direction: Fable 5.2 and the author,
+// 2026-11-22). A 16.5 s montage of four moving scenes, the cuts made of each asset's own Life Green:
+//   1 · the APC home page (slot 01's first page), scrolled from its green nav bar to its green footer;
+//   2 · the tri-fold: the green lands on its green back panel; it turns over (lifted, its shadow
+//       spreading), the cover unfolds, then the flap; a push onto the inside's green block;
+//   3 · two flyers drifting (the green band under their photos);
+//   4 · PERFORMANCE panning across (its green bottom stripe).
+// A cut: the shape's text dissolves under a solid green in the file's own colour, which grows to the
+// card as the scene dives into the shape, then recedes into the next scene's green shape as that
+// scene releases from it, dissolving as it settles so the text and paper come through. Shapes and
+// colours are measured from the files, so the green lands on them exactly. Paused off-screen; keeps
+// playing under the hover glass; reduced motion and no JS show frame 0 (the home page). Real assets only.
+import { Image } from 'astro:assets';
+import home from '../assets/projects/schneider-electric/web/apc-home.png';
+import inside from '../assets/projects/schneider-electric/brochure/inside.jpg';
+import outside from '../assets/projects/schneider-electric/brochure/outside.jpg';
+import fDesign from '../assets/projects/schneider-electric/campaign/flyer-design.png';
+import fConfig from '../assets/projects/schneider-electric/campaign/flyer-configurator.png';
+import perf from '../assets/projects/schneider-electric/campaign/performance.png';
+
+// Rendered widths: the page ≈ 1.12 × the card (1.5 × on phones); the open spread ≈ 1.04 × the card;
+// a flyer ≈ 0.46 × (0.6 ×); PERFORMANCE ≈ 1.3 × (1.43 ×). The card is ≈ 44vw wide on desktop,
+// ≈ 46vw in the two-column tablet layout (phone framing: card < 450 px) and ≈ 92vw on phones.
+const PAGE = '(min-width: 48rem) 52vw, (min-width: 40rem) 72vw, 140vw';
+const SPREAD = '(min-width: 48rem) 48vw, (min-width: 40rem) 50vw, 100vw';
+const SHEET = '(min-width: 48rem) 22vw, (min-width: 40rem) 30vw, 60vw';
+const WIDE = '(min-width: 48rem) 58vw, (min-width: 40rem) 70vw, 135vw';
+// Tri-fold faces: outside = [inner flap | back | cover], inside = three panels. [sheet, panel, side, folds]
+const faces = {
+  m: [[inside, 1, 'front', 'lr'], [outside, 1, 'back', 'lr']],
+  a: [[inside, 0, 'front', 'r'], [outside, 2, 'back', 'l']],
+  b: [[inside, 2, 'front', 'l'], [outside, 0, 'back', 'r']],
+} as const;
+const curls = ['135deg', '45deg'];
+---
+
+<div class="scv" data-scv aria-hidden="true">
+  <div class="el pg" data-k="b-page"><Image src={home} alt="" widths={[960, 1600, 1920]} sizes={PAGE} loading="eager" /></div>
+  <div class="el bro" data-k="b-bro">
+    <span class="ground" data-k="b-ground"></span>
+    <div class="turn" data-k="b-turn">
+      {Object.entries(faces).map(([p, fs]) => (
+        <div class={`panel p-${p}`} data-k={`b-${p}`}>
+          {fs.map(([src, i, side, folds]) => (
+            <div class={`face ${side} fold-${folds}`} style={`--i: ${i}`}>
+              <Image src={src} alt="" widths={[960, 1600]} sizes={SPREAD} />
+              <span class="grain"></span>
+              {side === 'front' && <span class="shade" data-k={`b-${p}-shade`}></span>}
+              <span class="tshade" data-k={`b-${p}-${side}-ts`}></span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  {[fDesign, fConfig].map((src, i) => (
+    <div class="el flyer" data-k={`b-f${i}`} style={`--curl: ${curls[i]}`}><Image src={src} alt="" widths={[595]} sizes={SHEET} /></div>
+  ))}
+  <div class="el bleed" data-k="b-perf"><Image src={perf} alt="" widths={[960, 1594]} sizes={WIDE} /></div>
+  <span class="el wipe" data-k="b-wipe"><i data-k="b-wipe-c"></i><i class="sheen" data-k="b-wipe-s"></i></span>
+</div>
+
+<style>
+  .scv {
+    --hue: #3dcd58; --glow: #9be8aa; --k-base: 9%; --k-glow: 30%; --k-deep: 16%;
+    position: absolute; inset: 0; overflow: hidden; isolation: isolate; container-type: size;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .scv { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .scv { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; } }
+  :global(.scv img) { display: block; width: 100%; height: auto; }
+
+  /* No JS: frame 0 — the home page, large, running off the bottom. */
+  .scv:not(.js) [data-k='b-page'] { width: 112cqw; transform: translate(-6cqw, 6cqh); }
+  @container (width < 450px) { .scv:not(.js) [data-k='b-page'] { width: 150cqw; transform: translate(-13cqw, 6cqh); } }
+  /* Reduced motion: frame 0 only — the other scenes aren't rendered (their lazy images don't load). */
+  .scv:is(:not(.js), .still) .el:not([data-k='b-page']) { display: none; }
+
+  /* Every piece is its own layer, placed by the script (left/top 0 + transform). */
+  .el { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+  /* A screen: a soft wide shadow only (no edge, no white rim), small screen corners. */
+  .pg { overflow: hidden; border-radius: 1cqmin; box-shadow: 0 2.4cqmin 7cqmin -2.4cqmin rgb(10 60 25 / 0.3); }
+  .bleed :global(img) { height: 100%; width: 100%; }
+
+  /* Printed sheets: a thin contact + wide soft shadow, a lifted corner, a sheen. No rim. */
+  .flyer { background: #fff; box-shadow: 0 0.15cqmin 0.4cqmin rgb(12 55 24 / 0.16), 0 2.2cqmin 5.5cqmin -1.4cqmin rgb(12 55 24 / 0.28); }
+  .flyer > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .flyer::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(var(--curl, 135deg), transparent 86%, rgb(0 0 0 / 0.05) 93%, rgb(255 255 255 / 0.32) 97%, rgb(0 0 0 / 0.07)),
+      linear-gradient(118deg, rgb(255 255 255 / 0.14), transparent 40%, transparent 70%, rgb(0 0 0 / 0.05));
+  }
+
+  /* The tri-fold, flat-on: the middle panel stays; A (cover side, left) and B (flap, right) hinge
+     on its edges; the folded piece turns over around the middle panel's centre. Paper has no corner
+     radius. (will-change: opacity on a 3D parent would flatten it, so .bro asks for transform only.) */
+  /* The paper's light: corner to corner, so it is the same on any box scaled to the panel (the cut's green). */
+  .scv { --sheen: linear-gradient(to bottom right, rgb(255 255 255 / 0.14), transparent 38%, transparent 62%, rgb(0 0 0 / 0.05)); }
+  .bro { perspective: calc(var(--bp) * 6); perspective-origin: 50% 50%; will-change: transform; }
+  .turn { position: absolute; left: 0; top: 0; width: var(--bp); height: var(--bh); transform-style: preserve-3d; transform-origin: 50% 50%; }
+  .panel { position: absolute; top: 0; width: var(--bp); height: var(--bh); transform-style: preserve-3d; }
+  .p-m { left: 0; }
+  .p-a { left: calc(-1 * var(--bp)); transform-origin: 100% 50%; }
+  .p-b { left: var(--bp); transform-origin: 0 50%; }
+  .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; }
+  .face.back { transform: rotateY(180deg); }
+  .face :global(img) { position: absolute; top: 0; left: calc(var(--i) * -1 * var(--bp)); width: calc(3 * var(--bp)); max-width: none; }
+  .grain {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+      var(--sheen);
+  }
+  /* Creases: a darker valley with a lighter lip, at the fold edges. */
+  .fold-l .grain::before, .fold-lr .grain::before, .fold-r .grain::after, .fold-lr .grain::after { content: ''; position: absolute; top: 0; bottom: 0; width: 3%; }
+  .fold-l .grain::before, .fold-lr .grain::before { left: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.18) 40%, transparent); }
+  .fold-r .grain::after, .fold-lr .grain::after { right: 0; background: linear-gradient(270deg, rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.18) 40%, transparent); }
+  /* Light falling off as a panel folds (shade) or the piece turns away (tshade). */
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.07)); opacity: 0; pointer-events: none; }
+  .p-b .shade { background: linear-gradient(270deg, rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.07)); }
+  .tshade { position: absolute; inset: 0; background: rgb(0 0 0 / 0.5); opacity: 0; pointer-events: none; }
+  /* The brochure's shadow: one soft shape under its footprint (wider as it opens, narrower edge-on). */
+  .ground { position: absolute; left: 0; top: 0; width: var(--bp); height: var(--bh); transform-origin: 0 0; background: rgb(12 55 24 / 0.24); filter: blur(calc(var(--bp) * 0.07)); }
+
+  /* The cut: hard-edged, in the asset's own green. */
+  .wipe { width: 100cqw; height: 100cqh; opacity: 0; }
+  /* Colour on a child, so the layer's transform and opacity stay on the compositor. The sheen is
+     the paper's own (as on .grain), shown when the green lands on or leaves the brochure, so the
+     dissolve reveals the same light it covered. */
+  .wipe i { position: absolute; inset: 0; }
+  .sheen { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"), var(--sheen); opacity: 0; }
+
+  :global(:root[data-theme='dark']) .face, :global(:root[data-theme='dark']) .flyer { filter: brightness(0.95); }
+  :global(:root[data-theme='dark']) .ground { background: rgb(0 0 0 / 0.45); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .face, :global(:root:not([data-theme='light'])) .flyer { filter: brightness(0.95); }
+    :global(:root:not([data-theme='light'])) .ground { background: rgb(0 0 0 / 0.45); }
+  }
+</style>
+
+<script>
+  const bez = (x1: number, y1: number, x2: number, y2: number) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  };
+  type Ease = (u: number) => number;
+  const LIN: Ease = (u) => u;
+  const READ = bez(0.37, 0, 0.63, 1), FOLD = bez(0.55, 0, 0.25, 1);
+  const clamp = (u: number) => Math.min(1, Math.max(0, u));
+  const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+  const path = (stops: [number, number, Ease?][]) => (t: number) => {
+    let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+    const [t0, a, e = LIN] = stops[i], [t1, b] = stops[i + 1];
+    return a + (b - a) * e(clamp((t - t0) / (t1 - t0 || 1)));
+  };
+  type Box = { x: number; y: number; w: number; h: number };
+  type Take = { D: number; size: (q: (k: string) => HTMLElement) => void; tracks: Record<string, (t: number) => Keyframe> };
+  const FR = 842 / 595, BR = 2481 / (3508 / 3), PFR = 1594 / 834;
+  const sizeBox = (e: HTMLElement, b: Box) => { e.style.width = `${b.w}px`; e.style.height = `${b.h}px`; };
+
+  function montage(W: number, H: number, n: boolean, dark: boolean): Take {
+    // A cut, centred on T: the solid green (in the outgoing file's own colour) grows from that
+    // scene's green shape to the card (GROW, accelerating; the shape's text dissolves under it over
+    // the first FI) while the scene dives 6% into the shape; it holds (HOLD; the scenes swap
+    // underneath); it recedes into the incoming scene's green shape (REC: fast, then a long settle)
+    // while that scene releases from 6%; from 70% of the recede (the green is then within ~1.5% of
+    // its shape) it dissolves over FO, so the shape's text and paper come through while it settles.
+    const GROW = 460, FI = 160, HOLD = 50, REC = 620, FO = 280, FO_AT = 0.7, Z = 1.06;
+    const T = [4000, 8550, 12150, 15750], D = T[3] + HOLD + FO_AT * REC + FO; // the last cut ends exactly at D
+    const SCR = bez(0.4, 0.08, 0.3, 1), GROWE = bez(0.5, 0, 0.75, 0.35), RECE = bez(0.22, 0.8, 0.3, 1), FADE = bez(0.4, 0, 0.6, 1);
+    const local = (k: number, t: number) => (k === 0 && t > T[3] ? t - D : t); // scene 0 runs on across the loop
+    const on = (k: number, t: number) => { const a = k === 0 ? T[3] + HOLD / 2 - D : T[k - 1] + HOLD / 2, b = T[k] + HOLD / 2, tt = local(k, t); return tt >= a && tt < b; };
+
+    // 1 · the APC home page (slot 01's first page): the cut lands on its green nav bar, it scrolls
+    // all the way down, and the next cut leaves from its green footer bar. The scroll is already
+    // under way as the green dissolves and runs on into the next dive: no pause at either end.
+    const PW = (n ? 1.5 : 1.12) * W, PX = n ? W / 2 - 0.42 * PW : (W - PW) / 2, PH = PW * (2271 / 1920);
+    const page = (t: number): Box => ({ x: PX, y: lerp(0.06 * H, 0.94 * H - PH, SCR(clamp((t + 300) / (T[0] - GROW + 400)))), w: PW, h: PH });
+    // 2 · the tri-fold: lands closed, back up (its green back panel); turns over (lifted a little,
+    // its shadow spreading); the cover unfolds, then the flap; a slow push onto the green block.
+    const bh = (n ? 0.9 : 0.92) * H, bp = bh / BR, t0 = T[0];
+    // The green back holds long enough to read (~0.75 s after its text comes through), then turns.
+    const turn = path([[0, 180], [t0 + 1150, 180, FOLD], [t0 + 1950, 0], [D, 0]]);
+    const thA = path([[0, 180], [t0 + 1850, 180, FOLD], [t0 + 2650, 0], [D, 0]]);
+    const thB = path([[0, -180], [t0 + 2350, -180, FOLD], [t0 + 3150, -5], [D, -5]]);
+    // Open, it comes in, centred, until the spread is a touch wider than the card.
+    const sOpen = Math.max(1, (1.04 * W) / (3 * bp));
+    const push = path([[0, 0], [t0 + 2350, 0, READ], [T[1], 1]]);
+    const up = (t: number) => Math.sin(Math.PI * clamp((t - (t0 + 1150)) / 800)); // 0 … 1 … 0 over the turn
+    const mid = (t: number): Box => { const s = lerp(1, sOpen, push(t)) * (1 + 0.035 * up(t)); return { x: W / 2 - (s * bp) / 2, y: H / 2 - (s * bh) / 2, w: s * bp, h: s * bh }; };
+    // 3 · two flyers drifting right. 4 · PERFORMANCE panning, filling the card's height.
+    const fw = (n ? 0.6 : 0.46) * W, gap = 0.04 * W, fh = fw * FR, rowW = 2 * fw + gap;
+    const fly = (i: number) => (t: number): Box => ({ x: (W - rowW) / 2 - 0.03 * W + 0.06 * W * clamp((t - T[1]) / (T[2] - T[1] + 700)) + i * (fw + gap), y: (H - fh) / 2, w: fw, h: fh });
+    const PFW = H * PFR;
+    const pf = (t: number): Box => ({ x: -(PFW - W) * READ(clamp((t - T[2]) / (T[3] - T[2] + 700))), y: 0, w: PFW, h: H });
+
+    // Each scene's green shapes (where a cut lands / leaves; source px → card px) and colours.
+    const shape = (b: Box, sw: number, r: [number, number, number, number]): Box => { const k = b.w / sw; return { x: b.x + r[0] * k, y: b.y + r[1] * k, w: (r[2] - r[0]) * k, h: (r[3] - r[1]) * k }; };
+    const bar = (t: number) => shape(page(t), 1920, [0, 140, 1920, 190]);
+    const footer = (t: number) => shape(page(t), 1920, [0, 2227, 1920, 2271]);
+    const block = (t: number): Box => { const m = mid(t); return { x: m.x - m.w, y: m.y, w: m.w, h: m.h * (1791 / 2481) }; };
+    const band = (t: number) => shape(fly(0)(t), 595, [0, 543, 595, 587]);
+    const stripe = (t: number) => shape(pf(t), 1594, [0, 750, 1594, 771]);
+    // Paper (the brochure, the flyers) is shown at 95% brightness in the dark theme, so its greens are too;
+    // `sheen` marks the shapes that carry the paper's light gradient.
+    const dim = (c: number[]) => (dark ? c.map((v) => v * 0.95) : c);
+    const G = [
+      { in: bar, out: footer, cin: [38, 203, 96], cout: [38, 203, 96], sin: 0, sout: 0 },              // lands on the nav bar, leaves from the footer
+      { in: mid, out: block, cin: dim([66, 182, 81]), cout: dim([78, 185, 91]), sin: 1, sout: 1 },    // lands on the back panel, leaves from the inside's block
+      { in: band, out: band, cin: dim([71, 173, 64]), cout: dim([71, 173, 64]), sin: 0, sout: 0 },
+      { in: stripe, out: stripe, cin: [61, 205, 88], cout: [61, 205, 88], sin: 0, sout: 0 },
+    ];
+    // The dive (out) and release (in) zoom of scene k, about the centre of the shape in play.
+    const tin = (k: number) => (k === 0 ? T[3] : T[k - 1]);
+    const dive = (k: number, t: number) => t >= T[k] - GROW && t < T[k] + HOLD;
+    const zoomOf = (k: number, t: number) => {
+      if (dive(k, t)) return 1 + (Z - 1) * GROWE(clamp((t - (T[k] - GROW)) / GROW));
+      if (t >= tin(k) && t < tin(k) + HOLD + REC) return Z - (Z - 1) * RECE(clamp((t - (tin(k) + HOLD)) / REC));
+      return 1;
+    };
+    const about = (b: Box, z: number, o: { x: number; y: number }): Box => ({ x: o.x + z * (b.x - o.x), y: o.y + z * (b.y - o.y), w: b.w * z, h: b.h * z });
+    const zb = (k: number, t: number, b: Box) => { const g = (dive(k, t) ? G[k].out : G[k].in)(local(k, t)); return about(b, zoomOf(k, t), { x: g.x + g.w / 2, y: g.y + g.h / 2 }); };
+    const FULL: Box = { x: -2, y: -2, w: W + 4, h: H + 4 };           // past the card's edges: no hairline
+    const mix = (a: Box, b: Box, u: number): Box => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), w: lerp(a.w, b.w, u), h: lerp(a.h, b.h, u) });
+    const place = (k: number, box: (t: number) => Box, base: number) => (t: number): Keyframe => {
+      const b = zb(k, t, box(local(k, t)));
+      return { transform: `translate(${b.x.toFixed(2)}px, ${b.y.toFixed(2)}px) scale(${(b.w / base).toFixed(5)})`, opacity: on(k, t) ? 1 : 0 };
+    };
+    const wipe = (t: number) => {
+      for (let k = 0; k < 4; k++) {
+        const Tk = T[k], ki = (k + 1) % 4;
+        const outG = () => zb(k, t, G[k].out(local(k, t))), inG = () => zb(ki, t, G[ki].in(local(ki, t)));
+        let r: Box | null = null, o = 1;
+        if (t >= Tk - GROW && t < Tk) { r = mix(outG(), FULL, GROWE((t - (Tk - GROW)) / GROW)); o = FADE(clamp((t - (Tk - GROW)) / FI)); }
+        else if (t >= Tk && t < Tk + HOLD) r = FULL;
+        else if (t >= Tk + HOLD && t < Tk + HOLD + REC + FO) {
+          const u = (t - Tk - HOLD) / REC, f = (t - (Tk + HOLD + FO_AT * REC)) / FO;
+          r = u < 1 ? mix(FULL, inG(), RECE(u)) : inG();
+          if (f >= 1) continue;
+          o = 1 - FADE(clamp(f));
+        }
+        if (!r) continue;
+        // One file's green turns into the next one's across the full-card moment.
+        const w = FADE(clamp((t - (Tk - 160)) / (HOLD + 320)));
+        const c = G[k].cout.map((v, i) => Math.round(lerp(v, G[ki].cin[i], w)));
+        return { r, o, c, s: lerp(G[k].sout, G[ki].sin, w) };
+      }
+      return null;
+    };
+
+    const sin = (deg: number) => Math.sin((Math.abs(deg) * Math.PI) / 180);
+    const oA = (t: number) => 1 - Math.min(1, Math.abs(thA(t)) / 180), oB = (t: number) => 1 - Math.min(1, Math.abs(thB(t)) / 180);
+    const tracks: Record<string, (t: number) => Keyframe> = {
+      'b-page': place(0, page, PW), 'b-bro': place(1, mid, bp), 'b-f0': place(2, fly(0), fw), 'b-f1': place(2, fly(1), fw), 'b-perf': place(3, pf, PFW),
+      'b-wipe': (t) => { const g = wipe(t); return g ? { transform: `translate(${g.r.x.toFixed(2)}px, ${g.r.y.toFixed(2)}px) scale(${(g.r.w / W).toFixed(5)}, ${(g.r.h / H).toFixed(5)})`, opacity: g.o } : { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 0 }; },
+      'b-wipe-c': (t) => { const g = wipe(t); return { backgroundColor: `rgb(${(g ? g.c : G[0].cin).map(Math.round).join(' ')})` }; },
+      'b-wipe-s': (t) => { const g = wipe(t); return { opacity: g ? g.s : 0 }; },
+      'b-turn': (t) => ({ transform: `rotateY(${turn(t).toFixed(2)}deg)` }),
+      'b-a': (t) => ({ transform: `translateZ(2px) rotateY(${thA(t).toFixed(2)}deg)` }),
+      'b-b': (t) => ({ transform: `translateZ(1px) rotateY(${thB(t).toFixed(2)}deg)` }),
+      'b-a-shade': (t) => ({ opacity: sin(thA(t)) * 0.9 }), 'b-b-shade': (t) => ({ opacity: sin(thB(t)) * 0.9 }),
+      'b-m-shade': (t) => ({ opacity: Math.max(sin(thA(t)), sin(thB(t))) * 0.45 }),
+      // The shadow: under the footprint (wider as it opens, narrower edge-on), further and softer when lifted.
+      'b-ground': (t) => {
+        const l = -bp * oA(t), r = bp + bp * oB(t), ww = (r - l) * Math.max(0.12, Math.abs(Math.cos((turn(t) * Math.PI) / 180))), off = 0.03 * bp * (1 + 1.5 * up(t));
+        return { transform: `translate(${((l + r) / 2 - ww / 2 + off).toFixed(1)}px, ${(off * 1.6).toFixed(1)}px) scaleX(${(ww / bp).toFixed(4)})`, opacity: 1 - 0.35 * up(t) };
+      },
+    };
+    for (const p of ['m', 'a', 'b']) for (const side of ['front', 'back']) tracks[`b-${p}-${side}-ts`] = (t) => ({ opacity: sin(turn(t)) * 0.55 });
+    return {
+      D,
+      size: (q) => {
+        sizeBox(q('b-page'), page(0)); sizeBox(q('b-f0'), fly(0)(0)); sizeBox(q('b-f1'), fly(1)(0)); sizeBox(q('b-perf'), pf(0));
+        const bro = q('b-bro'); sizeBox(bro, { x: 0, y: 0, w: bp, h: bh }); bro.style.setProperty('--bp', `${bp}px`); bro.style.setProperty('--bh', `${bh}px`);
+      },
+      tracks,
+    };
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-scv]')) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anims: Animation[] = [], inView = false;
+    root.classList.add('js');
+    if (still) root.classList.add('still');
+    // Lazy images on rotated / hidden faces may never load: when it plays, ask for them now.
+    else root.querySelectorAll<HTMLImageElement>('.face img').forEach((i) => (i.loading = 'eager'));
+    const sync = () => anims.forEach((a) => (inView ? a.play() : a.pause()));
+    const build = () => {
+      anims.forEach((a) => a.cancel()); anims = [];
+      const W = root.clientWidth, H = root.clientHeight;
+      if (!W || !H) return;
+      const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+      const r = document.documentElement.dataset.theme, dark = r ? r === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      const take = montage(W, H, W < 450, dark); // phones: the page larger, framed on its hero
+      take.size(q);
+      // Sampled at 60 fps: the cuts are fast, and linear steps between samples would show.
+      const D = take.D, STEP = 1000 / 60;
+      const times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      for (const [k, f] of Object.entries(take.tracks)) {
+        const el = q(k); if (!el) continue;
+        if (still) { Object.assign(el.style, f(0)); continue; }
+        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(t) })), { duration: D, iterations: Infinity, fill: 'both' }));
+      }
+      sync();
+    };
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe(root);
+    // The paper's greens depend on the theme: rebuild when it changes.
+    new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', build);
+    let w = 0, h = 0;
+    new ResizeObserver(() => { if (root.clientWidth !== w || root.clientHeight !== h) { w = root.clientWidth; h = root.clientHeight; build(); } }).observe(root);
+  }
+</script>
