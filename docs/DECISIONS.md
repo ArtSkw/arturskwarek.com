@@ -13,6 +13,52 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-23
 
+- **Docplanner Websites, slot 02 = the UI kit in HubSpot, rebuilt as live UI**
+  (`DocplannerEditor.astro`, ~22.4 s). The old visual's source is lost, so the design manager and
+  the drag-and-drop page editor are rebuilt in HTML/CSS from the author's 2022 capture, with only
+  real content: module 003's code (module.html, module.js), the kit's file tree (001–010), 003's
+  fields and its documentation card, the kit docs' module names, and the kit's own retina
+  component previews (`landingpage-ui-kit/docs/.../component-previews`). The beats:
+  - The cursor starts beside `003` and opens it (0.7 s); the camera moves down module.html (with
+    its CSS block), past the collapsed module.css, into module.js.
+  - The editor: "AGENDA ONLINE" and the heading typed into 003's fields, the preview following.
+  - Add → three drags: "3 features row", "Section with two cards", "CTA with title and buttons".
+    Each drop zone opens once to the section's height; the page scrolls to the drop.
+  - The second section is clicked; its own panel slides in, with the fields the author described
+    (section title and description, per column an image and a rich-text field, two buttons each
+    with a show toggle and a label; label wording ours). Its title is typed; the panel scrolls
+    to show every field; "+" again.
+  - Heights follow the copy, as in the kit: the label is hidden while empty, each heading line
+    pushes the copy down, header 003 keeps its `min-height: 540px` (from its CSS) until the copy
+    outgrows it; the sections below move with it. Room for a line opens just before its letter.
+  - One spacing under every large heading: 60 kit px (2788 across; the kit had ~40, the author
+    asked for more). All previews shown at one scale (the two-cards preview cropped to 2788).
+  - Ends on the CTA with its foot at the frame's foot; a whip pan back to the code closes the
+    loop (picked over a dissolve, a long take and a zoom through); each window resets off camera.
+  - Not shown: FAQ, three cards, image with description, image with dropdowns (their previews
+    are lorem ipsum, Italian, placeholders or "REMOVE ME").
+  - Fonts: Lexend Deca (HubSpot's UI) and Work Sans 500 (the kit's headings), self-hosted, used
+    only by this visual.
+  - Framing: each beat's view stays inside the window it shows, so the window fills the frame (no
+    plate strips); the plate shows only during camera moves. A 1 px `--line` ring on the plate (the
+    cards' token), as white windows merge with the page. Every cursor move is a straight line on
+    screen with 350 ms or more; carets step after the last typed letter; one field focused at a time.
+  - HubSpot chrome as in the author's 2022 captures: top right search, ⚙ Settings, joined
+    undo/redo; the left rail's icons (add, tree, gauge, flask, page, with dividers); a grey
+    fields area with white fields; a two-row rich-text toolbar.
+  - Section with two cards: no buttons (cut from its preview); both button toggles off in its panel.
+  - Phones ("Glide to result", picked over camera-follow-only and a split view): the loop opens on
+    the module list with the first code beside it, 003 is clicked, then a calm glide to the code.
+    While each heading is typed the camera glides to the page (1.3 s pans, one zoom), stays to read
+    it (0.9 s), and glides back; typing waits for the camera. Drags and returns are slower (1.5 s /
+    1.2 s). Desktop timing is unchanged.
+- **Docplanner Websites, sources for slots 01 and 03.** The MioDottore Pro pages are used from an
+  English copy: LG_pages › page "Portfolio 2026 · EN" holds copies of 9 page frames with all Italian
+  translated (testimonials faithfully, names kept) and typos fixed; originals untouched. Skipped:
+  Online booking and Save time (Italian baked into raster notifications), Reminders ("00 something"
+  placeholders). docplanner.com (2022) and docplanner.tech (2020–21) come from the Internet Archive;
+  the local Nuxt app no longer builds on Node 24.
+
 - **Slot 03: the key visuals hold shorter on desktop** — the puzzle key visual and PERFORMANCE
   are simple stills: 1.3 s each (was 2 s; 1.1 s was tried and read as too short). Loop 17.3 s. Phones keep 2.6 s (the camera pans
   across each; shorter read as too fast), loop 19.9 s.

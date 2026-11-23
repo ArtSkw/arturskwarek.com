@@ -164,6 +164,26 @@ Author quotes are translated from Polish.
   thread; dim with a black layer at opacity 1 − brightness instead (same result).
 - **Readable while moving:** text-bearing assets (flyers, pages) drift slowly; ones only on
   screen for part of a loop needn't move a whole period per loop.
+- **A lost source becomes live UI.** When only a flat capture of a tool survives (HubSpot's editor),
+  rebuild the tool in HTML/CSS from the capture with real content only (code, names, fields from
+  the capture or the repo); the product's own pages go in as retina previews. Live text can be
+  typed, panels slide, cards drag — and it stays sharp at any zoom.
+- **Faux UI is decorative:** `aria-hidden="true"` and `inert` on its scene, the story in the
+  figcaption. Otherwise audits read its headings and its product greys as page content.
+- **One scale for raster previews.** Exports of one system come at different canvas widths (2788
+  vs 3297): measure a shared element (a button's height) and crop to one width, or buttons and
+  type change size between sections. Measure spacing on the render, not by eye.
+- **Content-driven heights:** a component grows with its copy line by line (and keeps its coded
+  min-height); open a line's room just before its first letter lands so nothing overlaps.
+- **Typing:** per-character spans on sparse keyframes (on at their time), a caret stepped after the
+  last typed letter, the preview a beat (~90 ms) behind the field.
+- **Long sampled timelines stay cheap:** cache the camera and cursor per instant (every track samples
+  the same times), drop keyframes that only repeat their neighbours, and build when the visual nears
+  the viewport (after `document.fonts.ready`), rebuilding only on a settled width change. A 33 s
+  phone loop went from 620 ms to ~40 ms of blocking time (Lighthouse mobile 84 → 100).
+- **Phones see one part at a time, so the camera carries the story** (list → code; field → page
+  while a heading is typed), with calm, longer pans (~1.3 s), a read hold, and the action waiting
+  for the camera. Short pans between panel and page read as chaos.
 - **Global `@keyframes` names:** prefix them per component.
 - **QA artifacts that are not bugs:**
   - A downscaled large-area capture leaves low-res rasters (blurry later shots).

@@ -1,0 +1,818 @@
+---
+// Docplanner Websites · slot 02 — the landing-page UI kit inside HubSpot CMS, rebuilt as live UI
+// from the author's 2022 capture (the source file of the old visual is lost): the design manager
+// where a kit module lives as code, and the drag-and-drop page editor where local teams use it.
+// One camera, ~22.4 s: the developer opens module 003 (its real code) → the camera glides to the
+// page editor, where the same module is a ready block with its documentation card → its fields
+// are typed and the preview follows → three kit modules are dragged from Add onto the page, the
+// second one opened in its own panel and its heading typed → a whip pan back to the code. Every word is from the capture or the
+// kit repo (module names, code, field labels, the component card, the kit docs' module names);
+// the page itself is the kit's own retina previews.
+import { Image } from 'astro:assets';
+import header from '../assets/projects/docplanner-web/editor/header-003-blank.png';
+import headerBody from '../assets/projects/docplanner-web/editor/header-003-body.png';
+import colLeft from '../assets/projects/docplanner-web/editor/col-left.png';
+import colRight from '../assets/projects/docplanner-web/editor/col-right.png';
+import features from '../assets/projects/docplanner-web/editor/features-row.png';
+import twoTop from '../assets/projects/docplanner-web/editor/two-top.png';
+import twoLow from '../assets/projects/docplanner-web/editor/two-low.png';
+import cta from '../assets/projects/docplanner-web/editor/cta.png';
+
+const LABEL = 'AGENDA ONLINE';
+const TITLE = 'All-in-One patient and booking management software to grow your medical practice';
+const TITLE_LINES = ['All-in-One patient and', 'booking management', 'software to grow your', 'medical practice'];
+
+const tree = [
+  ['001-lp-kit-header-centered-video-popup', false],
+  ['002-lp-kit-short-image-full-width', false],
+  ['003-lp-kit-header-w-text-and-image', true],
+  ['004-lp-kit-features-with-icons-row', false],
+  ['005-lp-kit-2-transparent-cards-with-text', false],
+  ['006-lp-kit-3-transparent-cards-with-text', false],
+  ['007-lp-kit-centered-text', false],
+  ['008-lp-kit-image-with-text-and-dropdowns', false],
+  ['009-lp-kit-text-image-2-columns', false],
+  ['010-lp-kit-cards-with-image-link', false],
+] as const;
+const folders = ['builds', 'connect-previews', 'js', 'previews', 'tuo-tempo-previews'];
+const files = ['compiled-landing-page-ui-kit.css', 'connect-lp-kit.css', 'lp-ui-kit-for-legacy.css'];
+
+// module.html and module.js, as in the capture. Tokens: [text, class].
+type Tok = [string, string?];
+const html: Tok[][] = [
+  [['<style>', 'k']],
+  [[':root', 'k'], [' {']],
+  [['  --opacity', 'p'], [': '], ['0', 'n'], [';']],
+  [['  --transition', 'p'], [': opacity '], ['1s', 'n'], [' ease-in-out;']],
+  [['}']],
+  [],
+  [['/* custom helpers */', 'c']],
+  [['.lp-003 .zindex-1 {']],
+  [['  z-index', 'p'], [': '], ['1', 'n'], [';']],
+  [['}']],
+  [['.lp-003 .btn-primary.white-style {']],
+  [['  border-color', 'p'], [': '], ['white', 'n'], [';']],
+  [['  color', 'p'], [': '], ['white', 'n'], [';']],
+  [['}']],
+  [['.lp-003.header-w-text-and-image .container {']],
+  [['  min-height', 'p'], [': '], ['540px', 'n'], [';']],
+  [['}']],
+  [['.lp-003.header-w-text-and-image .top-reduced .container {']],
+  [['  min-height', 'p'], [': '], ['440px', 'n'], [';']],
+  [['}']],
+  [['.lp-003.header-w-text-and-image ul {']],
+  [['  padding-left', 'p'], [': '], ['24px', 'n'], [';']],
+  [['}']],
+  [['.lp-003.header-w-text-and-image .btn {']],
+  [['  margin-top', 'p'], [': '], ['16px !important', 'n'], [';']],
+  [['}']],
+  [['.lp-003.header-w-text-and-image.bg-special-gradient {']],
+  [['  background', 'p'], [': '], ['rgb(17 98 198)', 'n'], [';']],
+];
+const js: Tok[][] = [
+  [['const', 'k'], [' fadeTime = '], ['10', 'n'], [';']],
+  [],
+  [['// Define fade functions', 'c']],
+  [['function', 'k'], [' fadeOut(el, duration) {']],
+  [['  el.style.opacity', 'p'], [' = '], ['1', 'n'], [';']],
+  [],
+  [['  ('], ['function', 'k'], [' fade() {']],
+  [['    el.style.opacity', 'p'], [' -= '], ['0.05', 'n'], [';']],
+  [],
+  [['    '], ['if', 'k'], [' (('], ['el.style.opacity', 'p'], [' < '], ['0', 'n'], [')) {']],
+  [['      el.style.display', 'p'], [' = '], ["'none'", 'n'], [';']],
+  [['    } '], ['else', 'k'], [' {']],
+  [['      setTimeout(fade, duration);']],
+  [['    }']],
+  [['  })();']],
+  [['}']],
+  [],
+  [['function', 'k'], [' fadeIn(el, duration) {']],
+  [['  el.style.opacity', 'p'], [' = '], ['0', 'n'], [';']],
+  [['  el.style.display', 'p'], [' = '], ["'block'", 'n'], [';']],
+  [],
+  [['  ('], ['function', 'k'], [' fade() {']],
+  [['    '], ['let', 'k'], [' val = parseFloat('], ['el.style.opacity', 'p'], [');']],
+  [],
+  [['    val += '], ['0.05', 'n'], [';']],
+];
+// The Add panel: kit modules (003's label as in the capture; the rest by their names in the kit docs).
+const DROPS = ['[lp-kit] 3 features row', '[lp-kit] Section with two cards', '[lp-kit] CTA with title and buttons'];
+const add = ['[lp-kit] 003 Header with text and image or video', ...DROPS, '[lp-kit] FAQ two columns', '[lp-kit] Section with three cards', '[lp-kit] Image with description and button'];
+const H2 = 'Keep everything connected with one tool in one place';
+const H2_DESC = 'Easy access via PC or mobile app and GDPR & HIPAA compliant to ensure security of all your patients data';
+// The two columns' copy, as on the section (image + rich text each), and its two buttons.
+const COLS = [
+  { img: colLeft, h: 'Manage bookings from all channels from one place', sub: 'Easily accessible via PC or mobile app - like you like', p: 'With a few clicks you show your Online Booking 24/7 in all places and channels where patients are looking for you.', link: 'Learn more about Online Booking 24/7' },
+  { img: colRight, h: 'Communicate with patients with one tool', sub: 'Deliver the best patient experience', p: 'No matter if you want to communicate with one single patient or send out a message to all or chosen patients, you can do it directly from Agenda Online.', link: 'Learn more about Online Booking 24/7' },
+];
+const H2_LINES = ['Keep everything connected with one tool', 'in one place'];
+const chars = (s: string) => [...s];
+---
+
+<figure class="dpe" data-dpe>
+  <div class="plate">
+    <div class="world" data-k="world" aria-hidden="true" inert>
+      <!-- Design manager: where a kit module lives as code -->
+      <section class="win dm" data-k="dm">
+        <header class="hs-top">
+          <svg class="sprocket" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="14" r="4.2" fill="none" stroke="#ff7a59" stroke-width="2.6" /><path d="M15.5 9.8V5.5M15.5 5.5a1.6 1.6 0 1 0 0-.01M12.4 11.2 6 6.6M5.6 6.3a1.5 1.5 0 1 0 .01 0M12.3 16.6l-3.2 2.6" fill="none" stroke="#ff7a59" stroke-width="2.2" stroke-linecap="round" /></svg>
+          <span class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>Search HubSpot<kbd>⌘</kbd><kbd>K</kbd></span>
+        </header>
+        <div class="dm-body">
+          <nav class="rail dark" aria-hidden="true">{Array.from({ length: 10 }, () => <i></i>)}</nav>
+          <aside class="assets">
+            <span class="field ghost">Search assets</span>
+            <span class="menus"><b>File ▾</b><b>View ▾</b><b>Actions ▾</b></span>
+            <ul class="tree">
+              {folders.map((f) => <li class="dir"><span class="ico folder"></span>{f}</li>)}
+              {files.map((f) => <li class="dir"><span class="ico file"></span>{f}</li>)}
+              <li class="root"><span class="ico folder open"></span>components</li>
+              {tree.map(([n, on]) => <li class:list={['mod', on && 'this']} data-k={on ? 'row003' : undefined} data-row={n}><span class="x">✕</span>{n}</li>)}
+            </ul>
+          </aside>
+          <div class="code">
+            <div class="tabs"><span>lp-kit-dnd-template.html</span><span class="on"><b class="x">✕</b>003-lp-kit-header-w-text-and-image</span></div>
+            <div class="undo"><span>↶ Undo</span><span>↷ Redo</span></div>
+            <div class="pane">
+              <div class="ph">module.html <span>(HTML + HubL)</span></div>
+              <ol class="src" data-k="src">
+                {html.map((l) => <li>{l.map(([t, c]) => <span class={c}>{t}</span>)}</li>)}
+              </ol>
+              <ol class="src filler" data-k="src0" aria-hidden="true">
+                {[6, 3, 9, 5, 0, 7, 4, 8, 3, 0, 6, 9, 4, 7, 2, 0, 8, 5, 6, 3, 0, 7, 9, 4, 5, 6, 8, 4].map((w) => <li><i style={`--w: ${w * 2.2}em`}></i></li>)}
+              </ol>
+            </div>
+            <div class="ph closed">module.css</div>
+            <div class="pane js">
+              <div class="ph">module.js</div>
+              <ol class="src" data-k="srcjs">
+                {js.map((l) => <li>{l.map(([t, c]) => <span class={c}>{t}</span>)}</li>)}
+              </ol>
+              <ol class="src filler" data-k="srcjs0" aria-hidden="true">
+                {[5, 0, 7, 8, 4, 0, 6, 7, 0, 9, 6, 5, 7, 3, 4, 2, 0, 7, 5, 6, 0, 6, 8, 0, 4].map((w) => <li><i style={`--w: ${w * 2.2}em`}></i></li>)}
+              </ol>
+            </div>
+            <footer class="status"><span class="ok">No errors found</span><span>Custom module</span><span>0-landingpage-ui-kit/components/003-lp-kit-header-w-text-and-image</span></footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page editor: where local teams use it -->
+      <section class="win pe" data-k="pe">
+        <!-- As in production (2022): search, Settings, and undo / redo as one pair. -->
+        <header class="pe-top">
+          <span class="tb ico"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="m10.4 10.4 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+          <span class="tb"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Settings</span>
+          <span class="pair"><span class="tb ico"><svg viewBox="0 0 16 16"><path d="M5.5 6.5H10a3 3 0 0 1 0 6H8M5.5 6.5 7.8 4.2M5.5 6.5l2.3 2.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span><span class="tb ico"><svg viewBox="0 0 16 16"><path d="M10.5 6.5H6a3 3 0 0 0 0 6h2M10.5 6.5 8.2 4.2M10.5 6.5 8.2 8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span></span>
+        </header>
+        <div class="pe-body">
+          <!-- The editor's rail: add, contents tree | optimize, test | page. -->
+          <nav class="rail light" aria-hidden="true">
+            <i class="plus" data-k="plus">+</i>
+            <svg viewBox="0 0 18 18"><path d="M5 4.5v9.5M5 8.5h5M5 14h5M3.5 2.5h3v2h-3zM10.5 7.5h3v2h-3zM10.5 13h3v2h-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <hr />
+            <svg viewBox="0 0 18 18"><path d="M2.8 12.5a6.2 6.2 0 1 1 12.4 0M9 12.5l3.2-4M5.2 12.5h-.1M12.9 12.5h-.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <svg viewBox="0 0 18 18"><path d="M6.8 2.5h4.4M7.5 2.5v5L3.4 14a1.2 1.2 0 0 0 1 1.8h9.2a1.2 1.2 0 0 0 1-1.8l-4.1-6.5v-5M5.4 11h7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <hr />
+            <svg viewBox="0 0 18 18"><path d="M4.5 2.5h6l3 3v10h-9zM10.5 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <hr />
+          </nav>
+          <aside class="side">
+            <div class="panel content" data-k="pContent">
+              <p class="crumb"><span class="path"><b>Contents</b> › [lp-kit] Header with text and image or video</span><span class="close">✕</span></p>
+              <h3>[lp-kit] Header …</h3>
+              <div class="tabs2"><span class="on">✎ Content</span><span>✕ Styles</span></div>
+              <div class="fields">
+                <p class="lbl">Smart rules ⓘ</p><p class="link">+ Add</p>
+                <p class="check">Show / hide</p>
+                <p class="lbl">Label text<small>Leave empty to hide</small></p>
+                <span class="input" data-k="fLabel">{chars(LABEL).map((c) => <span class="ch">{c}</span>)}<span class="caret" data-k="caretL"></span></span>
+                <p class="lbl">Header title</p>
+                <span class="input area" data-k="fTitle">{chars(TITLE).map((c) => <span class="ch">{c}</span>)}<span class="caret" data-k="caretT"></span></span>
+                <p class="lbl">Header description ⓘ<small>Leave empty to hide</small></p>
+                <span class="rte"><span class="bar"><span class="para">Paragraph ▾</span><b>B</b><i>I</i><u>U</u><span class="lk">More ▾</span></span><span class="bar b2"><span class="lk">⛓ Insert ▾</span><span class="lk">Personalize</span><span class="lk">Advanced ▾</span></span><span class="txt">Amazing experience for your patients. Proven growth for your medical practice or clinic. Comfort and time savings for both of you. Effective reception workflow in medical clinics.</span></span>
+                <p class="check">Show first button?</p>
+              </div>
+            </div>
+            <div class="panel addp" data-k="pAdd">
+              <h3>Add</h3>
+              <span class="field">lp-kit</span>
+              <p class="lbl">Modules</p>
+              <ul class="mods">
+                {add.map((n, i) => <li data-k={i >= 1 && i <= 3 ? `mod${i}` : undefined}><span class="x">✕</span>{n}</li>)}
+              </ul>
+            </div>
+                      <!-- The dropped section's own panel (its fields aren't in the capture: generic labels, real copy). -->
+            <div class="panel content" data-k="pSec">
+              <p class="crumb"><span class="path"><b>Contents</b> › [lp-kit] Section with two cards</span><span class="close">✕</span></p>
+              <h3>[lp-kit] Section with two cards</h3>
+              <div class="tabs2"><span class="on">✎ Content</span><span>✕ Styles</span></div>
+              <div class="clip" data-k="pSecClip"><div class="fields scroller" data-k="pSecScroll">
+                <p class="check">Show / hide</p>
+                <p class="lbl">Section title</p>
+                <span class="input area" data-k="fH2">{chars(H2).map((c) => <span class="ch">{c}</span>)}<span class="caret" data-k="caretH2"></span></span>
+                <p class="lbl">Section description<small>Leave empty to hide</small></p>
+                <span class="input area">{H2_DESC}</span>
+                {COLS.map((c, i) => (
+                  <>
+                    <p class="lbl">{i ? 'Right' : 'Left'} column image</p>
+                    <span class="imgf"><Image src={c.img} alt="" widths={[280, 560]} sizes="12rem" loading="lazy" /><span class="btn2">Replace</span></span>
+                    <p class="lbl">{i ? 'Right' : 'Left'} column text</p>
+                    <span class="rte"><span class="bar"><span class="para">Paragraph ▾</span><b>B</b><i>I</i><u>U</u><span class="lk">More ▾</span></span><span class="bar b2"><span class="lk">⛓ Insert ▾</span><span class="lk">Personalize</span><span class="lk">Advanced ▾</span></span><span class="txt"><b class="rh">{c.h}</b><span class="rs">{c.sub}</span>{c.p}<span class="rl">{c.link} ›</span></span></span>
+                  </>
+                ))}
+                <p class="check off">Show first button?</p>
+                <p class="check off">Show second button?</p>
+              </div></div>
+            </div>
+          </aside>
+          <div class="preview">
+            <div class="page" data-k="page">
+              <div class="card">
+                <p class="badges"><span>100% LP-KIT</span><span>VANILLA JS</span><span>SPACING ADJUSTED</span></p>
+                <p class="clabel">Component label: <b>[lp-kit] 003 Header with text and image or video</b></p>
+                <p class="meta"><b>Component name:</b> 003-lp-kit-header-w-text-and-image<br /><b>Dev owner:</b> Artur<br /><b>Notes:</b> It's the most common header component we use 😊</p>
+                <span class="btn">Open bug list</span>
+                <p class="how">👇 This is how it looks 👇</p>
+              </div>
+              <div class="hdr">
+                <Image src={header} alt="" widths={[1600, 2788]} sizes="(min-width: 80rem) 60rem, 90vw" loading="lazy" />
+                <Image class="body" data-k="pvBody" src={headerBody} alt="" widths={[600, 1068]} sizes="(min-width: 80rem) 24rem, 35vw" loading="lazy" />
+                <span class="badge" data-k="pvBadge">{chars(LABEL).map((c) => <span class="ch">{c}</span>)}</span>
+                <span class="title" data-k="pvTitle">{TITLE_LINES.map((l) => <span class="line">{chars(l).map((c) => <span class="ch">{c}</span>)}</span>)}</span>
+              </div>
+              <!-- Dropped sections: each sits under the ones before it (moved by transforms), with its drop zone. -->
+              <div class="stack" data-k="stack">
+                <span class="drop" data-k="drop1"></span><span class="drop" data-k="drop2"></span><span class="drop" data-k="drop3"></span>
+                <div class="sec" data-k="sec1" data-r={(536 / 2788).toFixed(5)}><Image src={features} alt="" widths={[1600, 2788]} sizes="(min-width: 80rem) 60rem, 90vw" loading="lazy" /></div>
+                <div class="sec" data-k="sec2" data-r={(1913 / 2788).toFixed(5)}>
+                  <Image src={twoTop} alt="" widths={[1600, 2788]} sizes="(min-width: 80rem) 60rem, 90vw" loading="lazy" />
+                  <div class="low" data-k="sec2low"><Image src={twoLow} alt="" widths={[1600, 2788]} sizes="(min-width: 80rem) 60rem, 90vw" loading="lazy" /></div>
+                  <span class="h2" data-k="h2">{H2_LINES.map((l) => <span class="line">{chars(l).map((c) => <span class="ch">{c}</span>)}</span>)}</span>
+                  <span class="sel" data-k="sel2"></span>
+                </div>
+                <div class="sec" data-k="sec3" data-r={(807 / 2789).toFixed(5)}><Image src={cta} alt="" widths={[1600, 2789]} sizes="(min-width: 80rem) 60rem, 90vw" loading="lazy" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- the module card while it is carried -->
+      {DROPS.map((n, i) => <span class="held" data-k={`held${i + 1}`}><span class="x">✕</span>{n}</span>)}
+    </div>
+    <svg class="cursor" data-k="cursor" viewBox="0 0 28 28" aria-hidden="true">
+      <g data-k="arrow"><path d="M5 3.5v17.2l4.3-4.1 2.7 6.4 3.1-1.3-2.7-6.3H18L5 3.5Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></g>
+      <g data-k="ibeam"><path d="M10 4.5h2.4c.9 0 1.6.4 1.6 1.2v16.6c0 .8-.7 1.2-1.6 1.2H10M18 4.5h-2.4c-.9 0-1.6.4-1.6 1.2v16.6c0 .8.7 1.2 1.6 1.2H18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" /><path d="M10 4.5h2.4c.9 0 1.6.4 1.6 1.2v16.6c0 .8-.7 1.2-1.6 1.2H10M18 4.5h-2.4c-.9 0-1.6.4-1.6 1.2v16.6c0 .8.7 1.2 1.6 1.2H18" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round" /></g>
+      <g data-k="hand"><path d="M9.2 11.6V8.4c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v2.4-3.8c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v3.9-2.7c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7V16c0 4-2.6 6.6-6.4 6.6h-.7c-2.3 0-3.8-1-5-2.8l-2.9-4.4c-.6-.9-.3-2 .6-2.5.8-.4 1.7-.2 2.3.5l1.3 1.6v-3.4Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></g>
+    </svg>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    The landing-page UI kit Artur built in HubSpot CMS. In the design manager, kit module 003
+    (header with text and image) lives as its own HTML, CSS and JavaScript. In the page editor the
+    same module is a ready drag-and-drop block with a documentation card: its label and title are
+    typed into simple fields and the preview follows. Then three more kit modules are dragged onto
+    the page (3 features row, Section with two cards, CTA with title and buttons); the second one
+    is opened in its own panel (title, description, an image and rich text per column, two
+    optional buttons) and its title is typed. The page grows with its copy, section by section.
+  </figcaption>
+</figure>
+
+<style>
+  @font-face { font-family: 'Lexend Deca'; src: url('../assets/fonts/lexend-deca-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Work Sans'; src: url('../assets/fonts/work-sans-500-latin.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+  .dpe { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem;
+    --hue: #2f7fe3; --glow: #8cc8ff; --k-base: 9%; --k-glow: 30%; --k-deep: 16%;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
+      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
+      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+  }
+  :global(:root[data-theme='dark']) .plate { --hue: #3b8cf0; --glow: #7bb8ff; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #3b8cf0; --glow: #7bb8ff; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; } }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+  /* A subtle 1 px ring (the cards' --line), drawn over the scene: white windows would otherwise
+     merge with the page. */
+  .plate::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+
+  /* The world: both windows at their design size (px), moved and scaled by the camera. */
+  .world { position: absolute; left: 0; top: 0; width: 2440px; height: 1000px; transform-origin: 0 0; font-family: 'Lexend Deca', system-ui, sans-serif; color: #33475b; -webkit-font-smoothing: antialiased; }
+  .win { position: absolute; overflow: hidden; border-radius: 10px; box-shadow: 0 30px 70px -24px rgb(16 40 80 / 0.38), 0 6px 18px -8px rgb(16 40 80 / 0.18); }
+  :global(:root[data-theme='dark']) .win { box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.65); }
+
+  /* ---------- design manager ---------- */
+  .dm { left: 0; top: 0; width: 1240px; height: 990px; background: #fff; display: grid; grid-template-rows: 44px 1fr; }
+  .hs-top { background: #2d3e50; display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+  .sprocket { width: 24px; height: 24px; }
+  .search { display: flex; align-items: center; gap: 8px; width: 520px; height: 30px; padding: 0 10px; border-radius: 6px; background: #3e5368; color: #cbd6e2; font-size: 13px; }
+  .search svg { width: 14px; height: 14px; }
+  .search kbd { font: inherit; font-size: 11px; padding: 1px 5px; border-radius: 3px; background: #516f90; color: #eaf0f6; }
+  .search kbd:first-of-type { margin-left: auto; }
+  .dm-body { display: grid; grid-template-columns: 48px 280px 1fr; min-height: 0; }
+  .rail { display: grid; align-content: start; justify-items: center; gap: 22px; padding-top: 20px; }
+  .rail i { width: 16px; height: 16px; border-radius: 50%; border: 1.6px solid currentColor; opacity: 0.55; }
+  .rail i:nth-child(3n + 2) { border-radius: 3px; }
+  .rail i:nth-child(3n) { border-radius: 2px 8px; }
+  .rail.light svg { width: 19px; height: 19px; color: #33475b; }
+  .rail.light hr { width: 26px; margin: -4px 0; border: 0; border-top: 1px solid #cbd6e2; }
+  .rail.dark { background: #33475b; color: #b6c6d6; }
+  .assets { border-right: 1px solid #dfe3eb; padding: 14px 12px 0; overflow: hidden; display: grid; align-content: start; gap: 12px; font-size: 13px; }
+  .field { display: flex; align-items: center; height: 34px; padding: 0 10px; border: 1px solid #cbd6e2; border-radius: 4px; background: #f5f8fa; font-size: 13px; color: #33475b; }
+  .field.ghost { color: #7c98b6; }
+  .menus { display: flex; gap: 14px; color: #0091ae; font-size: 13px; }
+  .menus b { font-weight: 500; }
+  .tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .tree li { position: relative; display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 3px 8px; border-radius: 3px; color: #516f90; font-size: 12.5px; white-space: nowrap; }
+  .tree .dir { font-style: italic; padding-left: 26px; }
+  .tree .root { color: #33475b; padding-left: 8px; }
+  .tree .mod { padding-left: 22px; color: #33475b; white-space: normal; line-height: 1.35; }
+  .ico { width: 13px; height: 11px; border-radius: 2px; background: #7c98b6; flex: none; }
+  .ico.file { width: 11px; height: 13px; background: none; border: 1.5px solid #7c98b6; }
+  .ico.open { background: #0091ae; }
+  .x { color: #00a4bd; font-weight: 700; font-size: 12px; flex: none; }
+  .mod.this::before { content: ''; position: absolute; inset: 0; border-radius: 3px; background: #e5f5f8; box-shadow: inset 3px 0 0 #00a4bd; opacity: var(--sel, 0); z-index: -1; }
+  .mod.this { z-index: 0; font-weight: 500; }
+  .code { background: #2d3e50; display: grid; grid-template-rows: 38px 34px 532px 28px minmax(0, 1fr) 28px; min-width: 0; color: #eaf0f6; font-size: 12px; }
+  .code .tabs { display: flex; background: #f5f8fa; border-bottom: 1px solid #dfe3eb; }
+  .code .tabs span { display: flex; align-items: center; gap: 8px; padding: 0 16px; color: #516f90; font-size: 12px; border-right: 1px solid #dfe3eb; }
+  .code .tabs .on { background: #fff; color: #33475b; }
+  .undo { display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #fff; border-bottom: 1px solid #dfe3eb; color: #b0c1d4; font-size: 12px; }
+  .undo span { padding: 4px 10px; border-radius: 3px; background: #f5f8fa; }
+  .pane { position: relative; overflow: hidden; display: grid; grid-template-rows: 28px 1fr; }
+  .ph { display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #3e5368; color: #eaf0f6; font-size: 12.5px; }
+  .ph span { color: #cbd6e2; }
+  .src { margin: 0; padding: 6px 0 0; list-style: none; counter-reset: ln; font: 11.5px/1.52 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: pre; color: #eaf0f6; }
+  .src li { counter-increment: ln; padding-left: 50px; position: relative; min-height: 1.52em; }
+  .src li::before { content: counter(ln); position: absolute; left: 0; width: 34px; text-align: right; color: #7c98b6; }
+  .src .k { color: #ff9b7a; } .src .p { color: #6fd3c8; } .src .n { color: #ffbf86; } .src .c { color: #9fb2c6; font-style: italic; }
+  .src.filler { position: absolute; left: 0; right: 0; top: 28px; opacity: 0; } /* the code before 003 opens (animated in by JS); no JS shows the code */
+  .src.filler i { display: inline-block; vertical-align: middle; height: 0.5em; width: var(--w); border-radius: 3px; background: #4d6378; }
+  .status { display: flex; align-items: center; gap: 18px; padding: 0 12px; background: #f5f8fa; color: #33475b; font-size: 12px; border-top: 1px solid #dfe3eb; white-space: nowrap; }
+  .ok::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00bda5; margin-right: 6px; }
+
+  /* ---------- page editor ---------- */
+  .pe { left: 1260px; top: 140px; width: 1180px; height: 800px; background: #fff; display: grid; grid-template-rows: 46px 1fr; }
+  .pe-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid #dfe3eb; }
+  .tb { height: 28px; padding: 0 11px; display: flex; align-items: center; gap: 7px; border-radius: 3px; background: #f5f8fa; border: 1px solid #cbd6e2; font-size: 12.5px; color: #33475b; }
+  .tb svg { width: 15px; height: 15px; color: #33475b; }
+  .tb.ico { width: 30px; padding: 0; justify-content: center; }
+  .pe-top .pair { display: flex; margin-left: 2px; }
+  .pe-top .pair .tb:first-child { border-radius: 3px 0 0 3px; }
+  .pe-top .pair .tb:last-child { border-radius: 0 3px 3px 0; border-left: 0; }
+  .pe-top .pair .tb svg { color: #7c98b6; }
+  .pe-body { display: grid; grid-template-columns: 52px 310px 1fr; min-height: 0; }
+  .rail.light { background: #fff; border-right: 1px solid #dfe3eb; color: #516f90; }
+  .rail .plus { border: 0; width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; font-style: normal; font-size: 22px; line-height: 1; opacity: 1; color: #33475b; }
+  .rail .plus::before { content: ''; position: absolute; width: 34px; height: 34px; border-radius: 6px; background: #e5f5f8; opacity: var(--on, 0); z-index: -1; }
+  .rail .plus { position: relative; z-index: 0; }
+  .side { position: relative; border-right: 1px solid #dfe3eb; overflow: hidden; }
+  .panel { position: absolute; inset: 0; padding: 14px 16px; background: linear-gradient(#fff 0 120px, #f5f8fa 120px); display: grid; align-content: start; gap: 8px; font-size: 12.5px; }
+  .addp { background: #fff; }
+  .crumb { margin: 0; color: #7c98b6; font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+  .crumb b { color: #0091ae; font-weight: 500; }
+  .crumb { display: flex; align-items: center; gap: 4px; }
+  .crumb .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .crumb .close { flex: none; padding-left: 10px; color: #516f90; font-size: 13px; }
+  .panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 500; color: #33475b; }
+  .tabs2 { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -16px; border-bottom: 1px solid #dfe3eb; }
+  .tabs2 span { padding: 10px; text-align: center; color: #516f90; background: #f5f8fa; border-top: 1px solid #dfe3eb; }
+  .tabs2 .on { background: #fff; color: #33475b; }
+  .fields { display: grid; gap: 7px; padding: 8px 16px 0; margin: 0 -16px; background: #f5f8fa; }
+  .lbl { margin: 6px 0 0; font-weight: 600; color: #33475b; }
+  .lbl small { display: block; font-weight: 500; font-size: 11px; color: #516f90; }
+  .link { margin: 0; color: #0091ae; }
+  .check { margin: 4px 0 0; display: flex; align-items: center; gap: 8px; }
+  .check.off::before { content: ''; background: #fff; box-shadow: inset 0 0 0 1px #cbd6e2; }
+  .check::before { content: '✓'; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 3px; background: #00a4bd; color: #fff; font-size: 11px; }
+  .input { position: relative; display: block; min-height: 34px; padding: 8px 10px; border: 1px solid #cbd6e2; border-radius: 3px; background: #fff; color: #33475b; line-height: 1.45; white-space: pre-wrap; }
+  .input.area { min-height: 72px; }
+  .input::after { content: ''; position: absolute; inset: -1px; border-radius: 4px; box-shadow: 0 0 0 1px #00a4bd, 0 0 4px 1px rgb(0 164 189 / 0.3); opacity: var(--focus, 0); }
+  .caret { position: absolute; left: 0; top: 0; width: 1.5px; height: 1.2em; background: #33475b; opacity: 0; }
+  .rte { display: grid; border: 1px solid #cbd6e2; border-radius: 4px; }
+  .rte .bar { display: flex; align-items: center; gap: 12px; padding: 6px 8px; color: #33475b; font-size: 11.5px; background: #fff; }
+  .rte .bar .para { padding: 3px 6px; border: 1px solid #cbd6e2; border-radius: 3px; color: #516f90; }
+  .rte .bar .lk { color: #0091ae; font-weight: 500; }
+  .rte .bar.b2 { border-bottom: 1px solid #dfe3eb; padding-top: 2px; }
+  .rte { background: #fff; }
+  .rte .txt { padding: 8px 10px; line-height: 1.5; color: #33475b; }
+  .addp h3 { margin-bottom: 2px; }
+  /* The section's panel: its header stays, its fields scroll under it. */
+  .panel[data-k='pSec'] { overflow: hidden; align-content: stretch; grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .clip { position: relative; overflow: hidden; min-height: 0; margin: 0 -16px; padding: 0 16px; }
+  /* An image field: the preview takes the room the field has; HubSpot's secondary button sits at its
+     right edge, at the fields' height. */
+  .imgf { display: flex; align-items: center; gap: 10px; }
+  .imgf :global(img) { flex: 1; min-width: 0; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px #dfe3eb; }
+  .btn2 { flex: none; height: 34px; padding: 0 16px; display: grid; place-items: center; border-radius: 3px; border: 1px solid #cbd6e2; background: #eaf0f6; color: #506e91; font-size: 13px; font-weight: 500; }
+  .rte .rh { display: block; color: #0b2c5f; font-weight: 500; margin-bottom: 3px; }
+  .rte .rs { display: block; color: #0b2c5f; margin-bottom: 4px; font-size: 11.5px; }
+  .rte .rl { display: block; margin-top: 6px; color: #1f6fd6; }
+  .addp, .panel[data-k='pSec'] { transform: translateX(-101%); }
+  .mods { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .mods li { display: flex; gap: 8px; align-items: center; padding: 10px; border: 1px solid #dfe3eb; border-radius: 4px; background: #fff; line-height: 1.35; }
+  .held { position: absolute; left: 0; top: 0; width: 278px; display: flex; gap: 8px; align-items: center; padding: 10px; border-radius: 4px; background: #fff; border: 1px solid #cbd6e2; font-size: 12.5px; line-height: 1.35; color: #33475b; box-shadow: 0 14px 30px -10px rgb(16 40 80 / 0.45); opacity: 0; transform-origin: 30px 20px; font-family: 'Lexend Deca', system-ui, sans-serif; }
+
+  .preview { background: #eaf0f6; overflow: hidden; position: relative; }
+  .page { position: absolute; left: 16px; right: 16px; top: 14px; background: #fff; box-shadow: 0 1px 3px rgb(16 40 80 / 0.12); }
+  .card { padding: 22px 26px 12px 96px; background: #f5f8fa; border-bottom: 1px solid #dfe3eb; color: #0b2c5f; font-family: Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  .badges { margin: 0 0 6px; display: flex; gap: 4px; }
+  .badges span { font-size: 9px; font-weight: 700; padding: 2px 4px; border-radius: 2px; background: #c9f2e5; color: #138561; }
+  .clabel { margin: 0 0 8px; font-size: 18px; line-height: 1.3; color: #0b2c5f; }
+  .clabel b { font-weight: 700; }
+  .meta { margin: 0 0 10px; font-size: 12px; line-height: 1.55; }
+  .card .btn { display: inline-block; padding: 5px 10px; border: 1px solid #1f6fd6; border-radius: 3px; color: #1f6fd6; font-size: 12px; }
+  .how { margin: 8px 0 0; text-align: center; font-size: 12px; }
+  .hdr { position: relative; }
+  .hdr :global(img) { display: block; width: 100%; height: auto; }
+  /* The points and buttons, a little lower than in the kit preview: room under the typed heading. */
+  .hdr :global(.body) { position: absolute; left: calc(262 / 2788 * 100%); top: calc(695 / 1370 * 100%); width: calc(1068 / 2788 * 100%); }
+  /* The header's label and title, typed live over the kit preview (their area is cleared in the image). */
+  .badge { white-space: pre; position: absolute; left: calc(287 / 2788 * 100%); top: calc(167 / 1370 * 100%); height: calc(46 / 1370 * 100%); display: flex; align-items: center; padding: 0 calc(14 / 2788 * 100%); border-radius: 2px; background: #daedfd; color: #1a6fd0; font: 700 9px / 1 Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.01em; }
+  .title { position: absolute; left: calc(286 / 2788 * 100%); top: calc(246 / 1370 * 100%); display: grid; color: #012c6d; font-family: 'Work Sans', sans-serif; font-weight: 500; }
+  .line { display: block; white-space: pre; }
+  /* Dropped sections: absolutely placed under the header and moved by transforms as the page grows;
+     a drop zone opens in the gap a section will take. */
+  .stack { position: relative; height: 1200px; background: #fff; }
+  .stack .drop { position: absolute; left: 10px; right: 10px; top: 0; height: 100px; border-radius: 4px; border: 2px dashed #0091ae; background: rgb(0 164 189 / 0.07); opacity: 0; transform-origin: 50% 0; }
+  .sec { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; }
+  /* When the copy pushes the lower part down, the strip it leaves is filled by its own colour above it. */
+  .low { box-shadow: 0 -40px 0 0 rgb(238 244 253); }
+  .sec :global(img) { display: block; width: 100%; height: auto; }
+  .h2 { position: absolute; left: 0; right: 0; top: calc(178 / 2088 * 100%); display: grid; justify-items: center; color: #012c6d; font-family: 'Work Sans', sans-serif; font-weight: 500; text-align: center; }
+  .sel { position: absolute; left: 0; right: 0; top: 0; height: 100%; box-shadow: inset 0 0 0 2px #0091ae; opacity: 0; }
+
+  /* The cursor lives in the plate's own pixels (it doesn't zoom with the camera). */
+  .cursor { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 5; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.25)); }
+  .cursor g { transition: none; }
+  .dpe:not(.js) .cursor { display: none; }
+
+  /* Pause/play — the same control as the other visuals. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+</style>
+
+<script>
+  const bez = (x1: number, y1: number, x2: number, y2: number) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  };
+  type Ease = (u: number) => number;
+  const LIN: Ease = (u) => u;
+  const TRAVEL = bez(0.45, 0, 0.1, 1), ARRIVE = bez(0.25, 0.8, 0.25, 1), FADE = bez(0.4, 0, 0.6, 1), WHIP = bez(0.7, 0, 0.18, 1);
+  const clamp = (u: number) => Math.min(1, Math.max(0, u));
+  const seg = (t: number, a: number, b: number, e: Ease = LIN) => e(clamp((t - a) / (b - a)));
+  type Pt = { x: number; y: number };
+  type Cam = { cx: number; cy: number; w: number }; // the world region in view: centre and width
+  type Kind = 'arrow' | 'ibeam' | 'hand';
+  const STEP = 1000 / 60;
+  // The loop closes with a whip pan (approved 2026-11-23 over a dissolve, a long take and a zoom
+  // through): a fast, decisive move from the finished page back to the code, with motion blur and
+  // a slight pull-back mid-way. Each window resets only while it is out of frame.
+  const LOOP = 1300;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dpe]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+    const qa = (sel: string, el: ParentNode = root) => [...el.querySelectorAll<HTMLElement>(sel)];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anims: Animation[] = [], inView = false, paused = false;
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+    const world = q('world');
+    // Position of an element in world px (offset chain up to the world).
+    const at = (el: HTMLElement, fx = 0.5, fy = 0.5): Pt => {
+      let x = 0, y = 0, n: HTMLElement | null = el;
+      while (n && n !== world) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
+      return { x: x + el.offsetWidth * fx, y: y + el.offsetHeight * fy };
+    };
+
+    const build = () => {
+      anims.forEach((a) => a.cancel()); anims = [];
+      const W = plate.clientWidth, H = plate.clientHeight, n = H > W;
+      // Phones show one window part at a time, so the camera travels more: from the module list to its
+      // code; and while a heading is typed it glides, calmly, to the page to watch it grow, then back.
+      const glide = n && !still;
+      // Type sizes scale with the kit previews.
+      const pageW = q('page').offsetWidth;
+      const k = pageW / 2788; // every kit preview is shown at one scale: 2788 source px across the page
+      const title = root.querySelector<HTMLElement>('.hdr .title')!;
+      title.style.fontSize = `${(82 * k).toFixed(2)}px`; title.style.lineHeight = `${(107.5 * k).toFixed(2)}px`;
+      q('pvBadge').style.fontSize = `${(25 * k).toFixed(2)}px`;
+      // (The two-cards preview, captured on a wider canvas, is cropped to that width.)
+      q('h2').style.fontSize = `${(70 * k).toFixed(2)}px`; q('h2').style.lineHeight = `${(90 * k).toFixed(2)}px`;
+      // Section heights and drop zones.
+      const hs = [1, 2, 3].map((i) => pageW * Number(q(`sec${i}`).dataset.r));
+      [1, 3].forEach((i) => { q(`drop${i}`).style.height = `${(hs[i - 1] - 12).toFixed(1)}px`; }); // drop2: its copy-less height, below
+
+      // Timeline (ms).
+      // Built in sequence from the typing lengths, so every cursor move has 350 ms or more.
+      const nL = q('fLabel').querySelectorAll('.ch').length, nT = q('fTitle').querySelectorAll('.ch').length, nS = q('fH2').querySelectorAll('.ch').length;
+      // Phones (glide): slower drags and returns; typing waits for the camera to reach the page (TD), the
+      // finished heading is read there (SEE), then the camera comes back (GO) before the next action.
+      const GO = 1300, SEE = 900, TD = glide ? GO - 100 : 0, DR = glide ? 1500 : 1000, BACK = glide ? 1200 : 750;
+      const click = n ? 1500 : 700, codeIn = click + 300 + 1700, toPE = n ? codeIn + 1700 : 2900, inPE = toPE + 1200;
+      const tLabel = inPE + 200, tTitle = tLabel + 300 + nL * 50 + 450, tyEnd = tTitle + 300 + TD + nT * 24;
+      const tPlus = glide ? tyEnd + SEE + GO + 450 : tyEnd + 500, inPage = tPlus + 150 + 1100;
+      const g0 = inPage + 100, d0 = g0 + DR, g1 = d0 + BACK, d1 = g1 + DR, sel = d1 + 700, edit = sel + (glide ? 1500 : 750);
+      const h2End = edit + 250 + TD + nS * 24;
+      const ps0 = glide ? h2End + SEE + GO + 400 : h2End + 550, plus2 = ps0 + 800 + 650, g2 = plus2 + 650, d2 = g2 + DR;
+      const T = { click, codeIn, toPE, inPE, label: tLabel, title: tTitle, plus: tPlus, toPage: tPlus + 150, inPage,
+        g: [g0, g1, g2], d: [d0, d1, d2], sel, edit, pscroll: [ps0, ps0 + 800], plus2, hold: d2 + 500, out: d2 + 1900 };
+      const D = T.out + LOOP;
+      const CODE_PAN = n ? 230 : 300;
+      const R = n
+        ? { code: { cx: 660, cy: 400, w: 640 }, fields: { cx: 1480, cy: 460, w: 500 }, page: { cx: 1990, cy: 540, w: 760 } }
+        : { code: { cx: 640, cy: 332, w: 1184 }, fields: { cx: 1850, cy: 470, w: 1180 }, page: { cx: 1868, cy: 518, w: 1130 } };
+      // Each beat's region stays inside the window it shows (design manager 0–1240 × 0–990; page editor
+      // 1260–2440 × 140–940), so the window fills the frame at every beat: no strips of plate.
+      const DMR = { x0: 0, y0: 0, x1: 1240, y1: 990 }, PER = { x0: 1260, y0: 140, x1: 2440, y1: 940 };
+      const inside = (c: Cam, r: typeof DMR): Cam => {
+        const w = Math.min(c.w, r.x1 - r.x0, (r.y1 - r.y0) * (W / H)), h = w * (H / W);
+        return { w, cx: Math.min(r.x1 - w / 2, Math.max(r.x0 + w / 2, c.cx)), cy: Math.min(r.y1 - h / 2, Math.max(r.y0 + h / 2, c.cy)) };
+      };
+      R.code = inside(R.code, DMR); R.fields = inside(R.fields, PER); R.page = inside(R.page, PER);
+      const lerpC = (a: Cam, b: Cam, u: number): Cam => ({ cx: a.cx + (b.cx - a.cx) * u, cy: a.cy + (b.cy - a.cy) * u, w: a.w + (b.w - a.w) * u });
+      const code0 = R.code, codeEnd = inside({ ...R.code, cy: R.code.cy + CODE_PAN }, DMR);
+      // Phones: the camera follows each card from the Add list to the page, and back to the sidebar
+      // for the section's fields.
+      const moves: [number, number, Cam, Cam][] = [
+        [T.g[0] + 150, T.d[0] - 150, R.fields, R.page], [T.d[0] + 150, T.g[1] - 50, R.page, R.fields],
+        [T.g[1] + 150, T.d[1] - 150, R.fields, R.page], [T.sel + 250, T.edit - 80, R.page, R.fields],
+        [T.g[2] + 150, T.d[2] - 150, R.fields, R.page],
+      ];
+      // (glide adds moves to the page while a heading is typed, once the page's places are known.)
+      const CALM = bez(0.42, 0, 0.22, 1); // phones: an even glide, no lunge
+      const pagePhone = (t: number): Cam => { let c = R.fields; for (const [a0, a1, f, to] of moves) if (t >= a0) c = lerpC(f, to, seg(t, a0, a1, glide ? CALM : TRAVEL)); return c; };
+      // Phones open on the module list (with the first code columns beside it), then glide to the code.
+      const treeCam = inside({ cx: 0, cy: at(q('row003'), 0.5, 0.5).y + 90, w: R.code.w }, DMR), start = n ? treeCam : code0;
+      const camMain = (t: number): Cam => {
+        if (t < T.click + 300) return start;
+        if (n && t < T.codeIn) return lerpC(start, code0, seg(t, T.click + 300, T.codeIn, CALM));
+        if (t < T.toPE) return lerpC(code0, codeEnd, seg(t, n ? T.codeIn : T.click + 300, T.toPE, bez(0.4, 0, 0.3, 1)));
+        if (t < T.inPE) return lerpC(codeEnd, R.fields, seg(t, T.toPE, T.inPE, TRAVEL));
+        if (n) return pagePhone(t);
+        if (t < T.toPage) return R.fields;
+        return lerpC(R.fields, R.page, seg(t, T.toPage, T.inPage, TRAVEL));
+      };
+      const camAt0 = (t: number): Cam => {
+        if (t < T.out) return camMain(t);
+        const v = seg(t - T.out, 0, 1100, WHIP), c = lerpC(camMain(T.out), start, v);
+        return { ...c, w: c.w * (1 + 0.18 * Math.sin(Math.PI * v)) };
+      };
+      // Every track samples the same instants: the camera and the cursor are computed once per instant.
+      const camCache = new Map<number, Cam>();
+      const camAt = (t: number): Cam => { let c = camCache.get(t); if (!c) camCache.set(t, (c = camAt0(t))); return c; };
+      const worldBlur = (t: number) => (t < T.out ? 0 : Math.min(8, 0.0065 * W) * Math.sin(Math.PI * seg(t - T.out, 80, 1050)));
+      const toScreen = (p: Pt, t: number): Pt => { const c = camAt(t), s = W / c.w; return { x: W / 2 + (p.x - c.cx) * s, y: H / 2 + (p.y - c.cy) * s }; };
+      const toWorld = (p: Pt, t: number): Pt => { const c = camAt(t), s = W / c.w; return { x: c.cx + (p.x - W / 2) / s, y: c.cy + (p.y - H / 2) / s }; };
+
+      // Typing.
+      const times = (n0: number, t0: number, per: number) => Array.from({ length: n0 }, (_, i) => t0 + i * per);
+      const fl = qa('.ch', q('fLabel')), ft = qa('.ch', q('fTitle')), fs = qa('.ch', q('fH2')), fh = qa('.ch', q('h2'));
+      const lbl = times(fl.length, T.label + 300, 50), ttl = times(ft.length, T.title + 300 + TD, 24), h2t = times(fs.length, T.edit + 250 + TD, 24);
+      const end = { label: lbl[lbl.length - 1] + 50, title: ttl[ttl.length - 1] + 24, h2: h2t[h2t.length - 1] + 24 };
+
+      // Heights follow the copy, as the kit modules did. Header 003 (raster px, 2788 across): the label
+      // is hidden while empty; each heading line pushes the points and buttons down; the header keeps
+      // its min-height (540 css px in module.html = 1080 here) until the content outgrows it.
+      const firstOf = (lines: HTMLElement[], src: number[]) => { let j = 0; return lines.map((ln) => { const f = src[Math.min(j, src.length - 1)]; j += qa('.ch', ln).length + 1; return f + 90; }); };
+      const tLines = firstOf(qa('.line', title), ttl);
+      const labelOn = (t: number) => seg(t, lbl[0] - 90, lbl[0] + 90, FADE);
+      // A new line's room opens just before its first letter lands, so text never overlaps what's below.
+      const linesH = (t: number) => tLines.reduce((a, t0) => a + seg(t, t0 - 180, t0, FADE), 0);
+      const titleTop = (t: number) => 167 + 79 * labelOn(t);
+      // 60 px (kit px) from a large heading's last line to the copy under it, the same in every section
+      // (the kit had ~40; the author asked for more room). Header: 19 here + the 31 px between the crop's top and the
+      // first point (the live heading's glyphs sit ~5 px lower than the raster's; measured on the render).
+      const bodyTop = (t: number) => titleTop(t) + linesH(t) * 107.5 + 19;
+      const hdrDef = (t: number) => 1370 - Math.max(1080, bodyTop(t) + 538 + 116);
+      // Section with two cards: no heading at first (the description takes its place), then one line, two.
+      const sLines = firstOf(qa('.line', q('h2')), h2t);
+      const l1 = (t: number) => seg(t, sLines[0] - 180, sLines[0], FADE), l2 = (t: number) => seg(t, sLines[1] - 180, sLines[1], FADE);
+      const shift2 = (t: number) => 387 - (192 + (l1(t) + l2(t)) * 90 + 40 * l1(t)); // with a heading: 60 px under it (kit: 40)
+      const hOf = (i: number, t: number) => (i === 1 ? hs[1] - shift2(t) * k : hs[i]);
+      const hFull = [hs[0], hs[1] + 25 * k, hs[2]]; // the sections' heights once their copy is in
+      q('drop2').style.height = `${(hs[1] - 195 * k - 12).toFixed(1)}px`;
+
+      // Page scroll (the editor scrolls to where a card is dropped) and the sections' places.
+      const stack = q('stack'), stackTop = stack.offsetTop, viewH = q('page').parentElement!.offsetHeight - 14;
+      // The drop zone opens once, to the section's full height, as the card comes over it.
+      const open = (i: number, t: number) => seg(t, T.d[i] - 850, T.d[i] - 100, TRAVEL);
+      const yOf = (i: number, t: number) => hs.slice(0, i).reduce((a, _h, j) => a + hOf(j, t) * open(j, t), 0); // stack px above section i
+      const yAll = (i: number) => hFull.slice(0, i).reduce((a, h) => a + h, 0);
+      const target = (i: number) => Math.max(0, stackTop + yAll(i) - 0.5 * viewH);
+      // The finished page ends with the CTA whole, buttons included, inside the camera's view.
+      const SC = [target(0), target(1), target(2)];
+      if (glide) {
+        // While each heading is typed, glide to the page to watch it grow (pure pans, one zoom); back after a read.
+        const pv = (p: Pt): Cam => inside({ cx: p.x, cy: p.y, w: R.fields.w }, PER);
+        const hdrV = pv(at(root.querySelector<HTMLElement>('.hdr')!, 0.36, 0.42));
+        const h2p = at(q('h2'), 0.5, 0.6), secV = pv({ x: h2p.x, y: h2p.y + yAll(1) - hdrDef(T.hold) * k - SC[1] + 60 });
+        moves.push([T.title + 150, T.title + 150 + GO, R.fields, hdrV], [end.title + SEE, end.title + SEE + GO, hdrV, R.fields],
+          [T.edit + 120, T.edit + 120 + GO, R.fields, secV], [end.h2 + SEE, end.h2 + SEE + GO, secV, R.fields]);
+        moves.sort((a, b) => a[0] - b[0]);
+        camCache.clear();
+      }
+      const camHold = camAt(T.hold), previewTop = at(q('page').parentElement!, 0, 0).y + 14;
+      const effView = Math.min(viewH, camHold.cy + (H / 2) * (camHold.w / W) - previewTop);
+      const SC_END = Math.max(0, stackTop + yAll(3) + 2 - effView); // the CTA's foot at the frame's foot
+      const scroll = (t: number) => {
+        let v = 0;
+        if (t >= T.toPage) v = SC[0] * seg(t, T.toPage, T.inPage, TRAVEL);
+        if (t >= T.g[1]) v = SC[0] + (SC[1] - SC[0]) * seg(t, T.g[1] + 100, T.d[1] - 200, TRAVEL);
+        if (t >= T.g[2]) v = SC[1] + (SC[2] - SC[1]) * seg(t, T.g[2] + 100, T.d[2] - 200, TRAVEL);
+        if (t >= T.d[2] + 400) v = SC[2] + (SC_END - SC[2]) * seg(t, T.d[2] + 400, T.d[2] + 1200, TRAVEL);
+        return v;
+      };
+      const page0 = at(q('page'), 0, 0);
+      const dropPt = (i: number): Pt => ({ x: page0.x + pageW * 0.42, y: page0.y + stackTop - hdrDef(T.hold) * k + yAll(i) + 36 - SC[i] });
+
+      // Cursor: waypoints in world px (moves between them on the travel curve); a few holds in screen px.
+      const row003 = at(q('row003'), 0.62, 0.5);
+      const P = {
+        // The hand starts near 003: a short, calm move to it.
+        rest0: { x: row003.x - 60, y: row003.y + 70 }, row: row003, label: at(q('fLabel'), 0.82, 0.55), title: at(q('fTitle'), 0.9, 0.7),
+        plus: at(q('plus'), 0.75, 0.75), mods: [1, 2, 3].map((i) => at(q(`mod${i}`), 0.2, 0.5)),
+      };
+      const secPt = (): Pt => { const p = at(q('sec2'), 0.66, 0.08); return { x: p.x, y: p.y + yAll(1) - hdrDef(T.hold) * k - SC[1] }; }; // sec2 sits under sec1 (a transform)
+      const fieldPt = at(q('fH2'), 0.86, 0.72);
+      const rowFixed = (t: number): Pt => toWorld(toScreen(P.row, T.click), t); // the hand stays put while the view moves down
+      type WP = [number, number, Pt | ((t: number) => Pt), Kind]; // move [from t0 to t1] to point, then hold; kind while moving/holding
+      const wps: WP[] = [
+        [0, 0, P.rest0, 'arrow'], [n ? 500 : 150, T.click - 60, P.row, 'arrow'], [T.click, T.toPE, rowFixed, 'arrow'],
+        [T.toPE + 200, T.label - 60, P.label, 'ibeam'], [end.label + 40, T.title - 60, P.title, 'ibeam'],
+        [glide ? end.title + SEE + GO - 250 : end.title + 60, T.plus - 60, P.plus, 'arrow'], [T.plus + 300, T.g[0] - 60, P.mods[0], 'arrow'],
+        [T.g[0] + 120, T.d[0] - 80, dropPt(0), 'hand'], [T.d[0] + 250, T.g[1] - 60, P.mods[1], 'arrow'],
+        [T.g[1] + 120, T.d[1] - 80, dropPt(1), 'hand'], [T.d[1] + 250, T.sel - 60, secPt(), 'arrow'],
+        [T.sel + 300, T.edit - 60, fieldPt, 'ibeam'], [glide ? end.h2 + SEE + GO - 250 : end.h2 + 120, T.pscroll[0] - 60, { x: fieldPt.x - 40, y: fieldPt.y + 140 }, 'arrow'],
+        [T.pscroll[1] + 150, T.plus2 - 60, P.plus, 'arrow'],
+        [T.plus2 + 200, T.g[2] - 60, P.mods[2], 'arrow'], [T.g[2] + 120, T.d[2] - 80, dropPt(2), 'hand'],
+        [T.d[2] + 300, T.d[2] + 1100, { x: dropPt(2).x + 300, y: dropPt(2).y + 120 }, 'arrow'], // rests still while the page settles
+      ];
+      const ptAt = (w: WP[2], t: number) => (typeof w === 'function' ? w(t) : w);
+      const curCache = new Map<number, { p: Pt; kind: Kind; press: number }>();
+      const cur = (t: number) => { let c = curCache.get(t); if (!c) curCache.set(t, (c = cur0(t))); return c; };
+      const cur0 = (t: number): { p: Pt; kind: Kind; press: number } => {
+        let i = 0; while (i < wps.length - 1 && t >= wps[i + 1][0]) i++;
+        const [, t1, w, kind] = wps[i];
+        let p = ptAt(w, t);
+        // Moves are straight lines on screen (the camera may be moving under them).
+        let sp = toScreen(p, t);
+        if (i > 0 && t < t1) { const a = toScreen(ptAt(wps[i - 1][2], wps[i][0]), wps[i][0]), b = toScreen(ptAt(w, t1), t1), u = seg(t, wps[i][0], t1, TRAVEL); sp = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }; }
+        // The cursor's kind changes as it reaches what it acts on (an I-beam only over text fields).
+        let k: Kind = kind;
+        if (kind === 'ibeam' && t < t1 - 250) k = 'arrow';
+        if (kind === 'arrow' && i > 0 && wps[i - 1][3] === 'ibeam' && t < wps[i][0] + 150) k = 'ibeam';
+        if (kind === 'arrow' && i > 0 && wps[i - 1][3] === 'hand' && t < wps[i][0] + 100) k = 'hand';
+        const press = (tc: number) => { const d = t - tc; return d > -60 && d < 140 ? Math.sin(Math.PI * clamp((d + 60) / 200)) : 0; };
+        const pr = Math.max(press(T.click), press(T.label), press(T.title), press(T.plus), press(T.sel), press(T.edit), press(T.plus2), ...T.g.map(press), ...T.d.map(press));
+        return { p: sp, kind: k, press: pr };
+      };
+
+      const tracks: Record<string, (t: number) => Keyframe> = {};
+      const worldAt = (c: Cam, t: number): Keyframe => { const s = W / c.w, b = worldBlur(t); return { transform: `translate(${(W / 2 - c.cx * s).toFixed(2)}px, ${(H / 2 - c.cy * s).toFixed(2)}px) scale(${s.toFixed(5)})`, filter: b > 0.05 ? `blur(${b.toFixed(2)}px)` : 'none' }; };
+      tracks.world = (t) => worldAt(camAt(t), t);
+      // Design manager: 003 opens; it resets once the camera has left it.
+      const dmOn = (t: number, a: number) => (t > T.inPage ? 0 : seg(t, T.click + a, T.click + a + 160, FADE));
+      tracks.row003 = (t) => ({ '--sel': t > T.inPage ? 0 : seg(t, T.click, T.click + 160) } as Keyframe);
+      tracks.src = (t) => ({ opacity: dmOn(t, 40) });
+      tracks.srcjs = (t) => ({ opacity: dmOn(t, 80) });
+      tracks.src0 = (t) => ({ opacity: 1 - dmOn(t, 20) });
+      tracks.srcjs0 = (t) => ({ opacity: 1 - dmOn(t, 60) });
+      // Page editor.
+      tracks.fLabel = (t) => ({ '--focus': t > T.label && t < Math.min(end.label + 400, T.title) ? 1 : 0 } as Keyframe);
+      tracks.fTitle = (t) => ({ '--focus': t > T.title && t < end.title + 400 ? 1 : 0 } as Keyframe);
+      tracks.plus = (t) => ({ '--on': seg(t, T.plus, T.plus + 150) * (1 - seg(t, T.sel, T.sel + 150)) + seg(t, T.plus2, T.plus2 + 150) } as Keyframe);
+      tracks.pContent = (t) => ({ transform: `translateX(${(-24 * seg(t, T.plus + 40, T.plus + 440, ARRIVE)).toFixed(1)}px)` });
+      const slideIn = (t: number, t0: number) => seg(t, t0 + 40, t0 + 440, ARRIVE);
+      const edge = (t: number, t0: number) => 0.12 * seg(t, t0 + 40, t0 + 200) * (1 - seg(t, t0 + 300, t0 + 440));
+      tracks.pAdd = (t) => ({ transform: `translateX(${(-100 * (1 - slideIn(t, T.plus))).toFixed(2)}%)`, boxShadow: `0 0 24px rgb(16 40 80 / ${edge(t, T.plus).toFixed(3)})` });
+      tracks.pSec = (t) => { const u = slideIn(t, T.sel) * (1 - seg(t, T.plus2 + 40, T.plus2 + 400, bez(0.5, 0, 0.75, 0.2))); return { transform: `translateX(${(-101 * (1 - u)).toFixed(2)}%)`, boxShadow: `0 0 24px rgb(16 40 80 / ${(edge(t, T.sel) + edge(t, T.plus2)).toFixed(3)})` }; };
+      tracks.fH2 = (t) => ({ '--focus': t > T.edit && t < end.h2 + 400 ? 1 : 0 } as Keyframe);
+      // The section's panel scrolls to show all its fields: two columns (image + rich text each), two buttons.
+      const scr = q('pSecScroll'), clipH = q('pSecClip').offsetHeight;
+      // Scroll until the last field (the second button) sits inside the camera's view, not just the panel.
+      const camEnd = camAt(T.pscroll[1]), viewBottom = camEnd.cy + (H / 2) * (camEnd.w / W), clipBottom = at(q('pSecClip'), 0, 1).y;
+      const SCR = Math.max(0, scr.offsetHeight + 16 - clipH + Math.max(0, clipBottom - viewBottom + 24));
+      tracks.pSecScroll = (t) => ({ transform: `translateY(${(-SCR * seg(t, T.pscroll[0], T.pscroll[1], TRAVEL)).toFixed(1)}px)` });
+      tracks.page = (t) => ({ transform: `translateY(${(-scroll(t)).toFixed(1)}px)` });
+      tracks.pvTitle = (t) => ({ transform: `translateY(${((titleTop(t) - 246) * k).toFixed(2)}px)` });
+      tracks.pvBody = (t) => ({ transform: `translateY(${((bodyTop(t) - 695) * k).toFixed(2)}px)` });
+      tracks.stack = (t) => ({ transform: `translateY(${(-hdrDef(t) * k).toFixed(2)}px)` }); // the page below the header follows its height
+      tracks.sec2low = (t) => ({ transform: `translateY(${(-shift2(t) * k).toFixed(2)}px)` });
+      [0, 1, 2].forEach((i) => {
+        const id = i + 1, g = T.g[i], d = T.d[i], row = at(q(`mod${id}`), 0, 0);
+        tracks[`mod${id}`] = (t) => ({ opacity: t > g && t < D - 1 ? 0.35 : 1 });
+        tracks[`held${id}`] = (t) => {
+          if (t < g || t > d + 260) return { opacity: 0, transform: `translate(${row.x}px, ${row.y}px)` };
+          const w = toWorld(cur(t).p, t);
+          const lift = seg(t, g, g + 180, ARRIVE), land = seg(t, d, d + 260, FADE);
+          const z = 1 + 0.03 * lift - 0.06 * land, rot = 2 * lift * (1 - land);
+          return { opacity: 1 - land, transform: `translate(${(w.x - 30).toFixed(1)}px, ${(w.y - 20).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${z.toFixed(3)})` };
+        };
+        tracks[`drop${id}`] = (t) => { const o = open(i, t); return { opacity: Math.min(1, o * 3) * (1 - seg(t, d + 100, d + 400)), transform: `translateY(${(yOf(i, t) + 6).toFixed(1)}px)`, clipPath: `inset(0 0 ${((1 - o) * 100).toFixed(2)}% 0)` }; };
+        tracks[`sec${id}`] = (t) => ({ opacity: seg(t, d + 120, d + 520, FADE), transform: `translateY(${yOf(i, t).toFixed(1)}px)` });
+      });
+      tracks.sel2 = (t) => ({ opacity: seg(t, T.sel, T.sel + 150) * (1 - seg(t, T.plus2, T.plus2 + 150)), height: `${hOf(1, t).toFixed(1)}px` });
+      // Cursor.
+      const curFade = (t: number) => (1 - seg(t, T.out, T.out + 300)) * seg(t, 0, 300);
+      tracks.cursor = (t) => { const c = cur(t); return { transform: `translate(${(c.p.x - 6).toFixed(1)}px, ${(c.p.y - 4).toFixed(1)}px) scale(${(1 - 0.12 * c.press).toFixed(3)})`, opacity: curFade(t) }; };
+      tracks.arrow = (t) => ({ opacity: cur(t).kind === 'arrow' ? 1 : 0 });
+      tracks.ibeam = (t) => ({ opacity: cur(t).kind === 'ibeam' ? 1 : 0 });
+      tracks.hand = (t) => ({ opacity: cur(t).kind === 'hand' ? 1 : 0 });
+
+      const ts = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      // Keyframes that only repeat their neighbours are dropped (linear in between gives the same values):
+      // most tracks hold still most of the loop.
+      const same = (a: Keyframe, b: Keyframe) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: Keyframe[]) => fr.filter((f, i) => i === 0 || i === fr.length - 1 || !same(f, fr[i - 1]) || !same(f, fr[i + 1]));
+      const run = (el: Element, frames: Keyframe[]) => { anims.push(el.animate(thin(frames), { duration: D, iterations: Infinity, fill: 'both' })); };
+      for (const [k, f] of Object.entries(tracks)) {
+        const el = q(k);
+        if (still) { for (const [p, v] of Object.entries(f(T.hold + 800))) { if (p.startsWith('--')) el.style.setProperty(p, String(v)); else (el.style as any)[p] = v; } continue; }
+        run(el, ts.map((t) => ({ offset: t / D, ...f(t) })));
+      }
+      if (still) { q('cursor').style.opacity = '0'; sync(); return; }
+      // Characters: on at their time, off again when their window is out of view (at the loop's end).
+      const charsOn = (els: HTMLElement[], when: number[]) => els.forEach((el, i) => {
+        const a = when[Math.min(i, when.length - 1)] / D;
+        run(el, [{ offset: 0, opacity: 0 }, { offset: a, opacity: 0 }, { offset: Math.min(1, a + 0.0004), opacity: 1 }, { offset: 1, opacity: 1 }]);
+      });
+      charsOn(fl, lbl); charsOn(ft, ttl);
+      charsOn(qa('.ch', q('pvBadge')), lbl.map((x) => x + 90));
+      run(q('pvBadge'), [{ offset: 0, opacity: 0 }, { offset: (lbl[0] + 60) / D, opacity: 0 }, { offset: (lbl[0] + 200) / D, opacity: 1 }, { offset: 1, opacity: 1 }]);
+      // Preview lines skip the field's line-break spaces.
+      const lineMap = (lines: HTMLElement[], src: number[], lag: number) => { let j = 0; const m: number[] = []; lines.forEach((ln, li) => { qa('.ch', ln).forEach(() => { m.push(src[Math.min(j, src.length - 1)] + lag); j++; }); if (li < lines.length - 1) j++; }); return m; };
+      charsOn(qa('.ch', title), lineMap(qa('.line', title), ttl, 90));
+      charsOn(fs, h2t);
+      charsOn(fh, lineMap(qa('.line', q('h2')), h2t, 90));
+      // Carets: after the last typed character while the text has focus.
+      const caret = (box: HTMLElement, c: HTMLElement, cs: HTMLElement[], when: number[], focus: [number, number]) => {
+        const pos = (i: number) => { const e = cs[Math.max(0, i)]; return i < 0 ? { x: e.offsetLeft, y: e.offsetTop } : { x: e.offsetLeft + e.offsetWidth, y: e.offsetTop }; };
+        const tr = (p: Pt) => `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+        const STEP_END = 'steps(1, end)'; // each place held until the next letter lands
+        const fr: Keyframe[] = [{ offset: 0, opacity: 0, transform: tr(pos(-1)) }, { offset: focus[0] / D, opacity: 0, transform: tr(pos(-1)) }, { offset: (focus[0] + 1) / D, opacity: 1, transform: tr(pos(-1)), easing: STEP_END }];
+        when.slice(0, cs.length).forEach((ti, i) => { fr.push({ offset: ti / D, opacity: 1, transform: tr(pos(i)), easing: STEP_END }); });
+        const last = pos(cs.length - 1);
+        fr.push({ offset: focus[1] / D, opacity: 1, transform: tr(last) }, { offset: (focus[1] + 1) / D, opacity: 0, transform: tr(last) }, { offset: 1, opacity: 0, transform: tr(last) });
+        run(c, fr);
+      };
+      caret(q('fLabel'), q('caretL'), fl, lbl, [T.label + 60, Math.min(end.label + 400, T.title)]);
+      caret(q('fTitle'), q('caretT'), ft, ttl, [T.title + 60, end.title + 400]);
+      caret(q('fH2'), q('caretH2'), fs, h2t, [T.edit + 60, end.h2 + 400]);
+      sync();
+    };
+    root.classList.add('js');
+    if (!still) { btn.hidden = false; plate.style.cursor = 'pointer'; plate.addEventListener('click', () => { paused = !paused; sync(); }); }
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    // The previews load lazily; as the visual nears the viewport they all load (moved by transforms,
+    // some would otherwise never count as visible).
+    // The timeline (a few thousand keyframes) is built then too, once the fonts are in: never at page load.
+    let ready = false;
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      root.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      near.disconnect();
+      (document.fonts?.ready ?? Promise.resolve()).then(() => { ready = true; go(); });
+    }, { rootMargin: '1200px 0px' });
+    near.observe(plate);
+    let w = 0;
+    const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
+    let rt = 0;
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 120); }).observe(plate);
+  }
+</script>
