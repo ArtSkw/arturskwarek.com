@@ -13,6 +13,9 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-23
 
+- **Slot 03: the key visuals hold shorter on desktop** — the puzzle key visual and PERFORMANCE
+  are simple stills: 1.3 s each (was 2 s; 1.1 s was tried and read as too short). Loop 17.3 s. Phones keep 2.6 s (the camera pans
+  across each; shorter read as too fast), loop 19.9 s.
 - **Slot 03 cuts around the flyers: "Glide" (vertical).** Page → flyers and flyers → key visual:
   the outgoing scene drifts up slower, defocuses and dissolves; the next rises faster, out of
   focus, and is sharp by ~78% of the 1.3 s move; the camera lifts slightly. The flyers' box is

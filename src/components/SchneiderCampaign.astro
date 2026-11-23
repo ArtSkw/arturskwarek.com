@@ -5,7 +5,7 @@
 // an APC page (running off the plate's bottom) whose header carousel slides through the
 // campaign's hero banners; the page glides up out of focus as the flyers rise in, laid out neatly
 // on a table that fills the plate, each sheet with its own paper character; then the key visual
-// glides in the same way (= the first frame). 18.7 s. Picked over a flyer-only table and the puzzle piece moving.
+// glides in the same way (= the first frame). 17.3 s (phones 19.9 s). Picked over a flyer-only table and the puzzle piece moving.
 // Flyers: four final ones; three templates whose placeholder copy was replaced (the author's
 // request) with the campaign's own words — no invented figures (see DECISIONS.md).
 import { Image } from 'astro:assets';
@@ -251,13 +251,14 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
     return NF * step;
   }
   // The table slides along its own rows (after the turn), so the rows keep their height on screen.
-  // 0.72 of a period per loop: the table is on screen only from the page to the key visual, so its
+  // 0.72 of a period per 18.7 s (a fixed speed, whatever the loop's length): the table is on
+  // screen only from the page to the key visual, so its
   // speed needn't match the loop; slower keeps the copy readable while it moves.
-  const drift = (P: number, D: number, dy = 0) => (t: number): Keyframe => ({ transform: `translate(0px, ${dy.toFixed(1)}px) rotateX(26deg) rotateZ(-5deg) translate(${(-P * 0.35 - (0.72 * P * t) / D).toFixed(2)}px, 0px)` });
+  const drift = (P: number, dy = 0) => (t: number): Keyframe => ({ transform: `translate(0px, ${dy.toFixed(1)}px) rotateX(26deg) rotateZ(-5deg) translate(${(-P * 0.35 - (0.72 * P * t) / 18700).toFixed(2)}px, 0px)` });
   // Centre the flyers vertically in their box: lay out frame 0, measure where the sheets land on
   // screen (tilted, in perspective), and return the shift that makes the overhang even top and bottom.
-  function centreTable(table: HTMLElement, box: HTMLElement, P: number, D: number) {
-    Object.assign(table.style, drift(P, D)(0));
+  function centreTable(table: HTMLElement, box: HTMLElement, P: number) {
+    Object.assign(table.style, drift(P)(0));
     const B = box.getBoundingClientRect();
     const rs = [...table.querySelectorAll<HTMLElement>('.flyer')].map((e) => e.getBoundingClientRect()).filter((r) => r.right > B.left && r.left < B.right);
     const top = Math.min(...rs.map((r) => r.top)), bot = Math.max(...rs.map((r) => r.bottom));
@@ -290,9 +291,10 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
     // Each scene is centred on the line, except the page: its top sits near the plate's top edge
     // and it runs on past the bottom.
     const top = (k: string) => (k === 'b-page' ? -vh / 2 + (n ? 0.04 * W : (W - s * w) / (2 * s)) : -hOf[k] / 2);
-    // Timing: hold on a scene, move 1.3 s to the next. The page holds long enough for the carousel;
-    // phones hold the key visuals a little longer for the pan.
-    const T = n ? [0, 2600, 3900, 6500, 7800, 12800, 14100, 18600, 19900] : [0, 2000, 3300, 5300, 6600, 11600, 12900, 17400, 18700];
+    // Timing: hold on a scene, move 1.3 s to the next. The two key visuals are simple stills, so
+    // they hold briefly (1.3 s; 2026-11-23, was 2 s); the page holds long enough for the carousel;
+    // phones keep 2.6 s on the key visuals, as the camera pans across each.
+    const T = n ? [0, 2600, 3900, 6500, 7800, 12800, 14100, 18600, 19900] : [0, 1300, 2600, 3900, 5200, 10200, 11500, 16000, 17300];
     const D = T[T.length - 1];
     const b0 = holdX('b-banner'), p1 = holdX('b-perf');
     const X = [b0[0], b0[1], p1[0], p1[1], pageCam, pageCam, pageCam, pageCam, pageCam];
@@ -311,7 +313,7 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
     const tracks: Record<string, (t: number) => Keyframe> = {
       'b-world': (t) => { const z = s * lift(t); return { transform: `translate(${(W / 2 - z * camX(t)).toFixed(2)}px, ${(H / 2).toFixed(2)}px) scale(${z.toFixed(5)})` }; },
       'b-strip': (t) => ({ transform: `translateX(${(-slide(t) * 100).toFixed(3)}%)` }),
-      'b-table': (t) => drift(P, D, dy)(t),
+      'b-table': (t) => drift(P, dy)(t),
     };
     // The two cuts around the flyers (page → flyers, flyers → key visual), "Glide" (approved
     // 2026-11-23): travel with depth. The outgoing scene drifts up slower (behind), defocuses and
@@ -354,7 +356,7 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
         keys.forEach((k) => { const e = q(k), h = hOf[k], ww = wOf(k); e.style.opacity = ''; e.style.width = `${ww}px`; e.style.height = `${h}px`; e.style.transform = `translate(${left[k].toFixed(1)}px, ${top(k).toFixed(1)}px)`; });
         const tb = q('b-tablebox'); tb.style.setProperty('--mx', `${(MX * vw).toFixed(1)}px`); tb.style.setProperty('--my', `${(MY * vh).toFixed(1)}px`);
         P = placeTable(q('b-table'), vw, vh, n);
-        dy = centreTable(q('b-table'), q('b-tablebox'), P, D);
+        dy = centreTable(q('b-table'), q('b-tablebox'), P);
       },
       tracks,
     };
