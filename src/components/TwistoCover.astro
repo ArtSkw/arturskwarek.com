@@ -27,9 +27,13 @@ const pages = Object.values(import.meta.glob<{ default: ImageMetadata }>('../ass
 let n = 0;
 // 5 × 4 grid; page 04's cell (column 2, row 1) stays empty: the sharp page-04 layer sits there.
 const cells = Array.from({ length: 20 }, (_, i) => (i === 7 ? null : pages[(n++ * 7) % pages.length]));
-const BIG = '(min-width: 48rem) 60vw, 100vw';
+const BIG = '(min-width: 64rem) 60vw, (min-width: 48rem) 75vw, 100vw'; // 48–64rem: page 04 is ~74vw
 const PH = '(min-width: 48rem) 22vw, 45vw';
 const SMALL = '(min-width: 48rem) 14vw, 28vw';
+// Page 04's neighbours are in frame at nearly its own size when the camera starts pulling back,
+// so they get the 960 px cut on 2× / 3× screens (the far cells only ever show small).
+const NEAR = '(min-width: 48rem) 36vw, 72vw';
+const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
 ---
 
 <div class="cv" aria-hidden="true">
@@ -47,7 +51,7 @@ const SMALL = '(min-width: 48rem) 14vw, 28vw';
     </video>
   </div>
   <div class="el grid" data-e="grid">
-    {cells.map((im) => <div class="cell">{im && <Image src={im} alt="" widths={[480, 960]} sizes={SMALL} loading="eager" />}</div>)}
+    {cells.map((im, i) => <div class="cell">{im && <Image src={im} alt="" widths={[480, 960]} sizes={near.has(i) ? NEAR : SMALL} loading="eager" />}</div>)}
   </div>
   <div class="el sheet" data-e="p04"><Image src={p04} alt="" widths={[960, 1920]} sizes={BIG} loading="eager" /></div>
 </div>

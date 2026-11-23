@@ -48,7 +48,7 @@ const rows = [
         <div class="row" style={`--n: ${row.length}`}>
           <div class="belt">
             {[...row, ...row, ...row, ...row].map((src) => (
-              <Image class="pg" src={src} alt="" widths={[480, 800]} sizes="(min-width: 80rem) 26rem, 34vw" loading="lazy" decoding="async" />
+              <Image class="pg" src={src} alt="" widths={[480, 800, 1200]} sizes="(min-width: 80rem) 37rem, (min-width: 37.5rem) 46vw, 68vw" loading="lazy" decoding="async" />
             ))}
           </div>
         </div>

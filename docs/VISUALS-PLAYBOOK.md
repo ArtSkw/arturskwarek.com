@@ -153,6 +153,17 @@ Author quotes are translated from Polish.
   Write the prefixed one first, or Chrome gets no blur.
 - **Motion assets:** video as AV1 + H.264 with a poster, muted, looped, loaded near the
   viewport. Keep source assets sharp: re-export blurry pages (page-04 was replaced).
+- **Sharp at the largest zoom:** `sizes` must describe the biggest an image ever gets on
+  screen during the animation (a camera push, a reading zoom, a pull-back from one page over
+  its neighbours), not its resting size, or 2×/3× screens get a cut that is stretched. Check:
+  seek every animation through its loop and compare on-screen device px with the served file's
+  width; anything over ~1.12× is visibly soft. When the source itself is too small (the 595 px
+  flyers), serve a 1.5× Lanczos resample with a light unsharp mask (no new detail).
+- **Compositor-only motion:** animate only `transform`, `opacity` and `filter`. A custom
+  property or `filter: brightness(var(--x))` animated per frame recalculates style on the main
+  thread; dim with a black layer at opacity 1 − brightness instead (same result).
+- **Readable while moving:** text-bearing assets (flyers, pages) drift slowly; ones only on
+  screen for part of a loop needn't move a whole period per loop.
 - **Global `@keyframes` names:** prefix them per component.
 - **QA artifacts that are not bugs:**
   - A downscaled large-area capture leaves low-res rasters (blurry later shots).

@@ -12,6 +12,8 @@ import inside from '../assets/projects/schneider-electric/brochure/inside.jpg';
 
 const SIZES = '(min-width: 80rem) 80rem, 100vw';
 const WIDTHS = [1200, 1800, 2400, 3508];
+// Faces: phones read the spread up close (~1.8× the plate), so 3× phones get the 2400 px cut, 2× the 1800.
+const FACE_SIZES = '(min-width: 80rem) 80rem, (min-width: 37.5rem) 100vw, 170vw';
 // C: each face shows one third of a sheet. [face key, sheet, panel index]
 // The 4th field: which edges of that face are folds (for the crease), as seen on the face.
 const faces = {
@@ -35,9 +37,10 @@ const faces = {
             <div class={`panel p-${p}`} data-k={`c-${p}`}>
               {fs.map(([k, src, i, folds]) => (
                 <div class:list={['face', k.endsWith('back') && 'back', `fold-${folds}`]} style={`--i: ${i}`}>
-                  <Image src={src} alt="" widths={WIDTHS} sizes={SIZES} loading="eager" />
+                  <Image src={src} alt="" widths={WIDTHS} sizes={FACE_SIZES} loading="eager" />
                   <span class="paper"></span>
                   <span class="shade" data-k={`c-${k}-shade`}></span>
+                  <span class="dim" data-k={`c-${k}-dim`}></span>
                 </div>
               ))}
             </div>
@@ -58,7 +61,6 @@ const faces = {
 </figure>
 
 <style>
-  @property --dim { syntax: '<number>'; inherits: true; initial-value: 0.9; }
   .seb { margin: 0; }
   .plate {
     --btn: 2.25rem; --btn-inset: 1rem;
@@ -126,14 +128,16 @@ const faces = {
   :global(:root[data-theme='dark']) .pool { opacity: 1; background: radial-gradient(58% 62% at 50% 52%, color-mix(in oklch, var(--glow) 30%, transparent), transparent 72%); }
   :global(:root[data-theme='dark']) .ground { --g: 0 0 0; background: rgb(0 0 0 / 0.42); }
   /* …and the paper a touch dimmer, as in a darker room, instead of a glowing white rectangle —
-     on the table only: it brightens as the camera comes in to read (--dim, animated on .cam). */
-  :global(:root[data-theme='dark']) .face { filter: brightness(var(--dim)); }
+     on the table only: it brightens as the camera comes in to read. A black layer over each face
+     at opacity 1 − brightness (the same result as filter: brightness), animated on the compositor. */
+  .dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; display: none; }
+  :global(:root[data-theme='dark']) .dim { display: block; }
   :global(:root[data-theme='dark']) .contact { --g: 0 0 0; background: rgb(0 0 0 / 0.4); }
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .pool { opacity: 1; background: radial-gradient(58% 62% at 50% 52%, color-mix(in oklch, var(--glow) 30%, transparent), transparent 72%); }
     :global(:root:not([data-theme='light'])) .ground { background: rgb(0 0 0 / 0.42); }
     :global(:root:not([data-theme='light'])) .contact { background: rgb(0 0 0 / 0.4); }
-    :global(:root:not([data-theme='light'])) .face { filter: brightness(var(--dim)); }
+    :global(:root:not([data-theme='light'])) .dim { display: block; }
   }
 
   /* Pause/play — the same control as the other visuals. */
@@ -236,7 +240,7 @@ const faces = {
         st.style.setProperty('--pw', `${pw * K}px`); st.style.setProperty('--ph', `${ph * K}px`);
       },
       tracks: {
-        'c-cam': (t) => { const u = closed(t); return { transform: `translate(${(W / 2 + off.x * u).toFixed(1)}px, ${(H / 2 + off.y * u).toFixed(1)}px) scale(${(sc(t) / K).toFixed(5)})`, '--dim': (0.9 + 0.08 * reading(t)).toFixed(3) } as Keyframe; },
+        'c-cam': (t) => { const u = closed(t); return { transform: `translate(${(W / 2 + off.x * u).toFixed(1)}px, ${(H / 2 + off.y * u).toFixed(1)}px) scale(${(sc(t) / K).toFixed(5)})` } as Keyframe; },
         'c-tilt': (t) => ({ transform: `rotateX(${rx(t).toFixed(2)}deg) rotateZ(${rz(t).toFixed(2)}deg) translate3d(${(-fx(t) * K).toFixed(1)}px, ${(-fy(t) * K).toFixed(1)}px, 0)` }),
         'c-ground': (t) => {
           const l = -pw * openA(t), r = pw + pw * openB(t), off = 0.035 * pw;
@@ -248,6 +252,7 @@ const faces = {
         },
         'c-a': (t) => ({ transform: `translateZ(2px) rotateY(${thA(t).toFixed(2)}deg)` }),
         'c-b': (t) => ({ transform: `translateZ(1px) rotateY(${thB(t).toFixed(2)}deg)` }),
+        ...Object.fromEntries(['m-front', 'm-back', 'a-front', 'a-back', 'b-front', 'b-back'].map((f) => [`c-${f}-dim`, (t: number) => ({ opacity: +(0.1 - 0.08 * reading(t)).toFixed(4) })])),
         'c-a-front-shade': shade(thA), 'c-b-front-shade': shade(thB), 'c-m-front-shade': (t) => ({ opacity: Math.max(Math.sin((Math.abs(thA(t)) * Math.PI) / 180), Math.sin((Math.abs(thB(t)) * Math.PI) / 180)) * 0.5 }),
       },
     };

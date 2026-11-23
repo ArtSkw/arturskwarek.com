@@ -3,28 +3,31 @@
 // web hero banners, the PERFORMANCE social image, the "crucial piece" puzzle key visual and banner.
 // "Formats" (approved 2026-11-21): the camera travels from the puzzle key visual to PERFORMANCE to
 // an APC page (running off the plate's bottom) whose header carousel slides through the
-// campaign's hero banners; the page dips out and the flyers settle in, laid out neatly on a table
-// that fills the plate, each sheet with its own paper character; then the key visual settles in
-// again (= the first frame). 18.7 s. Picked over a flyer-only table and the puzzle piece moving.
+// campaign's hero banners; the page glides up out of focus as the flyers rise in, laid out neatly
+// on a table that fills the plate, each sheet with its own paper character; then the key visual
+// glides in the same way (= the first frame). 18.7 s. Picked over a flyer-only table and the puzzle piece moving.
 // Flyers: four final ones; three templates whose placeholder copy was replaced (the author's
 // request) with the campaign's own words — no invented figures (see DECISIONS.md).
 import { Image } from 'astro:assets';
-import fGalaxy from '../assets/projects/schneider-electric/campaign/flyer-galaxy.png';
-import fDesign from '../assets/projects/schneider-electric/campaign/flyer-design.png';
-import fConfig from '../assets/projects/schneider-electric/campaign/flyer-configurator.png';
-import fPartner from '../assets/projects/schneider-electric/campaign/flyer-partner.png';
+import fGalaxy from '../assets/projects/schneider-electric/campaign/flyer-galaxy-hd.webp';
+import fDesign from '../assets/projects/schneider-electric/campaign/flyer-design-hd.webp';
+import fConfig from '../assets/projects/schneider-electric/campaign/flyer-configurator-hd.webp';
+import fPartner from '../assets/projects/schneider-electric/campaign/flyer-partner-hd.webp';
 import perf from '../assets/projects/schneider-electric/campaign/performance.png';
 import h1 from '../assets/projects/schneider-electric/campaign/hero-iot.jpg';
 import h2 from '../assets/projects/schneider-electric/campaign/hero-productivity.jpg';
 import h3 from '../assets/projects/schneider-electric/campaign/hero-latency.jpg';
 import h4 from '../assets/projects/schneider-electric/campaign/hero-move.jpg';
 import banner from '../assets/projects/schneider-electric/campaign/puzzle-banner.jpg';
-import fRacks from '../assets/projects/schneider-electric/campaign/flyer-racks.png';
-import fYear from '../assets/projects/schneider-electric/campaign/flyer-year-edge.png';
-import fFast from '../assets/projects/schneider-electric/campaign/flyer-design-fast.png';
+import fRacks from '../assets/projects/schneider-electric/campaign/flyer-racks-hd.webp';
+import fYear from '../assets/projects/schneider-electric/campaign/flyer-year-edge-hd.webp';
+import fFast from '../assets/projects/schneider-electric/campaign/flyer-design-fast-hd.webp';
 import pageTop from '../assets/projects/schneider-electric/campaign/page-partners-top.jpg';
 import pageHero from '../assets/projects/schneider-electric/campaign/page-partners-hero.jpg';
 
+// Flyers: the finals (595 × 842; the partner flyer 645 × 912 — the only sizes they exist at), resampled 1.5× (Lanczos + a light
+// unsharp mask, no new detail) so a front sheet on a 2× screen (~740 device px) is drawn down,
+// not stretched up; 1× screens and phones get the 595 px cut.
 const flyers = [fDesign, fYear, fConfig, fRacks, fGalaxy, fFast, fPartner];
 const NF = flyers.length;
 // The table: two rows, each flyer once per row per period, the second row in another order.
@@ -61,7 +64,7 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
           <div class="table" data-k="b-table">
             {bSheets.map((s, j) => (
               <div class="flyer" data-row={s.row} data-i={s.i} style={`--z: ${j}`}>
-                <Image src={flyers[s.f]} alt="" widths={[flyers[s.f].width]} sizes="30vw" loading="eager" />
+                <Image src={flyers[s.f]} alt="" widths={[Math.round(flyers[s.f].width / 1.5), flyers[s.f].width]} sizes="(min-width: 80rem) 22rem, (min-width: 37.5rem) 28vw, 45vw" quality={85} loading="eager" />
                 <span class="paper"></span>
               </div>
             ))}
@@ -168,6 +171,14 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
   .item.page { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   /* The table scene is clipped to its box, so flyers never spill into the neighbouring scenes. */
   .tablebox { background: none; box-shadow: none; border-radius: 0; overflow: hidden; }
+  /* The box is larger than the view by --mx / --my on each side, and those margins fade out
+     (eased), so the table has no edge: while it travels, the flyers melt into the plate. */
+  .tablebox {
+    --fy: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.1) calc(var(--my) * 0.25), rgb(0 0 0 / 0.5) calc(var(--my) * 0.5), rgb(0 0 0 / 0.9) calc(var(--my) * 0.75), #000 var(--my), #000 calc(100% - var(--my)), rgb(0 0 0 / 0.9) calc(100% - var(--my) * 0.75), rgb(0 0 0 / 0.5) calc(100% - var(--my) * 0.5), rgb(0 0 0 / 0.1) calc(100% - var(--my) * 0.25), transparent);
+    --fx: linear-gradient(to right, transparent, rgb(0 0 0 / 0.1) calc(var(--mx) * 0.25), rgb(0 0 0 / 0.5) calc(var(--mx) * 0.5), rgb(0 0 0 / 0.9) calc(var(--mx) * 0.75), #000 var(--mx), #000 calc(100% - var(--mx)), rgb(0 0 0 / 0.9) calc(100% - var(--mx) * 0.75), rgb(0 0 0 / 0.5) calc(100% - var(--mx) * 0.5), rgb(0 0 0 / 0.1) calc(100% - var(--mx) * 0.25), transparent);
+    -webkit-mask-image: var(--fy), var(--fx); -webkit-mask-composite: source-in;
+    mask-image: var(--fy), var(--fx); mask-composite: intersect;
+  }
 
 
 
@@ -204,7 +215,6 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
   type Ease = (u: number) => number;
   const LIN: Ease = (u) => u;
   const READ = bez(0.37, 0, 0.63, 1), MOVE = bez(0.45, 0, 0.2, 1);
-  const SETTLE = bez(0.16, 1, 0.3, 1), AWAY = bez(0.5, 0, 0.9, 0.4);
   const path = (stops: [number, number, Ease?][]) => (t: number) => {
     let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
     const [t0, a, e = LIN] = stops[i], [t1, b] = stops[i + 1];
@@ -241,7 +251,9 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
     return NF * step;
   }
   // The table slides along its own rows (after the turn), so the rows keep their height on screen.
-  const drift = (P: number, D: number, dy = 0) => (t: number): Keyframe => ({ transform: `translate(0px, ${dy.toFixed(1)}px) rotateX(26deg) rotateZ(-5deg) translate(${(-P * 0.35 - (P * t) / D).toFixed(2)}px, 0px)` });
+  // 0.72 of a period per loop: the table is on screen only from the page to the key visual, so its
+  // speed needn't match the loop; slower keeps the copy readable while it moves.
+  const drift = (P: number, D: number, dy = 0) => (t: number): Keyframe => ({ transform: `translate(0px, ${dy.toFixed(1)}px) rotateX(26deg) rotateZ(-5deg) translate(${(-P * 0.35 - (0.72 * P * t) / D).toFixed(2)}px, 0px)` });
   // Centre the flyers vertically in their box: lay out frame 0, measure where the sheets land on
   // screen (tilted, in perspective), and return the shift that makes the overhang even top and bottom.
   function centreTable(table: HTMLElement, box: HTMLElement, P: number, D: number) {
@@ -256,20 +268,21 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
   // Scenes side by side on one line; the camera visits each, with a slight lift between them.
   function formats(W: number, H: number, n: boolean, r: (k: string) => number): Take {
     const w = 0.92 * W, gap = 0.12 * W, s = n ? 1.0 : 1.04, vw = W / s, vh = H / s; // the view, in world px
-    // The camera travels key visual → PERFORMANCE → the page; then the page dips out to the plate
-    // and the flyers settle in, filling the plate (no box, no edge); then they dip out and the key
-    // visual settles in again (= the first frame). The last three scenes share one spot.
+    // The camera travels key visual → PERFORMANCE → the page; then the flyers glide in, filling
+    // the plate (no box, no edge); then the key visual glides in again (= the first frame). The last three scenes share one spot.
     // Phones (4:5): the landscape key visuals fill the plate's height and the camera pans across
     // each, left to right; the page is shown 1.5× as large, framed on the carousel's text boxes.
     const keys = ['b-banner', 'b-perf', 'b-page', 'b-tablebox', 'b-banner2'];
     const PAGE_W = n ? 1.5 * W : w, PAGE_FOCUS = n ? 0.465 : 0.5; // phones: every slide's text box (16–77% of the hero) in frame // camera x on the page (fraction of its width)
-    const wOf = (k: string) => (k === 'b-tablebox' ? vw : k === 'b-page' ? PAGE_W : n ? vh / r(k === 'b-banner2' ? 'b-banner' : k) : w);
-    const hOf: Record<string, number> = { 'b-banner': n ? vh : w * r('b-banner'), 'b-perf': n ? vh : w * r('b-perf'), 'b-page': PAGE_W * (1700 / 1920), 'b-tablebox': vh, 'b-banner2': n ? vh : w * r('b-banner') };
+    // The flyers' box overhangs the view by MX / MY on each side (feathered in CSS).
+    const MX = 0.12, MY = 0.25;
+    const wOf = (k: string) => (k === 'b-tablebox' ? vw * (1 + 2 * MX) : k === 'b-page' ? PAGE_W : n ? vh / r(k === 'b-banner2' ? 'b-banner' : k) : w);
+    const hOf: Record<string, number> = { 'b-banner': n ? vh : w * r('b-banner'), 'b-perf': n ? vh : w * r('b-perf'), 'b-page': PAGE_W * (1700 / 1920), 'b-tablebox': vh * (1 + 2 * MY), 'b-banner2': n ? vh : w * r('b-banner') };
     // Lay the first three scenes out left to right; the last two share the page's camera spot.
     const left: Record<string, number> = {}; let x = 0;
     for (const k of ['b-banner', 'b-perf', 'b-page']) { left[k] = x; x += wOf(k) + gap; }
     const pageCam = left['b-page'] + PAGE_W * PAGE_FOCUS;
-    left['b-tablebox'] = pageCam - vw / 2;
+    left['b-tablebox'] = pageCam - wOf('b-tablebox') / 2;
     left['b-banner2'] = n ? pageCam - vw / 2 : pageCam - w / 2;          // phones: left-aligned, as the loop starts
     const cx = keys.map((k) => left[k] + wOf(k) / 2);
     // Camera x at the start / end of each hold: a pan on phones' key visuals, else the centre.
@@ -300,32 +313,47 @@ const SIZES = '(min-width: 80rem) 80rem, 100vw';
       'b-strip': (t) => ({ transform: `translateX(${(-slide(t) * 100).toFixed(3)}%)` }),
       'b-table': (t) => drift(P, D, dy)(t),
     };
+    // The two cuts around the flyers (page → flyers, flyers → key visual), "Glide" (approved
+    // 2026-11-23): travel with depth. The outgoing scene drifts up slower (behind), defocuses and
+    // dissolves; the next rises faster (in front), out of focus, and sharpens as it settles; the
+    // camera lifts a little. The flyers' box has feathered edges and the page moves only as far as
+    // its bottom edge stays below the frame, so no hard edge crosses the frame.
     {
-      // Hold k = [T[2k], T[2k+1]]; the change k → k+1 = [T[2k+1], T[2k+2]] (1.3 s). From the page
-      // on, scene k dips out over the first 450 ms of it (1 → 0, scale 1 → 0.99); after a breath of
-      // plate, scene k+1 settles in over the last 550 ms (0 → 1, scale 1.02 → 1).
-      keys.forEach((key, k) => {
-        if (k < 2) return;
-        const h = hOf[key], ww = wOf(key), last = k === keys.length - 1;
-        const pos = `translate(${left[key].toFixed(1)}px, ${top(key).toFixed(1)}px)`;
-        // Out 380 ms (ease-in, 1 → 0.98); a 60 ms breath of plate; in 560 ms (fast start, long soft
-        // settle, 1.04 → 1, opacity there a little ahead of the scale).
-        const OUT = 380, IN = 560, inStart = k > 2 ? T[2 * k - 1] + OUT + 60 : -1, inEnd = inStart + IN, outStart = last ? Infinity : T[2 * k + 1];
-        tracks[key] = (t) => {
-          let o = 1, z = 1;
-          if (k > 2 && t < inStart) o = 0;
-          else if (k > 2 && t < inEnd) { const u = SETTLE((t - inStart) / IN); o = Math.min(1, u * 1.25); z = 1.04 - 0.04 * u; }
-          else if (t > outStart) { const u = AWAY(Math.min(1, (t - outStart) / OUT)); o = 1 - u; z = 1 - 0.02 * u; }
-          return { transform: `${pos} scale(${z.toFixed(4)})`, opacity: o };
-        };
-      });
+      const clamp = (u: number) => Math.min(1, Math.max(0, u)), T5 = T[5], T6 = T[6], T7 = T[7], T8 = T[8];
+      const sm = (a: number, b: number, u: number) => { const x = clamp((u - a) / (b - a)); return x * x * (3 - 2 * x); };
+      // At rest (the page's hold, the flyers' hold, the key visual's hold): in place, sharp.
+      const hold = (k: string): Keyframe => ({ transform: `translate(${left[k].toFixed(1)}px, ${top(k).toFixed(1)}px) scale(1)`, opacity: 1, filter: 'none' });
+      const world = tracks['b-world'];
+      tracks['b-world'] = (t) => {
+        const win = t > T5 && t < T6 ? [T5, T6] : t > T7 && t < T8 ? [T7, T8] : null; if (!win) return world(t);
+        const u = Math.sin((Math.PI * (t - win[0])) / (win[1] - win[0])), z = s * (1 - 0.035 * u * u);
+        return { transform: `translate(${(W / 2 - z * camX(t)).toFixed(2)}px, ${(H / 2).toFixed(2)}px) scale(${z.toFixed(5)})` };
+      };
+      // Scale about the view's centre (pageCam, 0), not the scene's own: a scene's centre can sit
+      // far off-frame (the page runs on past the plate).
+      const about = (k: string, dy: number, z: number, o: number, b: number): Keyframe => {
+        const x = left[k], y = top(k), ex = x + wOf(k) / 2, ey = y + hOf[k] / 2;
+        const tx = x + (1 - z) * (pageCam - ex), ty = y + dy + (1 - z) * (0 - ey);
+        return { transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${z.toFixed(4)})`, opacity: o, filter: b > 0.05 ? `blur(${b.toFixed(2)}px)` : 'none' };
+      };
+      const BLUR = Math.max(0.008 * W, 6), IN_E = bez(0.33, 0, 0.12, 1); // the incoming scene leads and lands softly
+      const out = (k: string, t0: number, t1: number, dist: number) => (t: number) => { const u = clamp((t - t0) / (t1 - t0)), m = MOVE(u); return about(k, -dist * m, 1 - 0.025 * m, 1 - sm(0.18, 0.68, u), BLUR * sm(0, 0.5, u)); };
+      const inn = (k: string, t0: number, t1: number, dist: number) => (t: number) => { const u = clamp((t - t0) / (t1 - t0)), m = IN_E(u); return about(k, dist * (1 - m), 1.025 - 0.025 * m, sm(0.1, 0.55, u), BLUR * (1 - sm(0.28, 0.78, u))); };
+      // The page drifts up only as far as its bottom edge stays below the frame (even at the lift);
+      // on phones that is almost not at all, and it just defocuses and dissolves in place.
+      const pageGap = top('b-page') + hOf['b-page'] - vh / 2 / 0.965;
+      const d1 = Math.min(0.4 * vh, Math.max(0, pageGap - 0.04 * vh)), dIn = 0.62 * vh, d2 = 0.4 * vh;
+      tracks['b-page'] = (t) => (t < T5 ? hold('b-page') : out('b-page', T5, T6, d1)(t));
+      tracks['b-tablebox'] = (t) => (t < T5 ? about('b-tablebox', 0, 1, 0, 0) : t < T6 ? inn('b-tablebox', T5, T6, dIn)(t) : t < T7 ? hold('b-tablebox') : out('b-tablebox', T7, T8, d2)(t));
+      tracks['b-banner2'] = (t) => (t < T7 ? about('b-banner2', 0, 1, 0, 0) : t < T8 ? inn('b-banner2', T7, T8, dIn)(t) : hold('b-banner2'));
     }
     for (let i = 0; i < 5; i++) tracks[`b-dot${i}`] = (t) => { const a = Math.max(0, 1 - Math.abs(slide(t) - i)); return { backgroundColor: `color-mix(in srgb, #26cb60 ${(a * 100).toFixed(1)}%, rgb(255 255 255 / 0.85))` }; };
     return {
       D,
       size: (q) => {
         keys.forEach((k) => { const e = q(k), h = hOf[k], ww = wOf(k); e.style.opacity = ''; e.style.width = `${ww}px`; e.style.height = `${h}px`; e.style.transform = `translate(${left[k].toFixed(1)}px, ${top(k).toFixed(1)}px)`; });
-        P = placeTable(q('b-table'), wOf('b-tablebox'), hOf['b-tablebox'], n);
+        const tb = q('b-tablebox'); tb.style.setProperty('--mx', `${(MX * vw).toFixed(1)}px`); tb.style.setProperty('--my', `${(MY * vh).toFixed(1)}px`);
+        P = placeTable(q('b-table'), vw, vh, n);
         dy = centreTable(q('b-table'), q('b-tablebox'), P, D);
       },
       tracks,

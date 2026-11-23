@@ -73,7 +73,6 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   li { min-width: 0; }
   .preview {
     position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none; isolation: isolate;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -8px rgb(30 10 60 / 0.12);
     /* Glass material: global tokens (--glass-*); the card adds its text and light colours. */
     --g-title: rgb(0 0 0 / 0.88); --g-sector: rgb(0 0 0 / 0.78); --g-years: rgb(0 0 0 / 0.72);
     --g-lip: 0 1px 1px var(--glass-spec), 0 -1px 2px var(--glass-spec-soft), 0 3px 8px -2px color-mix(in srgb, var(--glass-spec) 45%, transparent);
@@ -125,6 +124,11 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   }
 
   /* ---- The glass mat ---- */
+  /* At rest: a plain, subtle border and no shadow; the shadow comes only with the hover (the
+     author's call, 2026-11-23 — the shadows-not-borders rule is for visuals, not these cards).
+     The same 1 px --line ring as the "After hours" cards (SideProjects.astro), drawn over the
+     cover rather than as a CSS border, so the cover fills the card right into its corners. */
+  .preview::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
   .glass { position: absolute; pointer-events: none; z-index: 1; }
   .glass {
     inset: 0; border-radius: inherit;

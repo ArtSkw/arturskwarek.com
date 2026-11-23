@@ -11,6 +11,27 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Figma files.** The author sends the links later. ZEN.COM is not among the
   Figma account's plans (Docplanner is a view-only guest seat).
 
+## 2026-11-23
+
+- **Slot 03 cuts around the flyers: "Glide" (vertical).** Page → flyers and flyers → key visual:
+  the outgoing scene drifts up slower, defocuses and dissolves; the next rises faster, out of
+  focus, and is sharp by ~78% of the 1.3 s move; the camera lifts slightly. The flyers' box is
+  larger than the view with feathered edges, so no edge of the page or the box crosses the frame.
+  Picked over the plate dip, a straight travel, a sideways glide and a focus pull.
+- **Sharpness everywhere.** Flyers in slot 03 are served from a 1.5× resample of the finals
+  (595 px; the partner flyer 645 px) on 2× screens and the table drifts at 0.72× its old speed; `sizes` fixed where a zoom
+  outgrew the served cut (Twisto cover's grid around page 04, Twisto's guidebook belt, the
+  brochure's reading zoom on phones, both covers at tablet width). The brochure's dark-theme
+  dimming is now a compositor-only overlay. Left at their source limit: the puzzle banner and
+  PERFORMANCE (1594 px) and the APC page / hero banners (1920 px) in slot 03 on 2× screens.
+- **Project cards on the home page: a border, not a shadow.** At rest a plain, subtle 1 px
+  ring (`--line`, the same as the "After hours" cards, drawn over the cover so it fills the card
+  into its rounded corners) and no shadow; the shadow (`--glass-shadow`) comes only with the
+  hover mat, as before (the ring stays on hover). The author: shadows-over-borders is not a site-wide rule; the author
+  decides where it applies (it stays the rule inside project visuals, see
+  `docs/VISUALS-PLAYBOOK.md`). Supersedes "Elevation: subtle shadows, never borders" (2026-11-21)
+  for these cards.
+
 ## 2026-11-22
 
 - **Schneider home cover = "The green thread"** (`SchneiderCover.astro`, 16.5 s; direction with

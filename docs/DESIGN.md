@@ -115,5 +115,7 @@ play/pause buttons on visuals are a separate, theme-inverted control, not this m
   travelling on arcs, were tried and rejected: they read as orbiting, not floating.
 - Transitions: entrances 0.75–0.9 s ease-out, exits 0.55–0.65 s ease-in; anything
   faster reads as frantic, slower as a slideshow.
-- Elevation is a subtle shadow, never a border; an element with a shadow gets no border,
-  hairline or white backing that reads as a rim (approved 2026-11-21).
+- In project visuals, elevation is a subtle shadow, never a border; an element with a shadow
+  gets no border, hairline or white backing that reads as a rim (approved 2026-11-21). Not a
+  site-wide rule: the author decides per place — the home page's project cards have a subtle
+  border at rest and a shadow only on hover (2026-11-23).
