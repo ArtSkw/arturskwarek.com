@@ -1,0 +1,303 @@
+---
+// The top of the MioDottore Pro "Payments" page rebuilt as live HTML (nav, 003 header, payment
+// methods, 004 features row), real copy and assets from the author's Figma (desktop 1440 and
+// mobile 375 frames). Used by DocplannerPages for the responsive beat: a hidden copy (.mp) is laid
+// out at each width of the resize and measured; the visible layer (.lvl) shows every word and
+// block gliding from layout to layout (see scripts/dp-reflow.ts).
+import { getImage } from 'astro:assets';
+import heroSrc from '../assets/projects/docplanner-web/live/hero.png';
+import mc from '../assets/projects/docplanner-web/live/mastercard.png';
+import visa from '../assets/projects/docplanner-web/live/visa.png';
+import blik from '../assets/projects/docplanner-web/live/blik.png';
+import p24 from '../assets/projects/docplanner-web/live/p24.png';
+import apay from '../assets/projects/docplanner-web/live/applepay.png';
+import gpay from '../assets/projects/docplanner-web/live/gpay.png';
+import protection from '../assets/projects/docplanner-web/live/protection.png';
+import support from '../assets/projects/docplanner-web/live/support.png';
+import reporting from '../assets/projects/docplanner-web/live/reporting.png';
+import social from '../assets/projects/docplanner-web/live/social.png';
+import payments from '../assets/projects/docplanner-web/pages/payments.png';
+
+const hero = await getImage({ src: heroSrc, width: 1150, format: 'webp' });
+const logos = await Promise.all([mc, visa, blik, p24, apay, gpay].map((s) => getImage({ src: s, format: 'webp' })));
+// The rest of the page, at mobile width only (it comes into view after the resize): the section
+// illustrations are cut from the author's desktop page (payments.png, 2x).
+// Below the live top at desktop width, the rest of the desktop page as a picture (seen on tall plates
+// before the drag starts).
+const restImg = await getImage({ src: payments, width: 1440, format: 'webp' }); // the page's own picture, cropped below
+const [ilProt, ilSup, ilRep, soc] = await Promise.all([protection, support, reporting, social].map((s) => getImage({ src: s, width: Math.min(s.width, 760), format: 'webp' })));
+import LOGO from '../assets/projects/docplanner-web/live/logo.svg?raw';
+import HAM from '../assets/projects/docplanner-web/live/ham.svg?raw';
+import I1 from '../assets/projects/docplanner-web/live/icon-1.svg?raw';
+import I2 from '../assets/projects/docplanner-web/live/icon-2.svg?raw';
+import I3 from '../assets/projects/docplanner-web/live/icon-3.svg?raw';
+import I4 from '../assets/projects/docplanner-web/live/icon-4.svg?raw';
+const ICONS = [I1, I2, I3, I4];
+const CHEV = `<svg viewBox="0 0 16 16" width="16" height="16"><path d="m4 6 4 4 4-4" fill="none" stroke="#012c6d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FEATS = [
+  ['Satisfaction', "Fast, convenient and secure online payments that increase patients' satisfaction."],
+  ['Provision', 'Protection against lost revenue due to no-shows and last-minute cancellations.'],
+  ['Security', 'Protection against fraudulent practices and reimbursement requests'],
+  ['Support', 'Full support service.'],
+];
+const SLIDERS = [
+  ['How many no-shows does your practice experience per month?', 0, 120, 22],
+  ['How many cancellations with less than 24 hours notice do you have per month?', 0, 120, 30],
+  ['What is the average price of visits? (EUR)', 100, 300, 130],
+] as const;
+const TI = [
+  { lab: 'Protection', ttl: 'We protect you against loss of income', img: ilProt, sub: 'What does cancellation protection mean?', pts: ['If a patient cancels an appointment with less than 24 hours notice, you will not have to refund the visit.', 'If a patient does not show up for the appointment, no refund is due.', 'Offering patients payment in advance saves you time and money.'] },
+  { lab: 'Support', ttl: 'MioDottore provides you with support from start to finish', img: ilSup, sub: '', pts: ['We offer you all the support you need throughout the entire payment process.', 'We protect you from chargebacks, fraud and other fraudulent patient practices.', "You don't have to contact any external payment provider: MioDottore offers you all the support you need."] },
+  { lab: 'Reporting', ttl: 'Full control over every transaction', img: ilRep, sub: 'What does this mean?', pts: ['Keep track of your income in a clear and detailed way with the reports available in your MioDottore account.', 'Keep track of all payments made by patients.', 'Easily view all transfers made to your bank account.'], btns: true },
+];
+const FAQ = [
+  'Who can I contact to get support if I have any questions?',
+  'My patient asks about the refund flow. Who can he contact to get support?',
+  'The patient says that he cannot attend the consultation. Should I cancel the visit myself in the MioDottore system?',
+  "I've got a question about the verification process. Why do I need to upload an ID document or a document confirming my home address?",
+  'I heard that the payment might be disputed. How does the chargeback affect me?',
+  'What costs does the commission cover?',
+];
+const FOOT = [
+  ['Who do we support?', ['Specialized and Medico di Medicina Generale practices', 'Medical clinics', 'Health centers and hospitals']],
+  ['Product', ['Agenda Online', 'Agenda Online Medico di Medicina Generale', 'TuoTempo', 'MioDottore Phone']],
+  ['Top visited', ['Customer services', 'Request a demo', 'Pricing', 'Ebooks and downloadables', 'Help Center']],
+  ['MioDottore', ['About us', 'Terms and conditions', 'Data protection and GDPR', 'Press center']],
+] as const;
+const COUNTRIES = ['Poland', 'Turkey', 'Spain', 'Italy', 'Germany', 'Czech Republic', 'Portugal', 'Mexico', 'Colombia', 'Brazil', 'Argentina', 'Peru', 'Chile'];
+const INFO = `<svg class="tinfo" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#9aa5b1"/><path d="M8 7v4.2M8 4.6v.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const NAV = [['Solutions', true], ['Product', true], ['Pricing', false], ['Success stories', true], ['Knowledge base', true]] as const;
+---
+
+<div class="mp" data-mp aria-hidden="true">
+  <div class="mtw" data-i="box">
+    <div class="mtop"><span class="c-top" data-i="w">Sign in</span><span class="c-top" data-i="w">Contact</span></div>
+    <div class="mnav">
+      <span class="mlogo" data-i="img" set:html={LOGO} />
+      <span class="mlinks">
+        {NAV.map(([n, c]) => <span class="c-nav" data-i="w">{n}{c && <Fragment set:html={CHEV} />}</span>)}
+        <span class="c-nbtn" data-i="box">Request a demo</span>
+      </span>
+      <span class="mham" data-i="img" set:html={HAM} />
+    </div>
+    <section class="mhero" data-mark="hdr" data-name="[lp-kit] 003 Header with text and image">
+      <div class="mtext">
+        <span class="c-lab" data-i="box">Payments</span>
+        <h3 class="c-ttl" data-split>Charge your patients for all types of consultations with Payments</h3>
+        <p class="c-desc" data-split>Do you suffer from appointments canceled in the last moment and patients not showing up? Activate Payments and find out how much you can save.</p>
+        <div class="mbtns"><span class="c-b1" data-i="box">Activate Payments</span><span class="c-b2" data-i="box">Calculate savings</span></div>
+        <div class="mlogos">
+          <span class="c-prov" data-split>We provide you:</span>
+          {logos.map((l) => <img class="mlg" data-i="img" src={l.src} width={l.attributes.width} height={l.attributes.height} alt="" />)}
+        </div>
+      </div>
+      <img class="mimg" data-i="img" src={hero.src} width={hero.attributes.width} height={hero.attributes.height} alt="" />
+    </section>
+  </div>
+  <section class="mfeat" data-mark="feat" data-name="[lp-kit] 004 Features with icons row">
+    <h3 class="c-h3" data-split>Discover the advantages of using Payments</h3>
+    <div class="mgrid">
+      {FEATS.map(([t, d], i) => (
+        <div class="mf">
+          <span class="mic" data-i="img" set:html={ICONS[i]} />
+          <h4 class="c-ft" data-split>{t}</h4>
+          <p class="c-fd" data-split>{d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</div>
+<div class="lvf" data-lvf aria-hidden="true"><div class="lvl" data-lvl></div>
+<div class="dtail" data-dtail aria-hidden="true"><img src={restImg.src} width={restImg.attributes.width} height={restImg.attributes.height} alt="" /></div>
+<div class="tail" data-tail aria-hidden="true">
+  <section class="tcalc">
+    <h3 class="t-h3">Calculate the economic impact of no-shows and cancellations:</h3>
+    {SLIDERS.map(([q, a, b, v]) => (
+      <div class="tsl">
+        <p class="t-q">{q} <Fragment set:html={INFO} /></p>
+        <div class="ttrack" style={`--v:${(v - a) / (b - a)}`}><span class="tknob" /></div>
+        <div class="tvals"><span>{a}</span><span class="tval" style={`--v:${(v - a) / (b - a)}`}>{v}</span><span>{b}</span></div>
+      </div>
+    ))}
+    <p class="t-q">Potential revenue per month <Fragment set:html={INFO} /></p>
+    <p class="tsum">€3,500.00</p>
+    <p class="t-q">Average monthly cost of Payments <Fragment set:html={INFO} /></p>
+    <p class="tsum grey">€173.25</p>
+    <hr />
+    <p class="t-q c">Potential profit per month using Payments <Fragment set:html={INFO} /></p>
+    <p class="tprofit">€3,326.75</p>
+    <span class="c-b1 full">Activate Payments</span>
+  </section>
+  {TI.map((t) => (
+    <section class="tti">
+      <span class="c-lab">{t.lab}</span>
+      <h3 class="t-h3 l">{t.ttl}</h3>
+      <img class="till" src={t.img.src} width={t.img.attributes.width} height={t.img.attributes.height} alt="" />
+      {t.sub && <p class="t-sub">{t.sub}</p>}
+      <ul>{t.pts.map((x) => <li>{x}</li>)}</ul>
+      {t.btns && <div class="tbtns"><span class="c-b1 full">Request a demo</span><span class="c-b2 full">Learn more</span></div>}
+    </section>
+  ))}
+  <section class="tfaq">
+    <h3 class="t-h3">Most frequent questions</h3>
+    {FAQ.map((q, i) => (
+      <div class="tq">
+        <p class="t-fq">{q}<Fragment set:html={CHEV.replace('m4 6 4 4 4-4', i ? 'm4 6 4 4 4-4' : 'm4 10 4-4 4 4')} /></p>
+        {i === 0 && <p class="t-fa">If you have any questions about the payment flow, please contact your Account Manager directly or email us at cc@znanylekarz.pl</p>}
+      </div>
+    ))}
+  </section>
+  <section class="tcta">
+    <h3 class="t-h3">It is only 4.95% per transaction.</h3>
+    <p>Assuming an average visit price of €40, a single visit would cover the next 20 transactions.</p>
+    <span class="c-b1 full">Activate Payments</span>
+  </section>
+  <footer class="tfoot">
+    <span class="tlogo" set:html={LOGO} />
+    <p>Viale Castro Pretorio 124, 00185,<br />Roma, Italy<br />Numero REA: MI - 2078111 Milano<br />Partita IVA e Codice Fiscale 09244850963</p>
+    <span class="c-b2">Contact us</span>
+    {FOOT.map(([h, ls]) => (
+      <div class="tcol"><p class="t-fh">{h}</p>{ls.map((l) => <p>{l}</p>)}</div>
+    ))}
+    <hr />
+    <p class="tcopy">MioDottore © 2022 - Book your visit online!</p>
+    <img class="tsoc" src={soc.src} width={soc.attributes.width} height={soc.attributes.height} alt="" />
+    <p>This website uses cookies. <b>Click here</b> for more information. Continue browsing if you agree with our cookies policy.</p>
+    <p>We are leaders in 13 countries: {COUNTRIES.map((c) => <b>{c} </b>)}</p>
+    <p class="tlegal">This Integrated Payment Solution is provided by MioDottore in partnership with an authorized payment services provider, as indicated in the general terms and conditions for the use of this solution. We will only provide auxiliary technical intermediation and interconnection services between our clients and their patients. Even where we provide assistance to our clients in connection with the process of integration with the authorized payment services provider, we will not provide payment services or other financial services, nor will we ever come into possession of the amounts paid to our clients by their patients.</p>
+  </footer>
+</div>
+</div>
+
+<style>
+  @font-face { font-family: 'Roboto'; src: url('../assets/fonts/roboto-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Work Sans'; src: url('../assets/fonts/work-sans-500-latin.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+  /* ---- the measured copy: laid out at --w (1440 → 375), --m = 0 (desktop) → 1 (mobile) ---- */
+  .mp {
+    --w: 1440px; --m: 0; --np: 80px; --sp: 165px;
+    position: absolute; left: -30000px; top: 0; width: var(--w); visibility: hidden; pointer-events: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mp :global(*) { text-wrap: wrap; }
+  .mtw { background: #eef4fd; }
+  .mtop { display: flex; justify-content: flex-end; align-items: center; gap: 24px; height: 36px; padding: 0 var(--np); }
+  .mnav { display: flex; align-items: center; height: 80px; padding: 0 var(--np); }
+  .mlogo { display: block; width: calc(226px - 30px * var(--m)); aspect-ratio: 226 / 30; }
+  .mlogo :global(svg), .mham :global(svg), .mic :global(svg) { display: block; width: 100%; height: 100%; }
+  .mlinks { margin-left: auto; display: flex; align-items: center; gap: 32px; }
+  .mham { margin-left: auto; width: 32px; height: 32px; display: block; }
+  .mp[data-nav='m'] .mtop, .mp[data-nav='m'] .mlinks { display: none; }
+  .mp[data-nav='d'] .mham { display: none; }
+  .mp[data-nav='m'] .mnav { height: 80px; }
+
+  .mhero { display: flex; align-items: center; justify-content: space-between; min-height: 540px; padding: 0 var(--np) 0 var(--sp); gap: 40px; }
+  .mtext { flex: 0 1 540px; min-width: 320px; }
+  .mp:not([data-hero='m']) .mtext { margin-top: -2px; } /* lines up with the design's picture to the pixel (hand-over) */
+  .mimg { flex: 0 1 575px; min-width: 0; width: 575px; height: auto; display: block; }
+  .mbtns { display: flex; gap: 16px; margin-top: 24px; }
+  .mlogos { display: flex; flex-wrap: wrap; align-items: center; column-gap: 22px; row-gap: 32px; margin-top: 39px; } /* the design's gap and logo size (22 px boxes) */
+  .mlg { display: block; height: calc(22px + 2px * var(--m)); width: auto; }
+  .mp:not([data-hero='m']) .mlg:first-of-type { margin-left: -6px; } /* the design's label-to-logos gap */
+  .mp[data-hero='m'] .mhero { flex-direction: column; align-items: center; min-height: 0; padding: 34px 24px 8px; gap: 56px; }
+  .mp[data-hero='m'] .mtext { flex: none; width: min(100%, 600px); text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .mp[data-hero='m'] .mimg { flex: none; width: min(100%, 575px); }
+  .mp[data-hero='m'] .mbtns { justify-content: center; }
+  .mp[data-hero='m'] .mlogos { justify-content: center; column-gap: 32px; }
+  .mp[data-hero='m'] .c-prov { width: 100%; text-align: center; }
+  .mp[data-btn='f'] .mbtns { flex-direction: column; width: 100%; }
+  .mp[data-btn='f'] .mbtns > * { justify-content: center; }
+
+  .mfeat { padding: calc(80px - 32px * var(--m)) var(--sp) 48px; }
+  .mfeat .c-h3 { max-width: 730px; margin: 0 auto 48px; text-align: center; }
+  .mgrid { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 30px; row-gap: 40px; }
+  .mp[data-feat='2'] .mgrid { grid-template-columns: repeat(2, 1fr); }
+  .mp[data-feat='1'] .mgrid { grid-template-columns: 1fr; }
+  .mp:not([data-feat='4']) .mf { text-align: center; }
+  .mic { display: block; width: 60px; height: 60px; margin-bottom: 16px; }
+  .mp:not([data-feat='4']) .mic { margin-inline: auto; }
+  .mf .c-ft { margin-bottom: 8px; }
+
+  /* ---- type and blocks: on the measured copy and on the visible clones alike ---- */
+  .c-top { font: 400 14px/22px Roboto, system-ui, sans-serif; color: #012c6d; white-space: nowrap; }
+  .c-nav { display: inline-flex; align-items: center; gap: 2px; font: 400 16px/24px Roboto, system-ui, sans-serif; color: #012c6d; white-space: nowrap; }
+  .c-nbtn { display: inline-flex; align-items: center; justify-content: center; padding: 3px 12px; border-radius: 2px; background: #3d83df; color: #fff; font: 500 16px/24px Roboto, system-ui, sans-serif; white-space: nowrap; }
+  .c-lab { display: inline-flex; align-items: center; padding: 2px 4px; border-radius: 2px; background: #daedfd; color: #1662c6; font: 700 14px/16px Roboto, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 16px; white-space: nowrap; }
+  .c-ttl, .w.c-ttl { margin: 0; font: 500 34px/42px 'Work Sans', system-ui, sans-serif; letter-spacing: -0.3px; color: #012c6d; }
+  .c-desc, .w.c-desc { margin: 16px 0 0; font: 400 16px/24px Roboto, system-ui, sans-serif; color: #012c6d; }
+  .c-b1, .c-b2 { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 18px; border-radius: 3px; font: 500 16px/24px Roboto, system-ui, sans-serif; white-space: nowrap; box-sizing: border-box; }
+  .c-b1 { background: #3d83df; color: #fff; }
+  .c-b2 { box-shadow: inset 0 0 0 1px #1662c6; color: #1662c6; }
+  .c-prov, .w.c-prov { font: 400 calc(12px + 4px * var(--m)) / calc(18px + 6px * var(--m)) Roboto, system-ui, sans-serif; color: #627282; }
+  .c-h3, .w.c-h3 { font: 500 26px/34px 'Work Sans', system-ui, sans-serif; letter-spacing: -0.3px; color: #012c6d; }
+  .c-ft, .w.c-ft { margin: 0; font: 500 calc(16px + 4px * var(--m)) / calc(24px + 2px * var(--m)) 'Work Sans', system-ui, sans-serif; color: #012c6d; }
+  .c-fd, .w.c-fd { margin: 0; font: 400 16px/24px Roboto, system-ui, sans-serif; color: #627282; }
+  .mtw.box, .lvl > .mtw { background: #eef4fd; }
+  .w { white-space: nowrap; } /* words break only at spaces, so each word is one box */
+
+
+  /* ---- the rest of the page, laid out at 375 only (moved into .lvl under the live top) ---- */
+  .dtail { position: absolute; left: 0; top: 0; width: 1440px; height: 3711px; overflow: hidden; opacity: 0; } /* the page from source row 2079 (1039.5 px) on */
+  .dtail img { display: block; width: 1440px; height: auto; margin-top: -1039.5px; }
+  .lvl > .dtail { transform-origin: 0 0; }
+  .tail { width: 375px; white-space: normal; color: #012c6d; font: 400 16px/24px Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .lvl > .tail { white-space: normal; transform-origin: 0 0; }
+  .tail section, .tail footer { padding: 48px 24px; }
+  .tail p, .tail ul, .tail h3 { margin: 0; text-wrap: wrap; }
+  .tail .full { display: flex; width: 100%; }
+  .t-h3 { font: 500 26px/34px 'Work Sans', system-ui, sans-serif; letter-spacing: -0.3px; text-align: center; margin-bottom: 32px !important; }
+  .t-h3.l { text-align: left; margin: 8px 0 24px !important; }
+  .t-q { font: 500 16px/24px Roboto, system-ui, sans-serif; }
+  .t-q.c { text-align: center; }
+  .tail :global(.tinfo) { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-left: 2px; }
+  .tsl { margin-bottom: 28px; }
+  .ttrack { position: relative; height: 4px; margin: 18px 0 10px; border-radius: 2px; background: linear-gradient(90deg, #3d83df calc(var(--v) * 100%), #dcdfe3 0); }
+  .tknob { position: absolute; left: calc(var(--v) * 100%); top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #3d83df; box-shadow: 0 0 0 3px #fff, 0 1px 4px rgb(0 0 0 / 0.25); }
+  .tvals { position: relative; display: flex; justify-content: space-between; color: #9aa5b1; font-size: 14px; }
+  .tval { position: absolute; left: calc(var(--v) * 100%); transform: translateX(-50%); color: #012c6d; }
+  .tsum { font: 500 32px/40px 'Work Sans', system-ui, sans-serif; margin: 4px 0 24px !important; }
+  .tsum.grey { color: #9aa5b1; }
+  .tail hr { border: 0; border-top: 1px solid #dcdfe3; margin: 8px 0 32px; }
+  .tprofit { font: 500 44px/52px 'Work Sans', system-ui, sans-serif; color: #00c3a5; text-align: center; margin: 4px 0 32px !important; }
+  .tti { display: flex; flex-direction: column; align-items: flex-start; }
+  .tti .c-lab { margin-bottom: 0; }
+  .till { display: block; width: 100%; height: auto; margin-bottom: 32px; }
+  .t-sub { font: 500 18px/26px Roboto, system-ui, sans-serif; margin-bottom: 12px !important; }
+  .tti ul { list-style: none; padding: 0; color: #627282; font-size: 18px; line-height: 28px; }
+  .tti li { position: relative; padding-left: 20px; margin-bottom: 12px; }
+  .tti li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: #3d83df; }
+  .tbtns { display: flex; flex-direction: column; gap: 16px; width: 100%; margin-top: 16px; }
+  .tq { padding: 20px 0; border-bottom: 1px solid #dcdfe3; }
+  .t-fq { display: flex; justify-content: space-between; gap: 16px; font: 500 17px/26px Roboto, system-ui, sans-serif; }
+  .t-fq :global(svg) { flex: none; width: 22px; height: 22px; margin-top: 2px; }
+  .t-fa { margin-top: 10px !important; color: #627282; font-size: 17px; line-height: 26px; }
+  .tcta { background: #012c6d; color: #fff; text-align: center; padding: 56px 24px !important; }
+  .tcta .t-h3 { margin-bottom: 16px !important; }
+  .tcta p { margin-bottom: 28px !important; }
+  .tfoot { color: #627282; font-size: 15px; line-height: 23px; }
+  .tlogo { display: block; width: 196px; aspect-ratio: 226 / 30; margin-bottom: 24px; }
+  .tlogo :global(svg) { display: block; width: 100%; height: 100%; }
+  .tfoot > p { margin-bottom: 16px !important; }
+  .tfoot .c-b2 { margin: 8px 0 40px; }
+  .tcol { margin-bottom: 32px; }
+  .tcol p { margin-bottom: 10px !important; }
+  .t-fh { font: 500 17px/24px Roboto, system-ui, sans-serif; color: #1b2734; margin-bottom: 14px !important; }
+  .tfoot b { font-weight: 400; color: #4a5866; }
+  .tsoc { display: block; height: 28px; width: auto; margin: 0 0 20px; }
+  .tcopy { color: #4a5866; }
+  .tlegal { font-size: 12px; line-height: 18px; color: #9aa5b1; }
+
+  /* ---- the visible frame: every item absolutely placed by its track ---- */
+  .lvf { position: absolute; left: 0; top: 0; overflow: hidden; background: #fff; transform-origin: 0 0; opacity: 0; -webkit-font-smoothing: antialiased; border-radius: 12px; box-shadow: 0 4px 10px rgb(0 0 0 / 0.06), 0 40px 90px -30px rgb(16 40 80 / 0.4); }
+  .lvl { --m: 1; position: absolute; inset: 0; }
+  .lvl > :global(*) { position: absolute !important; left: 0; top: 0; margin: 0 !important; transform-origin: 0 0; white-space: nowrap; }
+  .lvl > .mtw { width: 100px; height: 100px; }
+  /* A word is measured as its glyphs' box (inline), so its copy is a box of the same height. */
+  .lvl > :global(.w), .lvl > :global(.c-top) { line-height: normal; }
+  .mark { box-shadow: inset 0 0 0 var(--bw, 2px) #9747ff; white-space: nowrap; }
+  .mtag {
+    position: absolute; left: 0; bottom: 100%; display: inline-flex; align-items: center; transform-origin: 0 100%;
+    padding: 0.3em 0.6em 0.32em; border-radius: 0.3em 0.3em 0.3em 0; background: #9747ff; color: #fff;
+    font: 500 var(--fs, 12px) / 1.2 Inter, system-ui, sans-serif;
+  }
+</style>

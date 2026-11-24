@@ -11,6 +11,83 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Figma files.** The author sends the links later. ZEN.COM is not among the
   Figma account's plans (Docplanner is a view-only guest seat).
 
+## 2026-11-24
+
+- **Docplanner Websites, slot 01 = direction A ("Stack and align"), revised** by the author
+  (B "Reels" and C "Live instance" dropped for acts 1–2):
+  - Act 1: Home lands and scrolls; Pricing lands over it and scrolls; Payments over both. Then a
+    slight zoom-out lays the three pages side by side (not stacked: that read as clutter).
+  - Act 2: the pages align on their shared kit components and 3–4 of them are marked at once,
+    with names, on every page they appear on (FAQ two columns, Logo wall, CTA with title and
+    buttons, Footer); then the pages scroll back up together and the Navigation is marked.
+  - Act 3: marks off; one page (or two) is resized to mobile width. The resize must keep correct
+    spacing at every frame (the author caught the hamburger touching the frame's edge mid-drag):
+    the reflow now passes continuous change through exactly; only breakpoint switches glide, and
+    text re-wraps as a browser does it.
+- **Later the same day (author's second pass):**
+  - Act 1: Home starts in the centre and scrolls from the first frame; it moves aside as Pricing
+    lands, then Payments; every page keeps scrolling, a little faster, so the layouts read.
+  - Act 2: side by side, the pages sit low, their ends a small margin above the plate's edge; the
+    shared components are marked top to bottom. No Navigation beat.
+  - Act 3 = "in place" (A of Fable's three): one continuous drag 1440 → 375 (no hold at tablet
+    width), then a quick scroll through the whole page at mobile width, then the loop. The rest
+    of the page below the live top is rebuilt in HTML at mobile width (calculator, three
+    text-and-image sections, FAQ, CTA, footer), its stacking modelled on Doctoralia's live page
+    (pro.doctoralia.es, the author's reference); the author's Figma has a mobile frame only for
+    the top.
+  - The live title must wrap as the PNG does (no `text-wrap: balance`), so the hand-over from the
+    picture to the live page has no jump.
+  - Docplanner visuals use a plain grey plate (`--surface`) for now: the blue merged with the pages.
+    Other projects keep their plates until the author decides.
+- **Third pass (same day):**
+  - Act 1: two pages sit centred as a pair (equal margins); three fill the width. A joining page
+    turns opaque early in its move. Payments slows onto its calculator, whose sliders move and
+    whose sums follow: revenue kept = (no-shows + late cancellations) × average price; Payments'
+    fee = 4.95% of it; profit = revenue − fee. (The design's sample €3,500 does not follow from
+    its sliders; the 4.95% fee and the subtraction match it exactly.)
+  - Act 2: the "009 Text and image, 2 columns" instance is marked on Home and Payments too; marks
+    appear in a top-to-bottom sweep.
+  - Act 3: Payments fills 0.84 of the plate before the drag; the badge shows the width only.
+  - Fixes from a fresh motion review: pages enter and leave whole (no fades over pages), tags on
+    a layer above the pages, the live hero matched to the picture within 1 px, breakpoint
+    glides faster and translucent in flight, Home's entry on one curve across the loop's seam.
+  - Copy: Pricing's lorem-ipsum FAQ answer replaced (Figma, our text); the Polish text in the
+    three Payments illustrations replaced with English (they are raster in Figma, so the text is
+    re-set in Roboto over the PNG).
+- **Fourth pass (same day):** each page lands slowly on its header before its steady scroll; the
+  live page's corners grow to a phone screen's (12 → 52 px) as it narrows (a rule for all
+  mobile widths shown without a device frame, see the playbook); the mobile page is read in a
+  calm 7 s scroll (loop 25.4 s).
+- **Fifth pass (same day):** pages' corners ≈1.5% of the plate (≈9 px in act 1, ≈13.5 px for the
+  large Payments page; Schneider's pages use 1.2cqi, Twisto's 1–1.1cqi), scaling with the page;
+  the live frame starts at the same radius. Payments holds on its header before moving to the
+  calculator. The marked components hold ~1 s less. The mobile frame runs past the plate's bottom
+  edge (no lower corners; the screen is cut only at the top) and is read in a 10 s scroll.
+  Loop 28.5 s.
+- **Sixth pass (same day):** as the mobile scroll begins, the frame pulls back into a whole phone
+  screen (iPhone 16 proportions, 375 × 813, every corner in view, no device frame) and is read to
+  its footer inside it. Home and Pricing leave their headers a little sooner (Payments unchanged).
+  The hand-over jump traced to word copies sized by line-height while words are measured as glyph
+  boxes; copies now use the font's normal line height (live matches the picture within 0.5 px).
+  Payment logos match the design (22 px boxes, 22 px gaps; were 20/24), so the whole left column
+  of the live hero matches the picture to the pixel. The width badge fades right after the
+  drag reaches 375 px.
+- **Seventh pass (same day):** Home and Pricing scroll ~20% faster (0.75 rows/ms); the mobile page
+  is read more slowly (11.5 s). Loop 30 s.
+  The hand-over from the static Payments page to the live one happens in motion, in the last
+  third of the zoom to the centre: the live page rides the picture's exact path and scale,
+  painted beneath it (the picture at 99.5% so the browser paints what is under it) from 900 ms
+  before, and the picture goes in one stepped keyframe while the live frame takes on its exact
+  shadow. A swap on a still page always showed: the browser re-renders the live type a shade
+  crisper the moment the picture is gone.
+  Payments no longer holds on its header: it enters already moving and eases, in one curve, onto
+  the live calculator (the earlier hold slowed the act down).
+- **Phones (approved plan, same day):** no three pages squeezed side by side: one page at a time,
+  each rising over the last (which steps back); then Payments alone with its four components
+  marked; it drops away and rises at its top as the live page; act 3 as on desktop. Below the
+  live top, the rest of the desktop page is a picture until the drag starts (no empty frame on
+  the tall plate). Lighthouse (case study): mobile 100/100/100/100, desktop 97/100/100/100.
+
 ## 2026-11-23
 
 - **Docplanner Websites, slot 02 = the UI kit in HubSpot, rebuilt as live UI**

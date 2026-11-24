@@ -50,6 +50,14 @@ Author quotes are translated from Polish.
 - **Composition:** match the original static layout when the author points at it (page
   lower, phone lower, back page smaller showing more content). Bottom spacing equals the
   side spacing.
+- **Mobile widths without a device frame read as a phone screen:** corners of about 14% of the
+  screen's width (≈ 52 px at 375), not a card's 12 px. Use a real device frame only where the
+  project shows one (Twisto). In a resize the radius grows with the narrowing width. A mobile
+  page that runs past the plate's edge shows no corners there (cut only where it is cropped by
+  design, e.g. the top). To read a whole mobile page, pull back to a full phone-screen shape
+  (iPhone 16 proportions) with all four corners, rather than a strip bleeding off the plate.
+- **Website pages' corners:** about 1.2–1.5% of the plate's width (≈9–13 px), scaled with the
+  page so they stay round when pulled back. Smaller (≈5 px) read as sharp.
 - **No captions under visuals.** What a piece is belongs in the copy.
 - **Spotlight only product value** (a feature, data, a real state). Never lift or zoom a
   plain button.
@@ -72,6 +80,9 @@ Author quotes are translated from Polish.
   their detail reads. No full pull-back to a "wall" of small pages with empty plate around them
   (author, Schneider 2026-11-21: "a full zoom-out for assets like these doesn't appeal to me";
   a brand-book grid as on Twisto was the exception, not the rule).
+- **Land on the header first.** A page that enters scrolling starts slowly on its header, then
+  eases into the steady scroll (Docplanner 01). Reading a whole page (e.g. a mobile page after a
+  resize) is a calm, even scroll, not a skim: about 0.6–0.7 screen px per ms at most.
 - **Give each beat time.** Show more of a page before zooming out. Let the phone rise
   until its bottom edge and a little space below it show.
 - **Close loops cleanly.** The outgoing layer fully fades before the opening frame returns
@@ -194,6 +205,22 @@ Author quotes are translated from Polish.
     blurred (Twisto too). Judge sharpness at DPR 1 or in a headed window.
 - **Judge on the production build** (`npm run build && npx astro preview`). The dev server
   is slower for transitions.
+- **Live reflow (Docplanner 01, `scripts/dp-reflow.ts`):** lay a hidden copy out at each width
+  and measure; pass continuous change through exactly (frame edges stay right) and spring only
+  breakpoint jumps; sample on the timeline's own grid and interpolate between samples; text
+  re-wraps inside its block as a browser does (word-by-word motion read as clutter). A copied
+  word must use `line-height: normal` (an inline word is measured as its glyph box).
+- **Picture → live page hand-over:** match the live layout to the picture within 0.5 px, then
+  swap *in motion* with the live layer already painted beneath (the picture at 99.5% so the
+  browser paints under it) and one stepped keyframe for the picture and both shadows. On a still
+  page the swap always shows: Chrome re-renders the live type a shade crisper the moment the
+  covering layer goes, and a layer first shown from opacity 0 can be blank for a frame or two.
+- **Heavy builds in slices:** measuring layouts and generating keyframes yields to the browser
+  every few steps (each slice well under 50 ms at Lighthouse's 4× CPU throttle), then all
+  animations start together, paused at 0 and played in one call (mobile TBT 340 → 20–30 ms).
+- **Phones get their own composition**, not a magnified desktop one: one page at a time, each
+  rising over the last; marks on one page; a tall plate never shows an empty frame (put the rest
+  of the page under a short live top).
 
 ## 7. Checklist for the next project
 

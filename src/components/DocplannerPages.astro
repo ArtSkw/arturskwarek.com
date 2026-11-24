@@ -1,0 +1,548 @@
+---
+// Docplanner Websites · slot 01 — the Web UI kit behind hundreds of pages. Three MioDottore Pro
+// pages (EN) from the author's Figma: Home, Pricing, Payments. Three acts (author's brief,
+// 2026-11-24): 1. Home lands in the centre already scrolling, moves aside for Pricing, then
+// Payments, all scrolling; a slight zoom-out sets them side by side; 2. their shared kit
+// components are marked, top to bottom; 3. Payments, rebuilt live (DpLive.astro), is dragged from
+// 1440 to 375 px in one motion while its layout adapts (scripts/dp-reflow.ts), then scrolled
+// through to its footer at mobile width.
+import { Image } from 'astro:assets';
+import home from '../assets/projects/docplanner-web/pages/home.png';
+import pricing from '../assets/projects/docplanner-web/pages/pricing.png';
+import payments from '../assets/projects/docplanner-web/pages/payments.png'; // logo set to MioDottore, PLN → €, "Doctoralia" → "MioDottore" (the LP mixed markets)
+import DpLive from './DpLive.astro';
+
+// Kit components shared by the three pages, by source rows (2880 across).
+type Mark = { k: string; y: [number, number] };
+const KIT: Record<string, string> = {
+  ti: '[lp-kit] 009 Text and image, 2 columns',
+  faq: '[lp-kit] FAQ two columns',
+  logos: '[lp-kit] Logo wall',
+  cta: '[lp-kit] CTA with title and buttons',
+  foot: '[lp-kit] Footer',
+};
+const PAGES: { k: string; src: ImageMetadata; cta: [number, number]; marks: Mark[] }[] = [
+  { k: 'home', src: home, cta: [6544, 7220], marks: [{ k: 'ti', y: [4720, 6024] }, { k: 'logos', y: [6024, 6544] }, { k: 'cta', y: [6544, 7220] }, { k: 'foot', y: [7220, 8282] }] },
+  { k: 'pricing', src: pricing, cta: [5092, 5720], marks: [{ k: 'faq', y: [3260, 4630] }, { k: 'logos', y: [4630, 5092] }, { k: 'cta', y: [5092, 5720] }, { k: 'foot', y: [5720, 6782] }] },
+  { k: 'pay', src: payments, cta: [7606, 8234], marks: [{ k: 'ti', y: [5657, 6597] }, { k: 'faq', y: [6597, 7606] }, { k: 'cta', y: [7606, 8234] }, { k: 'foot', y: [8234, 9500] }] },
+];
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(4)}%`;
+const DESK = { widths: [720, 1080, 1440, 1920], sizes: '(min-width: 80rem) 56rem, 100vw' }; // a page's largest: 0.84 of the plate (0.86 on phones)
+// Payments' calculator, live over the picture (source px, 2880 across): three sliders and the sums
+// they drive, as the real page computes them (see the script).
+const TRACK = { x: 330, w: 2219 };
+const SLIDERS = [
+  { y: 2471.5, min: 0, max: 120, ticks: 13, digits: 2 },
+  { y: 2699.5, min: 0, max: 120, ticks: 13, digits: 2 },
+  { y: 2927.5, min: 100, max: 300, ticks: 9, digits: 3 },
+];
+const SUMS = [
+  { k: 'rev', fmt: '€0,000.00', x: 333, y: 3150, fs: 62, cls: '' },
+  { k: 'cost', fmt: '€000.00', x: 1663, y: 3150, fs: 62, cls: 'grey' },
+  { k: 'profit', fmt: '€0,000.00', x: 1438.5, y: 3392, fs: 92, cls: 'teal mid' },
+];
+const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
+---
+
+<figure class="dpp" data-dpp>
+  <div class="plate">
+    <div class="v" data-k="v" aria-hidden="true">
+      {PAGES.map((p) => (
+        <div class="pg" data-k={p.k} data-h={p.src.height} data-cta={p.cta.join(',')}>
+          <Image src={p.src} alt="" widths={DESK.widths} sizes={DESK.sizes} loading="lazy" />
+          {p.k === 'pay' && (
+            <div class="calc" data-calc aria-hidden="true">
+              {SLIDERS.map((sl, i) => (
+                <div class="sl" style={`--y:${sl.y}`}>
+                  <span class="cover" />
+                  <span class="trk" />
+                  {Array.from({ length: sl.ticks }, (_, j) => <span class="tick" style={`--x:${(j * TRACK.w) / (sl.ticks - 1)}`} />)}
+                  <span class="fill" data-k={`fill${i}`} />
+                  <span class="lim">{sl.min}</span><span class="lim r">{sl.max}</span>
+                  <span class="rail" data-k={`rail${i}`}>
+                    <span class="knob" />
+                    <span class="val num" data-num={`v${i}`}>{Array.from({ length: sl.digits }, () => <span class="dg"><span class="ds">{'0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0'}</span></span>)}</span>
+                  </span>
+                </div>
+              ))}
+              {SUMS.map((m) => (
+                <span class={`sum num ${m.cls}`} data-num={m.k} style={`--x:${m.x};--y:${m.y};--fs:${m.fs}`}>
+                  {digitsOf(m.fmt).map((c) => (c === null ? <span class="dg"><span class="ds">{'0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0'}</span></span> : <span>{c}</span>))}
+                </span>
+              ))}
+            </div>
+          )}
+          {p.marks.map((m, i) => (
+            <span class="inst" data-k={`${p.k}-m${i}`} data-y={m.y.join(',')} data-c={m.k} style={`top:${pct(m.y[0], p.src.height)};height:${pct(m.y[1] - m.y[0], p.src.height)}`}>
+              <span class="tag" data-k={`${p.k}-t${i}`}><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .9 9.1 5 5 9.1.9 5z" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>{KIT[m.k]}</span>
+            </span>
+          ))}
+        </div>
+      ))}
+      <!-- Act 3: Payments, live, in a frame that is dragged narrower. -->
+      <DpLive />
+      <span class="flab live" data-k="flab"></span>
+      <span class="grip" data-k="grip"></span>
+      <svg class="rcur" data-k="rcur" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </div>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    Three MioDottore Pro pages built from the Web UI kit: Home, Pricing and Payments, shown one after
+    another, with the Payments calculator working out what no-shows cost. Laid side by side, the kit
+    components they share are marked: a text-and-image section, an FAQ, a logo wall, a
+    call-to-action band and the footer. Then the Payments page is narrowed from desktop to mobile
+    width while its layout adapts, and read on a phone-sized screen down to its footer.
+  </figcaption>
+</figure>
+
+<style>
+  .dpp { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem;
+    --hue: #1d1d1f; /* the pause control's tint: neutral on the plain plate */
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background: var(--surface); /* plain grey from the palette (author, 2026-11-24: the blue merged with the pages) */
+  }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+  .plate::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+
+  .v { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  /* Pages: placed by JS (translate + scale from the top-left); a soft shadow, never a border. */
+  .pg {
+    position: absolute; left: 0; top: 0; width: 56cqi; transform-origin: 0 0; border-radius: 1.5cqi; background: #fff; /* ≈9 px on screen in act 1, scaling with the page (as Schneider's 1.2cqi) */
+    box-shadow: 0 0.15cqi 0.4cqi rgb(0 0 0 / 0.06), 0 2cqi 5cqi -1.6cqi rgb(16 40 80 / 0.32);
+  }
+  :global(:root[data-theme='dark']) .pg { box-shadow: 0 2cqi 6cqi -1.6cqi rgb(0 0 0 / 0.6); }
+  .pg :global(img), .rs :global(img) { display: block; width: 100%; height: auto; }
+  .pg { container-type: inline-size; }
+  /* Payments' calculator over the picture: 1 --u is one source pixel (2880 across). */
+  .calc { --u: calc(100cqi / 2880); position: absolute; inset: 0; pointer-events: none; font-family: Roboto, system-ui, sans-serif; }
+  .sl { position: absolute; left: 0; right: 0; top: calc(var(--y) * var(--u)); }
+  .sl > * { position: absolute; }
+  .cover { left: calc(300 * var(--u)); width: calc(2280 * var(--u)); top: calc(-32 * var(--u)); height: calc(104 * var(--u)); background: #fff; }
+  .trk, .fill { left: calc(330 * var(--u)); width: calc(2219 * var(--u)); top: calc(-4 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); background: #dcdfe3; }
+  .fill { background: #3d83df; transform-origin: 0 50%; transform: scaleX(0.18); }
+  .tick { left: calc((330 + var(--x)) * var(--u)); top: calc(18 * var(--u)); width: calc(5 * var(--u)); height: calc(15 * var(--u)); margin-left: calc(-2.5 * var(--u)); background: #dcdfe3; }
+  .tick:first-of-type { margin-left: 0; }
+  .lim { left: calc(333 * var(--u)); top: calc(42 * var(--u)); font-size: calc(26 * var(--u)); line-height: 1.2; color: #9aa5b1; }
+  .lim.r { left: auto; right: calc((2880 - 2549) * var(--u)); }
+  .rail { left: calc(330 * var(--u)); width: calc(2219 * var(--u)); top: 0; height: 0; transform: translateX(18%); }
+  .knob { position: absolute; left: calc(-23 * var(--u)); top: calc(-23 * var(--u)); width: calc(37 * var(--u)); height: calc(37 * var(--u)); border: calc(4.5 * var(--u)) solid #fff; border-radius: 50%; background: #3d83df; box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgb(16 40 80 / 0.25); }
+  .val { position: absolute; left: 0; top: calc(42 * var(--u)); transform: translateX(-50%); font-size: calc(26 * var(--u)); color: #1b2734; }
+  .num { display: inline-flex; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dg { display: inline-block; height: 1.2em; overflow: hidden; }
+  .ds { display: block; white-space: pre; }
+  .sum { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); font-size: calc(var(--fs) * var(--u)); font-weight: 500; color: #012c6d; background: #fff; padding-right: calc(40 * var(--u)); letter-spacing: -0.01em; }
+  .sum.grey { color: #98a1ab; }
+  .sum.teal { color: #00c3a5; }
+  .sum.mid { transform: translateX(-50%); padding: 0 calc(60 * var(--u)); }
+  .pg > :global(img) { border-radius: inherit; }
+  /* No JS: Home, large, its top in the frame. */
+  .pg { transform: translate(22cqi, 3cqi); }
+  .pg:not([data-k='home']) { opacity: 0; }
+
+  /* Figma's instance selection: a purple outline and a name tag above its top-left corner. */
+  .inst { position: absolute; left: 0; right: 0; opacity: 0; box-shadow: inset 0 0 0 var(--bw, 2px) #9747ff; pointer-events: none; }
+  .tag {
+    position: absolute; left: 0; bottom: 100%; display: inline-flex; align-items: center; gap: 0.4em; transform-origin: 0 100%;
+    padding: 0.3em 0.6em 0.32em; border-radius: 0.3em 0.3em 0.3em 0; background: #9747ff; color: #fff; white-space: nowrap;
+    font: 500 var(--fs, 11px) / 1.2 Inter, system-ui, sans-serif; letter-spacing: 0.005em;
+  }
+  .tag svg { width: 0.82em; height: 0.82em; flex: none; }
+
+  /* Act 3 */
+  .grip, .rcur { position: absolute; left: 0; top: 0; opacity: 0; z-index: 5; }
+  .grip { width: 6px; height: 44px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px rgb(16 40 80 / 0.12), 0 4px 12px rgb(16 40 80 / 0.25); }
+  .rcur { width: 26px; height: 26px; }
+  /* Frame labels with the width, as Figma's size badge; the live one counts as it is dragged. */
+  .flab {
+    position: absolute; left: 0; top: 0; z-index: 11; opacity: 0; padding: 3px 7px; border-radius: 5px;
+    background: rgb(15 23 42 / 0.84); color: #fff; white-space: nowrap;
+    font: 500 11px / 1.3 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  :global(:root[data-theme='dark']) .flab { background: rgb(255 255 255 / 0.16); }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .flab { background: rgb(255 255 255 / 0.16); } }
+  .flab.live { counter-reset: wv var(--wv); }
+  .flab.live::after { content: counter(wv) ' px'; }
+  @property --wv { syntax: '<integer>'; inherits: false; initial-value: 1440; }
+
+  /* Pause/play — the same control as the other visuals. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+</style>
+
+<script>
+  import { reflow } from '../scripts/dp-reflow';
+
+  const bez = (x1: number, y1: number, x2: number, y2: number) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  };
+  type Ease = (u: number) => number;
+  const clamp = (u: number) => Math.min(1, Math.max(0, u));
+  const seg = (t: number, a: number, b: number, e: Ease = (u) => u) => e(clamp((t - a) / (b - a || 1)));
+  const GLIDE = bez(0.42, 0, 0.2, 1), READ = bez(0.3, 0, 0.45, 1), FADE = bez(0.4, 0, 0.6, 1);
+  const OUT = bez(0.16, 0.84, 0.3, 1), IN = bez(0.55, 0, 0.9, 0.4), LAND = bez(0.5, 0, 0.25, 1);
+  const SHIFT = bez(0.32, 0, 0.12, 1); // pages making room: a soft start, a long settle
+  const DRAG = bez(0.42, 0, 0.25, 1); // one steady drag, eased in and out
+  const px = (v: number) => `${v.toFixed(2)}px`;
+  type Track = [HTMLElement, (t: number) => Keyframe];
+  // A scroll that keeps its speed across segments: a cubic from (t0, p0, speed v0) to (t1, p1, v1).
+  const herm = (t: number, t0: number, t1: number, p0: number, p1: number, v0: number, v1: number) => {
+    const d = t1 - t0, u = clamp((t - t0) / d), u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * d * v0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * d * v1;
+  };
+
+  // A page's place: its left edge and width (fractions of the plate's width), the height (fraction
+  // of the plate's) its scrolled row sits at, opacity; e eases the move that ends at this stop.
+  // The scrolled row (source rows, 2880 across) runs on its own curve.
+  type St = [number, number, number, number, number, Ease?];
+  const at = (stops: St[], t: number) => {
+    let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+    const a = stops[i], b = stops[i + 1] ?? a, u = seg(t, a[0], b[0], b[5] ?? GLIDE);
+    const l = (j: number) => a[j] + (b[j] - a[j]) * u;
+    return { fx: l(1), fw: l(2), atH: l(3), o: l(4) };
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dpp]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!, btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tail = root.querySelector<HTMLElement>('[data-tail]')!, dtail = root.querySelector<HTMLElement>('[data-dtail]')!; // re-attached on every build
+    let anims: Animation[] = [], inView = false, paused = false;
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+
+    let gen = 0;
+    const idle = () => new Promise((r) => setTimeout(r, 0));
+    const build = async () => {
+      const my = ++gen; // the running loop keeps playing until the new one is ready
+      const W = plate.clientWidth, H = plate.clientHeight, n = H > W;
+      const K = ['home', 'pricing', 'pay'] as const, el = K.map(q);
+      const src = el.map((e) => ({ h: Number(e.dataset.h), cta: e.dataset.cta!.split(',').map(Number) }));
+      const cta = (i: number) => (src[i].cta[0] + src[i].cta[1]) / 2;
+      const WB = (n ? 1 : 0.84) * W; // pages are laid out at WB and scaled (never above 1)
+      const TOP = (n ? 0.1 : 0.045) * W, TOPf = TOP / H;
+      // Phones have their own composition (one page at a time, see STOPS); no magnification.
+      const M = 1;
+      const mag = (p: { fx: number; fw: number }) => { const fw = Math.min(1.05, p.fw * M), c = 0.5 + (p.fx + p.fw / 2 - 0.5) * M; return { fx: c - fw / 2, fw }; };
+
+      // ---------------- the timeline ----------------
+      const T = {
+        pri: 2000, pay: 4200, calc: [7100, 8500], wide: 8700, sbs: 10200, // act 1: land one by one, scrolling; then side by side
+        mk: 10300, mkOff: 12000, // act 2: the shared components, top to bottom, held briefly
+        exit: 12100, land: 13500, liveIn: 13950, arrive: 14000, drag: [14550, 17150], scroll: [17500, 29000], // act 3: a calm read of the whole mobile page
+        D: 30000,
+      };
+      const D = T.D, s = (i: number) => i * 90; // a stagger, left to right
+      // Act 1: each page arrives already scrolling at one steady speed (rows per ms).
+      const V = 0.75, t0 = [0, T.pri, T.pay];
+      // Side by side: the CTA bands on one line, the longest page ending a margin above the plate's edge.
+      const SBS = { fw: 0.3, fx: [0.03, 0.35, 0.67] };
+      const scS = (mag({ fx: 0, fw: SBS.fw }).fw * W) / 2880;
+      const below = Math.max(...src.map((p, i) => p.h - cta(i))) * scS;
+      const ctaAt = (H - TOP * 0.8 - below) / H;
+      // Act 3: Payments, in place, at its top.
+      const PF = 0.86, PX = (1 - PF) / 2; // phones: one page, nearly the plate's width
+      const pw0 = n ? PF : 0.84, pf = pw0 / M, pay0 = { fx: 0.5 - pf / 2, fw: pf };
+      const CAS = { fw: 0.58, dy: [0, 0.06, 0.12] };
+      // Act 1: one page in the centre; two pages centred as a pair; three fill the width.
+      const X1 = [0.21], X2 = [0.11, 0.31], X3 = [0.01, 0.21, 0.41], IN_DX = 0.04, MV = 1150, BELOW = 1.04;
+      // Phones: one page at a time, each rising over the last (which steps back); then Payments alone,
+      // low in the plate, for the marks; then it drops away and rises again at its top for act 3.
+      const scP = (PF * W) / 2880, ovAt = (H - 12 - (src[2].h - cta(2)) * scP) / H, dropAt = 1.05 + (cta(2) * scP) / H;
+      const BACK = (t1: number): St => [t1, PX + 0.03, PF - 0.06, TOPf - 0.01, 1, SHIFT];
+      const PHONE: Record<(typeof K)[number], St[]> = {
+        home: [
+          [0, PX, PF, TOPf, 1], [T.pri + 60, PX, PF, TOPf, 1], BACK(T.pri + 60 + MV), [T.pri + 61 + MV, PX + 0.03, PF - 0.06, TOPf - 0.01, 0],
+          [D, PX, PF, TOPf, 0, (u) => (u < 1 ? 0 : 1)],
+        ],
+        pricing: [
+          [0, PX, PF, BELOW, 1], [T.pri + 60, PX, PF, BELOW, 1], [T.pri + 60 + MV, PX, PF, TOPf, 1, SHIFT],
+          [T.pay + 60, PX, PF, TOPf, 1], BACK(T.pay + 60 + MV), [T.pay + 61 + MV, PX + 0.03, PF - 0.06, TOPf - 0.01, 0],
+          [D - 1, PX, PF, BELOW, 0], [D, PX, PF, BELOW, 1],
+        ],
+        pay: [
+          [0, PX, PF, BELOW, 1], [T.pay + 60, PX, PF, BELOW, 1], [T.pay + 60 + MV, PX, PF, TOPf, 1, SHIFT],
+          [T.wide, PX, PF, TOPf, 1], [T.sbs, PX, PF, ovAt, 1, GLIDE], [T.exit, PX, PF, ovAt, 1],
+          [T.exit + 550, PX, PF, dropAt, 1, IN], [T.exit + 551, PX, PF, BELOW, 1], [T.land, PX, PF, TOPf, 1, LAND],
+          [T.land + 1, PX, PF, TOPf, 0], [D - 1, PX, PF, BELOW, 0], [D, PX, PF, BELOW, 1],
+        ],
+      };
+      const STOPS: Record<(typeof K)[number], St[]> = n ? PHONE : {
+        home: [
+          [0, X1[0], CAS.fw, TOPf, 1], // its entry runs across the loop's seam (see frame)
+          [T.pri, X1[0], CAS.fw, TOPf, 1], [T.pri + MV, X2[0], CAS.fw, TOPf, 1, SHIFT],
+          [T.pay, X2[0], CAS.fw, TOPf, 1], [T.pay + MV, X3[0], CAS.fw, TOPf, 1, SHIFT],
+          [T.wide, X3[0], CAS.fw, TOPf, 1], [T.sbs, SBS.fx[0], SBS.fw, ctaAt, 1, GLIDE], [T.exit, SBS.fx[0], SBS.fw, ctaAt, 1],
+          [T.exit + 700, -0.36, SBS.fw, ctaAt, 1, IN], [T.exit + 701, -0.36, SBS.fw, ctaAt, 0], [D, X1[0], CAS.fw, TOPf, 0, (u) => (u < 1 ? 0 : 1)], // slides out whole
+        ],
+        pricing: [
+          [0, X2[1] + IN_DX, CAS.fw, BELOW, 1], [T.pri + 60, X2[1] + IN_DX, CAS.fw, BELOW, 1],
+          [T.pri + 60 + MV, X2[1], CAS.fw, TOPf + CAS.dy[1], 1, SHIFT],
+          [T.pay, X2[1], CAS.fw, TOPf + CAS.dy[1], 1], [T.pay + MV, X3[1], CAS.fw, TOPf + CAS.dy[1], 1, SHIFT],
+          [T.wide + s(1), X3[1], CAS.fw, TOPf + CAS.dy[1], 1], [T.sbs + s(1), SBS.fx[1], SBS.fw, ctaAt, 1, GLIDE], [T.exit, SBS.fx[1], SBS.fw, ctaAt, 1],
+          [T.exit + 700, SBS.fx[1], SBS.fw, 1.03 + (cta(1) * scS) / H, 1, IN], [D, X2[1] + IN_DX, CAS.fw, BELOW, 1], // drops out whole
+        ],
+        pay: [
+          [0, X3[2] + IN_DX, CAS.fw, BELOW, 1], [T.pay + 60, X3[2] + IN_DX, CAS.fw, BELOW, 1],
+          [T.pay + 60 + MV, X3[2], CAS.fw, TOPf + CAS.dy[2], 1, SHIFT],
+          [T.wide + s(2), X3[2], CAS.fw, TOPf + CAS.dy[2], 1], [T.sbs + s(2), SBS.fx[2], SBS.fw, ctaAt, 1, GLIDE], [T.exit, SBS.fx[2], SBS.fw, ctaAt, 1],
+          [T.exit + 700, 0.5 - SBS.fw / 2, SBS.fw, TOPf, 1, GLIDE], [T.land, pay0.fx, pay0.fw, TOPf, 1, LAND],
+          [T.land + 1, pay0.fx, pay0.fw, TOPf, 0], // the live page has taken over (see SWAP) // a clean cut under the live page (see cut)
+          [D - 1, X3[2] + IN_DX, CAS.fw, BELOW, 0], [D, X3[2] + IN_DX, CAS.fw, BELOW, 1],
+        ],
+      };
+      // Rows: one steady scroll through act 1, carried at speed into the move side by side (ending on
+      // the CTA), held, then (Payments) back to the top for act 3.
+      // Payments eases onto its calculator (rows 2079–3757) and drifts while the sliders move.
+      const CALC_ROW = 1950, V2 = 0.22, calcAt = T.pay + 2700;
+      const rowOf = (i: number) => (t: number) => {
+        const w0 = T.wide + s(i), w1 = T.sbs + s(i);
+        if (i === 0 && t > D - 600) return 0; // re-entering for the next loop, its header first
+        if (t < t0[i]) return 0;
+        // Each page lands slowly on its header, then eases into the steady scroll.
+        const SS = 1100, R0 = 0.45 * V * SS, flow = (u: number) => (u < t0[i] + SS ? herm(u, t0[i], t0[i] + SS, 0, R0, 0.1, V) : R0 + V * (u - t0[i] - SS));
+        let r1 = flow(w0), v1 = V;
+        let a0 = w0;
+        if (i === 2) {
+          a0 = T.calc[1]; r1 = CALC_ROW + V2 * (a0 - calcAt); v1 = V2;
+          // One fluid move: in already moving (gently, the header reads), on to the calculator.
+          if (t < calcAt) return herm(t, t0[i], calcAt, 0, CALC_ROW, 0.3, V2);
+          if (t < a0) return CALC_ROW + V2 * (t - calcAt);
+        } else if (t < w0) return flow(t);
+        if (t < w1) return herm(t, a0, w1, r1, cta(i), v1, 0);
+        if (i < 2) return t < T.exit + 800 ? cta(i) : 0;
+        if (n) return t < T.exit + 551 ? cta(i) : 0; // phones: it drops out on its CTA, returns at its top
+        if (t < T.exit - 100) return cta(i);
+        return herm(t, T.exit - 100, T.land - 400, cta(i), 0, 0, 0);
+      };
+      // Home rises into the centre on one curve that runs across the loop's seam, starting once the
+      // last page has gone.
+      const H0 = D - 440, HIN = 1100;
+      const frame = K.map((k, i) => {
+        const row = rowOf(i);
+        return (t: number) => {
+          const p = at(STOPS[k], t);
+          if (i === 0 && (t >= H0 || t < H0 + HIN - D)) {
+            const u = (((t - H0) % D) + D) % D / HIN, e = OUT(clamp(u));
+            Object.assign(p, { fx: n ? PX : X1[0], fw: n ? PF : CAS.fw, atH: TOPf + 0.06 * (1 - e), o: FADE(clamp(u / 0.5)) });
+          }
+          return { ...p, ...mag(p), row: row(t) };
+        };
+      });
+      const zOf = (i: number, t: number) => (frame[i](t).fw * W) / WB;
+      // The hand-over from the static page to the live one is a cut, not a blend: the keyframe sampled
+      // just before it steps, so both shadows (and the static page) switch in the same frame.
+      const STEP_ = 1000 / 30, CUT = T.land - 330, PRE = T.land - 900; // the swap, in the last part of the zoom; the live page is painted beneath from PRE
+      // The pages' own shadow (theme included), read from a bare copy: never a running animation's value.
+      const probe = el[2].cloneNode(false) as HTMLElement;
+      probe.removeAttribute('style'); probe.style.visibility = 'hidden'; el[2].parentElement!.append(probe);
+      const pgShadow0 = getComputedStyle(probe).boxShadow; probe.remove();
+      const cut = (t: number): Keyframe => (t < CUT && t + STEP_ >= CUT ? { easing: 'steps(1, end)' } : {});
+      const tracks: Track[] = [];
+      el.forEach((e, i) => {
+        e.style.width = px(WB); e.style.zIndex = String(i === 2 ? 11 : i + 1); e.style.setProperty('--fs', px(11.5)); // Payments rides above the live frame (10) until the swap
+        e.style.setProperty('--bw', px(2 / zOf(i, T.mk + 1000))); // 2 px on screen while marked
+        tracks.push([e, (t) => {
+          const p = frame[i](t), z = (p.fw * W) / WB, sc = (p.fw * W) / 2880;
+          return { ...(i === 2 ? cut(t) : {}), transform: `translate(${px(p.fx * W)}, ${px(p.atH * H - p.row * sc)}) scale(${z.toFixed(5)})`, opacity: i !== 2 ? p.o : t >= CUT && t < D - 1 ? 0 : t >= PRE ? Math.min(p.o, 0.995) : p.o }; // at 99.5% the picture no longer hides the live page from the painter
+        }]);
+      });
+      // The shared components, top to bottom, each across the pages left to right; a tag that would
+      // leave the plate (phones) stays off, its outline still shows.
+      // The name tags sit on a layer above all pages (never cut by a neighbour), at least 8 px inside the plate.
+      const tagLayer = q('v');
+      tagLayer.querySelectorAll('.tag.top').forEach((x) => x.remove());
+      el.forEach((e, i) => e.querySelectorAll<HTMLElement>('.inst').forEach((m) => {
+        const tg0 = m.querySelector<HTMLElement>('.tag')!, y0 = Number(m.dataset.y!.split(',')[0]);
+        if (n && i !== 2) { tg0.style.display = 'none'; m.style.opacity = '0'; return; } // phones: Payments' components only
+        tg0.style.display = 'none';
+        const tg = tg0.cloneNode(true) as HTMLElement;
+        tg.classList.add('top'); Object.assign(tg.style, { display: '', top: '0px', bottom: 'auto', zIndex: '12', opacity: '0' }); tg.style.setProperty('--fs', px(n ? 10.5 : W < 900 ? 10 : 11.5)); // hidden until its animation runs; smaller on narrow plates so neighbours never overlap
+        tagLayer.append(tg);
+        const tw = tg.offsetWidth, th = tg.offsetHeight;
+        const f = frame[i](T.sbs + 300), yScr = f.atH * H + (y0 - f.row) * ((f.fw * W) / 2880);
+        const on = T.mk + clamp(yScr / H) * 1100 + i * 50, off = T.mkOff + i * 60;
+        const o = (t: number) => seg(t, on, on + 260, FADE) * (1 - seg(t, off, off + 300, FADE));
+        // A page mostly outside the plate (phones) keeps its outlines, not its tags, so tags never pile up.
+        const inView = f.fx >= -0.05 && f.fx + f.fw <= 1.05;
+        tracks.push([m, (t) => ({ opacity: o(t) })]);
+        if (!inView) { tg.style.display = 'none'; return; }
+        tracks.push([tg, (t) => {
+          const p = frame[i](t), sc = (p.fw * W) / 2880, x = Math.min(W - 8 - tw, Math.max(8, p.fx * W)), y = p.atH * H + (y0 - p.row) * sc - th;
+          return { transform: `translate(${px(x)}, ${px(y)})`, opacity: o(t) };
+        }]);
+      }));
+
+      // Payments' calculator: the sliders move and the sums follow, as the page computes them —
+      // revenue kept = (no-shows + late cancellations) × average price; Payments' fee 4.95% of it.
+      const calc = el[2].querySelector<HTMLElement>('[data-calc]');
+      if (calc) {
+        const SL = [[12, 22], [14, 30], [110, 130]], RG = [[0, 120], [0, 120], [100, 300]];
+        const ease = [0, 1, 2].map((j) => (t: number) => seg(t, T.calc[0] + j * 260, T.calc[1] - (2 - j) * 260, bez(0.45, 0, 0.25, 1)));
+        const val = (j: number, t: number) => SL[j][0] + (SL[j][1] - SL[j][0]) * ease[j](t);
+        const sums = (t: number) => {
+          const [a, b, p] = [0, 1, 2].map((j) => Math.round(val(j, t))), rev = (a + b) * p * 100, cost = Math.round(rev * 0.0495);
+          return { v0: a, v1: b, v2: p, rev, cost, profit: rev - cost } as Record<string, number>;
+        };
+        calc.querySelectorAll<HTMLElement>('[data-num]').forEach((num) => {
+          const k = num.dataset.num!, strips = [...num.querySelectorAll<HTMLElement>('.ds')].reverse(); // least significant first
+          strips.forEach((st, d) => tracks.push([st, (t) => {
+            const v = sums(t)[k], digit = Math.floor(v / 10 ** d) % 10;
+            return { transform: `translateY(${(-1.2 * digit).toFixed(2)}em)` };
+          }]));
+        });
+        [0, 1, 2].forEach((j) => {
+          const fr = (t: number) => (val(j, t) - RG[j][0]) / (RG[j][1] - RG[j][0]);
+          tracks.push([q(`fill${j}`), (t) => ({ transform: `scaleX(${fr(t).toFixed(4)})` })]);
+          tracks.push([q(`rail${j}`), (t) => ({ transform: `translateX(${(fr(t) * 100).toFixed(3)}%)` })]);
+        });
+      }
+
+      // ---------------- act 3: live Payments; its frame is dragged to 375 px, then scrolled ----------------
+      const lvf = root.querySelector<HTMLElement>('[data-lvf]')!, lvl = root.querySelector<HTMLElement>('[data-lvl]')!, mp = root.querySelector<HTMLElement>('[data-mp]')!;
+      lvf.style.zIndex = '10';
+      const grip = q('grip'), cur = q('rcur'), lab = q('flab');
+      const Wf = (t: number) => 1440 - 1065 * seg(t, T.drag[0], T.drag[1], DRAG);
+      // The frame's width on the plate follows its layout width, so the drag and the camera are one motion.
+      const sw0 = pw0, sw1 = n ? 0.72 : 0.32;
+      // The hand-off to the next loop: the page lifts away and settles back as it fades, while Home
+      // rises into its place (a little later, so the two never blend).
+      const exitU = (t: number) => seg(t, D - 900, D - 420, bez(0.4, 0, 0.7, 0.2));
+      // Then, as the scroll begins, it pulls back into a whole phone screen (iPhone 16's 393 × 852
+      // proportions at 375 px: 813 tall), every corner in view, centred on the plate.
+      const PH = Math.round((375 * 852) / 393), zP = (H * (n ? 0.86 : 0.88)) / PH;
+      const phoneU = (t: number) => seg(t, T.scroll[0] - 100, T.scroll[0] + 900, bez(0.5, 0, 0.2, 1));
+      // Before it lands, the live page rides exactly the picture's path and scale (it takes over in
+      // motion, where a change in type rendering cannot be seen).
+      const ride = (t: number) => { const p = frame[2](t); return { x: p.fx * W, y: p.atH * H - p.row * ((p.fw * W) / 2880), sw: p.fw * W, w: 1440, z: (p.fw * W) / 1440, u: 0, row: p.row }; };
+      const geo = (t: number) => {
+        if (t < T.land) return ride(t);
+        const w = Wf(t), u = phoneU(t);
+        let z = ((sw1 + ((sw0 - sw1) * (w - 375)) / 1065) * W) / w;
+        z = z + (zP - z) * u;
+        const sw = w * z, y = TOP + ((H - PH * zP) / 2 - TOP) * u - 0.06 * H * exitU(t);
+        return { x: 0.5 * W - sw / 2, y, sw, w, z, u };
+      };
+      const setW = (w: number) => {
+        const m = clamp((1440 - w) / 1065);
+        mp.style.setProperty('--w', `${w}px`); mp.style.setProperty('--m', String(m));
+        mp.style.setProperty('--np', `${Math.min(80, Math.max(24, 24 + ((w - 375) * 56) / 1065))}px`);
+        mp.style.setProperty('--sp', `${Math.max(24, (w - 1110) / 2)}px`);
+        mp.dataset.nav = w >= 1100 ? 'd' : 'm'; mp.dataset.hero = w >= 940 ? 'd' : 'm';
+        mp.dataset.feat = w >= 1000 ? '4' : w >= 620 ? '2' : '1'; mp.dataset.btn = w >= 560 ? 'i' : 'f';
+      };
+      const STEP = 1000 / 30, r0 = Math.floor((T.drag[0] - 100) / STEP) * STEP, rN = Math.ceil((T.drag[1] + 600 - r0) / STEP);
+      await idle(); if (my !== gen) return;
+      const rf = await reflow(mp, lvl, setW, Array.from({ length: rN }, (_, j) => Wf(r0 + j * STEP)), STEP / 1000);
+      if (my !== gen) return; // a newer build (resize) took over
+      const kOf = (t: number) => (t - r0) / STEP;
+      const live = (t: number) => (t >= T.liveIn - 200 ? 1 : 0);
+      // Opaque (and so painted, its type and images ready) from the moment Payments lands, hidden under the
+      // still-opaque picture; the picture fades away over it from the cut. Never at partial opacity itself.
+      const liveO = (t: number) => (t >= PRE ? 1 : 0) * (1 - exitU(t)); // beneath the picture, painted and ready, before it shows
+      rf.tracks.forEach(([e, fn]) => tracks.push([e, (t) => fn(kOf(t))]));
+      lvl.querySelectorAll('img').forEach((im) => im.decode?.().catch(() => {})); // decoded before they show
+      rf.marks.forEach((mk) => { mk.el.style.display = 'none'; });
+      // The rest of the page (mobile layout) sits under the live top once the frame is at 375 px.
+      lvl.append(tail);
+      // Under the live top at desktop width: the rest of the desktop page (from its source row 2079), so a
+      // tall plate never shows an empty frame; it goes as the drag begins.
+      lvl.append(dtail);
+      tracks.push([dtail, (t) => ({ transform: `translateY(${px(2079 / 2)})`, opacity: 1 - seg(t, T.drag[0], T.drag[0] + 250, FADE) })]);
+      const topH = rf.height(rN - 1), pageH = topH + tail.offsetHeight;
+      tracks.push([tail, (t) => ({ transform: `translateY(${px(topH)})`, opacity: t >= T.drag[1] + 400 ? 1 : 0 })]);
+      const rad0 = (0.015 * W) / geo(T.liveIn).z; // the static page's corner, in the live frame's px
+      // The live frame wears the static page's own shadow (theme included), the same size on screen,
+      // switched on in the frame the static page goes: never two shadows, never none.
+      const pgShadow = pgShadow0, zPg = zOf(2, T.land);
+      const shadowAt = (k: number) => pgShadow.replace(/(-?\d*\.?\d+)px/g, (_, v) => `${(Number(v) * k).toFixed(2)}px`);
+      tracks.push([lvf, (t) => {
+        const g = geo(t);
+        // Corners: the static page's at desktop width, growing to a phone screen's (about 14% of its
+        // width) as the page narrows. The frame runs past the plate's bottom edge: no lower corners.
+        const rad = t < T.land ? (0.015 * W * zOf(2, t)) / g.z : rad0 + (52 - rad0) * clamp((1440 - g.w) / 1065);
+        const bleed = (H - g.y) / g.z + rad + 40; // past the plate's edge, until it becomes a phone screen
+        return { ...cut(t), boxShadow: t < CUT || pgShadow === 'none' ? 'none' : shadowAt(zOf(2, Math.min(t, T.land)) / g.z), borderRadius: px(rad), width: px(g.w), height: px(Math.max(0, bleed + (PH - bleed) * g.u)), transform: `translate(${px(g.x)}, ${px(g.y)}) scale(${g.z.toFixed(5)})`, opacity: liveO(t), filter: exitU(t) > 0 ? `blur(${(4 * exitU(t)).toFixed(2)}px)` : 'none' };
+      }]);
+      // A quick scroll through the whole page at mobile width, ending on its last line at the plate's edge.
+      const scrollMax = Math.max(0, pageH - PH); // ends on the footer's last line at the screen's bottom
+      tracks.push([lvl, (t) => ({ transform: `translateY(${px(t < T.land ? -ride(t).row / 2 : -scrollMax * seg(t, T.scroll[0], T.scroll[1], bez(0.4, 0, 0.6, 1)))})` })]);
+      // The size badge counts the width as it is dragged.
+      const labO = (t: number) => seg(t, T.liveIn + 300, T.liveIn + 600, FADE) * (1 - seg(t, T.drag[1] + 250, T.drag[1] + 550, FADE)) * live(t); // gone once at 375
+      tracks.push([lab, (t) => { const g = geo(t); return { transform: `translate(${px(g.x)}, ${px(g.y - 24)})`, opacity: labO(t), '--wv': String(Math.round(g.w)) } as Keyframe; }]);
+      // The grip on the frame's right edge, and a resize cursor that drags it.
+      const gripO = (t: number) => seg(t, T.arrive, T.arrive + 300, FADE) * (1 - seg(t, T.drag[1] + 100, T.drag[1] + 400, FADE));
+      const gx = (t: number) => { const g = geo(t); return g.x + g.sw + 6; };
+      const gy = 0.52 * H;
+      tracks.push([grip, (t) => ({ opacity: gripO(t), transform: `translate(${px(gx(t) - 3)}, ${px(gy - 22)})` })]);
+      tracks.push([cur, (t) => {
+        const arrive = seg(t, T.arrive, T.arrive + 550, GLIDE), x = gx(t) + 10 + (1 - arrive) * 0.08 * W, y = gy - 2 + (1 - arrive) * 0.12 * H;
+        const press = Math.sin(Math.PI * seg(t, T.drag[0] - 150, T.drag[0] + 50)) * 0.1;
+        return { opacity: gripO(t), transform: `translate(${px(x - 13)}, ${px(y - 13)}) scale(${(1 - press).toFixed(3)})` };
+      }]);
+
+      const POSTER = 11800; // the three pages side by side, their shared components marked
+      const ts = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      const same = (a: Keyframe, b: Keyframe) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: Keyframe[]) => fr.filter((x, i) => i === 0 || i === fr.length - 1 || !same(x, fr[i - 1]) || !same(x, fr[i + 1]));
+      // Built in slices, then started together, in step.
+      let n0 = 0; const list: Animation[] = [];
+      for (const [e, fn] of tracks) {
+        if (++n0 % 6 === 0) { await idle(); if (my !== gen) { list.forEach((x) => x.cancel()); return; } }
+        if (still) { const k = fn(POSTER); for (const [p, val] of Object.entries(k)) e.style.setProperty(p.startsWith('--') ? p : p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(val)); continue; }
+        const an = e.animate(thin(ts.map((t) => ({ offset: t / D, ...fn(t) }))), { duration: D, iterations: Infinity, fill: 'both' });
+        an.pause(); an.currentTime = 0; list.push(an);
+      }
+      anims.forEach((x) => x.cancel()); anims = list;
+      sync();
+    };
+
+    if (!still) {
+      btn.hidden = false;
+      plate.style.cursor = 'pointer';
+      plate.addEventListener('click', () => { paused = !paused; sync(); });
+    }
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    // Built (and its pages loaded) as the visual nears the viewport; rebuilt on a settled width change.
+    let ready = false, w = 0, rt = 0;
+    const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect(); root.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      // The live page is measured in its own fonts.
+      Promise.all([document.fonts.load('500 34px "Work Sans"'), document.fonts.load('400 16px Roboto'), document.fonts.load('700 14px Roboto')]).catch(() => {}).then(() => { ready = true; go(); });
+    }, { rootMargin: '1200px 0px' });
+    near.observe(plate);
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 120); }).observe(plate);
+  }
+</script>

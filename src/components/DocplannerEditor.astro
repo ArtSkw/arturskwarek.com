@@ -289,18 +289,12 @@ const chars = (s: string) => [...s];
   .dpe { margin: 0; }
   .plate {
     --btn: 2.25rem; --btn-inset: 1rem;
-    --hue: #2f7fe3; --glow: #8cc8ff; --k-base: 9%; --k-glow: 30%; --k-deep: 16%;
+    --hue: #1d1d1f; /* the pause control's tint: neutral on the plain plate */
     position: relative; overflow: hidden; isolation: isolate;
     container-type: inline-size; aspect-ratio: 16 / 9;
     border-radius: calc(var(--btn) / 2 + var(--btn-inset));
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      radial-gradient(120% 95% at 12% 0%, color-mix(in oklch, var(--glow) var(--k-glow), var(--bg)), transparent 65%),
-      radial-gradient(90% 90% at 100% 100%, color-mix(in oklch, var(--hue) var(--k-deep), var(--bg)), transparent 72%),
-      color-mix(in oklch, var(--hue) var(--k-base), var(--bg));
+    background: var(--surface); /* plain grey from the palette (author, 2026-11-24: the blue merged with the pages) */
   }
-  :global(:root[data-theme='dark']) .plate { --hue: #3b8cf0; --glow: #7bb8ff; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; }
-  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .plate { --hue: #3b8cf0; --glow: #7bb8ff; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; } }
   @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
   /* A subtle 1 px ring (the cards' --line), drawn over the scene: white windows would otherwise
      merge with the page. */
