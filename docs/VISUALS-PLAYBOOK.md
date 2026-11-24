@@ -28,6 +28,24 @@ Author quotes are translated from Polish.
 6. **Iterate in small, exact steps.** Feedback is precise (8% zoom, "a bit higher",
    one token down); apply exactly that, change nothing else, report what changed.
 7. **Write approved decisions to `DECISIONS.md` the same day.**
+8. **Polish motion with a review loop (the author's standard since Docplanner 01, 2026-11-24).**
+   Every animated visual goes through it before the author's final look and before commit:
+   1. *Directions:* Fable 5.2 researches how the best do it (4–6 references with URLs) and
+      writes 2–3 storyboards with ms timings, framing on 16:9 and 4:5, end frame / poster,
+      loop seam, risks and a pick.
+   2. *Fresh motion review:* a separate agent, given only the brief (the author's accumulated
+      notes), the code paths and the capture tools — never my conclusions — freezes the loop
+      densely (every 100–150 ms around every transition) at 1440/768/390, light and dark, and
+      returns ranked faults: time, width, what reads unpolished, a concrete fix with values.
+   3. *Measure, don't eyeball:* sample positions/sizes every 100 ms through each move (one
+      direction, a bell-shaped speed curve, no wobble or overshoot); screencast real-time
+      playback and diff consecutive frames to catch blinks, blank frames and stalls; compare
+      hand-over layers to ≤ 0.5 px; measure edge gaps (0 px); check shadows' brightness across
+      a cut.
+   4. *Fix, re-measure, then a pre-commit reviewer:* all widths, dark, reduced motion, no-JS,
+      console, accessibility, plus Lighthouse (≥ 95; slice heavy builds under 50 ms).
+   The bar is Apple-like: one continuous camera per beat, soft starts and long settles, no
+   fades over pages, no double exposures, nothing that jumps when it lands.
 
 ## 2. Visual language the author approves
 

@@ -174,7 +174,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
 
   /* Pause/play — the same control as the other visuals. */
   .toggle {
-    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 8;
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 30; /* above every layer of the visual */
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
     -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
@@ -210,6 +210,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
   const OUT = bez(0.16, 0.84, 0.3, 1), IN = bez(0.55, 0, 0.9, 0.4), LAND = bez(0.5, 0, 0.25, 1);
   const SHIFT = bez(0.32, 0, 0.12, 1); // pages making room: a soft start, a long settle
   const DRAG = bez(0.42, 0, 0.25, 1); // one steady drag, eased in and out
+  const SMOOTH = bez(0.6, 0, 0.3, 1); // one long camera move: a soft start, a long settle
   const px = (v: number) => `${v.toFixed(2)}px`;
   type Track = [HTMLElement, (t: number) => Keyframe];
   // A scroll that keeps its speed across segments: a cubic from (t0, p0, speed v0) to (t1, p1, v1).
@@ -271,14 +272,15 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       const below = Math.max(...src.map((p, i) => p.h - cta(i))) * scS;
       const ctaAt = (H - TOP * 0.8 - below) / H;
       // Act 3: Payments, in place, at its top.
-      const PF = 0.86, PX = (1 - PF) / 2; // phones: one page, nearly the plate's width
-      const pw0 = n ? PF : 0.84, pf = pw0 / M, pay0 = { fx: 0.5 - pf / 2, fw: pf };
+      const PF = 0.9, PX = (1 - PF) / 2; // phones: one page, nearly the plate's width
+      const pw0 = n ? 0.88 : 0.84, pf = pw0 / M, pay0 = { fx: 0.5 - pf / 2, fw: pf }; // phones: room for the resize cursor
       const CAS = { fw: 0.58, dy: [0, 0.06, 0.12] };
       // Act 1: one page in the centre; two pages centred as a pair; three fill the width.
       const X1 = [0.21], X2 = [0.11, 0.31], X3 = [0.01, 0.21, 0.41], IN_DX = 0.04, MV = 1150, BELOW = 1.04;
       // Phones: one page at a time, each rising over the last (which steps back); then Payments alone,
       // low in the plate, for the marks; then it drops away and rises again at its top for act 3.
-      const scP = (PF * W) / 2880, ovAt = (H - 12 - (src[2].h - cta(2)) * scP) / H, dropAt = 1.05 + (cta(2) * scP) / H;
+      const scP = (PF * W) / 2880, OVF = 0.84, OVX = (1 - OVF) / 2, scO = (OVF * W) / 2880; // the marks' view is a touch smaller: every tag in the plate
+      const ovAt = (H - 12 - (src[2].h - cta(2)) * scO) / H;
       const BACK = (t1: number): St => [t1, PX + 0.03, PF - 0.06, TOPf - 0.01, 1, SHIFT];
       const PHONE: Record<(typeof K)[number], St[]> = {
         home: [
@@ -292,9 +294,10 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
         ],
         pay: [
           [0, PX, PF, BELOW, 1], [T.pay + 60, PX, PF, BELOW, 1], [T.pay + 60 + MV, PX, PF, TOPf, 1, SHIFT],
-          [T.wide, PX, PF, TOPf, 1], [T.sbs, PX, PF, ovAt, 1, GLIDE], [T.exit, PX, PF, ovAt, 1],
-          [T.exit + 550, PX, PF, dropAt, 1, IN], [T.exit + 551, PX, PF, BELOW, 1], [T.land, PX, PF, TOPf, 1, LAND],
-          [T.land + 1, PX, PF, TOPf, 0], [D - 1, PX, PF, BELOW, 0], [D, PX, PF, BELOW, 1],
+          [T.wide, PX, PF, TOPf, 1], [T.sbs, OVX, OVF, ovAt, 1, GLIDE], [T.exit, OVX, OVF, ovAt, 1],
+          [T.exit + 1, OVX, OVF, TOPf, 1], // the same view, anchored at the page's top now (see rows)
+          [T.land, pay0.fx, pay0.fw, TOPf, 1, SMOOTH], // one move up to its top (the camera eases back mid-way, see frame)
+          [T.land + 1, pay0.fx, pay0.fw, TOPf, 0], [D - 1, PX, PF, BELOW, 0], [D, PX, PF, BELOW, 1],
         ],
       };
       const STOPS: Record<(typeof K)[number], St[]> = n ? PHONE : {
@@ -324,7 +327,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       // Rows: one steady scroll through act 1, carried at speed into the move side by side (ending on
       // the CTA), held, then (Payments) back to the top for act 3.
       // Payments eases onto its calculator (rows 2079–3757) and drifts while the sliders move.
-      const CALC_ROW = 1950, V2 = 0.22, calcAt = T.pay + 2700;
+      const CALC_ROW = n ? 2918 - (H / 2 - TOP) / scP : 1950, V2 = 0.22, calcAt = T.pay + 2700; // phones: the calculator (rows 2079–3757) centred
       const rowOf = (i: number) => (t: number) => {
         const w0 = T.wide + s(i), w1 = T.sbs + s(i);
         if (i === 0 && t > D - 600) return 0; // re-entering for the next loop, its header first
@@ -341,7 +344,11 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
         } else if (t < w0) return flow(t);
         if (t < w1) return herm(t, a0, w1, r1, cta(i), v1, 0);
         if (i < 2) return t < T.exit + 800 ? cta(i) : 0;
-        if (n) return t < T.exit + 551 ? cta(i) : 0; // phones: it drops out on its CTA, returns at its top
+        if (n) { // phones: one long, even move up to its top, the page anchored at its top edge
+          if (t <= T.exit) return cta(i);
+          const top = cta(i) - (ovAt * H - TOP) / scO; // the row at the plate's top edge in the marks' view
+          return top * (1 - bez(0.45, 0, 0.35, 1)(clamp((t - T.exit) / ((T.land - T.exit) * 0.9))));
+        }
         if (t < T.exit - 100) return cta(i);
         return herm(t, T.exit - 100, T.land - 400, cta(i), 0, 0, 0);
       };
@@ -352,6 +359,11 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
         const row = rowOf(i);
         return (t: number) => {
           const p = at(STOPS[k], t);
+          if (n && i === 2 && t > T.exit && t < T.land) {
+            // Phones: the long climb to the top reads as a camera easing back, then in again.
+            const u = (t - T.exit) / (T.land - T.exit), fw = p.fw * (1 - 0.4 * Math.sin(Math.PI * u));
+            Object.assign(p, { fx: 0.5 - fw / 2, fw });
+          }
           if (i === 0 && (t >= H0 || t < H0 + HIN - D)) {
             const u = (((t - H0) % D) + D) % D / HIN, e = OUT(clamp(u));
             Object.assign(p, { fx: n ? PX : X1[0], fw: n ? PF : CAS.fw, atH: TOPf + 0.06 * (1 - e), o: FADE(clamp(u / 0.5)) });
@@ -506,7 +518,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       const gy = 0.52 * H;
       tracks.push([grip, (t) => ({ opacity: gripO(t), transform: `translate(${px(gx(t) - 3)}, ${px(gy - 22)})` })]);
       tracks.push([cur, (t) => {
-        const arrive = seg(t, T.arrive, T.arrive + 550, GLIDE), x = gx(t) + 10 + (1 - arrive) * 0.08 * W, y = gy - 2 + (1 - arrive) * 0.12 * H;
+        const arrive = seg(t, T.arrive, T.arrive + 550, GLIDE), x = gx(t) + (n ? 0 : 10) + (1 - arrive) * 0.08 * W, y = gy - 2 + (1 - arrive) * 0.12 * H;
         const press = Math.sin(Math.PI * seg(t, T.drag[0] - 150, T.drag[0] + 50)) * 0.1;
         return { opacity: gripO(t), transform: `translate(${px(x - 13)}, ${px(y - 13)}) scale(${(1 - press).toFixed(3)})` };
       }]);
