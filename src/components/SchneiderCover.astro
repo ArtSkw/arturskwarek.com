@@ -87,7 +87,7 @@ const curls = ['135deg', '45deg'];
   /* A screen: a soft wide shadow only (no edge, no white rim), small screen corners. */
   /* the covers' one website frame edge and shadow (docs/MOTION.md, Framing) */
   .pg { overflow: hidden; border-radius: var(--cover-site-radius); box-shadow: var(--cover-site-shadow); }
-  .bleed :global(img) { height: 100%; width: 100%; }
+  .bleed :global(img) { height: 100%; width: 100%; object-fit: cover; }
 
   /* Printed sheets: a thin contact + wide soft shadow, a lifted corner, a sheen. No rim. */
   .flyer { background: #fff; box-shadow: 0 0.15cqmin 0.4cqmin rgb(12 55 24 / 0.16), 0 2.2cqmin 5.5cqmin -1.4cqmin rgb(12 55 24 / 0.28); }
