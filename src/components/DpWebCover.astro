@@ -8,9 +8,11 @@
 // the loop. Then docplanner.com (the seam).
 // The pages lie side by side and one camera travels right between them, pulling back a little
 // mid-move (the "carousel", picked by the author over a 3D turn and a parallax slide).
-// Every page sits in a frame ~0.9 of the card wide (shadow only, its top corners rounded), from 6%
-// under the card's top to past its bottom. Keyframes are sampled from functions of time (WAAPI);
-// paused off-screen; keeps playing under the hover glass. No JS / reduced motion: docplanner.com.
+// Every page sits in the covers' one website frame (siteFrame, docs/MOTION.md): 0.9 of the card
+// wide and 5% in on a desktop card, edge to edge on a phone card; the bottom runs off. Keyframes are
+// sampled from functions of time (WAAPI); paused off-screen; keeps playing under the hover glass.
+// No JS / reduced motion: docplanner.com (the only image loaded then; the rest load as the card
+// comes near, with motion on).
 // The builder is the slot 02 rebuild (DocplannerEditor.astro) cut down to the Add panel and the page;
 // the module names are the kit's; four sections are the kit's own retina previews, and two ("Section
 // with three cards", "FAQ two columns") are drawn here in the kit's style (author's brief, 2026-11-25:
@@ -47,11 +49,10 @@ const FAQ = {
   left: ['Can patients book a visit from Google?', 'How do automatic reminders work?'],
   right: ['How are my patients’ data protected?', 'Can I use it on my phone and tablet?', 'Can I try Agenda Online before I decide?'],
 };
-// A page's largest on screen: its frame, ~0.9 of the card (≈ 44vw desktop, 92vw phones); the built
-// page is zoomed to the frame's width. Every image loads eagerly: the frames wait under the card,
-// where lazy images would never load.
-const WEB = { widths: [720, 1080, 1440], sizes: '(min-width: 48rem) 42vw, 88vw' };
-const PG = { widths: [720, 1080, 1440], sizes: '(min-width: 48rem) 42vw, 88vw' };
+// A page's largest on screen: its frame (≈ 42vw on a desktop card, 88–100vw on a phone); the built
+// page is zoomed to the frame's width. Only docplanner.com loads with the page; the script loads the
+// rest as the card comes near (the frames wait under the card, where lazy images would never load).
+const WEB = { widths: [720, 1080, 1440], sizes: '(min-width: 48rem) 42vw, 88vw' }, PG = WEB;
 const PAGES = [
   { k: 'com', src: comD },
   { k: 'tech', src: techD },
@@ -63,14 +64,14 @@ const PAGES = [
   {PAGES.map((p) => (
     <div class="fr" data-e={`f-${p.k}`}>
       <div class:list={['scr', { blog: !p.src }]} data-e={`s-${p.k}`}>
-        {p.src ? <Image src={p.src} alt="" widths={WEB.widths} sizes={WEB.sizes} loading="eager" /> : <DpBlog w="d" eager more />}
+        {p.src ? <Image src={p.src} alt="" widths={WEB.widths} sizes={WEB.sizes} loading={p.k === 'com' ? 'eager' : 'lazy'} /> : <DpBlog w="d" more />}
       </div>
     </div>
   ))}
   <div class="fr bld" data-e="f-bld">
     <div class="ed" data-e="ed">
       <aside class="add" data-e="add">
-        <h3>Add</h3>
+        <span class="ttl">Add</span>
         <span class="field">lp-kit</span>
         <p class="lbl">Modules</p>
         <ul class="mods">
@@ -80,22 +81,22 @@ const PAGES = [
       <div class="page" data-e="page">
         <div class="slot" data-e="slot0">
           <div class="sec hdr" data-e="sec0">
-            <Image src={header} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" />
-            <Image class="body" src={headerBody} alt="" widths={[300, 600]} sizes="(min-width: 48rem) 16vw, 32vw" loading="eager" />
+            <Image src={header} alt="" widths={PG.widths} sizes={PG.sizes} loading="lazy" />
+            <Image class="body" src={headerBody} alt="" widths={[300, 600]} sizes="(min-width: 48rem) 16vw, 32vw" loading="lazy" />
             <span class="badge">{LABEL}</span>
             <span class="title">{TITLE_LINES.map((l) => <span class="line">{l}</span>)}</span>
           </div>
           <span class="zone" data-e="zone0"></span>
         </div>
         <div class="slot" data-e="slot1">
-          <div class="sec" data-e="sec1"><Image src={features} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" /></div>
+          <div class="sec" data-e="sec1"><Image src={features} alt="" widths={PG.widths} sizes={PG.sizes} loading="lazy" /></div>
           <span class="zone" data-e="zone1"></span>
         </div>
         <div class="slot two" data-e="slot2">
           <div class="sec" data-e="sec2">
-            <Image src={twoTop} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" />
+            <Image src={twoTop} alt="" widths={PG.widths} sizes={PG.sizes} loading="lazy" />
             <span class="h2">{H2_LINES.map((l) => <span class="line">{l}</span>)}</span>
-            <Image class="low" src={twoLow} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" />
+            <Image class="low" src={twoLow} alt="" widths={PG.widths} sizes={PG.sizes} loading="lazy" />
           </div>
           <span class="zone" data-e="zone2"></span>
         </div>
@@ -132,17 +133,17 @@ const PAGES = [
           <span class="zone" data-e="zone4"></span>
         </div>
         <div class="slot" data-e="slot5">
-          <div class="sec" data-e="sec5"><Image src={cta} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" /></div>
+          <div class="sec" data-e="sec5"><Image src={cta} alt="" widths={PG.widths} sizes={PG.sizes} loading="lazy" /></div>
           <span class="zone" data-e="zone5"></span>
         </div>
       </div>
       {DROPS.map((n, i) => <span class="chip" data-e={`chip${i}`}><span class="x">✕</span><span>{n}</span></span>)}
     </div>
   </div>
-  <svg class="cursor" data-e="cursor" viewBox="0 0 28 28">
-    <g data-e="arrow"><path d="M5 3.5v17.2l4.3-4.1 2.7 6.4 3.1-1.3-2.7-6.3H18L5 3.5Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></g>
-    <g data-e="hand" opacity="0"><path d="M9.2 11.6V8.4c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v2.4-3.8c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v3.9-2.7c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7V16c0 4-2.6 6.6-6.4 6.6h-.7c-2.3 0-3.8-1-5-2.8l-2.9-4.4c-.6-.9-.3-2 .6-2.5.8-.4 1.7-.2 2.3.5l1.3 1.6v-3.4Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></g>
-  </svg>
+  <span class="cursor" data-e="cursor">
+    <svg data-e="arrow" viewBox="0 0 28 28"><path d="M5 3.5v17.2l4.3-4.1 2.7 6.4 3.1-1.3-2.7-6.3H18L5 3.5Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></svg>
+    <svg data-e="hand" viewBox="0 0 28 28"><path d="M9.2 11.6V8.4c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v2.4-3.8c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v3.9-2.7c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7V16c0 4-2.6 6.6-6.4 6.6h-.7c-2.3 0-3.8-1-5-2.8l-2.9-4.4c-.6-.9-.3-2 .6-2.5.8-.4 1.7-.2 2.3.5l1.3 1.6v-3.4Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></svg>
+  </span>
 </div>
 
 <style>
@@ -165,7 +166,7 @@ const PAGES = [
   }
   .fr:not([data-e='f-com']) { transform: translateY(130cqh); }
   /* a phone card: the website frame edge to edge from the card's top (docs/MOTION.md, Framing) */
-  @container (max-width: 449px) { .fr { left: 0; top: 0; width: 100cqw; } }
+  @container (width < 450px) { .fr { left: 0; top: 0; width: 100cqw; } }
   .scr { will-change: transform; transform-origin: 0 0; }
   .scr :global(img) { width: 100%; height: auto; }
   /* The blog is a live page laid out at 1440 px and scaled to its frame by the script. */
@@ -179,14 +180,14 @@ const PAGES = [
     position: absolute; inset: 0; transform-origin: 0 0; will-change: transform;
     font-family: 'Lexend Deca', system-ui, sans-serif; color: #33475b; -webkit-font-smoothing: antialiased;
   }
-  @container (max-width: 400px) { .ed { --u: calc(100cqw / 470); } }
+  @container (width < 400px) { .ed { --u: calc(100cqw / 470); } }
   .add {
     position: absolute; left: 0; top: 0; bottom: calc(-400 * var(--u)); width: calc(240 * var(--u)); box-sizing: border-box; will-change: transform;
     padding: calc(16 * var(--u)) calc(14 * var(--u)); background: #fff; border-right: calc(1 * var(--u)) solid #dfe3eb;
     display: grid; align-content: start; gap: calc(9 * var(--u)); font-size: calc(12.5 * var(--u));
   }
-  @container (max-width: 400px) { .add { width: calc(178 * var(--u)); } }
-  .add h3 { margin: 0; font-size: calc(16 * var(--u)); font-weight: 500; color: #33475b; }
+  @container (width < 400px) { .add { width: calc(178 * var(--u)); } }
+  .add .ttl { margin: 0; font-size: calc(16 * var(--u)); font-weight: 500; color: #33475b; }
   .field { display: flex; align-items: center; height: calc(34 * var(--u)); padding: 0 calc(10 * var(--u)); border: calc(1 * var(--u)) solid #cbd6e2; border-radius: calc(4 * var(--u)); background: #f5f8fa; }
   .lbl { margin: calc(4 * var(--u)) 0 0; font-weight: 600; }
   .mods { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(8 * var(--u)); }
@@ -204,14 +205,14 @@ const PAGES = [
     border-color: #cbd6e2; box-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) calc(-10 * var(--u)) rgb(16 40 80 / 0.42);
     transform-origin: 30% 50%; will-change: transform, opacity;
   }
-  @container (max-width: 400px) { .chip { width: calc(150 * var(--u)); } }
+  @container (width < 400px) { .chip { width: calc(150 * var(--u)); } }
   /* The page: empty white until its modules land; every slot keeps its module's height. */
   .page {
     position: absolute; left: calc(256 * var(--u)); top: calc(14 * var(--u)); width: calc(420 * var(--u));
     background: #fff; box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(16 40 80 / 0.12); will-change: transform;
     container-type: inline-size;
   }
-  @container (max-width: 400px) { .page { left: calc(190 * var(--u)); width: calc(266 * var(--u)); } }
+  @container (width < 400px) { .page { left: calc(190 * var(--u)); width: calc(266 * var(--u)); } }
   .page :global(img) { width: 100%; height: auto; }
   .hdr { position: relative; }
   .hdr :global(.body) { position: absolute; left: calc(262 / 2788 * 100%); top: calc(695 / 1370 * 100%); width: calc(1068 / 2788 * 100%); }
@@ -252,13 +253,16 @@ const PAGES = [
   .zone { position: absolute; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: calc(4 * var(--u)); height: calc(52 * var(--u)); box-sizing: border-box; border-radius: calc(4 * var(--u)); border: calc(2 * var(--u)) dashed #0091ae; background: rgb(0 164 189 / 0.07); opacity: 0; }
 
   .cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 9; pointer-events: none; opacity: 0; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.25)); will-change: transform, opacity; }
-  @container (max-width: 450px) { .cursor { width: 18px; height: 18px; } }
+  /* the arrow and the hand: two boxes, so switching between them stays on the compositor */
+  .cursor svg { position: absolute; inset: 0; width: 100%; height: 100%; will-change: opacity; }
+  .cursor [data-e='hand'] { opacity: 0; }
+  @container (width < 450px) { .cursor { width: 18px; height: 18px; } }
 </style>
 
 <script>
   // The shared motion language (docs/MOTION.md): TRAVEL between shots, ZOOM, SETTLE for UI landing,
   // CALM for slower fades, DISSOLVE for quick ones; the steady scroll profile.
-  import { TRAVEL, ZOOM, SETTLE, CALM, DISSOLVE, clamp01 as clamp, seg, mix, travel as travelV, moveMs, siteFrame } from '../scripts/cover-motion';
+  import { TRAVEL, ZOOM, SETTLE, CALM, DISSOLVE, clamp01 as clamp, seg, mix, travel as travelV, moveMs, siteFrame, scrollOver } from '../scripts/cover-motion';
   const ENTER = SETTLE, EXIT = CALM, FADE = DISSOLVE;
   const px = (v: number) => `${v.toFixed(2)}px`;
   type P = { x: number; y: number };
@@ -273,7 +277,8 @@ const PAGES = [
 
   function build(root: HTMLElement) {
     const q = (k: string) => root.querySelector<HTMLElement>(`[data-e="${k}"]`)!;
-    const W = root.clientWidth, H = root.clientHeight;
+    // (fractional sizes, so the JS thresholds below match the CSS container queries exactly)
+    const W = root.getBoundingClientRect().width, H = root.getBoundingClientRect().height;
     const SF_ = siteFrame(W), fw = SF_.w, fx = SF_.x, fy = SF_.y, fh = 1.3 * H, view = H - fy;
     // The row's pitch: wide enough that, even at the camera's deepest pull-back (SB, below), no
     // neighbouring page shows at the card's edges while a shot rests (docs/MOTION.md: no fragments).
@@ -282,11 +287,14 @@ const PAGES = [
     const E = moveMs(step / H);
     // Sizes the script owns (first: everything below is measured at these sizes).
     for (const k of SHOTS) { const f = q(`f-${k}`); f.style.left = px(fx); f.style.top = px(fy); f.style.width = px(fw); f.style.height = px(fh); }
-    // One steady scroll speed (card px per ms) for every page; the built page goes faster.
+    // The built page's scroll speed (card px per ms); each site scrolls at its own steady speed, below.
     // (the built page: a skim of a page just watched being built, the system's 0.8 H/s)
     const speed = (0.5 * H) / 1000, speedB = 1.6 * speed;
 
     // ---- the builder's layout (editor px), measured from the DOM ----
+    // Its design unit in px: a custom property with cqw resolves where it is used, and inside .page
+    // (itself a container) that would be the page's width, not the frame's.
+    q('ed').style.setProperty('--u', px(fw / (fw < 400 ? 470 : 690)));
     const bf = q('f-bld');
     const box = (el: HTMLElement) => { let x = 0, y = 0, n: HTMLElement | null = el; while (n && n !== bf) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
     const pg = box(q('page'));
@@ -310,7 +318,8 @@ const PAGES = [
     // steady speed so it reaches its end as the next page lands, never stopping in view.
     const T_SITE = W < 450 ? 4300 : 4600;
     // (the blog a little shorter: it is the shortest page, so it would otherwise crawl)
-    const LEAD_SITES = SITES.map((k) => (k === 'blog' ? T_SITE - 700 : T_SITE));
+    // (tech is the longest page: 300 ms more keeps it within 15% of docplanner.com's speed)
+    const LEAD_SITES = SITES.map((k) => (k === 'blog' ? T_SITE - 700 : k === 'tech' ? T_SITE + 300 : T_SITE));
 
     // ---- the builder's beats, from its entrance's start: six quick drags, a zoom into the built
     // page, a brisk scroll through all of it that eases into its CTA, a beat there, then the loop ----
@@ -390,7 +399,7 @@ const PAGES = [
       };
     });
 
-    // ---- the builder: four modules dragged onto an empty page, then a zoom into the page ----
+    // ---- the builder: six modules dragged onto an empty page, then a zoom into the page ----
     const u0 = fw / (fw < 400 ? 470 : 690);
     const rows = KS.map((i) => box(q(`row${i}`)));
     const slots = KS.map((i) => box(q(`slot${i}`)));
@@ -410,13 +419,7 @@ const PAGES = [
     // The zoom: the page fills the frame's width, back at its top; then a brisk scroll through all
     // of it (speeding up over RAMP_B, easing into the foot over RAMP_D), then a gentle zoom-out.
     // Speed-up, cruise, slow-down, in that order (each piece meets the next at the same speed).
-    const scrollB = (x: number) => {
-      if (x <= 0) return 0;
-      if (x >= TB) return endB;
-      if (x < RAMP_B) return travel(x, speedB, RAMP_B);
-      if (x > TB - RAMP_D) return endB - travel(TB - x, speedB, RAMP_D);
-      return speedB * (x - RAMP_B / 2);
-    };
+    const scrollB = scrollOver(endB, TB, RAMP_B, RAMP_D).at;
     const zoomU = (r: number) => seg(r, Z0, Z1, ZOOM);
     const pageScroll = (r: number) => {
       if (r >= Z0) return mix(sc[LAST], 0, zoomU(r)) + scrollB(r - goB) / K;
@@ -486,8 +489,8 @@ const PAGES = [
     for (const [k, f] of Object.entries(tracks)) {
       const el = root.querySelector<HTMLElement>(`[data-e="${k.replace(/^z:/, '')}"]`)!;
       const frames = times.map((t) => ({ offset: t / D, ...f(t) }));
-      const key = (fr: Keyframe) => JSON.stringify({ ...fr, offset: 0 });
-      const thin = frames.filter((fr, i) => i === 0 || i === frames.length - 1 || !(key(frames[i - 1]) === key(fr) && key(fr) === key(frames[i + 1])));
+      const keys = frames.map((fr) => JSON.stringify({ ...fr, offset: 0 }));
+      const thin = frames.filter((_, i) => i === 0 || i === frames.length - 1 || !(keys[i - 1] === keys[i] && keys[i] === keys[i + 1]));
       out.push(el.animate(thin, { duration: D, iterations: Infinity, fill: 'both' }));
     }
     return out;
@@ -505,13 +508,22 @@ const PAGES = [
       anims.forEach((a) => { a.currentTime = t % D; inView ? a.play() : a.pause(); });
     };
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; anims.forEach((a) => (inView ? a.play() : a.pause())); }, { threshold: 0.15 }).observe(root);
+    // A resize rebuilds the loop once it settles (a drag or a rotation would otherwise rebuild it
+    // every frame).
+    let rt = 0;
     new ResizeObserver(() => {
       if (root.clientWidth === w && root.clientHeight === h) return;
       w = root.clientWidth; h = root.clientHeight;
-      if (ready) run();
+      clearTimeout(rt); rt = window.setTimeout(() => { if (ready) run(); }, 150);
     }).observe(root);
-    // Start once the fonts are in and every image is decoded (a page decoding as it comes in shows blank).
-    const imgs = [...root.querySelectorAll('img')].map((i) => i.decode().catch(() => {}));
-    Promise.all([document.fonts.ready, ...imgs]).then(() => { ready = true; run(); });
+    // When the card comes near: load the other pages' images, and start once the fonts are in and
+    // every image is decoded (a page decoding as it comes in shows blank).
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      const imgs = [...root.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); });
+      Promise.all([document.fonts.ready, ...imgs]).then(() => { ready = true; run(); });
+    }, { rootMargin: '100% 0px' });
+    near.observe(root);
   }
 </script>

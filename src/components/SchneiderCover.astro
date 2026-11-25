@@ -76,7 +76,7 @@ const curls = ['135deg', '45deg'];
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .scv { --hue: #2fb34c; --glow: #5fd87a; --k-base: 22%; --k-glow: 34%; --k-deep: 30%; } }
   :global(.scv img) { display: block; width: 100%; height: auto; }
 
-  /* No JS: frame 0 — the home page, large, running off the bottom. */
+  /* No JS: frame 0 — the home page in the covers' website frame (5% in; edge to edge on a phone). */
   .scv:not(.js) [data-k='b-page'] { width: 90cqw; transform: translate(5cqw, 5cqw); }
   @container (width < 450px) { .scv:not(.js) [data-k='b-page'] { width: 100cqw; transform: none; } }
   /* Reduced motion: frame 0 only — the other scenes aren't rendered (their lazy images don't load). */
@@ -313,7 +313,7 @@ const curls = ['135deg', '45deg'];
       if (!W || !H) return;
       const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
       const r = document.documentElement.dataset.theme, dark = r ? r === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      const take = montage(W, H, W < 450, dark); // phones: the page larger, framed on its hero
+      const take = montage(W, H, W < 450, dark); // phone cards: their own framings (n)
       take.size(q);
       // Sampled at 60 fps: the cuts are fast, and linear steps between samples would show.
       const D = take.D, STEP = 1000 / 60;
@@ -330,6 +330,12 @@ const curls = ['135deg', '45deg'];
     new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', build);
     let w = 0, h = 0;
-    new ResizeObserver(() => { if (root.clientWidth !== w || root.clientHeight !== h) { w = root.clientWidth; h = root.clientHeight; build(); } }).observe(root);
+    // Built once, then again only after a resize settles (not every frame of a drag or a rotation).
+    let rt = 0;
+    new ResizeObserver(() => {
+      if (root.clientWidth === w && root.clientHeight === h) return;
+      const first = !w; w = root.clientWidth; h = root.clientHeight;
+      clearTimeout(rt); if (first) build(); else rt = window.setTimeout(build, 150);
+    }).observe(root);
   }
 </script>

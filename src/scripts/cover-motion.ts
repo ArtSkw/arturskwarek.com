@@ -45,7 +45,10 @@ export const travel = (x: number, v: number, ramp: number) => {
 // it ends at full speed, for a scroll that hands over to a move while still going). Returns
 // position(x) and the cruise speed.
 export const scrollOver = (dist: number, T: number, rampIn: number, rampOut: number) => {
-  const v = dist / (T - rampIn / 2 - rampOut / 2);
+  // (a scroll shorter than its two ramps: the ramps share its time; nothing to scroll: stand still)
+  dist = Math.max(0, dist); T = Math.max(1, T);
+  if (rampIn + rampOut > T) { const k = T / (rampIn + rampOut); rampIn *= k; rampOut *= k; }
+  const v = dist / Math.max(1, T - rampIn / 2 - rampOut / 2);
   const at = (x: number) => {
     if (x <= 0) return 0;
     if (x >= T) return dist;

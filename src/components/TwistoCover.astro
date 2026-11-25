@@ -50,12 +50,12 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
 ---
 
 <div class="cv" aria-hidden="true">
-  <div class="el sheet" data-e="page"><Image class="pg" src={page} alt="" widths={[1137, 2274]} sizes={BIG} loading="eager" /></div>
+  <div class="el sheet" data-e="page"><Image class="pg" src={page} alt="" widths={[1137, 2274]} sizes={BIG} loading="lazy" /></div>
   <div class="el phone" data-e="phone">
     <div class="vp">
       {SCREENS.map(([k, src], i) => (
         <div class="scr" data-e={`scr-${k}`}>
-          <Image src={src} alt="" widths={i ? [436, 872] : [436, 872, 981]} sizes={i ? PH : CLOSE} loading="eager" style={SHIFT[k] ? `margin-top: ${((SHIFT[k] / 375) * 100).toFixed(3)}%` : undefined} />
+          <Image src={src} alt="" widths={i ? [436, 872] : [436, 872, 981]} sizes={i ? PH : CLOSE} loading={i ? 'lazy' : 'eager'} style={SHIFT[k] ? `margin-top: ${((SHIFT[k] / 375) * 100).toFixed(3)}%` : undefined} />
           {SHIFT[k] && (
             <svg class="back" viewBox="0 0 375 100" aria-hidden="true">
               <rect class="bg" x="10" y={NAV - 13} width="46" height="26" />
@@ -90,9 +90,9 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
     </video>
   </div>
   <div class="el grid" data-e="grid">
-    {cells.map((im, i) => <div class="cell">{im && <Image src={im} alt="" widths={[480, 960]} sizes={near.has(i) ? NEAR : SMALL} loading="eager" />}</div>)}
+    {cells.map((im, i) => <div class="cell">{im && <Image src={im} alt="" widths={[480, 960]} sizes={near.has(i) ? NEAR : SMALL} loading="lazy" />}</div>)}
   </div>
-  <div class="el sheet" data-e="p04"><Image src={p04} alt="" widths={[960, 1920]} sizes={BIG} loading="eager" /></div>
+  <div class="el sheet" data-e="p04"><Image src={p04} alt="" widths={[960, 1920]} sizes={BIG} loading="lazy" /></div>
 </div>
 
 <style>
@@ -179,7 +179,7 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
   // ---------- the long take ----------
   const SEQ = ['overview', 'payment', 'split', 'onb'];
   function longTake(W: number, H: number, narrow: boolean): Take {
-    const seq = SEQ;
+    const seq = SEQ;   // (the phone's screens, in order)
     // The page down to just above its footer (the capture's 5400 of 5660 px), in the covers' one
     // website frame (siteFrame: 5% in on a desktop card, edge to edge on a phone card).
     const SITE = siteFrame(W), pageW = SITE.w, pageH = (pageW * 5400) / 2274;
@@ -210,9 +210,7 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
     // widest view.
     const pageCx = W / 2 + Math.max(1.05 * W, (0.53 * W) / Math.min(SF, SG) + pageW / 2);
     const page: Box = { x: pageCx - pageW / 2, y: phoneB - (H / 2 - SITE.y), w: pageW, h: pageH };
-    const SH = 1, SS = 1;
-    const headCx = pageCx;
-    const headCy = (s: number) => page.y + (H / 2 - SITE.y) / s;
+    const headCy = page.y + H / 2 - SITE.y;   // the camera on the page's header
     const pageEnd = page.y + pageH - H / 2 + SITE.y;
     // The ad and page 04 each far enough from the shot before that nothing of it shows at rest.
     const adC = { x: pageCx + 0.54 * W + Math.max(pageW, adW) / 2, y: pageEnd };
@@ -232,12 +230,12 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
     // STEP (each ≥ 0.95 s; system: in-place series), the last held 1 s before the move to the page.
     const HOLD0 = 400, Z1 = HOLD0 + 2200, STEP = 950;
     const AT = seq.map((_, i) => (i === 0 ? 0 : Z1 + 250 + (i - 1) * STEP));
-    const PHE = AT[seq.length - 1] + 1000, PG = PHE + mv(headCx - W / 2, SG, SH);
+    const PHE = AT[seq.length - 1] + 1000, PG = PHE + mv(pageCx - W / 2, SG, 1);
     // The header held 0.4 s, then one steady scroll (the system's marketing-page band: 0.6 H/s, 0.65
     // on a phone card) down to the last section; it is still at cruise when the camera turns right to
     // the ad, slowing over the move (one hand-over, no stop).
     const DOWN0 = PG + 400, RI = 800, RO = 800;
-    const dist = pageEnd - headCy(SH), cruise = ((narrow ? 0.65 : 0.6) * H) / 1000 / SS;   // world px per ms
+    const dist = pageEnd - headCy, cruise = ((narrow ? 0.65 : 0.6) * H) / 1000;   // world px per ms
     const TS = dist / cruise + RI / 2 + RO / 2;
     const AD = DOWN0 + TS, DOWNE = AD - RO, scroll = scrollOver(dist, TS, RI, RO);
     // The ad: its 4 s video restarts as the camera turns to it; the camera leaves it just before the
@@ -249,20 +247,16 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
     const base = camera([
       [0, frame0.cx, frame0.cy, frame0.s], [HOLD0, frame0.cx, frame0.cy, frame0.s, ZOOM],
       [Z1, W / 2, phoneA, SF, CALM], [PHE, W / 2, phoneB, SG, TRAVEL],
-      [PG, headCx, headCy(SH), SH], [DOWN0, headCx, headCy(SH), SH],
+      [PG, pageCx, headCy, 1], [DOWN0, pageCx, headCy, 1],
       [AD, adC.x, adC.y, 1], [LEAVE, adC.x, adC.y, 1, TRAVEL],
       // Guidebook page 04 fills the card, held, then the camera pulls out over the grid (ZOOM).
       [FILL, fillX, fillY, fillS], [PULL0, fillX, fillY, fillS * 0.985, ZOOM],
       [WIDE, pc.x, pc.y, wide], [D, drift, pc.y, wide],   // the camera keeps drifting through the close
     ]);
-    // Down the page: the scroll drives cy; cx (and, on a phone card, the header's close-up easing out
-    // to centred) on their own curves; at the end the turn to the ad on TRAVEL.
+    // Down the page: the scroll drives cy, and over its last RO ms cx turns to the ad on TRAVEL.
     const cam = (t: number): Cam => {
       if (t < DOWN0 || t >= AD) return base(t);
-      const x = t - DOWN0, e = seg(t, DOWN0, DOWN0 + 1200, 0, 1, CALM), turn = seg(t, DOWNE, AD, 0, 1, TRAVEL);
-      const s = mix(mix(SH, SS, e), 1, turn);
-      const cy0 = mix(headCy(SH), headCy(SS), e);
-      return { cx: mix(mix(headCx, pageCx, e), adC.x, turn), cy: cy0 + scroll.at(x) * ((pageEnd - cy0) / Math.max(1, pageEnd - headCy(SH))), s };
+      return { cx: mix(pageCx, adC.x, seg(t, DOWNE, AD, 0, 1, TRAVEL)), cy: headCy + scroll.at(t - DOWN0), s: 1 };
     };
     // The close: the grid dims away while the camera still drifts; a breath of plate; then the phone
     // settles into frame 0 from a hair larger (no layers crossing).
@@ -305,8 +299,10 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
     let anims: Animation[] = [], raf = 0, last = 0, inView = false, adAt = 0, D = 1;
     const build = () => {
       anims.forEach((a) => a.cancel());
-      const W = cv.clientWidth, H = cv.clientHeight, vr = longTake(W, H, W < 450);
-      const at = (t: number) => t;
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;   // not laid out yet (a later resize builds it)
+      const t0 = (anims[0]?.currentTime as number) ?? 0;
+      const vr = longTake(W, H, W < 450), at = (t: number) => t;
       D = vr.D; adAt = vr.adAt;
       const STEP = 1000 / 60;
       const times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
@@ -324,7 +320,7 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
         el.style.zIndex = String(SEQ.indexOf(name.slice(4)));
         anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(at(t)) })), { duration: D, iterations: Infinity, fill: 'both' }));
       }
-      if (!inView) anims.forEach((a) => a.pause());
+      anims.forEach((a) => { a.currentTime = t0 % D; if (!inView) a.pause(); });
     };
     // The ad restarts as it comes into frame.
     const tick = () => {
@@ -337,7 +333,18 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
       if (inView) { anims.forEach((a) => a.play()); video.play().catch(() => {}); last = ((anims[0]?.currentTime as number) ?? 0) % D; raf = requestAnimationFrame(tick); }
       else { anims.forEach((a) => a.pause()); video.pause(); }
     }, { threshold: 0.15 }).observe(cv);
-    let w = 0, h = 0;
-    new ResizeObserver(() => { if (cv.clientWidth !== w || cv.clientHeight !== h) { w = cv.clientWidth; h = cv.clientHeight; build(); } }).observe(cv);
+    // Built once, then again only after a resize settles (not every frame of a drag or a rotation).
+    let w = 0, h = 0, rt = 0;
+    new ResizeObserver(() => {
+      if (cv.clientWidth === w && cv.clientHeight === h) return;
+      const first = !w; w = cv.clientWidth; h = cv.clientHeight;
+      clearTimeout(rt); if (first) build(); else rt = window.setTimeout(build, 150);
+    }).observe(cv);
+    // Only frame 0's images load with the page; the rest as the card comes near (motion on).
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect(); cv.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+    }, { rootMargin: '100% 0px' });
+    near.observe(cv);
   }
 </script>

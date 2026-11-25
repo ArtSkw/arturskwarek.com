@@ -85,5 +85,10 @@ No overshoot anywhere. Schneider keeps its green cut's own recede curve (.22, .8
 ## Performance
 
 Transform and opacity only in a composited animation; discrete properties (z-index) in their own
-animation. Sample at 60 fps and drop keyframes that only repeat their neighbours. No animated blur.
+animation; never animate opacity on SVG children (use separate boxes). Only frame 0's images load
+with the page (`loading="eager"`); the rest are `lazy` and the script switches them to eager when the
+card comes near (an IntersectionObserver, rootMargin 100%), so no-JS and reduced-motion visitors load
+one frame. Rebuild after a resize only once it settles (~150 ms). A design unit made of cq units in a
+custom property resolves where it is used: set it in px from the script when nested containers sit in
+between. Sample at 60 fps and drop keyframes that only repeat their neighbours. No animated blur.
 Velocity continuous at every joint; hand-overs overlap 30–50% of the shorter move.
