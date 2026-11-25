@@ -10,11 +10,12 @@
 // text stays ≥ 4.5:1 over the covers' darkest brand colour (#4E0F89) and over white.
 // Touch: the bar is simply there. Keyboard: the same state, entering from the bottom.
 // Reduced motion: no scale, no flow, fades only. Designed with Fable 5.2 (2026-11-21).
-// Layout for six projects: two offset columns of different heights that end level.
+// Layout for six projects: see the .six rules (sizes follow each project's weight).
 import type { CollectionEntry } from 'astro:content';
 import { companies } from '../data/site';
 import TwistoCover from './TwistoCover.astro';
 import SchneiderCover from './SchneiderCover.astro';
+import DpWebCover from './DpWebCover.astro';
 interface Props { projects: CollectionEntry<'projects'>[]; headingLevel?: 'h2' | 'h3' }
 const { projects, headingLevel: Heading = 'h3' } = Astro.props;
 ---
@@ -26,7 +27,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
       <li>
         <a href={`/projects/${p.id}/`} class="preview">
           <div class="surface">
-            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : (
+            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : (
               /* Placeholder until the project's living cover exists: the company mark only. */
               <span class="ph" aria-hidden="true">
                 <span class="tile"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
@@ -110,17 +111,22 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   :global(:root[data-theme='dark']) .invert { filter: invert(1); }
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .invert { filter: invert(1); } }
 
-  /* Layouts for exactly six projects, from tablet width up. */
+  /* Layout for exactly six projects, from tablet width up. Order: ZENimator, Cash, Payments,
+     Websites, Twisto, Schneider (by each card's top, so reading and tab order follow the eye).
+     Two columns of 42 rows; a row is 1/20 of a column's width, so rows / 20 is a card's height to
+     width. Two heights only: the four main projects 15 rows (1.33:1), ZENimator and Schneider
+     12 (1.67:1); the seams of the two columns never line up (left 12 · 27, right 15 · 30: 3 rows
+     apart), so the grid stays calm but irregular (author, 2026-11-25, after jakubantalik.com).
+     ZENimator 12 · Payments 15 · Twisto 15 | Cash 15 · Websites 15 · Schneider 12. */
   @media (min-width: 48rem) {
     .six .surface { aspect-ratio: auto; }
-    .six { grid-template-rows: repeat(15, minmax(0, 1fr)); aspect-ratio: 1; }
-    /* Rows of 15 per column: Cash 4 · Payments 5 · Twisto 6 | ZENimator 6 · Websites 4 · Schneider 5. */
-    .six > :nth-child(1) { grid-area: 1 / 1 / 5 / 2; }
-    .six > :nth-child(2) { grid-area: 1 / 2 / 7 / 3; }
-    .six > :nth-child(3) { grid-area: 5 / 1 / 10 / 2; }
-    .six > :nth-child(4) { grid-area: 7 / 2 / 11 / 3; }
-    .six > :nth-child(5) { grid-area: 10 / 1 / 16 / 2; }
-    .six > :nth-child(6) { grid-area: 11 / 2 / 16 / 3; }
+    .six { grid-template-rows: repeat(42, minmax(0, 1fr)); aspect-ratio: 20 / 21; }
+    .six > :nth-child(1) { grid-area: 1 / 1 / 13 / 2; }
+    .six > :nth-child(2) { grid-area: 1 / 2 / 16 / 3; }
+    .six > :nth-child(3) { grid-area: 13 / 1 / 28 / 2; }
+    .six > :nth-child(4) { grid-area: 16 / 2 / 31 / 3; }
+    .six > :nth-child(5) { grid-area: 28 / 1 / 43 / 2; }
+    .six > :nth-child(6) { grid-area: 31 / 2 / 43 / 3; }
   }
 
   /* ---- The glass mat ---- */
@@ -198,7 +204,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   /* Touch: no hover, so the bar is simply there (no mat). */
   @media (hover: none) {
     .preview { --b: var(--bar); }
-    .surface > :global(.cv), .surface > :global(.scv) { bottom: var(--bar); }
+    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc) { bottom: var(--bar); }
     .caption > * { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {

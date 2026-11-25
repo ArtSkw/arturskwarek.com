@@ -4,6 +4,6 @@ title: Cash
 summary: Cash products at ZEN.COM.
 company: ZEN.COM
 sector: Finance
-order: 1
+order: 2
 draft: true
 ---

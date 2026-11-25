@@ -1,0 +1,517 @@
+---
+// Docplanner Websites home-card cover (author's brief, 2026-11-25): an overview of the sites first —
+// docplanner.com, docplanner.tech and the clinics blog. Each comes in at its very top, holds its hero
+// briefly, then eases into one steady scroll that never slows or stops, down to just above its foot
+// (each page is shown as long as that takes). Then the website builder: six kit modules dragged
+// quickly from HubSpot's Add panel onto an empty page (header, stats, two cards, three cards, FAQ,
+// CTA), and a zoom into the page they built, which scrolls through it briskly to its CTA — the end of
+// the loop. Then docplanner.com (the seam).
+// The pages lie side by side and one camera travels right between them, pulling back a little
+// mid-move (the "carousel", picked by the author over a 3D turn and a parallax slide).
+// Every page sits in a frame ~0.9 of the card wide (shadow only, its top corners rounded), from 6%
+// under the card's top to past its bottom. Keyframes are sampled from functions of time (WAAPI);
+// paused off-screen; keeps playing under the hover glass. No JS / reduced motion: docplanner.com.
+// The builder is the slot 02 rebuild (DocplannerEditor.astro) cut down to the Add panel and the page;
+// the module names are the kit's; four sections are the kit's own retina previews, and two ("Section
+// with three cards", "FAQ two columns") are drawn here in the kit's style (author's brief, 2026-11-25:
+// "build them from what you know and our references"; illustrative copy, no metrics or names).
+import { Image } from 'astro:assets';
+import comD from '../assets/projects/docplanner-web/sites/com-d.jpg';
+import techD from '../assets/projects/docplanner-web/sites/tech-d.jpg';
+import header from '../assets/projects/docplanner-web/editor/header-003-blank.png';
+import headerBody from '../assets/projects/docplanner-web/editor/header-003-body.png';
+import features from '../assets/projects/docplanner-web/editor/features-row.png';
+import twoTop from '../assets/projects/docplanner-web/editor/two-top.png';
+import twoLow from '../assets/projects/docplanner-web/editor/two-low.png';
+import cta from '../assets/projects/docplanner-web/editor/cta.png';
+import DpBlog from './DpBlog.astro';
+
+const LABEL = 'AGENDA ONLINE';
+const TITLE_LINES = ['All-in-One patient and', 'booking management', 'software to grow your', 'medical practice'];
+const H2_LINES = ['Keep everything connected with one tool', 'in one place'];
+const DROPS = ['[lp-kit] 003 Header with text and image or video', '[lp-kit] 3 features row', '[lp-kit] Section with two cards', '[lp-kit] Section with three cards', '[lp-kit] FAQ two columns', '[lp-kit] CTA with title and buttons'];
+const ADD = [...DROPS, '[lp-kit] Image with description and button'];
+const THREE = {
+  h: 'Grow your practice with less effort',
+  sub: 'Tools that save time for you and your team, every day',
+  cards: [
+    { k: 'cal', t: 'Online booking 24/7', p: 'Patients book a visit any time, from your website, Google and social media.' },
+    { k: 'bell', t: 'Automatic reminders', p: 'SMS and email reminders cut no-shows and keep your calendar full.' },
+    { k: 'chat', t: 'Patient chat', p: 'Answer questions and share documents securely, all from one inbox.' },
+  ],
+};
+// FAQ two columns, as on the MioDottore Pro pages (Pricing, Payments): the first question open.
+const FAQ = {
+  h: 'Frequently asked questions',
+  open: { q: 'How quickly can I start using Agenda Online?', a: 'Most practices are ready within a day. Our onboarding team imports your patient list and sets up your calendar with you.' },
+  left: ['Can patients book a visit from Google?', 'How do automatic reminders work?'],
+  right: ['How are my patients’ data protected?', 'Can I use it on my phone and tablet?', 'Can I try Agenda Online before I decide?'],
+};
+// A page's largest on screen: its frame, ~0.9 of the card (≈ 44vw desktop, 92vw phones); the built
+// page is zoomed to the frame's width. Every image loads eagerly: the frames wait under the card,
+// where lazy images would never load.
+const WEB = { widths: [720, 1080, 1440], sizes: '(min-width: 48rem) 42vw, 88vw' };
+const PG = { widths: [720, 1080, 1440], sizes: '(min-width: 48rem) 42vw, 88vw' };
+const PAGES = [
+  { k: 'com', src: comD },
+  { k: 'tech', src: techD },
+  { k: 'blog', src: null },
+];
+---
+
+<div class="dwc" data-dwc aria-hidden="true">
+  {PAGES.map((p) => (
+    <div class="fr" data-e={`f-${p.k}`}>
+      <div class:list={['scr', { blog: !p.src }]} data-e={`s-${p.k}`}>
+        {p.src ? <Image src={p.src} alt="" widths={WEB.widths} sizes={WEB.sizes} loading="eager" /> : <DpBlog w="d" eager more />}
+      </div>
+    </div>
+  ))}
+  <div class="fr bld" data-e="f-bld">
+    <div class="ed" data-e="ed">
+      <aside class="add" data-e="add">
+        <h3>Add</h3>
+        <span class="field">lp-kit</span>
+        <p class="lbl">Modules</p>
+        <ul class="mods">
+          {ADD.map((n, i) => <li data-e={i < DROPS.length ? `row${i}` : undefined}><span class="hl" data-e={i < DROPS.length ? `hl${i}` : undefined}></span><span class="x">✕</span><span>{n}</span></li>)}
+        </ul>
+      </aside>
+      <div class="page" data-e="page">
+        <div class="slot" data-e="slot0">
+          <div class="sec hdr" data-e="sec0">
+            <Image src={header} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" />
+            <Image class="body" src={headerBody} alt="" widths={[300, 600]} sizes="(min-width: 48rem) 16vw, 32vw" loading="eager" />
+            <span class="badge">{LABEL}</span>
+            <span class="title">{TITLE_LINES.map((l) => <span class="line">{l}</span>)}</span>
+          </div>
+          <span class="zone" data-e="zone0"></span>
+        </div>
+        <div class="slot" data-e="slot1">
+          <div class="sec" data-e="sec1"><Image src={features} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" /></div>
+          <span class="zone" data-e="zone1"></span>
+        </div>
+        <div class="slot two" data-e="slot2">
+          <div class="sec" data-e="sec2">
+            <Image src={twoTop} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" />
+            <span class="h2">{H2_LINES.map((l) => <span class="line">{l}</span>)}</span>
+            <Image class="low" src={twoLow} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" />
+          </div>
+          <span class="zone" data-e="zone2"></span>
+        </div>
+        <div class="slot" data-e="slot3">
+          <div class="sec three" data-e="sec3">
+            <b class="h">{THREE.h}</b>
+            <span class="sub">{THREE.sub}</span>
+            <span class="cards">{THREE.cards.map((c) => (
+              <span class="card3">
+                <span class="ico">
+                  {c.k === 'cal' && <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></svg>}
+                  {c.k === 'bell' && <svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>}
+                  {c.k === 'chat' && <svg viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0.5A2.5 2.5 0 0 1 5 13.5z" /><path d="M9 9h6M9 12h4" /></svg>}
+                </span>
+                <b>{c.t}</b>
+                <span class="tx">{c.p}</span>
+                <span class="lk">Learn more ›</span>
+              </span>
+            ))}</span>
+          </div>
+          <span class="zone" data-e="zone3"></span>
+        </div>
+        <div class="slot" data-e="slot4">
+          <div class="sec faq" data-e="sec4">
+            <b class="h">{FAQ.h}</b>
+            <span class="qs">
+              <span class="col">
+                <span class="q on"><span><span class="qt">{FAQ.open.q}</span><span class="an">{FAQ.open.a}</span></span><svg viewBox="0 0 16 16"><path d="M3 10.5 8 5.5l5 5" /></svg></span>
+                {FAQ.left.map((f) => <span class="q"><span class="qt">{f}</span><svg viewBox="0 0 16 16"><path d="M3 5.5 8 10.5l5-5" /></svg></span>)}
+              </span>
+              <span class="col">{FAQ.right.map((f) => <span class="q"><span class="qt">{f}</span><svg viewBox="0 0 16 16"><path d="M3 5.5 8 10.5l5-5" /></svg></span>)}</span>
+            </span>
+          </div>
+          <span class="zone" data-e="zone4"></span>
+        </div>
+        <div class="slot" data-e="slot5">
+          <div class="sec" data-e="sec5"><Image src={cta} alt="" widths={PG.widths} sizes={PG.sizes} loading="eager" /></div>
+          <span class="zone" data-e="zone5"></span>
+        </div>
+      </div>
+      {DROPS.map((n, i) => <span class="chip" data-e={`chip${i}`}><span class="x">✕</span><span>{n}</span></span>)}
+    </div>
+  </div>
+  <svg class="cursor" data-e="cursor" viewBox="0 0 28 28">
+    <g data-e="arrow"><path d="M5 3.5v17.2l4.3-4.1 2.7 6.4 3.1-1.3-2.7-6.3H18L5 3.5Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></g>
+    <g data-e="hand" opacity="0"><path d="M9.2 11.6V8.4c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v2.4-3.8c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v3.9-2.7c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7V16c0 4-2.6 6.6-6.4 6.6h-.7c-2.3 0-3.8-1-5-2.8l-2.9-4.4c-.6-.9-.3-2 .6-2.5.8-.4 1.7-.2 2.3.5l1.3 1.6v-3.4Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></g>
+  </svg>
+</div>
+
+<style>
+  @font-face { font-family: 'Lexend Deca'; src: url('../assets/fonts/lexend-deca-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Work Sans'; src: url('../assets/fonts/work-sans-500-latin.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+  .dwc {
+    position: absolute; inset: 0; overflow: hidden; isolation: isolate;
+    container-type: size; background: var(--dp-plate);
+  }
+  :global(.dwc img) { display: block; }
+
+  /* A page's frame: shadow only, top corners rounded (1.4% of the card); placed by the script.
+     No JS / reduced motion: docplanner.com in place, the rest parked under the card. */
+  .fr {
+    position: absolute; left: 5cqw; top: 5cqw; width: 90cqw; height: 130cqh; overflow: hidden;
+    border-radius: var(--cover-site-radius) var(--cover-site-radius) 0 0; background: #fff; transform-origin: 50% 0;
+    box-shadow: var(--cover-site-shadow);
+    will-change: transform, opacity;
+  }
+  .fr:not([data-e='f-com']) { transform: translateY(130cqh); }
+  /* a phone card: the website frame edge to edge from the card's top (docs/MOTION.md, Framing) */
+  @container (max-width: 449px) { .fr { left: 0; top: 0; width: 100cqw; } }
+  .scr { will-change: transform; transform-origin: 0 0; }
+  .scr :global(img) { width: 100%; height: auto; }
+  /* The blog is a live page laid out at 1440 px and scaled to its frame by the script. */
+  .scr.blog { width: 1440px; }
+
+  /* ---------- the builder: HubSpot's page editor, the Add panel and the page ---------- */
+  /* Laid out in design units: 1/690 of its frame's width (1/470 in a narrow frame). */
+  .bld { container-type: inline-size; background: #eaf0f6; }
+  .ed {
+    --u: calc(100cqw / 690);
+    position: absolute; inset: 0; transform-origin: 0 0; will-change: transform;
+    font-family: 'Lexend Deca', system-ui, sans-serif; color: #33475b; -webkit-font-smoothing: antialiased;
+  }
+  @container (max-width: 400px) { .ed { --u: calc(100cqw / 470); } }
+  .add {
+    position: absolute; left: 0; top: 0; bottom: calc(-400 * var(--u)); width: calc(240 * var(--u)); box-sizing: border-box; will-change: transform;
+    padding: calc(16 * var(--u)) calc(14 * var(--u)); background: #fff; border-right: calc(1 * var(--u)) solid #dfe3eb;
+    display: grid; align-content: start; gap: calc(9 * var(--u)); font-size: calc(12.5 * var(--u));
+  }
+  @container (max-width: 400px) { .add { width: calc(178 * var(--u)); } }
+  .add h3 { margin: 0; font-size: calc(16 * var(--u)); font-weight: 500; color: #33475b; }
+  .field { display: flex; align-items: center; height: calc(34 * var(--u)); padding: 0 calc(10 * var(--u)); border: calc(1 * var(--u)) solid #cbd6e2; border-radius: calc(4 * var(--u)); background: #f5f8fa; }
+  .lbl { margin: calc(4 * var(--u)) 0 0; font-weight: 600; }
+  .mods { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(8 * var(--u)); }
+  .mods li, .chip {
+    position: relative; display: flex; gap: calc(8 * var(--u)); align-items: center; box-sizing: border-box;
+    padding: calc(10 * var(--u)); border: calc(1 * var(--u)) solid #dfe3eb; border-radius: calc(4 * var(--u));
+    background: #fff; line-height: 1.35;
+  }
+  .hl { position: absolute; inset: calc(-1 * var(--u)); border-radius: inherit; background: #e5f5f8; box-shadow: inset 0 0 0 calc(1 * var(--u)) #7fd1de; opacity: 0; }
+  .mods li > :not(.hl) { position: relative; }
+  .x { color: #00a4bd; font-weight: 700; font-size: calc(12 * var(--u)); flex: none; }
+  /* The module while it is carried: a lifted copy of its row. */
+  .chip {
+    position: absolute; left: 0; top: 0; width: calc(212 * var(--u)); opacity: 0; font-size: calc(12.5 * var(--u));
+    border-color: #cbd6e2; box-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) calc(-10 * var(--u)) rgb(16 40 80 / 0.42);
+    transform-origin: 30% 50%; will-change: transform, opacity;
+  }
+  @container (max-width: 400px) { .chip { width: calc(150 * var(--u)); } }
+  /* The page: empty white until its modules land; every slot keeps its module's height. */
+  .page {
+    position: absolute; left: calc(256 * var(--u)); top: calc(14 * var(--u)); width: calc(420 * var(--u));
+    background: #fff; box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(16 40 80 / 0.12); will-change: transform;
+    container-type: inline-size;
+  }
+  @container (max-width: 400px) { .page { left: calc(190 * var(--u)); width: calc(266 * var(--u)); } }
+  .page :global(img) { width: 100%; height: auto; }
+  .hdr { position: relative; }
+  .hdr :global(.body) { position: absolute; left: calc(262 / 2788 * 100%); top: calc(695 / 1370 * 100%); width: calc(1068 / 2788 * 100%); }
+  .badge { position: absolute; left: calc(287 / 2788 * 100%); top: calc(167 / 1370 * 100%); height: calc(46 / 1370 * 100%); display: flex; align-items: center; padding: 0 calc(14 / 2788 * 100%); border-radius: 2px; background: #daedfd; color: #1a6fd0; font: 700 calc(25 / 2788 * 100cqi) / 1 Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.01em; white-space: pre; }
+  .title { position: absolute; left: calc(286 / 2788 * 100%); top: calc(246 / 1370 * 100%); display: grid; color: #012c6d; font-family: 'Work Sans', sans-serif; font-weight: 500; font-size: calc(82 / 2788 * 100cqi); line-height: calc(107.5 / 2788 * 100cqi); }
+  .line { display: block; white-space: pre; }
+  .slot { position: relative; }
+  .sec { opacity: 0; will-change: transform, opacity; }
+  .two .sec { position: relative; background: rgb(238 244 253); }
+  /* The kit preview's gap under the title was ~200 px (of 2788); tightened to ~60, as the CTA has it. */
+  .two :global(.low) { margin-top: calc(30 / 2788 * 100cqi); }
+  .h2 { position: absolute; left: 0; right: 0; top: calc(178 / 2788 * 100cqi); display: grid; justify-items: center; color: #012c6d; font-family: 'Work Sans', sans-serif; font-weight: 500; font-size: calc(70 / 2788 * 100cqi); line-height: calc(90 / 2788 * 100cqi); text-align: center; }
+  /* The two sections drawn in the kit's style, in the previews' units (1/2788 of the page). */
+  .page { --k: calc(100cqi / 2788); }
+  .three, .faq { display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(150 * var(--k)) calc(262 * var(--k)) calc(170 * var(--k)); }
+  .three { background: #f5f8fc; }
+  .three .h { color: #012c6d; font: 500 calc(70 * var(--k)) / 1.2 'Work Sans', sans-serif; }
+  .sub { margin-top: calc(14 * var(--k)); color: #5a6b7f; font: 400 calc(32 * var(--k)) / 1.5 Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(48 * var(--k)); width: 100%; margin-top: calc(100 * var(--k)); text-align: left; }
+  .card3 { display: grid; align-content: start; padding: calc(56 * var(--k)); border-radius: calc(16 * var(--k)); background: #fff; box-shadow: 0 calc(10 * var(--k)) calc(48 * var(--k)) rgb(16 40 80 / 0.1); }
+  .ico { display: grid; place-items: center; width: calc(104 * var(--k)); height: calc(104 * var(--k)); border-radius: 50%; background: #eef4fd; }
+  .ico svg { width: 50%; height: 50%; fill: none; stroke: #2f7ad9; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card3 b { margin-top: calc(40 * var(--k)); color: #012c6d; font: 500 calc(40 * var(--k)) / 1.3 'Work Sans', sans-serif; }
+  .tx { margin-top: calc(16 * var(--k)); color: #5a6b7f; font: 400 calc(28 * var(--k)) / 1.6 Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  .lk { margin-top: calc(28 * var(--k)); color: #1f6fd6; font: 500 calc(28 * var(--k)) / 1.3 Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  /* FAQ: white, a centred Work Sans title, two columns of questions between hairlines, chevrons. */
+  .faq { background: #fff; padding: calc(140 * var(--k)) calc(320 * var(--k)) calc(150 * var(--k)); }
+  .faq .h { color: #012c6d; font: 500 calc(52 * var(--k)) / 1.3 'Work Sans', sans-serif; }
+  .qs { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(60 * var(--k)); width: 100%; margin-top: calc(76 * var(--k)); text-align: left; align-items: start; }
+  .col { display: grid; }
+  .q { display: flex; justify-content: space-between; align-items: flex-start; gap: calc(40 * var(--k)); padding: calc(46 * var(--k)) 0; border-bottom: calc(2 * var(--k)) solid #e4e9f0; }
+  .col .q:first-child { padding-top: 0; }
+  .qt { display: block; color: #012c6d; font: 500 calc(32 * var(--k)) / 1.5 Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  .an { display: block; margin-top: calc(14 * var(--k)); color: #6f7c8b; font: 400 calc(32 * var(--k)) / 1.5 Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  .q svg { flex: none; width: calc(36 * var(--k)); height: calc(36 * var(--k)); margin-top: calc(6 * var(--k)); fill: none; stroke: #012c6d; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* HubSpot's drop zone: a strip at the slot's top. */
+  .zone { position: absolute; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: calc(4 * var(--u)); height: calc(52 * var(--u)); box-sizing: border-box; border-radius: calc(4 * var(--u)); border: calc(2 * var(--u)) dashed #0091ae; background: rgb(0 164 189 / 0.07); opacity: 0; }
+
+  .cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 9; pointer-events: none; opacity: 0; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.25)); will-change: transform, opacity; }
+  @container (max-width: 450px) { .cursor { width: 18px; height: 18px; } }
+</style>
+
+<script>
+  // The shared motion language (docs/MOTION.md): TRAVEL between shots, ZOOM, SETTLE for UI landing,
+  // CALM for slower fades, DISSOLVE for quick ones; the steady scroll profile.
+  import { TRAVEL, ZOOM, SETTLE, CALM, DISSOLVE, clamp01 as clamp, seg, mix, travel as travelV, moveMs, siteFrame } from '../scripts/cover-motion';
+  const ENTER = SETTLE, EXIT = CALM, FADE = DISSOLVE;
+  const px = (v: number) => `${v.toFixed(2)}px`;
+  type P = { x: number; y: number };
+
+  const SHOTS = ['com', 'tech', 'blog', 'bld'] as const;
+  const N = SHOTS.length, BLD = N - 1;
+  // Each page holds its hero (the system's first-frame hold), then its scroll speeds up (RAMP) to its
+  // steady speed.
+  const HOLD = 300, RAMP = 700;
+  const travel = (x: number, v: number, ramp = RAMP) => travelV(x, v, ramp);
+  type F = { x: number; y: number; s: number; o: number; z: number };
+
+  function build(root: HTMLElement) {
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-e="${k}"]`)!;
+    const W = root.clientWidth, H = root.clientHeight;
+    const SF_ = siteFrame(W), fw = SF_.w, fx = SF_.x, fy = SF_.y, fh = 1.3 * H, view = H - fy;
+    // The row's pitch: wide enough that, even at the camera's deepest pull-back (SB, below), no
+    // neighbouring page shows at the card's edges while a shot rests (docs/MOTION.md: no fragments).
+    const SB = 0.8, step = Math.max(fw + 0.05 * W, W / (2 * SB) + W / 2 - fx + 0.02 * W);
+    // The camera's move from one page to the next, by its travel (system: moveMs).
+    const E = moveMs(step / H);
+    // Sizes the script owns (first: everything below is measured at these sizes).
+    for (const k of SHOTS) { const f = q(`f-${k}`); f.style.left = px(fx); f.style.top = px(fy); f.style.width = px(fw); f.style.height = px(fh); }
+    // One steady scroll speed (card px per ms) for every page; the built page goes faster.
+    // (the built page: a skim of a page just watched being built, the system's 0.8 H/s)
+    const speed = (0.5 * H) / 1000, speedB = 1.6 * speed;
+
+    // ---- the builder's layout (editor px), measured from the DOM ----
+    const bf = q('f-bld');
+    const box = (el: HTMLElement) => { let x = 0, y = 0, n: HTMLElement | null = el; while (n && n !== bf) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
+    const pg = box(q('page'));
+    const K = fw / pg.w; // the zoom that makes the built page fill the frame
+    const maxB = Math.max(0, pg.h * K - view);
+
+    // ---- each site's scroll: from its top to just above its foot (the blog: its footer stays out) ----
+    const blogK = fw / 1440;
+    const heightOf = (k: string) => {
+      if (k === 'blog') return q('s-blog').offsetHeight * blogK;
+      const im = q(`s-${k}`).querySelector('img')!;
+      return (+im.getAttribute('height')! / +im.getAttribute('width')!) * fw;
+    };
+    const endOf = (k: string) => {
+      const h = heightOf(k);
+      const foot = k === 'blog' ? q('s-blog').querySelector<HTMLElement>('.ft')!.offsetTop * blogK : h - 0.015 * h;
+      return Math.max(0, Math.min(h, foot) - view);
+    };
+    const SITES = SHOTS.slice(0, BLD), ends = SITES.map(endOf);
+    // Every site gets the same time (author: the blog as long as the others); each scrolls at its own
+    // steady speed so it reaches its end as the next page lands, never stopping in view.
+    const T_SITE = W < 450 ? 4300 : 4600;
+    // (the blog a little shorter: it is the shortest page, so it would otherwise crawl)
+    const LEAD_SITES = SITES.map((k) => (k === 'blog' ? T_SITE - 700 : T_SITE));
+
+    // ---- the builder's beats, from its entrance's start: six quick drags, a zoom into the built
+    // page, a brisk scroll through all of it that eases into its CTA, a beat there, then the loop ----
+    const ND = 6, KS = Array.from({ length: ND }, (_, k) => k);
+    // Each drop lands on a still page: the page scrolls to the next slot while the cursor goes back
+    // to the panel (BACK), never while a module is carried (one motion at a time).
+    const CY = 760, P0 = E + 180;
+    const DR = KS.map((k) => { const press = P0 + k * CY; return { press, go: press + 60, land: press + 400 }; });
+    const BACK = DR.slice(0, ND - 1).map((d) => [d.land + 60, d.land + 330]);
+    const LAST = ND - 1;
+    // The scroll starts as the zoom settles (its gentle speed-up flowing out of the zoom's slow-down:
+    // no stop, no kick) and runs, slowing, until the page has left the card, as the sites do. Its last
+    // PB ms and the move to docplanner.com are one camera move: it pulls back to SB (the built page
+    // seen whole across, docplanner.com showing at the right edge), travels, and comes back in.
+    const Z0 = DR[LAST].land + 220, Z1 = Z0 + 900, RAMP_B = 900, RAMP_D = 1300, PB = 1000;
+    const goB = Z1 - 120;
+    // It stops short of the page's foot by what the pull-back shows under it (no canvas below the page).
+    const endB = Math.max(0, maxB - (H * (1 / SB - 1)) / 2);
+    const TB = endB / speedB + (RAMP_B + RAMP_D) / 2;
+    const LEAD = [...LEAD_SITES, Math.max(Z1 + PB, goB + TB - E)];
+    const D = LEAD.reduce((a, b) => a + b, 0);
+
+    // Entrance starts; the first is just before the seam, so frame 0 is docplanner.com, landed.
+    const A: number[] = []; { let c = -E; for (const l of LEAD) { A.push((c + D) % D); c += l; } }
+    const since = (t: number, t0: number) => (t >= t0 ? t - t0 : t + D - t0);
+    const life = (i: number) => LEAD[i] + E; // until the next shot has fully arrived
+
+    // ---- where each frame is ----
+    // The camera, in shots: rests on shot i, travels to it from the last during its entrance.
+    // Its scale: a small breath out mid-move (smooth at both ends); the move from the built page back
+    // to docplanner.com is the deep pull-back above, peaking a quarter into the move.
+    const smooth = (u: number) => u * u * (3 - 2 * u);
+    const TP = PB + 0.25 * E;
+    const camS = (t: number) => {
+      const rr = since(t, (A[0] - PB + D) % D);
+      if (rr < PB + E) return rr < TP ? mix(1, SB, smooth(rr / TP)) : mix(SB, 1, smooth((rr - TP) / (PB + E - TP)));
+      // (a 4% breath: a deeper one every ~4.7 s reads as a pulse)
+      for (let i = 1; i < N; i++) { const r = since(t, A[i]); if (r < E) return 1 - 0.04 * Math.sin((Math.PI * r) / E) ** 2; }
+      return 1;
+    };
+    const cam = (t: number) => {
+      for (let i = 0; i < N; i++) { const r = since(t, A[i]); if (r < E) return { c: i - 1 + TRAVEL(r / E), s: camS(t) }; }
+      for (let i = 0; i < N; i++) { if (since(t, A[i]) < LEAD[i]) return { c: i, s: camS(t) }; }
+      return { c: 0, s: camS(t) };
+    };
+    const frame = (i: number, t: number): F => {
+      const k = cam(t);
+      let d = i - k.c; d = ((((d + N / 2) % N) + N) % N) - N / 2; // the nearest copy around the loop
+      // Off-card pages wait just past the edge they left by or will come in at (seen through the same
+      // camera), never crossing the card (keyframes interpolate between samples, so a jump across it
+      // would flash for a frame). The next and the last stay drawn, so they come in rastered; the rest
+      // are hidden, and only a hidden page wraps from one side to the other.
+      const dd = Math.max(-1.15, Math.min(1.15, d)), o = Math.abs(d) < 1.6 ? 1 : 0;
+      // the camera scales about the card's centre
+      const s = k.s, xs = W / 2 + s * (fx + dd * step - W / 2), ys = H / 2 + s * (fy - H / 2);
+      return { x: xs - (fw * (1 - s)) / 2, y: ys, s, o, z: Math.abs(d) >= 1.15 ? 1 : 2 };
+    };
+    // A frame's top-left on the card (it scales about its top centre).
+    const origin = (f: F): P => ({ x: f.x + (fw * (1 - f.s)) / 2, y: f.y });
+
+    const tracks: Record<string, (t: number) => Keyframe> = {};
+    SHOTS.forEach((k, i) => {
+      tracks[`f-${k}`] = (t) => {
+        const f = frame(i, t);
+        return { transform: `translate(${px(f.x - fx)}, ${px(f.y - fy)}) scale(${f.s.toFixed(5)})`, opacity: f.o };
+      };
+      // (the stacking order in its own animation, so the transform and opacity stay composited)
+      tracks[`z:f-${k}`] = (t) => ({ zIndex: frame(i, t).z });
+      if (k === 'bld') return;
+      // Scroll: from its top once it has landed, a short still, then one steady speed until it is gone,
+      // ending just above its foot.
+      const max = ends[i];
+      const go = E + HOLD, sp = max / (life(i) - go - RAMP / 2);
+      tracks[`s-${k}`] = (t) => {
+        const r = since(t, A[i]), y = r > life(i) + 40 ? 0 : Math.min(max, travel(Math.min(r, life(i)) - go, sp));
+        return { transform: `translateY(${px(-y)})${k === 'blog' ? ` scale(${blogK.toFixed(5)})` : ''}` };
+      };
+    });
+
+    // ---- the builder: four modules dragged onto an empty page, then a zoom into the page ----
+    const u0 = fw / (fw < 400 ? 470 : 690);
+    const rows = KS.map((i) => box(q(`row${i}`)));
+    const slots = KS.map((i) => box(q(`slot${i}`)));
+    const chipW = q('chip0').offsetWidth;
+    const at = rows.map((r) => ({ x: r.x + 0.28 * r.w, y: r.y + Math.min(r.h / 2, 17 * u0) }));
+    const hold = rows.map((r, i) => ({ x: at[i].x - r.x, y: at[i].y - r.y }));
+    // The Add panel scrolls (while the cursor goes back to it) so the next module is in view; on a
+    // phone its long names stack the list past the card. Grab points are where the rows are then.
+    const pan = rows.map((r) => Math.max(0, r.y + r.h + 14 * u0 - view));
+    const grab = at.map((g, k) => ({ x: g.x, y: g.y - pan[k] }));
+    const zc = 30 * u0;
+    // The page scrolls (page px) so each drop lands a little above the middle of the view.
+    const sc = slots.map((s) => Math.max(0, s.y + zc - 0.55 * view));
+    const drop = (k: number): P => ({ x: slots[k].x + slots[k].w / 2 - chipW / 2 + hold[k].x, y: slots[k].y + zc - sc[k] });
+    const rb = (t: number) => since(t, A[BLD]);
+    const inB = (t: number) => rb(t) <= life(BLD);
+    // The zoom: the page fills the frame's width, back at its top; then a brisk scroll through all
+    // of it (speeding up over RAMP_B, easing into the foot over RAMP_D), then a gentle zoom-out.
+    // Speed-up, cruise, slow-down, in that order (each piece meets the next at the same speed).
+    const scrollB = (x: number) => {
+      if (x <= 0) return 0;
+      if (x >= TB) return endB;
+      if (x < RAMP_B) return travel(x, speedB, RAMP_B);
+      if (x > TB - RAMP_D) return endB - travel(TB - x, speedB, RAMP_D);
+      return speedB * (x - RAMP_B / 2);
+    };
+    const zoomU = (r: number) => seg(r, Z0, Z1, ZOOM);
+    const pageScroll = (r: number) => {
+      if (r >= Z0) return mix(sc[LAST], 0, zoomU(r)) + scrollB(r - goB) / K;
+      for (let k = LAST; k >= 1; k--) if (r >= BACK[k - 1][0]) return mix(sc[k - 1], sc[k], seg(r, BACK[k - 1][0], BACK[k - 1][1], SETTLE));
+      return sc[0];
+    };
+    tracks.add = (t) => {
+      const r = rb(t);
+      let y = pan[0];
+      if (inB(t)) for (let k = 0; k < LAST; k++) if (r >= BACK[k][0]) y = mix(pan[k], pan[k + 1], seg(r, BACK[k][0], BACK[k][1], ENTER));
+      return { transform: `translateY(${px(-y)})` };
+    };
+    // The editor's camera: zoom u into the page (the Add panel and the canvas leave the frame), and
+    // the page's own scroll.
+    const view_ = (t: number) => {
+      if (!inB(t)) return { k: 1, x: 0, y: 0, ps: 0 };
+      const r = rb(t), u = zoomU(r), k = Math.pow(K, u);
+      return { k, x: -k * pg.x * u, y: -k * pg.y * u, ps: pageScroll(r) };
+    };
+    tracks.page = (t) => ({ transform: `translateY(${px(-view_(t).ps)})` });
+    tracks.ed = (t) => { const c = view_(t); return { transform: `translate(${px(c.x)}, ${px(c.y)}) scale(${c.k.toFixed(5)})` }; };
+    for (const k of KS) {
+      const d = DR[k];
+      tracks[`sec${k}`] = (t) => { const s = inB(t) ? seg(rb(t), d.land + 40, d.land + 340, ENTER) : 0; return { opacity: s, transform: `translateY(${px((1 - s) * 6 * u0)})` }; };
+      tracks[`zone${k}`] = (t) => { const r = rb(t); return { opacity: inB(t) ? Math.min(seg(r, d.land - 320, d.land - 200, FADE), 1 - seg(r, d.land + 90, d.land + 270, FADE)) : 0 }; };
+      const carried = (r: number): P => { const u = ENTER(clamp((r - d.go) / (d.land - d.go))), e = drop(k); return { x: mix(grab[k].x, e.x, u) - hold[k].x, y: mix(grab[k].y, e.y, u) - hold[k].y }; };
+      tracks[`chip${k}`] = (t) => {
+        const r = rb(t);
+        if (!inB(t) || r < d.press || r > d.land + 230) return { opacity: 0, transform: `translate(${px(grab[k].x - hold[k].x)}, ${px(grab[k].y - hold[k].y)}) scale(1)` };
+        const p = carried(r), up = seg(r, d.press, d.press + 100, ENTER), out = seg(r, d.land, d.land + 210, EXIT);
+        return { opacity: up * (1 - out), transform: `translate(${px(p.x)}, ${px(p.y)}) scale(${(mix(1, 1.03, up) * mix(1, 0.97, out)).toFixed(4)})` };
+      };
+      const arrive = k === 0 ? d.press - 220 : BACK[k - 1][1] - 70;
+      tracks[`hl${k}`] = (t) => { const r = rb(t); return { opacity: inB(t) ? Math.min(seg(r, arrive, arrive + 110, FADE), 1 - seg(r, d.go + 50, d.go + 200, FADE)) : 0 }; };
+    }
+    const cursorAt = (r: number): { p: P; hand: boolean } => {
+      for (const k of KS) {
+        const d = DR[k];
+        if (r >= d.go && r <= d.land) { const u = ENTER((r - d.go) / (d.land - d.go)), e = drop(k); return { p: { x: mix(grab[k].x, e.x, u), y: mix(grab[k].y, e.y, u) }, hand: true }; }
+        if (r > d.land && (k === LAST || r < BACK[k][0])) return { p: drop(k), hand: r < d.land + 130 };
+        if (k < LAST && r >= BACK[k][0] && r < BACK[k][1]) { const u = seg(r, BACK[k][0], BACK[k][1], ENTER), e = drop(k); return { p: { x: mix(e.x, grab[k + 1].x, u), y: mix(e.y, grab[k + 1].y, u) }, hand: false }; }
+        if (k > 0 && r >= BACK[k - 1][1] && r < d.go) return { p: grab[k], hand: r >= d.press };
+      }
+      // in from below right once the editor has arrived
+      const u = seg(r, E - 150, DR[0].press - 60, ENTER);
+      return { p: { x: grab[0].x + (1 - u) * 70 * u0, y: grab[0].y + (1 - u) * 50 * u0 }, hand: r >= DR[0].press };
+    };
+    const cs = (W < 450 ? 18 : 22) / 28;
+    tracks.cursor = (t) => {
+      const r = rb(t);
+      if (!inB(t)) return { opacity: 0, transform: 'translate(0px, 0px)' };
+      const c = cursorAt(r), f = frame(BLD, t), o = origin(f);
+      const op = Math.min(seg(r, E - 150, E + 80, FADE), 1 - seg(r, DR[LAST].land + 110, DR[LAST].land + 300, FADE));
+      const hx = c.hand ? 12 : 5, hy = c.hand ? 9 : 3.5;
+      return { opacity: op * f.o, transform: `translate(${px(o.x + f.s * c.p.x - hx * cs)}, ${px(o.y + f.s * c.p.y - hy * cs)})` };
+    };
+    tracks.arrow = (t) => ({ opacity: cursorAt(rb(t)).hand ? 0 : 1 });
+    tracks.hand = (t) => ({ opacity: cursorAt(rb(t)).hand ? 1 : 0 });
+
+    return { tracks, D };
+  }
+
+  // Sample every track on one time grid; drop keyframes that only repeat their neighbours.
+  function animate(root: HTMLElement, tracks: Record<string, (t: number) => Keyframe>, D: number) {
+    const STEP = 1000 / 60, times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+    const out: Animation[] = [];
+    for (const [k, f] of Object.entries(tracks)) {
+      const el = root.querySelector<HTMLElement>(`[data-e="${k.replace(/^z:/, '')}"]`)!;
+      const frames = times.map((t) => ({ offset: t / D, ...f(t) }));
+      const key = (fr: Keyframe) => JSON.stringify({ ...fr, offset: 0 });
+      const thin = frames.filter((fr, i) => i === 0 || i === frames.length - 1 || !(key(frames[i - 1]) === key(fr) && key(fr) === key(frames[i + 1])));
+      out.push(el.animate(thin, { duration: D, iterations: Infinity, fill: 'both' }));
+    }
+    return out;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dwc]')) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    let anims: Animation[] = [], inView = false, w = 0, h = 0, ready = false, D = 1;
+    const run = () => {
+      const t = (anims[0]?.currentTime as number) ?? 0;
+      anims.forEach((a) => a.cancel());
+      const b = build(root);
+      D = b.D;
+      anims = animate(root, b.tracks, D);
+      anims.forEach((a) => { a.currentTime = t % D; inView ? a.play() : a.pause(); });
+    };
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; anims.forEach((a) => (inView ? a.play() : a.pause())); }, { threshold: 0.15 }).observe(root);
+    new ResizeObserver(() => {
+      if (root.clientWidth === w && root.clientHeight === h) return;
+      w = root.clientWidth; h = root.clientHeight;
+      if (ready) run();
+    }).observe(root);
+    // Start once the fonts are in and every image is decoded (a page decoding as it comes in shows blank).
+    const imgs = [...root.querySelectorAll('img')].map((i) => i.decode().catch(() => {}));
+    Promise.all([document.fonts.ready, ...imgs]).then(() => { ready = true; run(); });
+  }
+</script>

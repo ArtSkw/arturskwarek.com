@@ -1,15 +1,18 @@
 ---
 // Twisto home-card cover — "the long take" (designed with Fable 5.2, 2026-11-21). All the pieces
-// sit on one plate and only the camera moves, on a new axis each time: down the twistuj.pl page
-// (large, running off the bottom), right to the phone (5% closer, rising through the frame while
-// three app screens dissolve into each other in place), diagonally to the Apple Watch social ad
-// (restarted as it comes in), right to guidebook page 04 filling the card, then the same camera
-// pulls back over the grid of the other guidebook pages; the grid dims away and the site settles
-// back into frame 0. 15.5 s loop.
+// sit on one plate and only the camera moves. Mobile first (author, 2026-11-25: the other covers open
+// on websites): a close-up on the app's home (Przegląd, the sharpest capture) that pulls back while it
+// travels down the screen until the whole phone is in frame, then — quicker — Płatność online, Podziel
+// rachunek and the onboarding's "Wypróbuj, zanim zapłacisz.", dissolving in place; right to the
+// twistuj.pl page (from its header down the whole page to just
+// above its footer), right to the Apple Watch social ad (restarted as it comes in; the camera is off
+// it before the video loops), right to guidebook page 04 filling the card, then the same camera pulls
+// back over the grid of the other guidebook pages; the grid dims away and the phone settles back into
+// the close-up (frame 0). Moves between shots take 0.65–0.85 s. ~16.8 s loop.
 // Every frame is sampled from functions of time (camera, opacities) into WAAPI keyframes, so moves
 // can overlap without fighting. Each piece is its own layer (no huge "world" layer); the grid is
 // laid out at its pulled-back size. Paused off-screen; it keeps playing under the hover glass.
-// Reduced motion and no JS show frame 0 (the site). Sits on slot 01's plate (the card morphs into
+// Reduced motion and no JS show frame 0 (the phone). Sits on slot 01's plate (the card morphs into
 // slot 01). Real assets only; guidebook page 30 stays out (personal data).
 import { Image } from 'astro:assets';
 import page from '../assets/projects/twisto/launch/web/page.jpg';
@@ -17,6 +20,7 @@ import overview from '../assets/projects/twisto/launch/web/screen-overview.png';
 import scrPay from '../assets/projects/twisto/launch/screen-payment.png';
 import scrSplit from '../assets/projects/twisto/launch/screen-split.png';
 import frame from '../assets/projects/twisto/launch/phone-frame.png';
+import onb from '../assets/projects/twisto/launch/web/screen-onb-1.png';
 import adAv1 from '../assets/projects/twisto/apple-watch-social.av1.mp4';
 import adH264 from '../assets/projects/twisto/apple-watch-social.h264.mp4';
 import adPoster from '../assets/projects/twisto/apple-watch-social.poster.jpg';
@@ -34,15 +38,50 @@ const SMALL = '(min-width: 48rem) 14vw, 28vw';
 // so they get the 960 px cut on 2× / 3× screens (the far cells only ever show small).
 const NEAR = '(min-width: 48rem) 36vw, 72vw';
 const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
+// The phone's screens, in order (the first is seen in close-up: its full 981 px source).
+const SCREENS = [['overview', overview], ['payment', scrPay], ['split', scrSplit], ['onb', onb]] as const;
+// One navigation bar position on every screen: each capture had its title row at a different height,
+// so each capture is shifted (pt, after its 1.2% crop) to put that row where iOS puts it, centred at
+// 66 pt (under the 44 pt status bar); one back button sits there, 20 pt from the edge (the payment
+// screen's arrow, 20 × 14 pt), over the captures' three different arrows.
+const NAV = 66;
+const SHIFT: Record<string, number> = { payment: NAV - 1.012 * 56.1, split: NAV - 1.012 * 69.9, onb: NAV - 1.012 * 61.2 };
+const CLOSE = '(min-width: 48rem) 30vw, 68vw';
 ---
 
 <div class="cv" aria-hidden="true">
   <div class="el sheet" data-e="page"><Image class="pg" src={page} alt="" widths={[1137, 2274]} sizes={BIG} loading="eager" /></div>
   <div class="el phone" data-e="phone">
     <div class="vp">
-      {[overview, scrPay, scrSplit].map((src, i) => <div class="scr" data-e={`scr${i}`}><Image src={src} alt="" widths={[436, 872]} sizes={PH} loading="eager" /></div>)}
+      {SCREENS.map(([k, src], i) => (
+        <div class="scr" data-e={`scr-${k}`}>
+          <Image src={src} alt="" widths={i ? [436, 872] : [436, 872, 981]} sizes={i ? PH : CLOSE} loading="eager" style={SHIFT[k] ? `margin-top: ${((SHIFT[k] / 375) * 100).toFixed(3)}%` : undefined} />
+          {SHIFT[k] && (
+            <svg class="back" viewBox="0 0 375 100" aria-hidden="true">
+              <rect class="bg" x="10" y={NAV - 13} width="46" height="26" />
+              <path d={`M39 ${NAV}H21.5M28 ${NAV - 6.6}l-6.6 6.6 6.6 6.6`} />
+            </svg>
+          )}
+        </div>
+      ))}
+      <!-- One iOS status bar and home indicator over every screen (the captures came with different
+           times, signal and battery, or none): 9:41, full signal, Wi-Fi, a full battery, in the
+           screen's own points (375 × 44), measured from the bar the split-bill capture carries. -->
+      <svg class="sb" viewBox="0 0 375 44" aria-hidden="true">
+        <!-- the phone's notch (the frame has none; some captures had it baked in, now painted over):
+             iPhone X / 11 geometry, 208 × 29 pt, its speaker and front camera -->
+        <path class="nt" d="M70 -3H76.6V0c3.9 0 6.8 2.9 6.8 6.8v1.6c0 11.6 9.2 20.8 20.8 20.8h166.6c11.6 0 20.8-9.2 20.8-20.8V6.8c0-3.9 2.9-6.8 6.8-6.8V-3H305Z" />
+        <rect class="sp" x="164.5" y="5.6" width="46" height="5.6" rx="2.8" /><circle class="cam" cx="226.2" cy="8.4" r="3.6" /><circle class="cam2" cx="226.9" cy="7.7" r="1" />
+        <text x="54" y="28.2" text-anchor="middle">9:41</text>
+        <rect x="294.2" y="24.5" width="3" height="3.9" rx="0.9" /><rect x="298.7" y="22.4" width="3" height="6" rx="0.9" />
+        <rect x="303.2" y="20.2" width="3" height="8.2" rx="0.9" /><rect x="307.7" y="17.6" width="3" height="10.8" rx="0.9" />
+        <path transform="translate(316.4 17.1)" d="M7.64 2.47c2.2 0 4.3.84 5.88 2.36.13.12.33.12.46 0l1.14-1.15a.32.32 0 0 0 0-.46A10.98 10.98 0 0 0 .16 3.22a.32.32 0 0 0 0 .46l1.14 1.15c.13.13.33.13.46 0a8.46 8.46 0 0 1 5.88-2.36Zm0 3.73c1.21 0 2.38.45 3.27 1.27.12.12.32.11.45-.01l1.14-1.15a.33.33 0 0 0 0-.47 7.08 7.08 0 0 0-9.71 0 .33.33 0 0 0 0 .47l1.14 1.15c.12.12.32.13.45.01a4.81 4.81 0 0 1 3.26-1.27Zm2.28 2.52a.31.31 0 0 0 0-.46 3.47 3.47 0 0 0-4.56 0 .31.31 0 0 0 0 .46l1.98 2c.13.12.33.12.46 0l2.12-2Z" />
+        <rect class="bo" x="336.8" y="17.7" width="22.3" height="10.5" rx="2.7" /><rect x="338.8" y="19.7" width="18.3" height="6.5" rx="1.4" />
+        <path class="bt" d="M360.6 21.4v3.2c.8-.3 1.3-1 1.3-1.6s-.5-1.3-1.3-1.6Z" />
+      </svg>
+      <span class="hi"></span>
     </div>
-    <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes={PH} loading="eager" />
+    <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes={CLOSE} loading="eager" />
   </div>
   <div class="el sheet" data-e="ad">
     <video muted playsinline loop preload="metadata" poster={adPoster.src} width="696" height="872">
@@ -73,15 +112,37 @@ const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
 
   /* Every piece is its own layer, placed by the script (left/top 0 + transform). */
   .el { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
-  .sheet { overflow: hidden; border-radius: 2.2cqmin; background: #fff; box-shadow: 0 3.4cqmin 10cqmin -3.4cqmin rgb(40 10 90 / 0.25); }
+  /* every sheet (the website, the ad, the guidebook page) with the covers' one edge and shadow */
+  .sheet { overflow: hidden; border-radius: var(--cover-site-radius); background: #fff; box-shadow: var(--cover-site-shadow); }
   /* The site keeps its soft shadow but no white backing (it showed as a hairline rim, a border,
      when scaled). Shadows, not borders. */
   .sheet[data-e='page'] { background: none; }
   .sheet :global(.pg) { width: 100%; height: auto; }
+  /* the glass under the screen: black, a hair larger, so no plate shows between screen and bezel */
+  .phone::before { content: ''; position: absolute; left: 6.2%; top: 2.5%; width: 87.6%; height: 94.7%; border-radius: 13% / 6.2%; background: #000; }
   .phone .vp { position: absolute; left: 6.76%; top: 2.89%; width: 86.68%; height: 93.87%; overflow: hidden; border-radius: 12% / 5.6%; background: #fff; }
   .phone .scr { position: absolute; inset: 0; will-change: opacity; }
-  .phone .scr:not([data-e='scr0']) { opacity: 0; }
+  /* Each capture's own status bar band (a time, notch or battery baked in) painted over in its own
+     background; the onboarding's own home indicator too. */
+  .phone .scr::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; width: 100%; aspect-ratio: 375 / 44; background: var(--sbg, #fff); }
+  .phone .scr[data-e='scr-overview'] { --sbg: rgb(244 246 248); }
+  .phone .scr[data-e='scr-onb']::after { content: ''; position: absolute; z-index: 1; left: 0; bottom: 0; width: 100%; aspect-ratio: 375 / 20; background: #fff; }
+  .back { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: auto; }
+  .back .bg { fill: #fff; }
+  .back path { fill: none; stroke: #868e9d; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .sb { position: absolute; z-index: 10; left: 0; top: 0; width: 100%; height: auto; overflow: visible; fill: #000; }
+  .sb text { font: 600 15px/1 -apple-system, 'SF Pro Text', BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -0.3px; }
+  .sb .bo { fill: none; stroke: #000; stroke-opacity: 0.35; stroke-width: 1; }
+  .sb .bt { fill-opacity: 0.4; }
+  .sb .nt { fill: #000; }
+  .sb .sp { fill: #16171b; }
+  .sb .cam { fill: #0b1020; }
+  .sb .cam2 { fill: #2a3a6a; fill-opacity: 0.8; }
+  .hi { position: absolute; z-index: 10; left: 32.13%; bottom: 0.99%; width: 35.73%; aspect-ratio: 134 / 5; border-radius: 99px; background: #000; }
+  .phone .scr:not([data-e='scr-overview']) { opacity: 0; }
   .phone .vp :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* three captures carry 1–3 px of their mock-up's bezel along the sides: crop it off */
+  .phone .scr:not([data-e='scr-overview']) :global(img) { width: 101.2%; max-width: none; height: 101.2%; margin-left: -0.6%; }
   .phone :global(.frame) { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2.4cqmin 4cqmin rgb(40 10 90 / 0.28)); }
   .sheet video { width: 100%; height: 100%; object-fit: cover; }
   .sheet > :global(img) { width: 100%; height: 100%; object-fit: cover; }
@@ -89,29 +150,20 @@ const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
   .cell { aspect-ratio: 16 / 9; border-radius: 0.6cqmin; overflow: hidden; background: #fff; box-shadow: 0 1cqmin 3cqmin -1cqmin rgb(40 10 90 / 0.25); }
   .cell:empty { visibility: hidden; }
   .cell :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  /* No JS / reduced motion: frame 0 — the site, large, running off the bottom. */
-  .el:not([data-e='page']) { opacity: 0; }
-  [data-e='page'] { width: 86cqw; height: 160cqh; transform: translate(7cqw, 12cqh); }
+  /* No JS / reduced motion: frame 0 — the phone in close-up, centred, its top 10% under the card's,
+     running off the bottom edge. */
+  .el:not([data-e='phone']) { opacity: 0; }
+  [data-e='phone'] { width: 66.7cqw; aspect-ratio: 1006 / 2008; transform: translate(16.65cqw, 10cqh); }
+  @container (max-width: 449px) { [data-e='phone'] { width: 72cqw; transform: translate(14cqw, 10cqh); } }
 
 </style>
 
 <script>
-  // ---------- tiny motion kit ----------
-  const bez = (x1: number, y1: number, x2: number, y2: number) => {
-    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
-    return (x: number) => {
-      if (x <= 0) return 0; if (x >= 1) return 1;
-      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
-      return sy(Math.min(1, Math.max(0, t)));
-    };
-  };
-  type Ease = (u: number) => number;
-  const LIN: Ease = (u) => u;
-  const PAN = bez(0.65, 0, 0.35, 1), OPEN = bez(0.4, 0, 0.2, 1), PULL = bez(0.7, 0, 0.2, 1);
-  const EXIT = bez(0.5, 0, 0.9, 0.3), ENTER = bez(0.16, 1, 0.3, 1), FADE = bez(0.2, 0, 0, 1), GLIDE = bez(0.4, 0, 0.6, 1);
+  // ---------- the shared motion language (docs/MOTION.md) ----------
+  import { LIN, TRAVEL, ZOOM, CALM, SETTLE, DISSOLVE, LEAVE as OUT_E, moveMs, scrollOver, siteFrame, type Ease } from '../scripts/cover-motion';
   // A value moving from a to b between t0 and t1 (clamped outside).
-  const seg = (t: number, t0: number, t1: number, a: number, b: number, e: Ease = LIN) => a + (b - a) * e(Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
+  const seg = (t: number, t0: number, t1: number, a: number, b: number, e: Ease = LIN) => a + (b - a) * e(Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))));
+  const mix = (a: number, b: number, u: number) => a + (b - a) * u;
   type Cam = { cx: number; cy: number; s: number };
   type Stop = [number, number, number, number, Ease?]; // t, cx, cy, scale, easing of the move that starts here
   const camera = (stops: Stop[]) => (t: number): Cam => {
@@ -125,62 +177,119 @@ const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
   type Take = { D: number; adAt: number; layers: Record<string, Layer>; extra: Record<string, (t: number) => Keyframe> };
 
   // ---------- the long take ----------
+  const SEQ = ['overview', 'payment', 'split', 'onb'];
   function longTake(W: number, H: number, narrow: boolean): Take {
-    const pageW = (narrow ? 0.92 : 0.86) * W, pageH = (pageW * 3400) / 2274;
+    const seq = SEQ;
+    // The page down to just above its footer (the capture's 5400 of 5660 px), in the covers' one
+    // website frame (siteFrame: 5% in on a desktop card, edge to edge on a phone card).
+    const SITE = siteFrame(W), pageW = SITE.w, pageH = (pageW * 5400) / 2274;
     const phoneW = (narrow ? 0.4 : 0.46) * W, phoneH = (phoneW * 2008) / 1006;
-    const adW = (narrow ? 0.54 : 0.5) * W, adH = (adW * 872) / 696;
+    // The ad fits the card with at least 8% of plate above and below it (on a phone the cover sits
+    // above the caption bar, so the card is shorter than its width suggests).
+    const adH = Math.min(0.84 * H, ((narrow ? 0.54 : 0.5) * W * 872) / 696), adW = (adH * 696) / 872;
     const gW = 1.5 * W, gH = (gW * 9) / 16, gap = 0.06 * W;
     const G = 0.3; // the grid is laid out at its pulled-back size
     const gridFor = (p: Box): Box => ({ x: p.x - 2 * (gW + gap), y: p.y - (gH + gap), w: (5 * (gW + gap) - gap), h: (4 * (gH + gap) - gap) });
-    const frame0: Cam = { cx: W / 2, cy: H / 2, s: 1.1 };
-    {
-      const D = 15500;
-      const page: Box = { x: (W - pageW) / 2, y: 0.12 * H, w: pageW, h: pageH };
-      const phone: Box = { x: 1.6 * W - phoneW / 2, y: 0.7 * H, w: phoneW, h: phoneH };
-      const adC = { x: 2.45 * W, y: phone.y + phoneH / 2 - 0.4 * H };
-      const ad: Box = { x: adC.x - adW / 2, y: adC.y - adH / 2, w: adW, h: adH };
-      const c4 = { x: adC.x + 1.0 * W, y: adC.y };
-      const g04: Box = { x: c4.x - 0.5 * W + 0.04 * W, y: c4.y - 0.5 * H + 0.08 * H, w: gW, h: gH };
-      const pc = { x: g04.x + gW / 2, y: g04.y + gH / 2 }, wide = narrow ? 0.26 : G;
-      const drift = pc.x + (0.022 * W) / wide;
-      const phoneEnd = phone.y + phoneH - (0.4 * H) / 1.05;         // phone's bottom at 90% ch
-      const fillS = Math.max(W / gW, H / gH) * 1.07;             // page 04 covering the card (its corner badge cropped out)
-      const fillX = g04.x + gW * 0.04 + W / (2 * fillS);           // its left 4% just off the left edge
-      const cam = camera([
-        [0, frame0.cx, frame0.cy, frame0.s, OPEN], [3200, W / 2, 1.1 * H, 1, PAN],
-        // The phone, 5% closer; the camera glides down it the whole time, so the phone and its
-        // screens rise through the frame and more of the app comes into view.
-        // It rises until its bottom edge is in frame with a little plate below it, then moves on.
-        [4100, 1.6 * W, 1.1 * H, 1.05, GLIDE], [7700, 1.6 * W, phoneEnd, 1.05, PAN],
-        [8550, adC.x, adC.y, 1], [10200, adC.x, adC.y, 1, PAN],
-        // Guidebook page 04 fills the card edge to edge (title and photo in frame, no plate), held,
-        // then the camera eases back to centre on it and pulls out over the grid.
-        [11100, fillX, pc.y, fillS], [11800, fillX, pc.y, fillS * 0.985, PULL],
-        [13400, pc.x, pc.y, wide], [D, drift, pc.y, wide],                   // the camera keeps drifting through the close
-      ]);
-      // The close: the grid dims away while the camera still drifts; a breath of plate; then the
-      // site settles into frame 0 from a hair larger (no layers crossing).
-      const out = (t: number) => seg(t, 14400, 14820, 1, 0, EXIT); // fully gone before the site appears
-      return {
-        D, adAt: 7900,
-        layers: {
-          page: { box: page, at: (t) => (t < 14860 ? { cam: cam(t), o: t < 14400 ? 1 : 0 } : {
-            cam: { ...frame0, s: frame0.s * seg(t, 14860, D, 1.035, 1, ENTER) }, o: seg(t, 14860, 15420, 0, 1, FADE) }) },
-          phone: { box: phone, at: (t) => ({ cam: cam(t) }) },
-          ad: { box: ad, at: (t) => ({ cam: cam(t), o: seg(t, 11800, 12200, 1, 0, FADE) }) },
-          grid: { box: gridFor(g04), k: G, at: (t) => ({ cam: cam(t), o: t < 11800 ? 0 : Math.min(seg(t, 11800, 12400, 0, 1, FADE), out(t)) }) },
-          p04: { box: g04, at: (t) => ({ cam: cam(t), o: out(t) }) },
-        },
-        extra: {
-          // Three app screens, one dissolving into the next in place (screens never move inside the
-          // frame; the motion is the whole phone rising through the shot).
-          scr0: (t) => ({ opacity: t < 5100 ? 1 : seg(t, 5100, 5800, 1, 0, FADE) }),
-          scr1: (t) => ({ opacity: t < 5000 ? 0 : t < 6500 ? seg(t, 5000, 5700, 0, 1, FADE) : seg(t, 6600, 7300, 1, 0, FADE) }),
-          scr2: (t) => ({ opacity: t < 6500 ? 0 : t < 9400 ? seg(t, 6500, 7200, 0, 1, FADE) : 0 }),
-        },
-      };
-    }
+    // A move between shots lasts by its on-screen travel (system: 720 · d^0.4 ms, 600–900).
+    const mv = (dx: number, s0: number, s1: number) => moveMs((Math.abs(dx) * Math.sqrt(s0 * s1)) / H);
 
+    // ---- where things are (world px) ----
+    // The phone, centred. Frame 0: a close-up, the phone's top 10% under the card's and the phone
+    // running off the bottom edge (as the portfolio shows phones elsewhere). On a desktop card the
+    // camera pulls back down the screen until the whole phone stands in the card (SF); on a phone
+    // card it stays close (screen ~0.43× of the source), top-anchored, then glides down the phone.
+    const phone: Box = { x: (W - phoneW) / 2, y: 0.7 * H, w: phoneW, h: phoneH };
+    const SC = narrow ? 1.8 : 1.45, SF = narrow ? 1.3 : Math.min(1, (0.9 * H) / phoneH);
+    const frame0: Cam = { cx: W / 2, cy: phone.y + (0.4 * H) / SC, s: SC };
+    const phoneA = narrow ? phone.y + (0.45 * H) / SF : phone.y + phoneH / 2;               // after the pull-back
+    const phoneB = narrow ? phone.y + phoneH - (0.45 * H) / SF : phoneA;                   // after the glide
+    const SG = narrow ? SF : SF * 1.04;                                                    // a slow push on desktop
+    // The page, to the right at that height (a straight move), at 1×: its header SITE.y under the
+    // card's top; at the end its last section with the same distance of plate under it (none on a
+    // phone card). Far enough that no edge of it shows while the phone is in frame, at the phone's
+    // widest view.
+    const pageCx = W / 2 + Math.max(1.05 * W, (0.53 * W) / Math.min(SF, SG) + pageW / 2);
+    const page: Box = { x: pageCx - pageW / 2, y: phoneB - (H / 2 - SITE.y), w: pageW, h: pageH };
+    const SH = 1, SS = 1;
+    const headCx = pageCx;
+    const headCy = (s: number) => page.y + (H / 2 - SITE.y) / s;
+    const pageEnd = page.y + pageH - H / 2 + SITE.y;
+    // The ad and page 04 each far enough from the shot before that nothing of it shows at rest.
+    const adC = { x: pageCx + 0.54 * W + Math.max(pageW, adW) / 2, y: pageEnd };
+    const ad: Box = { x: adC.x - adW / 2, y: adC.y - adH / 2, w: adW, h: adH };
+    const c4 = { x: adC.x + 1.0 * W, y: adC.y };
+    const g04: Box = { x: c4.x - 0.5 * W + 0.04 * W, y: c4.y - 0.5 * H + 0.08 * H, w: gW, h: gH };
+    const pc = { x: g04.x + gW / 2, y: g04.y + gH / 2 }, wide = narrow ? 0.34 : G;
+    const drift = pc.x + (0.022 * W) / wide;
+    // Guidebook page 04 filling the card (its corner badge cropped out); on a phone card closer,
+    // anchored at its top left, so its title and photo are large.
+    const fillS = Math.max(W / gW, H / gH) * (narrow ? 1.3 : 1.07);
+    const fillX = g04.x + gW * 0.04 + W / (2 * fillS);
+    const fillY = narrow ? g04.y + gH * 0.04 + H / (2 * fillS) : pc.y;
+
+    // ---- beats (ms) ----
+    // The phone: a hold on the close-up, the pull-back (ZOOM, 2.2 s), then the other screens every
+    // STEP (each ≥ 0.95 s; system: in-place series), the last held 1 s before the move to the page.
+    const HOLD0 = 400, Z1 = HOLD0 + 2200, STEP = 950;
+    const AT = seq.map((_, i) => (i === 0 ? 0 : Z1 + 250 + (i - 1) * STEP));
+    const PHE = AT[seq.length - 1] + 1000, PG = PHE + mv(headCx - W / 2, SG, SH);
+    // The header held 0.4 s, then one steady scroll (the system's marketing-page band: 0.6 H/s, 0.65
+    // on a phone card) down to the last section; it is still at cruise when the camera turns right to
+    // the ad, slowing over the move (one hand-over, no stop).
+    const DOWN0 = PG + 400, RI = 800, RO = 800;
+    const dist = pageEnd - headCy(SH), cruise = ((narrow ? 0.65 : 0.6) * H) / 1000 / SS;   // world px per ms
+    const TS = dist / cruise + RI / 2 + RO / 2;
+    const AD = DOWN0 + TS, DOWNE = AD - RO, scroll = scrollOver(dist, TS, RI, RO);
+    // The ad: its 4 s video restarts as the camera turns to it; the camera leaves it just before the
+    // video would loop.
+    const MV_AD = mv(c4.x - adC.x, 1, fillS);
+    const AD_AT = DOWNE + 100, LEAVE = AD_AT + 4000 - MV_AD - 50, FILL = LEAVE + MV_AD;
+    const PULL0 = FILL + 700, WIDE = PULL0 + 1600, OUT0 = WIDE + 600, BACK = OUT0 + 460, D = BACK + 640;
+
+    const base = camera([
+      [0, frame0.cx, frame0.cy, frame0.s], [HOLD0, frame0.cx, frame0.cy, frame0.s, ZOOM],
+      [Z1, W / 2, phoneA, SF, CALM], [PHE, W / 2, phoneB, SG, TRAVEL],
+      [PG, headCx, headCy(SH), SH], [DOWN0, headCx, headCy(SH), SH],
+      [AD, adC.x, adC.y, 1], [LEAVE, adC.x, adC.y, 1, TRAVEL],
+      // Guidebook page 04 fills the card, held, then the camera pulls out over the grid (ZOOM).
+      [FILL, fillX, fillY, fillS], [PULL0, fillX, fillY, fillS * 0.985, ZOOM],
+      [WIDE, pc.x, pc.y, wide], [D, drift, pc.y, wide],   // the camera keeps drifting through the close
+    ]);
+    // Down the page: the scroll drives cy; cx (and, on a phone card, the header's close-up easing out
+    // to centred) on their own curves; at the end the turn to the ad on TRAVEL.
+    const cam = (t: number): Cam => {
+      if (t < DOWN0 || t >= AD) return base(t);
+      const x = t - DOWN0, e = seg(t, DOWN0, DOWN0 + 1200, 0, 1, CALM), turn = seg(t, DOWNE, AD, 0, 1, TRAVEL);
+      const s = mix(mix(SH, SS, e), 1, turn);
+      const cy0 = mix(headCy(SH), headCy(SS), e);
+      return { cx: mix(mix(headCx, pageCx, e), adC.x, turn), cy: cy0 + scroll.at(x) * ((pageEnd - cy0) / Math.max(1, pageEnd - headCy(SH))), s };
+    };
+    // The close: the grid dims away while the camera still drifts; a breath of plate; then the phone
+    // settles into frame 0 from a hair larger (no layers crossing).
+    const out = (t: number) => seg(t, OUT0, OUT0 + 420, 1, 0, OUT_E);
+    return {
+      D, adAt: AD_AT,
+      layers: {
+        page: { box: page, at: (t) => ({ cam: cam(t) }) },
+        phone: { box: phone, at: (t) => (t < BACK ? { cam: cam(t), o: t < OUT0 ? 1 : 0 } : {
+          cam: { ...frame0, s: frame0.s * seg(t, BACK, D, 1.035, 1, SETTLE) }, o: seg(t, BACK, BACK + 560, 0, 1, CALM) }) },
+        ad: { box: ad, at: (t) => ({ cam: cam(t), o: seg(t, PULL0, PULL0 + 400, 1, 0, CALM) }) },
+        grid: { box: gridFor(g04), k: G, at: (t) => ({ cam: cam(t), o: t < PULL0 ? 0 : Math.min(seg(t, PULL0, PULL0 + 600, 0, 1, CALM), out(t)) }) },
+        p04: { box: g04, at: (t) => ({ cam: cam(t), o: out(t) }) },
+      },
+      extra: Object.fromEntries(seq.map((k, i) => {
+        // The screens dissolve one into the next in place (each fades in over the last, 0.3 s: two
+        // layouts overlapping for longer read as a smudge). The phone comes back on its first screen
+        // for the close.
+        const f = (t: number): Keyframe => {
+          if (t >= OUT0) return { opacity: i === 0 ? 1 : 0 };
+          if (i === 0) return { opacity: t < AT[1] + 300 ? 1 : 0 };
+          const next = i < seq.length - 1 && t >= AT[i + 1] + 300;
+          return { opacity: next ? 0 : seg(t, AT[i], AT[i] + 300, 0, 1, DISSOLVE) };
+        };
+        return [`scr-${k}`, f];
+      })),
+    };
   }
 
   // A layer's screen transform: camera (world → screen), at its own layout scale k.
@@ -197,8 +306,9 @@ const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
     const build = () => {
       anims.forEach((a) => a.cancel());
       const W = cv.clientWidth, H = cv.clientHeight, vr = longTake(W, H, W < 450);
+      const at = (t: number) => t;
       D = vr.D; adAt = vr.adAt;
-      const STEP = 1000 / 30;
+      const STEP = 1000 / 60;
       const times = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
       anims = [];
       for (const [name, L] of Object.entries(vr.layers)) {
@@ -206,12 +316,13 @@ const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
         const k = L.k ?? 1;
         el.style.width = `${(L.box.w * k).toFixed(1)}px`; el.style.height = `${(L.box.h * k).toFixed(1)}px`;
         if (name === 'grid') { el.style.gridTemplateColumns = `repeat(5, 1fr)`; el.style.gap = `${(0.06 * W * k).toFixed(2)}px`; }
-        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...frameOf(L, t, W, H) })), { duration: D, iterations: Infinity, fill: 'both' }));
+        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...frameOf(L, at(t), W, H) })), { duration: D, iterations: Infinity, fill: 'both' }));
       }
-      // The phone's three screens.
+      // The phone's screens, stacked in their order.
       for (const [name, f] of Object.entries(vr.extra)) {
         const el = cv.querySelector<HTMLElement>(`[data-e="${name}"]`)!;
-        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(t) })), { duration: D, iterations: Infinity, fill: 'both' }));
+        el.style.zIndex = String(SEQ.indexOf(name.slice(4)));
+        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(at(t)) })), { duration: D, iterations: Infinity, fill: 'both' }));
       }
       if (!inView) anims.forEach((a) => a.pause());
     };

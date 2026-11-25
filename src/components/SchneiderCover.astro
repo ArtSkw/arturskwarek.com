@@ -1,6 +1,6 @@
 ---
 // Schneider Electric home-card cover — "The green thread" (art direction: Fable 5.2 and the author,
-// 2026-11-22). A 16.5 s montage of four moving scenes, the cuts made of each asset's own Life Green:
+// 2026-11-22). A 17.1 s montage of four moving scenes, the cuts made of each asset's own Life Green:
 //   1 · the APC home page (slot 01's first page), scrolled from its green nav bar to its green footer;
 //   2 · the tri-fold: the green lands on its green back panel; it turns over (lifted, its shadow
 //       spreading), the cover unfolds, then the flap; a push onto the inside's green block;
@@ -9,7 +9,8 @@
 // A cut: the shape's text dissolves under a solid green in the file's own colour, which grows to the
 // card as the scene dives into the shape, then recedes into the next scene's green shape as that
 // scene releases from it, dissolving as it settles so the text and paper come through. Shapes and
-// colours are measured from the files, so the green lands on them exactly. Paused off-screen; keeps
+// colours are measured from the files, so the green lands on them exactly. The home page holds its
+// header for a moment before it starts to scroll (author, 2026-11-25). Paused off-screen; keeps
 // playing under the hover glass; reduced motion and no JS show frame 0 (the home page). Real assets only.
 import { Image } from 'astro:assets';
 import home from '../assets/projects/schneider-electric/web/apc-home.png';
@@ -76,15 +77,16 @@ const curls = ['135deg', '45deg'];
   :global(.scv img) { display: block; width: 100%; height: auto; }
 
   /* No JS: frame 0 — the home page, large, running off the bottom. */
-  .scv:not(.js) [data-k='b-page'] { width: 112cqw; transform: translate(-6cqw, 6cqh); }
-  @container (width < 450px) { .scv:not(.js) [data-k='b-page'] { width: 150cqw; transform: translate(-13cqw, 6cqh); } }
+  .scv:not(.js) [data-k='b-page'] { width: 90cqw; transform: translate(5cqw, 5cqw); }
+  @container (width < 450px) { .scv:not(.js) [data-k='b-page'] { width: 100cqw; transform: none; } }
   /* Reduced motion: frame 0 only — the other scenes aren't rendered (their lazy images don't load). */
   .scv:is(:not(.js), .still) .el:not([data-k='b-page']) { display: none; }
 
   /* Every piece is its own layer, placed by the script (left/top 0 + transform). */
   .el { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
   /* A screen: a soft wide shadow only (no edge, no white rim), small screen corners. */
-  .pg { overflow: hidden; border-radius: 1cqmin; box-shadow: 0 2.4cqmin 7cqmin -2.4cqmin rgb(10 60 25 / 0.3); }
+  /* the covers' one website frame edge and shadow (docs/MOTION.md, Framing) */
+  .pg { overflow: hidden; border-radius: var(--cover-site-radius); box-shadow: var(--cover-site-shadow); }
   .bleed :global(img) { height: 100%; width: 100%; }
 
   /* Printed sheets: a thin contact + wide soft shadow, a lifted corner, a sheen. No rim. */
@@ -145,18 +147,10 @@ const curls = ['135deg', '45deg'];
 </style>
 
 <script>
-  const bez = (x1: number, y1: number, x2: number, y2: number) => {
-    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
-    return (x: number) => {
-      if (x <= 0) return 0; if (x >= 1) return 1;
-      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
-      return sy(Math.min(1, Math.max(0, t)));
-    };
-  };
-  type Ease = (u: number) => number;
-  const LIN: Ease = (u) => u;
-  const READ = bez(0.37, 0, 0.63, 1), FOLD = bez(0.55, 0, 0.25, 1);
+  // The shared motion language (docs/MOTION.md): TRAVEL for the paper turning, CALM for slow pushes
+  // and drifts, the steady scroll profile; the green cut keeps its own curves (the cover's signature).
+  import { bez, LIN, TRAVEL, CALM, scrollOver, siteFrame, type Ease } from '../scripts/cover-motion';
+  const READ = CALM, FOLD = TRAVEL;
   const clamp = (u: number) => Math.min(1, Math.max(0, u));
   const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
   const path = (stops: [number, number, Ease?][]) => (t: number) => {
@@ -177,31 +171,48 @@ const curls = ['135deg', '45deg'];
     // while that scene releases from 6%; from 70% of the recede (the green is then within ~1.5% of
     // its shape) it dissolves over FO, so the shape's text and paper come through while it settles.
     const GROW = 460, FI = 160, HOLD = 50, REC = 620, FO = 280, FO_AT = 0.7, Z = 1.06;
-    const T = [4000, 8550, 12150, 15750], D = T[3] + HOLD + FO_AT * REC + FO; // the last cut ends exactly at D
-    const SCR = bez(0.4, 0.08, 0.3, 1), GROWE = bez(0.5, 0, 0.75, 0.35), RECE = bez(0.22, 0.8, 0.3, 1), FADE = bez(0.4, 0, 0.6, 1);
+    const T = [4600, 9150, 12750, 16350], D = T[3] + HOLD + FO_AT * REC + FO; // the last cut ends exactly at D
+    const GROWE = bez(0.5, 0, 0.75, 0.35), RECE = bez(0.22, 0.8, 0.3, 1), FADE = bez(0.4, 0, 0.6, 1);
     const local = (k: number, t: number) => (k === 0 && t > T[3] ? t - D : t); // scene 0 runs on across the loop
     const on = (k: number, t: number) => { const a = k === 0 ? T[3] + HOLD / 2 - D : T[k - 1] + HOLD / 2, b = T[k] + HOLD / 2, tt = local(k, t); return tt >= a && tt < b; };
 
     // 1 · the APC home page (slot 01's first page): the cut lands on its green nav bar, it scrolls
-    // all the way down, and the next cut leaves from its green footer bar. The scroll is already
-    // under way as the green dissolves and runs on into the next dive: no pause at either end.
-    const PW = (n ? 1.5 : 1.12) * W, PX = n ? W / 2 - 0.42 * PW : (W - PW) / 2, PH = PW * (2271 / 1920);
-    const page = (t: number): Box => ({ x: PX, y: lerp(0.06 * H, 0.94 * H - PH, SCR(clamp((t + 300) / (T[0] - GROW + 400)))), w: PW, h: PH });
+    // all the way down, and the next cut leaves from its green footer bar. It holds its header for
+    // PAGE_HOLD after the green has gone, then the scroll starts very slowly and runs on into the next
+    // dive (no pause at the foot).
+    // In the covers' one website frame (siteFrame): 5% in on a desktop card, edge to edge on a phone.
+    const SITE = siteFrame(W), PW = SITE.w, PX = SITE.x, PH = PW * (2271 / 1920);
+    // One steady scroll (the system's website band, ~0.45 H/s): a ramp in, cruise, and a short ramp
+    // out that ends after the dive has begun, so the page is still moving when the green grows.
+    // From its top SITE.y under the card's to its foot the same distance above the card's bottom.
+    const PAGE_HOLD = 500, PAGE_END = T[0] - GROW + 200, PDIST = PH - H + 2 * SITE.y;
+    const pscroll = scrollOver(PDIST, PAGE_END - PAGE_HOLD, 800, 450);
+    const page = (t: number): Box => ({ x: PX, y: SITE.y - pscroll.at(t - PAGE_HOLD), w: PW, h: PH });
     // 2 · the tri-fold: lands closed, back up (its green back panel); turns over (lifted a little,
     // its shadow spreading); the cover unfolds, then the flap; a slow push onto the green block.
     const bh = (n ? 0.9 : 0.92) * H, bp = bh / BR, t0 = T[0];
     // The green back holds long enough to read (~0.75 s after its text comes through), then turns.
-    const turn = path([[0, 180], [t0 + 1150, 180, FOLD], [t0 + 1950, 0], [D, 0]]);
+    // The back held ~0.54 s once its text is through; the turn (0.9 s) overlaps the cover's unfold by
+    // 0.35 s and the cover overlaps the flap, so the paper never stops between the three.
+    const turn = path([[0, 180], [t0 + 1300, 180, FOLD], [t0 + 2200, 0], [D, 0]]);
     const thA = path([[0, 180], [t0 + 1850, 180, FOLD], [t0 + 2650, 0], [D, 0]]);
-    const thB = path([[0, -180], [t0 + 2350, -180, FOLD], [t0 + 3150, -5], [D, -5]]);
+    const thB = path([[0, -180], [t0 + 2300, -180, FOLD], [t0 + 3200, -5], [D, -5]]);
     // Open, it comes in, centred, until the spread is a touch wider than the card.
     const sOpen = Math.max(1, (1.04 * W) / (3 * bp));
-    const push = path([[0, 0], [t0 + 2350, 0, READ], [T[1], 1]]);
-    const up = (t: number) => Math.sin(Math.PI * clamp((t - (t0 + 1150)) / 800)); // 0 … 1 … 0 over the turn
-    const mid = (t: number): Box => { const s = lerp(1, sOpen, push(t)) * (1 + 0.035 * up(t)); return { x: W / 2 - (s * bp) / 2, y: H / 2 - (s * bh) / 2, w: s * bp, h: s * bh }; };
+    const push = path([[0, 0], [t0 + 2300, 0, READ], [T[1], 1]]);
+    const up = (t: number) => Math.sin(Math.PI * clamp((t - (t0 + 1300)) / 900)); // 0 … 1 … 0 over the turn
+    // The same move on every card: open, the brochure comes in, centred, until its spread is a touch
+    // wider than the card (on a phone card it then fills the card's height too), one direction only.
+    const mid = (t: number): Box => {
+      const s = lerp(1, sOpen, push(t)) * (1 + 0.035 * up(t));
+      return { x: W / 2 - (s * bp) / 2, y: H / 2 - (s * bh) / 2, w: s * bp, h: s * bh };
+    };
     // 3 · two flyers drifting right. 4 · PERFORMANCE panning, filling the card's height.
     const fw = (n ? 0.6 : 0.46) * W, gap = 0.04 * W, fh = fw * FR, rowW = 2 * fw + gap;
-    const fly = (i: number) => (t: number): Box => ({ x: (W - rowW) / 2 - 0.03 * W + 0.06 * W * clamp((t - T[1]) / (T[2] - T[1] + 700)) + i * (fw + gap), y: (H - fh) / 2, w: fw, h: fh });
+    // The flyers drift (0.10 W over the scene, the print band); on a phone card the row pans instead,
+    // from the left flyer whole to the right flyer whole, so no headline rests cut by the card's edge.
+    const flyU = (t: number) => CALM(clamp((t - T[1]) / (T[2] - T[1] + 700)));
+    const fly = (i: number) => (t: number): Box => ({ x: (n ? lerp(0.04 * W, -0.28 * W, flyU(t)) : (W - rowW) / 2 - 0.05 * W + 0.1 * W * clamp((t - T[1]) / (T[2] - T[1] + 700))) + i * (fw + gap), y: (H - fh) / 2, w: fw, h: fh });
     const PFW = H * PFR;
     const pf = (t: number): Box => ({ x: -(PFW - W) * READ(clamp((t - T[2]) / (T[3] - T[2] + 700))), y: 0, w: PFW, h: H });
 

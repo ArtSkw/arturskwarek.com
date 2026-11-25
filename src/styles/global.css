@@ -123,3 +123,11 @@ p, li, dd, figcaption { text-wrap: pretty; }
 }
 
 
+
+/* Animated covers: one website frame everywhere (docs/MOTION.md, Framing). Its size and place come
+   from siteFrame() in src/scripts/cover-motion.ts; these are its edge and shadow. cq units resolve
+   against the cover (a size container) where they are used. */
+:root {
+  --cover-site-radius: 1.4cqw;
+  --cover-site-shadow: 0 0.4cqmin 1.2cqmin rgb(20 24 40 / 0.08), 0 2cqmin 5cqmin -2cqmin rgb(20 24 40 / 0.16);
+}

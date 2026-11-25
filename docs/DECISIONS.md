@@ -11,6 +11,115 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Figma files.** The author sends the links later. ZEN.COM is not among the
   Figma account's plans (Docplanner is a view-only guest seat).
 
+## 2026-11-25
+
+- **Twisto's social ad fits its card** with at least 8% of plate above and below (on phones the cover
+  sits above the caption bar and was cropped). Phone checks emulate a touch screen (hover: none), so
+  the cover is measured at its real height. Tried and dropped: dimming the cover on card hover to
+  lift the caption frame (looked odd, and the extra full-card layer cost frames during the hover).
+- **One website frame on every cover, and no fragments** (author, after comparing the covers): on a
+  desktop card a website sits in the same frame everywhere (0.9 of the card, 5% in, the same
+  distance under the top, radius 1.4cqw, one subtle neutral shadow — Docplanner's was too strong,
+  Schneider's page ran edge to edge); on a phone card it runs edge to edge from the card's top with
+  nothing cropped (Docplanner's in-frame zoom, Twisto's close left-anchored header and Schneider's
+  off-centre page are gone). While a shot rests, nothing of another shot shows at the card's edges:
+  Docplanner's pages sit further apart (no neighbours at the deepest pull-back), Twisto's ad and
+  guidebook page further from the shot before; checked by `scripts/check-cover-fragments.mjs`.
+  Schneider's open brochure: the same centred push on every card, until the spread is a touch
+  wider than the card (on a phone card it fills the card); a pan across the panels on phones was
+  tried and dropped (the camera reversed direction and read as hesitant), as was the earlier push
+  onto the left panel only.
+- **One motion system for every animated cover** (`docs/MOTION.md`, `src/scripts/cover-motion.ts`;
+  audit by Fable 5.2 from measured loops, approved by the author). Found: page scrolls 5× apart
+  (Docplanner 0.35 H/s steady, Twisto peaking 1.63, Schneider 0.93, both stopping before their cut),
+  moves that stall then whip (peaks 4.7–6.4 H/s), 15 easing curves with clashing names, uneven holds,
+  three framings of a website. Now: speed bands by content type, steady scrolls that never stop
+  in view, one TRAVEL curve with moves sized by distance (~0.8 s; the author chose this over
+  Twisto's 0.65 s), a small curve set, hold and rhythm rules, one framing for website frames (5% sides,
+  6% top, radius 1.4cqw). Applied: Docplanner (TRAVEL, 0.8 s moves, 0.3 s hero hold, a 4% breath,
+  each drop on a still page, softer seam, z-index split off); Twisto (0.6 H/s page scroll handing over
+  to the ad without stopping, 0.95 s per phone screen, page framed like Docplanner's, 60 fps);
+  Schneider (0.45 H/s page scroll still moving at the cut, the brochure's back held ~0.54 s and its
+  turn overlapping the unfold, flyers drifting). Phone cards (author's picks): Docplanner's pages
+  zoomed 1.15–1.2× inside their frames; Twisto's phone stays close (never whole; the camera glides down
+  it), its page header close and left-anchored, page 04 closer, a tighter grid; Schneider's flyers pan
+  so no headline rests cut.
+- **Home grid re-weighted, "similar" heights** (author, after jakubantalik.com: irregular but
+  calm). Order: ZENimator, Cash, Payments, Websites, Twisto, Schneider (also prev/next and
+  /projects; the Docplanner pair sits side by side). Two columns of 42 rows (a row is 1/20 of a
+  column's width), two heights only: ZENimator 12 · Payments 15 · Twisto 15 | Cash 15 · Websites
+  15 · Schneider 12, i.e. 1.67 and 1.33 : 1. Rule: the two columns' seams never line up (≥ 3 rows
+  apart, ~100 px at 1440), or the grid turns regular. Compared live and rejected: a weighted grid
+  (sizes per project, 1.22–1.8 : 1) and an equal 2×3 grid (1.4 : 1, seams aligned). Earlier
+  rejected: a Payments-led layout (thin strips), a zig-zag of widths, a 2:1 Twisto ("too small").
+  Phones keep one 4:3 column for now (varied ratios there offered, not decided).
+- **Docplanner Websites home cover = "the carousel"** (`DpWebCover.astro`, ~21.7 s loop). An
+  overview first, then the builder: docplanner.com → docplanner.tech → the clinics blog (no
+  marketing pages), each in a frame ~0.9 of the card; the pages lie side by side and one camera
+  travels right between them (0.75 s, pulling back ~8% mid-move). Every page comes in at its very
+  top, holds its hero ~0.15 s, eases in (0.65 s), then scrolls at one steady speed down to just above
+  its foot (the blog's footer stays out; the cover's blog has one more row of real posts). Every
+  site gets about the same time (4.7 s, the blog 4 s; less on phones), each at its own steady speed, reaching its end as the next page lands — never slowing or stopping in view. Then
+  HubSpot's editor: six quick drags from the Add panel onto an empty page (003 Header, 3 features
+  row, Section with two cards, Section with three cards, FAQ two columns, CTA; ~0.34 s each, 0.7 s
+  apart; the page scrolls to each drop, and on phones the Add panel scrolls to the next module), a
+  zoom into the built page (0.85 s; it fills the frame, back at its header) flowing straight into a
+  fast scroll through it, in its frame like the sites, that keeps going (slowing) until the page
+  has left the card. Its last 1.1 s and the move back to docplanner.com are one camera move: the
+  camera pulls back to 80% (the built page seen as a page on its own, docplanner.com showing at the
+  right edge, the blog at the left), travels, and comes back in on docplanner.com; the scroll stops
+  short of the foot by what the pull-back shows, so no editor canvas ever shows. The small breath of
+  every other move is now smooth at both ends (sin²). The two-cards section's gap under its title is tightened (~200 → ~60 px
+  of the 2788 preview, as in the CTA). "Section with three cards"
+  and "FAQ two columns" (as on the MioDottore Pro Pricing and Payments pages: white, centred title,
+  two columns of questions between hairlines, chevrons, the first open) are drawn in the kit's style (no capture of them exists; illustrative copy, no
+  metrics or names — author's brief). Off-card pages wait just past the card's edge and never cross
+  it (a hidden page interpolated across the card flashed at each hand-over). Rejected after live
+  comparison: a stack (each page rising over the last), a glide (blur cross-fade), a 3D turn and a
+  parallax slide; earlier, a builder-only cover ("drop, drop, done": wrong order, pages slowing).
+- **Every cover that opens on a website holds its header first** (Websites, Twisto, Schneider):
+  the page stands still for a moment after it appears (Websites ~0.15 s, Twisto and Schneider
+  ~0.5 s), then starts to move gently.
+  Twisto holds frame 0 for 0.5 s, then the camera goes down the whole twistuj.pl page to just above
+  its footer, ending with a little plate under the sheet (the capture is now shown to 5400 of 5660 px, waitlist form included; was cut at 3400)
+  in 4 s; the phone and everything after it moved down so the camera still goes straight right to
+  it. Moves between shots take 0.65 s (were 0.85–0.9 s); the camera stays on the Apple Watch
+  social ad while its 4 s video plays and is off it just before the video would loop (~16.6 s loop). Schneider's home page holds 0.5 s after the green cut has dissolved, its later
+  scenes shifted by 0.6 s (17.1 s loop).
+- **Twisto cover opens on mobile** (author: the other covers open on websites, so vary it). New
+  order: the phone — a close-up (1.45×, 1.6× on phones) on the app's home (Przegląd: the sharpest
+  capture, 981 px, so it stays crisp), the phone's top 10% under the card's and the phone running off
+  the bottom edge (as phones are shown elsewhere in the portfolio; the no-JS still is this frame),
+  that pulls back down the screen until the whole phone stands centred in the card
+  (2.2 s), then, quicker (0.8 s each, 0.3 s dissolves), Płatność online, Podziel rachunek and the
+  onboarding's "Wypróbuj, zanim zapłacisz."; then a 0.85 s move right that pushes in on the page's
+  header. Researched first: the author's Figma and the press/archives of the 2019 Polish launch; the
+  best public image is the same Płatność online mockup we have, the rest is too small (twisto.pl
+  2020 mockups ~600 px wide, press screenshots) or the Czech app (App Store). Compared live and
+  rejected: a shopping opening (a partner shop's cart → pay later) and the app with the #Twistuj card
+  sliding out (C). Earlier this version: the phone (frame 0, held 0.5 s, the camera gliding down it
+  while its three screens dissolve) → right to the twistuj.pl page (its header a beat, then down the whole page) → right to
+  the Apple Watch social ad → right to guidebook page 04 and the pull-back over the brand-book grid
+  → the phone settles back into frame 0. Every move goes right, level. No JS / reduced motion: the
+  phone. The "holds its header first" rule below now applies to Websites and Schneider.
+- **Twisto cover: the phone's screens look like one real iOS device.** The captures came with
+  different status bars (9:41 full battery; 12:36, location arrow, two bars, half battery; a baked
+  notch with no bar; none at all). Each capture's status band (44 pt) is painted over in its own
+  background, and one vector iOS 13 status bar sits over every screen: 9:41, full signal, Wi-Fi,
+  full battery, in the screen's own points, measured from the real bar in the split-bill capture;
+  plus the iPhone X/11 notch (208 × 29 pt, speaker, camera), which the frame lacks, and one home
+  indicator (134 × 5 pt, 8 pt up) on every screen (the onboarding's own one painted out). A black
+  glass under the screen hides the hairline of plate between screen and bezel. One back button
+  too: the captures carried three different arrows (bold, thin and long, small), now painted out
+  and replaced by the payment screen's arrow (20 × 14 pt, 2.2 pt round stroke, #868e9d), 20 pt from
+  the edge. The captures had their navigation row (arrow + title) at 56, 70 and 61 pt, so each is
+  shifted to put it where iOS does, centred at 66 pt under the status bar: the arrow and the title
+  sit at the same height on every screen. The 1–3 px of mock-up bezel along the sides of
+  three captures is cropped off (the image 1.2% wider; the global img max-width lifted there).
+- **Blog for clinics: the featured post has an excerpt** under its title (desktop, in full, 16 px;
+  phone, cut with "…" like the list's), as every post on the blog has one; the design's own text
+  was not kept, so it is written to match the post.
+
 ## 2026-11-24
 
 - **Docplanner Websites, slot 03 = "the other sites", a short overview** (`DocplannerSites.astro`,
@@ -223,7 +332,7 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-22
 
-- **Schneider home cover = "The green thread"** (`SchneiderCover.astro`, 16.5 s; direction with
+- **Schneider home cover = "The green thread"** (`SchneiderCover.astro`, 16.5 s, now 17.1 s; direction with
   Fable 5.2, picked by the author over a long take — "the safe option" — and a single living
   page). A montage of four moving scenes whose cuts are made of the assets' own Life Green:
   the APC home page from slot 01 (lands on its green nav bar, scrolls to its green footer) → the
@@ -301,7 +410,7 @@ Dated log of what the author approved, plus open questions. Newest first.
   bar into the H1, and the card's frame opening into the page.
 - **The home intro plays only on arrival** (a link from elsewhere, the address bar, a
   search), once per session; never when coming back from a case study.
-- **Twisto home cover: "the long take"** (`TwistoCover.astro`, 15.5 s loop). All the
+- **Twisto home cover: "the long take"** (`TwistoCover.astro`, 15.5 s loop, now ~16.6 s). All the
   pieces lie on one plate and only the camera moves, on a new axis each time: down the
   twistuj.pl page (large, running off the bottom) → right to the phone (5% closer,
   rising through the frame while Przegląd → Płatność online → Podziel rachunek dissolve

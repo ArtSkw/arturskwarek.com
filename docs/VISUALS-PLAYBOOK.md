@@ -267,3 +267,8 @@ Author quotes are translated from Polish.
   curve read as a jumble: leave first (−250 ms), narrow, rise last (+250 ms). Scroll a page back to
   its top while it rests, not while its frame moves. Travel on a curve that moves from the first
   frame (bez(0.25, 0.1, 0.25, 1)); a stall-then-whip curve (0.6, 0, 0.3, 1) reads as a jolt.
+
+## Cover motion system
+
+Every animated cover follows `docs/MOTION.md` (speed bands, move durations, the curve set in
+`src/scripts/cover-motion.ts`, holds, framing). Measure a new cover's loop against it before review.

@@ -7,6 +7,6 @@ intro:
   - An in-house tool that turns a brief and an SVG into a production-ready Lottie animation.
 company: ZEN.COM
 sector: Internal tools
-order: 2
+order: 1
 draft: true
 ---

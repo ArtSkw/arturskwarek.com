@@ -19,10 +19,17 @@ import tools from '../assets/projects/docplanner-web/blog/tools.jpg';
 import doctor from '../assets/projects/docplanner-web/blog/doctor.jpg';
 import MARK from '../assets/projects/docplanner-web/blog/mark.svg?raw';
 
-interface Props { w: 'd' | 'm' }
-const { w } = Astro.props;
+// eager: for a copy that waits off-screen in a moving visual (lazy images there never load).
+// more: one more row of posts on desktop (the home cover scrolls through the page; its two posts are
+// real ones, also in the phone's Business list).
+interface Props { w: 'd' | 'm'; eager?: boolean; more?: boolean }
+const { w, eager = false, more = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
 
-const FEATURED = { tag: 'Business', date: 'Mar 18, 2020', title: 'What makes your patients come back to your clinic for next visits?', img: baby };
+// The featured post's excerpt (as every post on the blog has one; the design's own text was not kept):
+// in full on desktop, cut like the list's excerpts on the phone.
+const FEATURED = { tag: 'Business', date: 'Mar 18, 2020', title: 'What makes your patients come back to your clinic for next visits?', img: baby,
+  ex: 'Loyal patients are the heart of every clinic. From the first phone call to the reminder after a visit, see the small things that make patients choose you again.' };
 const POSTS = [
   { tag: 'Interview', date: 'Mar 18, 2020', img: wilson, title: 'Dr. Jamie Wilson: Tech will help us being more human with patients', ex: 'What are the healthcare digital marketing trends for 2020? How can marketing your healthcare…' },
   { tag: 'Tech', date: 'Dec 1, 2022', img: screen, title: '4 reasons your clinic should monitor its phone calls', ex: 'Checking how well your front desk works, and especially looking at the phone calls to your clinic…' },
@@ -40,8 +47,12 @@ const POPULAR = [
   'What does professional patient care look like in a clinic?',
   '6 proven ways to encourage patients to leave a review',
 ];
+const MORE = [
+  { tag: 'Business', date: 'Apr 20, 2022', img: checkup, title: 'Stop losing money on missed appointments', ex: 'Patients who don’t turn up for their appointments are a big problem in healthcare. In extreme…' },
+  { tag: 'Business', date: 'Feb 18, 2022', img: tools, title: 'Running a medical clinic: a manager’s 5 biggest challenges', ex: 'Running a medical clinic is a complex process. You have to manage the clinic, hire people…' },
+];
 const BUSINESS = [
-  { ...FEATURED, ex: '' },
+  { ...FEATURED, ex: 'Loyal patients are the heart of every clinic. From the first phone call to the reminder after a visit…' },
   { tag: 'Business', date: 'Oct 19, 2022', img: mirror, title: 'Why are you making it hard for patients to book a visit?', ex: 'A patient dials your clinic’s number and puts the phone to their ear, hoping… and for minutes…' },
   { tag: 'Business', date: 'Apr 20, 2022', img: checkup, title: 'Stop losing money on missed appointments', ex: 'Patients who don’t turn up for their appointments are a big problem in healthcare. In extreme…' },
   { tag: 'Business', date: 'Feb 18, 2022', img: tools, title: 'Running a medical clinic: a manager’s 5 biggest challenges', ex: 'Running a medical clinic is a complex process. You have to manage the clinic, hire people…' },
@@ -65,18 +76,19 @@ const CATS = ['Health', 'Marketing', 'Business', 'Tech', 'Interview', 'Product',
       </span></span>
     </div>
     <section class="feat">
-      <Image class="fimg" src={FEATURED.img} alt="" width={Math.min(960, FEATURED.img.width)} />
+      <Image class="fimg" src={FEATURED.img} alt="" width={Math.min(960, FEATURED.img.width)} loading={loading} />
       <div class="ftx">
         <span class="meta"><span class="tag">{FEATURED.tag}</span>{FEATURED.date}</span>
         <h3>{FEATURED.title}</h3>
+        <p class="fex">{FEATURED.ex}</p>
         <span class="more">Read more</span>
       </div>
     </section>
     <section class="list">
       <div class="grid">
-        {POSTS.map((p) => (
+        {(more ? [...POSTS, ...MORE] : POSTS).map((p) => (
           <article class="card">
-            <Image class="cimg" src={p.img} alt="" width={Math.min(720, p.img.width)} />
+            <Image class="cimg" src={p.img} alt="" width={Math.min(720, p.img.width)} loading={loading} />
             <span class="meta"><span class="tag">{p.tag}</span>{p.date}</span>
             <h4>{p.title}</h4>
             <p>{p.ex}</p>
@@ -104,7 +116,7 @@ const CATS = ['Health', 'Marketing', 'Business', 'Tech', 'Interview', 'Product',
     </section>
     {BUSINESS.map((p) => (
       <article class="card">
-        <Image class="cimg" src={p.img} alt="" width={Math.min(720, p.img.width)} />
+        <Image class="cimg" src={p.img} alt="" width={Math.min(720, p.img.width)} loading={loading} />
         <span class="meta"><span class="tag">{p.tag}</span>{p.date}</span>
         <h4>{p.title}</h4>
         {p.ex && <p>{p.ex}</p>}
@@ -157,7 +169,8 @@ const CATS = ['Health', 'Marketing', 'Business', 'Tech', 'Interview', 'Product',
   .feat { display: grid; grid-template-columns: 554px 1fr; gap: 32px; align-items: start; padding: 48px 150px 56px; background: var(--band); }
   .fimg { height: 309px; border-radius: 2px; }
   .ftx { padding-top: 2px; }
-  .feat h3 { margin: 14px 0 22px; font-size: 32px; line-height: 1.3; max-width: 520px; }
+  .feat h3 { margin: 14px 0 12px; font-size: 32px; line-height: 1.3; max-width: 520px; }
+  .fex { max-width: 500px; margin-bottom: 20px; font-size: 16px; line-height: 1.6; }
   .more { color: #00a58b; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   .list { display: grid; grid-template-columns: 753px 1fr; gap: 22px; padding: 48px 150px 0; }
   .grid { display: grid; grid-template-columns: 362px 362px; column-gap: 29px; row-gap: 44px; }
