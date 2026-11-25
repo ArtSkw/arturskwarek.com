@@ -13,6 +13,69 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-24
 
+- **Docplanner Websites, slot 03 = "the other sites", a short overview** (`DocplannerSites.astro`,
+  ~15.9 s): docplanner.tech, docplanner.com and the patient blog, captured from the Internet
+  Archive (tech 2021, com 2022, blog 2023; the author ran them until 2025; the PL pro blog article
+  on the phone; replaced on 2026-11-25 by the live `DpBlog`, the author's English blog design). Fable's scroll-heavy directions (conveyor, lens) were rejected as too long; the
+  author's direction: each site reads briefly from its top as a desktop page, then its frame
+  narrows into a phone (returning to the top, header over header) and reads again from the top
+  as its mobile page, while the next site rises in. Tech's phone taps "See open positions" into the
+  careers page (its desktop capture lost its hero art in the archive, so careers is mobile only).
+  The blog is the author's own "Doctoralia — Blog for clinics" design (2020), rebuilt as a live page
+  (`DpBlog.astro`: desktop home 1440, mobile "Business" category 390): the archived Spanish patient
+  blog looked poor next to the design, the design files are not in the portfolio Figma and the
+  archived PL "Blog dla Placówek" lost its images. Layout and the design's own posts come from the
+  old portfolio images; the other posts are real 2022 PL clinic-blog titles and excerpts, translated
+  (author-approved); photos from the design and the archived Doctoralia blogs. The phone sits lower and larger (a screen, not a strip);
+  on phones it sits right, covering less of the page. A fresh motion review led to: the
+  desktop→mobile hand-over as a short fade (~130 ms, a 1.5 px softening) once the frame is near
+  phone width, the mobile page on top and the desktop going under it: never a bare frame (the
+  author saw that as a blink) and no long blurred overlap (seen as an artifact); an earlier rewind
+  on the same curve, a visible tap ring, depth on the push. Blog headlines in Work Sans SemiBold
+  (the design's weight; from the author's Docplanner font kit, subset to latin woff2).
+- **Slot 03: the phone sits higher** (y 0.20 of the plate on desktop, 0.38 on phones); its corner
+  is 12% of its width (was 14%; author, 2026-11-25: about an iPhone 14’s screen, 35 px at 1440).
+  On Docplanner Tech the phone stops with Warsaw and Barcelona whole before the tap on Barcelona.
+- **Slot 03 refined on phones** (author, 2026-11-25: the phone popped under the desktop page; both
+  frames shared one right edge; "more refined, premium, clear"). One stacking order (rising <
+  narrowing/phone < leaving), so nothing flips; on phones the desktop page is narrower (0.76 of the
+  plate, right edge 0.81) and the phone (0.50, right edge 0.95) straddles its corner. After a fresh
+  motion review: the hand-over is staggered (phone leaves 250 ms early, next site rises 250 ms late),
+  frames travel on bez(0.25, 0.1, 0.25, 1) and leave on bez(0.45, 0, 0.55, 1), a page scrolls back to
+  its top while it rests (not while it narrows), the phone's shadow deepens as it becomes the phone,
+  and the tap opens its page 220 ms in (550 ms, quick out). Kept: the short hand-over fade with a
+  light softening (a longer two-way crossfade would show the bare frame, the blink fixed before).
+- **Docplanner visuals sit on a beige-to-sand gradient** (author, 2026-11-25; first sand `#e8e1d9`,
+  then lighter on the author's word: `linear-gradient(135deg, #f7f2ed, #ede7e1)`, token `--dp-plate` in
+  `global.css`, picked live from sand / beige+4% `#efeae5` / beige / this gradient). **The dark theme's
+  plate is the brand's dark-green CTA band** (author picked G1 live): `bg-highlight-inverted-gradient`
+  `linear-gradient(180deg, #0b4b3f, #007c68)` (doctoralia.es, znanylekarz.pl, noa.ai); compared with a
+  135° version and a deeper pine `#025b4c` → `#0b4b3f`. Slot 03's frames
+  lose their 1 px ring: a shadow only, the same as slot 01's pages (author: the ring read stronger).
+  Earlier the same day: sand `#e8e1d9`, the same in both themes.
+  Today's Docplanner sites (docplanner.com, pro.doctoralia.es, noa.ai, pro.znanylekarz.pl, read
+  2026-11-25) share one token set: background secondary beige `#f7f2ed` (the dominant surface),
+  tertiary sand `#e8e1d9`, highlight mint `#dff9f2` / `#c1f5e7`, teal `#00a085` (icon `#1cc9ab`),
+  buttons `#007c68`, pine `#025b4c`, deep `#0b4b3f`, inverted warm black `#242727`, text `#242727` /
+  `#565f5f`. Compared on slots 01 and 03 in both themes: beige, sand, mint, pine, charcoal. Sand
+  won: today's brand rather than the old blue, warm against the blue pages, and dark enough that
+  white pages stand out without leaning on shadows (beige is too close to white; mint merges with
+  the pages' mint bands; pine is heavy and muddies navy; charcoal loses the brand). Shadows, the
+  plate's hairline and the width badge use warm black `#242727` instead of navy, in both themes; the
+  pause control is the site's usual one (dark glass in light, light glass in dark, so its focus ring
+  keeps 3:1 on the green). Applies to slots 01, 02, 03 (and is the starting point for the cover art).
+- **Slot 01 opens close:** Home starts large (84% of the plate, its header in full) and scrolls;
+  it zooms out into the pair in one move only as Pricing comes in beside it. The first play starts
+  on that landed frame (Home's entry belongs to the loop's seam).
+- **Slot 03, no ghost frames:** a hidden frame is first hidden where it left, then parked below the
+  plate; a visible jump between two places drew a half-transparent frame across the plate for one
+  frame (sampled keyframes interpolate), seen as a glitch under the phone.
+- **Slot 01 start is still:** the pages' resting CSS position equals the loop's first frame, and
+  their layout width changes only with the first keyframes (it used to show the page off centre for
+  ~0.3 s while the live page was measured).
+  Captures are cropped to what the loop shows (3.7 MB); the first slot 01 page now loads eagerly
+  (desktop LCP 1.6 → 1.3 s).
+
 - **Docplanner Websites, slot 01 = direction A ("Stack and align"), revised** by the author
   (B "Reels" and C "Live instance" dropped for acts 1–2):
   - Act 1: Home lands and scrolls; Pricing lands over it and scrolls; Payments over both. Then a

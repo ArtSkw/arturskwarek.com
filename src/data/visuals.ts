@@ -32,12 +32,14 @@ export type Visual =
   | { type: 'se-brochure' } // SchneiderBrochure.astro: the healthcare tri-fold
   | { type: 'se-campaign' } // SchneiderCampaign.astro: the Edge Computing campaign across formats
   | { type: 'dp-pages' } // DocplannerPages.astro: the Web UI kit across MioDottore Pro pages
-  | { type: 'dp-editor' }; // DocplannerEditor.astro: the UI kit in HubSpot's design manager and page editor
+  | { type: 'dp-editor' } // DocplannerEditor.astro: the UI kit in HubSpot's design manager and page editor
+  | { type: 'dp-sites' }; // DocplannerSites.astro: careers, corporate and blog sites at desktop and mobile width
 
 export const visuals: Record<string, Record<number, Visual>> = {
   'docplanner-web': {
     0: { type: 'dp-pages' },
     1: { type: 'dp-editor' },
+    2: { type: 'dp-sites' },
   },
   'schneider-electric': {
     0: { type: 'se-web' },

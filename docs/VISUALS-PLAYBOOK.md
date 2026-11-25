@@ -252,3 +252,18 @@ Author quotes are translated from Polish.
 6. No borders, no captions, glass from tokens, controls readable in both themes.
 7. After approval: widths × themes, fresh reviewer, build, `check:urls`, decision logged,
    commit when asked.
+
+- **Sampled keyframes interpolate every jump.** A track that switches place while visible (or while
+  its opacity changes in the same step) is drawn in between for one frame: a ghost crossing the
+  plate. Hide in place first, move while hidden. Gate: sample every frame's box every 5 ms and flag
+  any visible box that moves > 40 px in one step.
+- **The resting CSS position is the loop's first frame.** Layout changes made by a build wait for
+  the first keyframes; otherwise the page shows mid-build while async measuring yields to paint.
+- **Stacking never flips between two frames on screen together.** Give each phase one z for its
+  whole life (rising 3 < narrowing/phone 4 < leaving 5): a page lifted over the phone it replaces
+  pops above it in one frame where they overlap (seen only on phones, where slots overlap). Gate:
+  seek every 10 ms at 390 and 1440, flag a z-order sign change between two visible, overlapping boxes.
+- **Stagger hand-overs and keep one motion per moment.** Three frames starting on the same frame and
+  curve read as a jumble: leave first (−250 ms), narrow, rise last (+250 ms). Scroll a page back to
+  its top while it rests, not while its frame moves. Travel on a curve that moves from the first
+  frame (bez(0.25, 0.1, 0.25, 1)); a stall-then-whip curve (0.6, 0, 0.3, 1) reads as a jolt.

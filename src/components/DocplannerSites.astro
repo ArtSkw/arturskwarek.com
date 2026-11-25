@@ -1,0 +1,286 @@
+---
+// Docplanner Websites · slot 03 — "the more complex web services": docplanner.tech, docplanner.com
+// and the blog, captured from the Internet Archive (2021–2023; the author built and ran them until
+// 2025; the blog is the author's design rebuilt as a live page, DpBlog). A short, rhythmic overview (author, 2026-11-24): each site shows its desktop page for a
+// moment, then its frame narrows into a phone and the page becomes its mobile version, while the
+// next site's desktop page rises into its place. Tech's phone taps through to its open positions.
+import { Image } from 'astro:assets';
+import techD from '../assets/projects/docplanner-web/sites/tech-d.jpg';
+import comD from '../assets/projects/docplanner-web/sites/com-d.jpg';
+import techM from '../assets/projects/docplanner-web/sites/tech-m.jpg';
+import comM from '../assets/projects/docplanner-web/sites/com-m.jpg';
+import careersM from '../assets/projects/docplanner-web/sites/careers-m.jpg';
+import DpBlog from './DpBlog.astro';
+
+const SITES = [
+  { k: 'tech', d: techD, m: techM, m2: careersM },
+  { k: 'com', d: comD, m: comM, m2: null },
+  { k: 'blog', d: null, m: null, m2: null }, // a live page (DpBlog): the author's blog design
+];
+const DW = { widths: [720, 1080, 1440, 2160], sizes: '(min-width: 80rem) 40rem, (min-width: 37.5rem) 60vw, 76vw' };
+const MW = { widths: [390, 780], sizes: '(min-width: 80rem) 14rem, (min-width: 37.5rem) 23vw, 50vw' };
+---
+
+<figure class="dps" data-dps>
+  <div class="plate">
+    <div class="v" aria-hidden="true">
+      {SITES.map((s) => (
+        <div class="fr" data-f={s.k}>
+          <div class="ly d" data-l="d">{s.d ? <Image src={s.d} alt="" widths={DW.widths} sizes={DW.sizes} loading="lazy" /> : <DpBlog w="d" />}</div>
+          <div class="ly m" data-l="m">{s.m ? <Image src={s.m} alt="" widths={MW.widths} sizes={MW.sizes} loading="lazy" /> : <DpBlog w="m" />}</div>
+          {s.m2 && <div class="ly m" data-l="m2"><Image src={s.m2} alt="" widths={MW.widths} sizes={MW.sizes} loading="lazy" /></div>}
+        </div>
+      ))}
+      <span class="tap" data-tap></span>
+    </div>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    Three Docplanner web products, each shown at desktop and then mobile width: the Docplanner Tech
+    site (on a phone, through to its open positions), the Docplanner Group corporate site and the
+    Doctoralia blog for clinics.
+  </figcaption>
+</figure>
+
+<style>
+  .dps { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem; --hue: #1d1d1f;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background: var(--dp-plate); /* Docplanner's beige to sand; dark green in the dark theme (global token) */
+  }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+  .plate::after { content: ''; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(36 39 39 / 0.06); pointer-events: none; }
+  .v { position: absolute; inset: 0; }
+
+  /* A site's frame: a desktop page that narrows into a phone screen; its layers are laid out at
+     their own widths (1440 / 390) and scaled to the frame. */
+  .fr {
+    position: absolute; left: 0; top: 0; overflow: hidden; background: #fff;
+    width: 60cqi; height: 60cqi; border-radius: 1.5cqi; opacity: 0; contain: layout paint;
+    box-shadow: 0 0.2cqi 0.5cqi rgb(0 0 0 / 0.06), 0 2.4cqi 6cqi -1.8cqi rgb(36 39 39 / 0.34); /* a shadow only, as slot 01's pages: no ring */
+  }
+  .fr[data-f='tech'] { background: #061936; } /* the page's own colour under the hand-over */
+  .ly { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .ly.d { width: 1440px; }
+  .ly.m { width: 390px; opacity: 0; }
+  .ly > :global(img) { display: block; width: 100%; height: auto; }
+  /* No JS: the tech site's desktop page. */
+  .fr[data-f='tech'] { opacity: 1; transform: translate(5cqi, 4cqi); }
+  .dps:not(.js) .fr[data-f='tech'] .d { width: 100%; }
+  @media (max-width: 37.4375rem) { .dps:not(.js) .fr[data-f='tech'] { width: 90cqi; height: 125cqi; } }
+
+  /* A finger's tap on the phone: a soft ring. */
+  .tap { position: absolute; left: 0; top: 0; z-index: 8; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgb(255 255 255 / 0.35); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.95), 0 0 0 3px rgb(36 39 39 / 0.25), 0 4px 14px rgb(36 39 39 / 0.3); opacity: 0; }
+
+  /* Pause/play — the same control as the other visuals, above every layer. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 30;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+</style>
+
+<script>
+  const bez = (x1: number, y1: number, x2: number, y2: number) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const d = sx(t) - x; if (Math.abs(d) < 1e-5) break; const s = dx(t); if (Math.abs(s) < 1e-6) break; t -= d / s; }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  };
+  type Ease = (u: number) => number;
+  const clamp = (u: number) => Math.min(1, Math.max(0, u));
+  const seg = (t: number, a: number, b: number, e: Ease = (u) => u) => e(clamp((t - a) / (b - a || 1)));
+  // Frames travelling: moving from the first frame and settling long (a stall-then-whip curve read as
+  // a jolt on phones); the leaving phone accelerates away evenly.
+  const ENTER = bez(0.25, 0.1, 0.25, 1);
+  const EXIT = bez(0.45, 0, 0.55, 1);
+  const PUSH = bez(0.32, 0.72, 0, 1); // the page a tap opens: an immediate answer, a soft landing
+  const FADE = bez(0.4, 0, 0.6, 1);
+  const REWIND = bez(0.45, 0, 0.4, 1); // a page gliding back to its top: soft at both ends
+  const READ = bez(0.42, 0, 0.32, 1); // a long, even read down a page: eased in and out
+  const px = (v: number) => `${v.toFixed(2)}px`;
+  type Track = [HTMLElement, (t: number) => Keyframe];
+  type Box = { x: number; y: number; w: number; r: number }; // plate fractions: left, top, width; r: corner (px)
+
+  // Per site (css px of the captures): how far the desktop page reads from its top, how far the
+  // phone reads from its top, and (tech) where the tap lands on the phone and how far the page
+  // it opens reads, again from its top.
+  const SITE: Record<string, { d: number; m: number; tap?: [number, number]; m2?: number }> = {
+    tech: { d: 1300, m: 808, tap: [300, 282], m2: 1100 }, // stops with Warsaw and Barcelona whole; the tap lands on Barcelona's “See open positions”
+    com: { d: 880, m: 1380 },
+    blog: { d: 1050, m: 1130 }, // the live blog: down to its last row of posts; on the phone, three posts in
+  };
+  const ORDER = ['tech', 'com', 'blog'];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dps]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!, btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tapEl = root.querySelector<HTMLElement>('[data-tap]')!;
+    root.classList.add('js');
+    let anims: Animation[] = [], inView = false, paused = false;
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+
+    const build = () => {
+      const W = plate.clientWidth, H = plate.clientHeight, n = H > W;
+      // Slots: the desktop page (main) and the phone; a phone leaves to the right.
+      // On phones the two frames overlap: the desktop page ends well left of the phone's right edge,
+      // so the phone straddles its corner and the two read as two things, not one stacked edge.
+      const MAIN: Box = n ? { x: 0.05, y: 0.05, w: 0.76, r: 0.015 * W } : { x: 0.05, y: 0.07, w: 0.6, r: 0.015 * W };
+      const PHW = n ? 0.5 : 0.23; // lower and larger: it reads as a phone's screen, not a strip
+      const SLOT: Box = n ? { x: 0.45, y: 0.38, w: PHW, r: 0.12 * PHW * W } : { x: 0.705, y: 0.2, w: PHW, r: 0.12 * PHW * W };
+      const OUT: Box = { ...SLOT, x: 1.04 };
+      const BELOW: Box = { ...MAIN, y: 1.04 };
+      const lerp = (a: Box, b: Box, u: number): Box => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, w: a.w + (b.w - a.w) * u, r: a.r + (b.r - a.r) * u });
+
+      // ---------------- the timeline: one period per site ----------------
+      // rise 1.3 s → desktop 4 s (a read, then back to its top) → narrow into the phone 1.3 s (the next
+      // site rises 250 ms later) → phone 4 s (a read from its top, a tap) → leave 1.1 s, starting 250 ms
+      // before the next site narrows into its place.
+      const RISE = 1300, DESK = 4000, MORPH = 1300, PHONE = 4000, LEAVE = 1100, STAG = 250;
+      const P = RISE + DESK, D = P * ORDER.length;
+      const E = ORDER.map((_, i) => i * P); // when each site starts to rise
+      const rel = (t: number, i: number) => ((t - E[i]) % D + D) % D;
+      const box = (i: number, t: number): { b: Box; o: number; z: number } => {
+        const r = rel(t, i), M = RISE + DESK, X = M + MORPH + PHONE;
+        // One stacking order that never flips between two frames on screen together: the rising page
+        // (3) under the narrowing one (4), which stays at 4 as the phone; the leaving phone on top (5)
+        // slides off and uncovers its successor. (A narrowing page lifted over the phone it replaces
+        // would pop above it in one frame where the two overlap, as on phones.)
+        // The hand-over is staggered, so three frames never start together: the phone leaves first
+        // (X − 250), the next page narrows into its place (M), the one after rises last (+250).
+        if (r < RISE) return { b: lerp(BELOW, MAIN, seg(r, STAG, RISE, ENTER)), o: 1, z: 3 };
+        if (r < M) return { b: MAIN, o: 1, z: 3 };
+        if (r < M + MORPH) return { b: lerp(MAIN, SLOT, seg(r, M, M + MORPH, ENTER)), o: 1, z: 4 };
+        if (r < X - STAG) return { b: SLOT, o: 1, z: 4 };
+        if (r < X - STAG + LEAVE) return { b: lerp(SLOT, OUT, seg(r, X - STAG, X - STAG + LEAVE, EXIT)), o: 1, z: 5 };
+        // Hidden: first out of sight where it left, then parked below the plate for its next rise.
+        // Keyframes are sampled, so a visible frame must never jump between two places: the browser
+        // would draw the in-between, a ghost frame crossing the plate for one frame.
+        return { b: r < X - STAG + LEAVE + 200 ? OUT : BELOW, o: 0, z: 1 };
+      };
+      // How much of each frame shows: past the plate's bottom edge (no lower corners).
+      const heightOf = (b: Box) => H - b.y * H + b.r + 40;
+      // Screen-px blur of the desktop→mobile hand-over: a soft bell around the crossfade.
+      const handBlur = (r: number, M: number) => (n ? 0 : 1.5) * Math.sin(Math.PI * seg(r, M + 0.54 * MORPH, M + 0.78 * MORPH));
+
+      const tracks: Track[] = [];
+      const tapAt: { t: number; x: number; y: number }[] = [];
+      ORDER.forEach((k, i) => {
+        const f = root.querySelector<HTMLElement>(`[data-f="${k}"]`)!, S = SITE[k];
+        const L = (l: string) => f.querySelector<HTMLElement>(`[data-l="${l}"]`);
+        const d = L('d')!, m = L('m')!, m2 = L('m2');
+        const M = RISE + DESK; // morph starts (relative)
+        const ph0 = M + MORPH; // in the phone slot
+        // The frame
+        // Its shadow deepens as it becomes the phone: a white phone over a white page still reads as
+        // a separate object (a shadow only, no ring).
+        const cq = W / 100, sh = (k: number) => {
+          const v = (a: number, b: number) => a + (b - a) * k;
+          return `0 ${px(v(0.2, 0.3) * cq)} ${px(v(0.5, 0.8) * cq)} rgb(0 0 0 / ${v(0.06, 0.1).toFixed(3)}), `
+            + `0 ${px(v(0, 1.2) * cq)} ${px(v(0, 3) * cq)} ${px(v(0, -0.6) * cq)} rgb(36 39 39 / ${v(0, 0.22).toFixed(3)}), `
+            + `0 ${px(v(2.4, 3) * cq)} ${px(v(6, 8) * cq)} ${px(v(-1.8, -2) * cq)} rgb(36 39 39 / ${v(0.34, 0.3).toFixed(3)})`;
+        };
+        tracks.push([f, (t) => {
+          const { b, o, z } = box(i, t), r = rel(t, i);
+          return { transform: `translate(${px(b.x * W)}, ${px(b.y * H)})`, width: px(b.w * W), height: px(heightOf(b)), borderRadius: px(b.r), boxShadow: sh(seg(r, M, M + MORPH, ENTER) * (r < RISE ? 0 : 1)), opacity: o, zIndex: String(z) };
+        }]);
+        // Desktop layer: one scroll in its moment; fades under the mobile page as the frame narrows.
+        tracks.push([d, (t) => {
+          const r = rel(t, i), b = box(i, t).b, sc = (b.w * W) / 1440;
+          // reads down, then glides back to its top while it still rests (0.75 s, soft in-out), so the
+          // narrowing is a pure move and the phone takes over header to header
+          const row = S.d * seg(r, RISE - 200, M - 1100, READ) * (1 - seg(r, M - 900, M - 150, REWIND));
+          // the hand-over: the mobile page fades in on top (~130 ms) with a light softening (none on phones,
+          // where the blur costs most), then this one goes out in one step under it,
+          // so the frame never shows its bare background
+          const bl = handBlur(r, M);
+          return { filter: bl > 0.05 ? `blur(${(bl / sc).toFixed(2)}px)` : 'none', transform: `translateY(${px(-row * sc)}) scale(${sc.toFixed(5)})`, opacity: 1 - seg(r, M + 0.7 * MORPH, M + 0.72 * MORPH) };
+        }]);
+        // Mobile layer: in during the narrowing, at its top; then one long read down in the phone.
+        const push = S.tap ? ph0 + 2200 : Infinity; // the tap opens the second page
+        const mRow = (r: number) => S.m * seg(r, ph0 - 200, S.tap ? push - 500 : ph0 + PHONE - STAG - 100, READ); // still before it leaves
+        tracks.push([m, (t) => {
+          const r = rel(t, i), b = box(i, t).b, sc = (b.w * W) / 390;
+          const pu = seg(r, push, push + 550, PUSH);
+          const bl = handBlur(r, M);
+          const filter = pu > 0 ? `brightness(${(1 - 0.2 * pu).toFixed(3)})` : bl > 0.05 ? `blur(${(bl / sc).toFixed(2)}px)` : 'none';
+          return { filter, transform: `translate(${px(-0.3 * 390 * sc * pu)}, ${px(-mRow(r) * sc)}) scale(${sc.toFixed(5)})`, opacity: seg(r, M + 0.6 * MORPH, M + 0.7 * MORPH, FADE) }; // a short fade over the desktop page, header over header, once the frame is near phone width (the mobile page at about its own size, so it doesn't read as a zoom)
+        }]);
+        if (m2 && S.m2) {
+          tracks.push([m2, (t) => {
+            const r = rel(t, i), b = box(i, t).b, sc = (b.w * W) / 390;
+            const pu = seg(r, push, push + 550, PUSH), row = S.m2! * seg(r, push + 800, ph0 + PHONE - STAG - 100, READ);
+            return { boxShadow: `-8px 0 24px rgb(0 0 0 / ${(0.18 * Math.min(1, pu * 3) * (1 - pu)).toFixed(3)})`, transform: `translate(${px((1 - pu) * b.w * W)}, ${px(-row * sc)}) scale(${sc.toFixed(5)})`, opacity: r >= push ? 1 : 0 };
+          }]);
+          // The tap: on the phone, just before the page opens.
+          const sb = SLOT, sc = (sb.w * W) / 390;
+          tapAt.push({ t: E[i] + push - 220, x: sb.x * W + S.tap![0] * sc, y: sb.y * H + S.tap![1] * sc });
+        }
+      });
+      tracks.push([tapEl, (t) => {
+        for (const p of tapAt) {
+          const r = ((t - p.t) % D + D) % D;
+          if (r < 520) {
+            const u = r / 520, s = 0.6 + 0.5 * bez(0.2, 0.8, 0.3, 1)(u), o = Math.sin(Math.PI * Math.min(1, u * 1.2)) * 0.95;
+            return { transform: `translate(${px(p.x)}, ${px(p.y)}) scale(${s.toFixed(3)})`, opacity: Math.max(0, o) };
+          }
+        }
+        return { transform: `translate(${px(tapAt[0]?.x ?? 0)}, ${px(tapAt[0]?.y ?? 0)}) scale(0.6)`, opacity: 0 };
+      }]);
+
+      // ---------------- keyframes ----------------
+      const STEP = 1000 / 30, POSTER = RISE + DESK + MORPH + 1400; // tech in the phone, com's desktop page beside it
+      const ts = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      const same = (a: Keyframe, b: Keyframe) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: Keyframe[]) => fr.filter((x, i) => i === 0 || i === fr.length - 1 || !same(x, fr[i - 1]) || !same(x, fr[i + 1]));
+      const list: Animation[] = [];
+      for (const [e, fn] of tracks) {
+        if (still) { const k = fn(POSTER); for (const [p, val] of Object.entries(k)) e.style.setProperty(p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(val)); continue; }
+        const an = e.animate(thin(ts.map((tt) => ({ offset: tt / D, ...fn(tt) }))), { duration: D, iterations: Infinity, fill: 'both' });
+        an.pause(); an.currentTime = 0; list.push(an);
+      }
+      anims.forEach((a) => a.cancel()); anims = list;
+      sync();
+    };
+
+    if (!still) {
+      btn.hidden = false;
+      plate.style.cursor = 'pointer';
+      plate.addEventListener('click', () => { paused = !paused; sync(); });
+    }
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    let ready = false, w = 0, rt = 0;
+    const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect(); root.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      ready = true; go();
+    }, { rootMargin: '600px 0px' }); // far down the page: its pictures load later, not with the first view
+    near.observe(plate);
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 120); }).observe(plate);
+  }
+</script>

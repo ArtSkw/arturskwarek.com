@@ -49,7 +49,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
     <div class="v" data-k="v" aria-hidden="true">
       {PAGES.map((p) => (
         <div class="pg" data-k={p.k} data-h={p.src.height} data-cta={p.cta.join(',')}>
-          <Image src={p.src} alt="" widths={DESK.widths} sizes={DESK.sizes} loading="lazy" />
+          <Image src={p.src} alt="" widths={DESK.widths} sizes={DESK.sizes} loading={p.k === 'home' ? 'eager' : 'lazy'} fetchpriority={p.k === 'home' ? 'high' : undefined} />
           {p.k === 'pay' && (
             <div class="calc" data-calc aria-hidden="true">
               {SLIDERS.map((sl, i) => (
@@ -107,18 +107,17 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
     position: relative; overflow: hidden; isolation: isolate;
     container-type: inline-size; aspect-ratio: 16 / 9;
     border-radius: calc(var(--btn) / 2 + var(--btn-inset));
-    background: var(--surface); /* plain grey from the palette (author, 2026-11-24: the blue merged with the pages) */
+    background: var(--dp-plate); /* Docplanner's beige to sand; dark green in the dark theme (global token) */
   }
   @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
-  .plate::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+  .plate::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(36 39 39 / 0.06); pointer-events: none; }
 
   .v { position: absolute; inset: 0; transform-origin: 50% 50%; }
   /* Pages: placed by JS (translate + scale from the top-left); a soft shadow, never a border. */
   .pg {
     position: absolute; left: 0; top: 0; width: 56cqi; transform-origin: 0 0; border-radius: 1.5cqi; background: #fff; /* ≈9 px on screen in act 1, scaling with the page (as Schneider's 1.2cqi) */
-    box-shadow: 0 0.15cqi 0.4cqi rgb(0 0 0 / 0.06), 0 2cqi 5cqi -1.6cqi rgb(16 40 80 / 0.32);
+    box-shadow: 0 0.15cqi 0.4cqi rgb(0 0 0 / 0.06), 0 2cqi 5cqi -1.6cqi rgb(36 39 39 / 0.32);
   }
-  :global(:root[data-theme='dark']) .pg { box-shadow: 0 2cqi 6cqi -1.6cqi rgb(0 0 0 / 0.6); }
   .pg :global(img), .rs :global(img) { display: block; width: 100%; height: auto; }
   .pg { container-type: inline-size; }
   /* Payments' calculator over the picture: 1 --u is one source pixel (2880 across). */
@@ -143,8 +142,9 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
   .sum.teal { color: #00c3a5; }
   .sum.mid { transform: translateX(-50%); padding: 0 calc(60 * var(--u)); }
   .pg > :global(img) { border-radius: inherit; }
-  /* No JS: Home, large, its top in the frame. */
-  .pg { transform: translate(22cqi, 3cqi); }
+  /* Before the animation (and with no JS): Home exactly where the loop starts it, so the start is still. */
+  .pg { width: 84cqi; transform: translate(8cqi, 4.484cqi); }
+  @media (max-width: 37.4375rem) { .pg { width: 90cqi; transform: translate(5cqi, 9.984cqi); } }
   .pg:not([data-k='home']) { opacity: 0; }
 
   /* Figma's instance selection: a purple outline and a name tag above its top-left corner. */
@@ -158,16 +158,14 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
 
   /* Act 3 */
   .grip, .rcur { position: absolute; left: 0; top: 0; opacity: 0; z-index: 5; }
-  .grip { width: 6px; height: 44px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px rgb(16 40 80 / 0.12), 0 4px 12px rgb(16 40 80 / 0.25); }
+  .grip { width: 6px; height: 44px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px rgb(36 39 39 / 0.12), 0 4px 12px rgb(36 39 39 / 0.25); }
   .rcur { width: 26px; height: 26px; }
   /* Frame labels with the width, as Figma's size badge; the live one counts as it is dragged. */
   .flab {
     position: absolute; left: 0; top: 0; z-index: 11; opacity: 0; padding: 3px 7px; border-radius: 5px;
-    background: rgb(15 23 42 / 0.84); color: #fff; white-space: nowrap;
+    background: rgb(36 39 39 / 0.86); color: #fff; white-space: nowrap;
     font: 500 11px / 1.3 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;
   }
-  :global(:root[data-theme='dark']) .flab { background: rgb(255 255 255 / 0.16); }
-  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .flab { background: rgb(255 255 255 / 0.16); } }
   .flab.live { counter-reset: wv var(--wv); }
   .flab.live::after { content: counter(wv) ' px'; }
   @property --wv { syntax: '<integer>'; inherits: false; initial-value: 1440; }
@@ -265,7 +263,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       };
       const D = T.D, s = (i: number) => i * 90; // a stagger, left to right
       // Act 1: each page arrives already scrolling at one steady speed (rows per ms).
-      const V = 0.75, t0 = [0, T.pri, T.pay];
+      const V = 0.75, t0 = [660, T.pri, T.pay]; // Home: from the frame the first play starts on (START), its header in full
       // Side by side: the CTA bands on one line, the longest page ending a margin above the plate's edge.
       const SBS = { fw: 0.3, fx: [0.03, 0.35, 0.67] };
       const scS = (mag({ fx: 0, fw: SBS.fw }).fw * W) / 2880;
@@ -276,7 +274,10 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       const pw0 = n ? 0.88 : 0.84, pf = pw0 / M, pay0 = { fx: 0.5 - pf / 2, fw: pf }; // phones: room for the resize cursor
       const CAS = { fw: 0.58, dy: [0, 0.06, 0.12] };
       // Act 1: one page in the centre; two pages centred as a pair; three fill the width.
-      const X1 = [0.21], X2 = [0.11, 0.31], X3 = [0.01, 0.21, 0.41], IN_DX = 0.04, MV = 1150, BELOW = 1.04;
+      const X2 = [0.11, 0.31], X3 = [0.01, 0.21, 0.41], IN_DX = 0.04, MV = 1150, BELOW = 1.04;
+      // Home opens close (author, 2026-11-25): large and already scrolling, it zooms out into the pair
+      // only as Pricing comes in beside it.
+      const ZF = 0.84, ZX = 0.5 - ZF / 2;
       // Phones: one page at a time, each rising over the last (which steps back); then Payments alone,
       // low in the plate, for the marks; then it drops away and rises again at its top for act 3.
       const scP = (PF * W) / 2880, OVF = 0.84, OVX = (1 - OVF) / 2, scO = (OVF * W) / 2880; // the marks' view is a touch smaller: every tag in the plate
@@ -302,11 +303,11 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       };
       const STOPS: Record<(typeof K)[number], St[]> = n ? PHONE : {
         home: [
-          [0, X1[0], CAS.fw, TOPf, 1], // its entry runs across the loop's seam (see frame)
-          [T.pri, X1[0], CAS.fw, TOPf, 1], [T.pri + MV, X2[0], CAS.fw, TOPf, 1, SHIFT],
+          [0, ZX, ZF, TOPf, 1], // its entry runs across the loop's seam (see frame)
+          [T.pri, ZX, ZF, TOPf, 1], [T.pri + MV, X2[0], CAS.fw, TOPf, 1, SHIFT], // the zoom-out and the move aside are one motion
           [T.pay, X2[0], CAS.fw, TOPf, 1], [T.pay + MV, X3[0], CAS.fw, TOPf, 1, SHIFT],
           [T.wide, X3[0], CAS.fw, TOPf, 1], [T.sbs, SBS.fx[0], SBS.fw, ctaAt, 1, GLIDE], [T.exit, SBS.fx[0], SBS.fw, ctaAt, 1],
-          [T.exit + 700, -0.36, SBS.fw, ctaAt, 1, IN], [T.exit + 701, -0.36, SBS.fw, ctaAt, 0], [D, X1[0], CAS.fw, TOPf, 0, (u) => (u < 1 ? 0 : 1)], // slides out whole
+          [T.exit + 700, -0.36, SBS.fw, ctaAt, 1, IN], [T.exit + 701, -0.36, SBS.fw, ctaAt, 0], [D, ZX, ZF, TOPf, 0, (u) => (u < 1 ? 0 : 1)], // slides out whole
         ],
         pricing: [
           [0, X2[1] + IN_DX, CAS.fw, BELOW, 1], [T.pri + 60, X2[1] + IN_DX, CAS.fw, BELOW, 1],
@@ -355,6 +356,9 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       // Home rises into the centre on one curve that runs across the loop's seam, starting once the
       // last page has gone.
       const H0 = D - 440, HIN = 1100;
+      // The first play starts with Home landed (its entry belongs to the loop's seam); the resting CSS
+      // position of the pages is this frame.
+      const START = H0 + HIN - D;
       const frame = K.map((k, i) => {
         const row = rowOf(i);
         return (t: number) => {
@@ -366,7 +370,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
           }
           if (i === 0 && (t >= H0 || t < H0 + HIN - D)) {
             const u = (((t - H0) % D) + D) % D / HIN, e = OUT(clamp(u));
-            Object.assign(p, { fx: n ? PX : X1[0], fw: n ? PF : CAS.fw, atH: TOPf + 0.06 * (1 - e), o: FADE(clamp(u / 0.5)) });
+            Object.assign(p, { fx: n ? PX : ZX, fw: n ? PF : ZF, atH: TOPf + 0.06 * (1 - e), o: FADE(clamp(u / 0.5)) });
           }
           return { ...p, ...mag(p), row: row(t) };
         };
@@ -381,8 +385,12 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       const pgShadow0 = getComputedStyle(probe).boxShadow; probe.remove();
       const cut = (t: number): Keyframe => (t < CUT && t + STEP_ >= CUT ? { easing: 'steps(1, end)' } : {});
       const tracks: Track[] = [];
+      // Layout changes to the pages wait until their animations take over (applied with the first
+      // keyframes, below): set now, the resting page would show at the new width, off centre, while
+      // the live page is measured over the next frames.
+      const pre: (() => void)[] = [];
       el.forEach((e, i) => {
-        e.style.width = px(WB); e.style.zIndex = String(i === 2 ? 11 : i + 1); e.style.setProperty('--fs', px(11.5)); // Payments rides above the live frame (10) until the swap
+        pre.push(() => { e.style.width = px(WB); }); e.style.zIndex = String(i === 2 ? 11 : i + 1); e.style.setProperty('--fs', px(11.5)); // Payments rides above the live frame (10) until the swap
         e.style.setProperty('--bw', px(2 / zOf(i, T.mk + 1000))); // 2 px on screen while marked
         tracks.push([e, (t) => {
           const p = frame[i](t), z = (p.fw * W) / WB, sc = (p.fw * W) / 2880;
@@ -529,11 +537,12 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       const thin = (fr: Keyframe[]) => fr.filter((x, i) => i === 0 || i === fr.length - 1 || !same(x, fr[i - 1]) || !same(x, fr[i + 1]));
       // Built in slices, then started together, in step.
       let n0 = 0; const list: Animation[] = [];
+      pre.forEach((f) => f()); // in the same frame as the pages' first keyframes (the first tracks)
       for (const [e, fn] of tracks) {
         if (++n0 % 6 === 0) { await idle(); if (my !== gen) { list.forEach((x) => x.cancel()); return; } }
         if (still) { const k = fn(POSTER); for (const [p, val] of Object.entries(k)) e.style.setProperty(p.startsWith('--') ? p : p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(val)); continue; }
         const an = e.animate(thin(ts.map((t) => ({ offset: t / D, ...fn(t) }))), { duration: D, iterations: Infinity, fill: 'both' });
-        an.pause(); an.currentTime = 0; list.push(an);
+        an.pause(); an.currentTime = START; list.push(an);
       }
       anims.forEach((x) => x.cancel()); anims = list;
       sync();
