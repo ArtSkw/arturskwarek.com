@@ -11,11 +11,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 await new Promise(r=>ws.addEventListener("open",r,{once:true}));
 const w=+W, m=w<500;
 await send("Emulation.setDeviceMetricsOverride",{width:w,height:m?844:1000,deviceScaleFactor:1,mobile:m});
-// a phone is a touch screen: no hover, so each card's caption bar is always there (a shorter cover)
+// a phone is a touch screen: no hover; on phones the card has no caption bar (the cover fills it)
 await send("Emulation.setEmulatedMedia",{features:[{name:'hover',value:m?'none':'hover'},{name:'pointer',value:m?'coarse':'fine'}]});
 await send("Emulation.setTouchEmulationEnabled",{enabled:m,maxTouchPoints:m?5:1});
 await send("Page.navigate",{url:'http://localhost:4321/'}); await wait(5000);
-const covers=[['Docplanner','[data-dwc]','.fr'],['Twisto','.cv',':scope > .el'],['Schneider','[data-scv]',":scope .el:not([data-k^='b-wipe'])"]];
+const covers=[['Docplanner','[data-dwc]','.fr'],['Twisto','.cv',':scope > .el'],['Schneider','[data-scv]',":scope .el:not([data-k^='b-wipe'])"],['Payments','[data-dpc]',":scope > [data-k='desk'], :scope > [data-k='ph'], :scope > [data-k='mob'] > [data-k='D'], :scope > [data-k='mob'] > [data-k='avD'], :scope > [data-k='pmob'] > [data-k='avP']"]];
 for (const [name,rootSel,laySel] of covers) {
   const r=await send("Runtime.evaluate",{returnByValue:true,expression:`(()=>{
     const R=document.querySelector(${JSON.stringify(rootSel)}); const rc=R.getBoundingClientRect();

@@ -8,7 +8,8 @@
 // slight blur); the cover eases 3% closer and keeps playing. See-through glass: in the light
 // theme a light tint, in the dark a light dark tint over a dimmed backdrop (as Apple's dark glass);
 // text stays ≥ 4.5:1 over the covers' darkest brand colour (#4E0F89) and over white.
-// Touch: the bar is simply there. Keyboard: the same state, entering from the bottom.
+// Touch: the bar is simply there; on phones (touch, ≤ 40rem) there is no bar, the cover fills the card.
+// Keyboard: the same state as hover, entering from the bottom.
 // Reduced motion: no scale, no flow, fades only. Designed with Fable 5.2 (2026-11-21).
 // Layout for six projects: see the .six rules (sizes follow each project's weight).
 import type { CollectionEntry } from 'astro:content';
@@ -16,6 +17,7 @@ import { companies } from '../data/site';
 import TwistoCover from './TwistoCover.astro';
 import SchneiderCover from './SchneiderCover.astro';
 import DpWebCover from './DpWebCover.astro';
+import DpPayCover from './DpPayCover.astro';
 interface Props { projects: CollectionEntry<'projects'>[]; headingLevel?: 'h2' | 'h3' }
 const { projects, headingLevel: Heading = 'h3' } = Astro.props;
 ---
@@ -27,7 +29,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
       <li>
         <a href={`/projects/${p.id}/`} class="preview">
           <div class="surface">
-            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : (
+            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : p.id === 'docplanner-payments' ? <DpPayCover /> : (
               /* Placeholder until the project's living cover exists: the company mark only. */
               <span class="ph" aria-hidden="true">
                 <span class="tile"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
@@ -215,5 +217,14 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     .caption { transform: none; }
     .caption > *, .preview:hover .caption > * { transition: opacity 150ms linear; }
     .sweep { display: none; }
+  }
+  /* Phones (touch, narrow): the cover alone fills the card — no caption bar, no glass (author,
+     2026-11-28). The title stays in the link for screen readers (opacity 0 keeps it in the
+     accessibility tree). Placed last so it wins over the touch and reduced-motion rules. */
+  @media (hover: none) and (max-width: 40rem) {
+    .preview, .preview:hover, .preview:focus-visible { --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; box-shadow: none; }
+    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc) { bottom: 0; }
+    .glass { display: none; }
+    .caption > *, .preview:is(:hover, :focus-visible) .caption > * { opacity: 0; }
   }
 </style>

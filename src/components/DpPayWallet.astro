@@ -1,0 +1,1295 @@
+---
+// Docplanner Payments · slot 02 "Two paths, one phone" (round 8: the author's presentation, choreography and avatars
+// by Fable 5.2, pay-r8/02/choreography.md + avatar-motion.md). One still phone, whole and centred (16:9), with the app
+// flowing inside it like a real app: the doctor's Payments onboarding pages (iOS paging), "Activate payments" →
+// verifying → "Payments are active" → Dr. Król's calendars (iOS push, green switches) → the toast; her Illu Kit avatar
+// (a medallion) stands to the phone's left, reacts to each beat, takes an accent on "Payments are active" and leaves by
+// a reverse draw (round 9: the figure sinks behind the rim as one piece, the disc folds, the ring un-draws). A depth
+// swap hands over to the patient's phone (his medallion on the right, drawn in): the request lands NOT PAID, details,
+// the method sheet, processing, success, Paid (his ✓ badge), "Send me a confirmation", the toast over the bottom bar,
+// View opens the confirmation in a neutral mail screen inside the phone; he leaves by the same reverse draw. The seam
+// is the same depth swap back to frame 0, her medallion drawing in again. 4:5: the phone beside the avatar with one margin round and
+// between them (doctor: phone right; patient: phone left).
+// Patient app: Figma "[Patients] Payments in Patient App" (Payments 9364:7297, Transaction details
+// 9364:8025 → 9616:3506, payment step 9557:12592, processing 9557:13217, success 9557:13202, toast
+// 9364:8158, confirmation 9698:11300). Doctor app: Figma 2GxC5kbVZP622z4QJEEPPc, section 12549:83184.
+// ONE transaction everywhere (canon shared with slot 03).
+import { Image } from 'astro:assets';
+// Dr. Anna Maria Król: the request screen's photo fill (portfolio file 767:19550, 2832×4256 cut-out), cropped
+// square to the design's own avatar framing (Woman-03); the backgrounds are the layouts' own.
+import doctor from '../assets/projects/docplanner-payments/wallet/anna-krol.png';
+import patient from '../assets/projects/docplanner-payments/wallet/patient.png';
+import spinner from '../assets/projects/docplanner-payments/wallet/spinner.png';
+
+const icons = import.meta.glob('../assets/projects/docplanner-payments/wallet/icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const I = (n: string) => icons[`../assets/projects/docplanner-payments/wallet/icons/${n}.svg`];
+const spinMask = `url("data:image/svg+xml,${encodeURIComponent(I('spinner-mask'))}")`;
+
+// The transaction (canon shared with slot 03, audit round 4 G5): the request was sent Tue, 7 May 2024,
+// 10:15 and is paid Wed, 8 May 2024, 09:54 (the status bar's clock). Amounts: dot decimal, the currency
+// after a non-breaking space (G1); dates with the month's name (G2); cards as "Visa •••• 3455" (G3).
+const NB = ' ';
+const money = (n: number) => `${n.toFixed(2)}${NB}PLN`;
+const TX = {
+  service: 'Psychological consultation', doctor: 'Dr. Anna Maria Król', spec: 'Psychologist', amount: money(200),
+  requested: 'Tue, 7 May 2024, 10:15', paidOn: 'Wed, 8 May 2024, 09:54', row: '7 May 2024, 10:15',
+  type: 'Payment request', card: `Visa${NB}•••• 3455`, last4: '•••• 3455', patient: 'Artur Skwarek',
+  phone: '+48 551 222 333', email: 'artur.skwarek@docplanner.com',
+  recipient: 'AMK Anna Maria Król', nip: 'NIP 522 375 47 51', address: 'Kwiatowa 5/7, 02-247 Warszawa', // NIP fails its checksum on purpose
+};
+// Recent transactions, newest first: ours on top (not paid), then the design's two other rows in PLN (a list
+// is a table: no weekday).
+const ROWS = [
+  { ico: 'circle-request', t: TX.service, d: TX.doctor, w: TX.row, s: 'Not paid', a: TX.amount },
+  { ico: 'circle-visit', t: 'First visit physiotherapy', d: 'Dr. Anna Rodriguez', w: '29 Apr 2024, 11:46', s: 'Paid', a: money(50) },
+  { ico: 'circle-voucher', t: 'Skin biopsy', d: 'Dr. Andres Luz', w: '19 Apr 2024, 15:50', s: 'Refunded', a: money(60) },
+];
+const TABS = [
+  { n: 'Explore', i: 'tab-explore' }, { n: 'Visits', i: 'tab-visits' }, { n: 'Documents', i: 'tab-documents' }, { n: 'Messages', i: 'tab-messages' },
+];
+// Paid: the mint pill keeps its fill, the text darkens to #00796B (≈ 4.9:1; the design's #00B39B is ≈ 2.4:1).
+const PILL = { np: '--bg:#fdf2f1;--fg:#b42516', paid: '--bg:#e0f7f4;--fg:#00796b', ref: '--bg:#eef4fd;--fg:#1662c6' };
+const kv = (l: string, v: string) => `<p class="kv"><span>${l}</span><span>${v}</span></p>`;
+const rk = (l: string, v: string, c = '') => `<p class="rk"><span>${l}</span><span${c ? ` class="${c}"` : ''}>${v}</span></p>`;
+const visa24 = `<span class="vs24">${I('visa')}</span>`;
+
+// The doctor app (Watson green): onboarding pages, verifying → active, calendars.
+const dIcons = import.meta.glob('../assets/projects/docplanner-payments/doctor/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const DI = (n: string) => dIcons[`../assets/projects/docplanner-payments/doctor/${n}.svg`];
+const illu = import.meta.glob('../assets/projects/docplanner-payments/doctor/illu/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const L = (n: string) => illu[`../assets/projects/docplanner-payments/doctor/illu/${n}.svg`];
+// One span per animated layer, each with the illustration's full viewBox (so transform origins are viewBox
+// percentages); wrappers group layers that move together. Opacity/transform only ever on spans.
+const lay = (k: string, svg: string, o = '') => `<span class="l"${k ? ` data-k="${k}"` : ''}${o ? ` style="transform-origin:${o}"` : ''}>${svg}</span>`;
+const grp = (k: string, o: string, inner: string) => `<span class="l"${k ? ` data-k="${k}"` : ''}${o ? ` style="transform-origin:${o}"` : ''}>${inner}</span>`;
+// A check "drawn" by a counter-translate wipe over its own box (x, y, w, h in % of the illustration):
+// reveal = the glyph appears left to right; cover = a patch in the badge's colour slides off a cut-out check.
+const wipe = (k: string, b: number[], svg: string, cover = '') => `<span class="wp" data-k="${k}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"><span class="wi" data-k="${k}i">${cover ? `<i class="cov" style="background:${cover}"></i>` : `<span class="wsv" style="left:${(-b[0] / b[2]) * 100}%;top:${(-b[1] / b[3]) * 100}%;width:${10000 / b[2]}%;height:${10000 / b[3]}%">${svg}</span>`}</span></span>`;
+const ring4 = '<svg viewBox="0 0 200 172" fill="none"><circle cx="156.595" cy="60.6905" r="25.93" stroke="#00C3A5" stroke-width="1.5"/></svg>';
+const check4 = '<svg viewBox="0 0 200 172" fill="none"><path d="M146.9 61.3 L153.4 67.8 L166.3 54.6" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ping2 = '<svg viewBox="0 0 159 180" fill="none"><circle cx="60.4" cy="108" r="7" stroke="#00C3A5" stroke-width="1.4"/></svg>';
+const ILL: Record<number, string> = {
+  1: lay('', L('p1-bg')) + lay('', L('p1-doc')) + lay('p1dA', L('p1-dotsA'), '52.3% 12.9%') + lay('p1dB', L('p1-dotsB'), '10.8% 78.7%') +
+    lay('p1c4', L('p1-c4')) + lay('p1c1', L('p1-c1')) + lay('p1c3', L('p1-c3')) +
+    grp('p1hw', '', grp('p1ha', '', lay('p1hl', L('p1-hl'), '36% 30%') + lay('p1av', L('p1-av'), '12% 30%')) + grp('p1sh', '55% 25%', L('p1-sh') + wipe('p1ck', [51.05, 22.8, 7.7, 4.8], '', '#00B39B'))),
+  2: lay('', L('p2-bg')) + lay('p2mob', L('p2-mob'), '51% 96%') + lay('p2cone', L('p2-cone')) + lay('', L('p2-body')) + lay('p2hpt', L('p2-handpt'), '21% 64%') +
+    lay('p2hph', L('p2-handph'), '37% 68%') + lay('p2ccb', L('p2-ccback'), '74% 26%') + grp('p2ccw', '74% 26%', lay('', L('p2-cc')) + wipe('p2ln', [70.449, 31.51, 16.738, 5.323], L('p2-ccln'))) +
+    lay('p2head', L('p2-head'), '29% 46%') + lay('p2ping', ping2, '38% 60%'),
+  3: lay('', L('p3-bg')) + lay('p3al', L('p3-arml'), '14% 94%') + grp('p3ar', '76% 96%', lay('', L('p3-armra')) + lay('p3scr', L('p3-scr')) + lay('', L('p3-armrb'))) +
+    grp('p3bw', '', lay('p3bub', L('p3-bub'), '62% 31%') + grp('p3bd', '42.8% 28.8%', lay('', L('p3-bubdot')) + wipe('p3ck', [41.2, 27.6, 3.1, 2.2], '', '#00C3A5'))),
+  4: lay('', L('p4-bga')) + lay('p4bgb', L('p4-bga').replace('#FBE8DA', '#E6F4F0')) + lay('p4s1', L('p4-sp1'), '46.5% 24.4%') + lay('p4s2', L('p4-sp2'), '12% 63.4%') + lay('', L('p4-pc')) +
+    lay('p4tile', L('p4-tile'), '28% 52%') + lay('p4r1', L('p4-r1')) + wipe('p4w1', [37.888, 48.162, 23.694, 8.012], L('p4-r1ln')) + lay('p4r2', L('p4-r2')) +
+    wipe('p4w2', [32.765, 65.794, 33.223, 7.435], L('p4-r2ln')) + lay('p4acc', L('p4-acc'), '60.6% 66.8%') +
+    grp('p4bw', '78.3% 35.3%', lay('p4bd', L('p4-badge'), '78.3% 35.3%') + lay('p4hg', L('p4-hg'), '78.3% 35.3%') + wipe('p4ck', [72.7, 30.9, 10.6, 9.2], check4) + lay('p4ring', ring4, '78.3% 35.3%')),
+};
+// A neighbour's copy of an illustration: the same layers under prefixed keys, so every track drives both.
+const gk = (s: string) => s.replaceAll('data-k="', 'data-k="g:');
+const PAGES = [
+  { n: 1, ar: 140.625 / 180, body: 'Protect your practice from no-shows: first-time patients pay when they book.' },
+  { n: 2, ar: 158.6 / 180, body: 'Get paid before the visit, with no cash and no terminal at the desk.' },
+  { n: 3, ar: 162.7 / 180, body: 'Give your patients one-tap booking with a saved card.' },
+];
+const CALS = [
+  { i: 'cal-green', t: 'AMK Psychology Practice', d: 'Kwiatowa 5/7, Warszawa', sw: 1 },
+  { i: 'cal-yellow', t: 'Mokotów Medical Centre', d: 'Puławska 24, Warszawa', sw: 2 },
+  { i: 'cal-video', t: 'Online consultations', d: 'Video visit', sw: 3 },
+];
+// Status bar: the doctor's clock 9:41, the patient's 9:54 (the payment's time).
+const SB = (k: string, cls: string, time = '9:41') => `<div class="dsb ${cls}"${k ? ` data-k="${k}"` : ''}><span class="time">${time}</span><span class="ic sig">${I('sb-signal')}</span><span class="ic wifi">${I('sb-wifi')}</span><span class="ic bat">${I('sb-battery')}</span><span class="ic bate">${I('sb-battery-end')}</span><span class="ic batf">${I('sb-battery-fill')}</span></div>`;
+const NOTCH = `<span class="ic dnotch">${I('sb-notch')}</span>`;
+
+// The avatars (Fable 5.2 avatar-motion.md): Illu Kit figures (Figma TJ9xtzrJOJE01aSnT1EFnj) as medallions. Dr. Król
+// is the bust of illu-inappmessage-health-profile-vertical (4713:30321, 403 × 322, mirrored to face the phone); the
+// patient the bust of illu-people-check-doctor-visit (4888:9862, 213 × 266); the badge is the kit's check (4713:30311).
+// One span per moving layer (full art box, origins in art px); paint order as in the source.
+const avs = import.meta.glob('../assets/projects/docplanner-payments/avatars/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const AV = (n: string) => avs[`../assets/projects/docplanner-payments/avatars/${n}.svg`];
+const pc = (x: number, y: number, w: number, h: number) => `${((x / w) * 100).toFixed(2)}% ${((y / h) * 100).toFixed(2)}%`;
+const DW = 403, DH = 322, PW = 213.456, PH = 265.775;
+const dHeadO = pc(215, 205, DW, DH), pHeadO = pc(128, 125, PW, PH), pPhoneO = pc(140, 190, PW, PH), pPointO = pc(30, 138, PW, PH);
+const DOC = lay('dHand', AV('d-hand'), pc(85, 262, DW, DH)) +
+  grp('dHead', dHeadO, lay('', AV('d-heada')) + lay('dEyes', AV('d-eyes'), pc(170, 88, DW, DH)) + lay('', AV('d-headb'))) +
+  lay('', AV('d-body')) + lay('dHeadC', AV('d-headc'), dHeadO) + lay('', AV('d-cuff'));
+const PAT = lay('pPointA', AV('p-pointa'), pPointO) +
+  grp('pHead', pHeadO, lay('', AV('p-heada')) + lay('pEyes', AV('p-eyes'), pc(108, 50, PW, PH)) + lay('', AV('p-headb'))) +
+  lay('', AV('p-body')) + lay('pPhoneA', AV('p-phonea'), pPhoneO) + lay('', AV('p-lines')) + lay('pPhoneB', AV('p-phoneb'), pPhoneO) +
+  lay('pPointB', AV('p-pointb'), pPointO);
+// His badge (on "Paid"): halo (white disc, pale ring), core (teal disc), the white check (a wipe).
+const BADGE = (p: string) => `<div class="abdg"><div class="bds" data-k="${p}Bs">` +
+  lay('', AV('badge-halo')) + lay('', AV('badge-core')) + wipe(`${p}Ck`, [24, 27.5, 53, 47.5], AV('badge-check')) + '</div></div>';
+// Her accent on "Payments are active" (author: Sparkles; the screen draws its own ✓ there, so hers is not a check):
+// three Illu Kit stars (the "Payments are active" illustration's), each on a 0×0 box offset from the old badge's
+// centre (on the ring at 42°), the star centred on it by margins so it scales and turns about its own middle.
+const SPARKS = ([[1, 0, 0, 0.6, '#FFD968'], [2, -0.6, -0.36, 0.32, '#00C3A5'], [3, 0.44, 0.54, 0.22, '#FFD968']] as const).map(([n, x, y, d, c]) =>
+  `<div class="acc" style="margin:${y}em 0 0 ${x}em"><span class="ack" data-k="aK${n}" style="width:${d}em;height:${d}em;margin:${-d / 2}em 0 0 ${-d / 2}em;color:${c}">${AV('acc-star')}</span></div>`).join('');
+// The ring: one circle drawn by its dash (pathLength 1), from the point nearest the phone.
+const RING = (k: string) => `<svg class="aring" viewBox="0 0 360 360"><circle data-k="${k}" cx="180" cy="180" r="179.25" pathLength="1" /></svg>`;
+// Dev-only switcher's styles (rendered only when import.meta.env.DEV).
+const DEVSW_CSS = `.dpw-devsw { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; margin: 10px 0 0 auto; padding: 8px 10px; border-radius: 12px; background: var(--surface, #fff); color: var(--text, #1d1d1f); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.25); font: 500 12px/1.2 system-ui, sans-serif; } .dpw-devsw .dsw-lab { min-width: 0; opacity: 0.6; } .dpw-devsw button { flex: 0 1 auto; min-width: 0; min-height: 24px; margin: 0; padding: 4px 8px; border: 0; border-radius: 6px; background: rgb(127 127 127 / 0.14); color: inherit; font: inherit; white-space: normal; text-align: center; cursor: pointer; } .dpw-devsw button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }`;
+---
+
+<figure class="dpw" data-dpw>
+  <div class="plate">
+    <div class="world" aria-hidden="true" inert>
+      <!-- The avatars (medallions): Dr. Król on the left, the patient on the right; under the phone. -->
+      <div class="avt avd" data-k="avD">
+        <div class="disc" data-k="dDisc"><div class="figc" data-k="dFigc"><div class="fig mir" set:html={DOC} /></div></div>
+        <span class="l" set:html={RING('dRing')} />
+        <Fragment set:html={SPARKS} />
+      </div>
+      <div class="avt avp" data-k="avP">
+        <div class="disc" data-k="pDisc"><div class="figc" data-k="pFigc"><div class="fig" set:html={PAT} /></div></div>
+        <span class="l" set:html={RING('pRing')} />
+        <Fragment set:html={BADGE('p')} />
+      </div>
+
+      <!-- The doctor's phone. -->
+      <div class="obj ph" data-k="D">
+        <i class="osh"></i>
+        <div class="clip" data-k="dScr">
+          <!-- Payments (pushed): verifying → "Payments are active" (new screen, built from 12549:83146). -->
+          <div class="dver" data-k="dVer">
+            <div class="dhd"><span class="ic i20" set:html={DI('arrow-left')} /><span class="dht">Payments</span></div>
+            <div class="dgrp" data-k="dGrp">
+              <div class="il i4" set:html={ILL[4]} />
+              <div class="dvt"><p class="va" data-k="dTa">Your account is being verified</p><p class="vb" data-k="dTb">Payments are active</p></div>
+              <div class="dvx"><p class="va" data-k="dXa">We’ll email you when it’s done. Most accounts are verified within an hour.</p><p class="vb" data-k="dXb">Patients can now pay online when they book with you. Choose the calendars that take online payments.</p></div>
+            </div>
+            <div class="dbar" data-k="dBar"><span class="btn dpb" data-k="bCal">Choose calendars<span class="press" data-k="calPress"></span></span><span class="btn dol">Not now</span></div>
+            <i class="pdim" data-k="dVerDim"></i>
+          </div>
+          <!-- Payments · calendars (12549:82907, re-keyed to Dr. Król's own calendars). -->
+          <div class="dcal" data-k="dCal">
+            <div class="dhd"><span class="ic i20" set:html={DI('arrow-left')} /><span class="dht">Payments</span><span class="dpill" data-k="dPill">Active</span></div>
+            <div class="dsec"><p class="st">Calendars available for payments</p><p class="sd">Patients pay online when they book in these calendars.</p></div>
+            <div class="drows">
+              {CALS.map((c, i) => (
+                <>
+                  {i > 0 && <i class="ddv"></i>}
+                  <div class="drow"><span class="ic i40" set:html={DI(c.i)} /><span class="dct"><span>{c.t}</span><span class="g">{c.d}</span></span><span class="sw" data-k={`sw${c.sw}`}><i class="tr"></i><i class="tr on" data-k={`sw${c.sw}on`}></i><i class="kn" data-k={`sw${c.sw}k`}></i></span></div>
+                </>
+              ))}
+            </div>
+            <div class="dsec"><p class="st">Calendars that need setup</p><p class="sd">Finish their setup on desktop to turn on online payments.</p></div>
+            <div class="drows"><div class="drow"><span class="ic i40" set:html={DI('cal-cyan')} /><span class="dct"><span>Wilanów Clinic</span><span class="g">Klimczaka 1, Warszawa</span></span></div></div>
+          </div>
+          <!-- The page sheet over the pushed-back Account screen: fixed chrome, the pages page inside it. -->
+          <div class="dback" data-k="dBack"><i></i></div>
+          <div class="dsheet" data-k="dSheet">
+            <div class="shh"><span>Activate payments</span><span class="ic i24" set:html={I('close')} /></div>
+            <p class="sht">Let your patients pay online: quicker, easier and safer</p>
+            <div class="pgs">
+              {PAGES.map((g) => (
+                <div class="pg" data-k={`pg${g.n}`}>
+                  <div class={`il i${g.n}`} style={`width:${(g.ar * 11.25).toFixed(4)}em`} set:html={ILL[g.n]} />
+                  <p class="pgb">{g.body}</p>
+                </div>
+              ))}
+            </div>
+            <div class="prog">{[1, 2, 3].map((n) => <span class="sg"><i data-k={`pf${n}`}></i></span>)}</div>
+            <div class="sbt">
+              <span class="btn dpb" data-k="bAct"><span class="dk" data-k="actDark"></span><span class="lab" data-k="actLab">Activate payments</span><i class="spn" data-k="actSpin"></i></span>
+              <span class="btn dol">Learn more</span>
+            </div>
+          </div>
+          <Fragment set:html={SB('dSbD', 'dk') + SB('dSbL', 'lt') + NOTCH} />
+          <!-- The confirmation toast: App UI Kit Toast, Success · Low · Icon, no action (2709:20682). -->
+          <div class="toast dtoast" data-k="dToast"><span class="ic i16" set:html={I('check')} /><p>Online payments are on in 2 calendars</p></div>
+          <span class="home"></span>
+        </div>
+      </div>
+
+      <!-- The patient's phone. -->
+      <div class="obj ph pp" data-k="Pp">
+        <i class="osh"></i>
+        <div class="clip" data-k="pScr">
+          <!-- Payments (Payments v1.0, 9364:7297): header, Recent transactions, Payment methods, tab bar. -->
+          <div class="pay" data-k="pay">
+            <div class="hdr"><span class="ic i24" set:html={I('arrow-left')} /><span class="h1">Payments</span><span class="ic i24" set:html={I('question')} /></div>
+            <div class="pbody">
+              <div class="sec trx">
+                <div class="shd"><span class="h3">Recent transactions</span><span class="lnk">See all</span></div>
+                <div class="list">
+                  <div class="row" data-k="row">
+                    <span class="press rr" data-k="rowPress"></span>
+                    <span class="ic i40" set:html={I(ROWS[0].ico)} />
+                    <span class="tt"><span class="t1">{ROWS[0].t}</span><span class="t2">{ROWS[0].d}</span><span class="t3">{ROWS[0].w}</span></span>
+                    <span class="rc">
+                      <span class="pm" data-k="pm">
+                        <span class="pmb a" style={PILL.np}><i class="cl" data-k="pLA"></i><i class="cm" data-k="pMA"></i><i class="cr"></i></span>
+                        <span class="pmb b" style={PILL.paid} data-k="pB"><i class="cl" data-k="pLB"></i><i class="cm" data-k="pMB"></i><i class="cr"></i></span>
+                        <span class="pmt a" style={PILL.np} data-k="pTA">Not paid</span>
+                        <span class="pmt b" style={PILL.paid} data-k="pTB">Paid</span>
+                      </span>
+                      <span class="amt">{ROWS[0].a}</span>
+                    </span>
+                  </div>
+                  <div class="older" data-k="older">
+                    {ROWS.slice(1).map((r) => (
+                      <>
+                        <span class="dv"></span>
+                        <div class="row"><span class="ic i40" set:html={I(r.ico)} /><span class="tt"><span class="t1">{r.t}</span><span class="t2">{r.d}</span><span class="t3">{r.w}</span></span><span class="rc"><span class="badge" style={r.s === 'Paid' ? PILL.paid : PILL.ref}>{r.s}</span><span class:list={['amt', r.s === 'Refunded' && 'ref']}>{r.a}</span></span></div>
+                      </>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div class="sec wal" data-k="wal">
+                <div class="shd"><span class="h3">Payment methods</span><span class="lnk">See all</span></div>
+                <div class="cards">
+                  <div class="card"><span class="sym"><span class="ic visa" set:html={I('visa')} /><span class="bdg" set:html={I('check-badge')} /></span><span class="nm">{TX.card}</span><span class="ic i24 car" set:html={I('caret-right')} /></div>
+                  <span class="dv"></span>
+                  <div class="card"><span class="sym"><span class="ic mc" set:html={I('mastercard')} /></span><span class="nm">Mastercard •••• 9987</span><span class="ic i24 car" set:html={I('caret-right')} /></div>
+                </div>
+                <div class="low"><span class="btn ol"><span class="ic i24" set:html={I('plus')} />Add new card</span></div>
+              </div>
+            </div>
+            <div class="tabs">
+              {TABS.map((t) => <span class="it"><span class="ic i24" set:html={I(t.i)} /><span class="tl">{t.n}</span></span>)}
+              <span class="it me"><Image class="pa" src={patient} alt="" width={30} height={30} densities={[2]} loading="lazy" /><span class="tl">Profile</span></span>
+            </div>
+            <i class="pdim" data-k="payDim"></i>
+          </div>
+          <!-- Transaction details (9364:8025 not paid → 9616:3506 paid), pushed: a back arrow, the actions after the content. -->
+          <div class="det" data-k="det">
+            <div class="dh"><span class="ic i24" set:html={I('arrow-left')} /><span class="t">Transaction details</span></div>
+            <div class="dc">
+              <div class="blk sum">
+                <div><p class="m">{TX.service}</p><p class="s">{TX.doctor}</p><p class="s">{TX.spec}</p></div>
+                <div class="r"><p class="a18">{TX.amount}</p><p class="stw"><span class="w a" data-k="stA">Not paid</span><span class="w b" data-k="stB">Paid</span></p></div>
+              </div>
+              <i class="dv"></i>
+              <div class="blk">
+                <Fragment set:html={kv('Requested', TX.requested)} />
+                <div class="mrow" data-k="mRow"><Fragment set:html={kv('Paid', TX.paidOn)} /><p class="kv"><span>Payment method</span><span class="cm"><Fragment set:html={visa24} />{TX.last4}</span></p></div>
+              </div>
+              <div class="below" data-k="below">
+                <i class="dv"></i>
+                <div class="blk"><Fragment set:html={kv('Payment type', TX.type)} /></div>
+                <i class="dv"></i>
+                <div class="blk"><Fragment set:html={kv('Patient', TX.patient) + kv('Phone number', TX.phone) + kv('Email', TX.email)} /></div>
+              </div>
+            </div>
+            <!-- The actions in the bottom bar (Bottom bar 12549:82106: 16 / 16 / 34, 48 pt buttons 8 pt apart): not paid
+                 Pay now + Get help; paid Get help + Send me a confirmation. -->
+            <div class="pbar">
+              <span class="btn pri" data-k="bPay">Pay now<span class="press" data-k="payPress"></span></span>
+              <span class="btn ol" data-k="bHelp"><span class="ic i24" set:html={I('question-filled')} />Get help with this payment</span>
+              <span class="btn ol" data-k="bSend"><span class="ic i24" set:html={I('receipt')} />Send me a confirmation<span class="press" data-k="sendPress"></span></span>
+            </div>
+          </div>
+          <i class="scrim" data-k="scrim"></i>
+          <!-- The payment sheet: Choose your payment method (9557:12592) → processing → success. -->
+          <div class="psheet" data-k="sheet">
+            <div class="cho" data-k="cho">
+              <div class="chh">
+                <span class="who"><Image class="av" src={doctor} alt="" width={36} height={36} densities={[2, 4]} loading="lazy" /><span><b>{TX.doctor}</b><small>{TX.spec}</small></span></span>
+                <span class="ic i24" set:html={I('close')} />
+              </div>
+              <div class="cbody">
+                <p class="h2b">Choose your payment method</p>
+                <div class="pcs">
+                  <div class="pcd on"><span class="ic i24" set:html={I('radio-on')} /><span class="lg"><span class="ic v32" set:html={I('visa32')} /></span><span class="ct"><b>Visa <i>••••</i> 3455</b><small>Expires 07/27</small></span></div>
+                  <div class="pcd"><span class="ic i24" set:html={I('radio-off')} /><span class="lg"><span class="ic m32" set:html={I('mc32')} /></span><span class="ct"><b>Mastercard <i>••••</i> 9987</b><small>Expires 10/26</small></span></div>
+                </div>
+                <span class="addl"><span class="ic i20" set:html={I('plus20-blue')} />Add new card</span>
+                <div class="lgl"><i></i><p><b>Payment recipient</b><br />{TX.recipient}<br />{TX.nip}<br />{TX.address}</p></div>
+              </div>
+              <div class="stk" data-k="stk">
+                <p>{TX.service}</p>
+                <span class="btn pri" data-k="bCard">Pay {TX.amount}<span class="ic i20 cw" set:html={I('caret20')} /><span class="press" data-k="cardPress"></span></span>
+                <span class="btn ol">Use another payment method<span class="ic i20" set:html={I('caret20')} /></span>
+                <p class="pol">By continuing, you accept the <span class="a">cancellation and refund policy</span>.</p>
+              </div>
+            </div>
+            <!-- Processing payment (9557:13217) → Your payment was successful (9557:13202), centred (see the script). -->
+            <div class="sts" data-k="sts">
+              <span class="x"><span class="ic i24" set:html={I('close')} /></span>
+              <div class="sgrp" data-k="procG">
+                <span class="spin" data-k="spin"><i style={`background-image: url(${spinner.src}); -webkit-mask-image: ${spinMask}; mask-image: ${spinMask};`}></i></span>
+                <p class="h2">Processing payment</p>
+                <p class="sub">This may take a few seconds. Please keep this screen open.</p>
+              </div>
+              <div class="sgrp" data-k="doneG">
+                <span class="illu" data-k="illu"><Image class="ph" src={doctor} alt="" width={80} height={80} densities={[2, 4]} loading="lazy" /><span class="pos" data-k="pos"><i class="ring"></i><i class="b1" data-k="b1"></i><i class="b2" data-k="b2"></i></span></span>
+                <div class="dtx" data-k="dTx">
+                  <p class="h1">{TX.amount}</p>
+                  <p class="h2">Your payment was successful</p>
+                  <p class="sub">The doctor should receive your payment within 1 business day.</p>
+                </div>
+                <div class="sdl" data-k="sDl">
+                  <p class="sd"><span class="ic i20" set:html={I('s-invoice')} /><span class="j"><span>{TX.service}</span><span>{TX.amount}</span></span></p>
+                  <p class="sd"><span class="ic i20" set:html={I('s-doctor')} /><span><span>{TX.doctor}</span><span class="g">{TX.spec}</span></span></p>
+                  <p class="sd"><span class="ic i20" set:html={I('s-banknote')} /><span>Paid with {TX.card}</span></p>
+                </div>
+              </div>
+              <div class="gob" data-k="goB"><span class="btn pri" data-k="bGo">Go to my transactions<span class="press" data-k="goPress"></span></span></div>
+            </div>
+          </div>
+          <!-- The hand-over: a push notification (iOS pattern, our type and palette). -->
+          <div class="ntf" data-k="ntf">
+            <span class="nic" set:html={I('dp-mark')} />
+            <span class="ntx"><span class="nap"><span>Docplanner</span><span>now</span></span><b>Payment request</b><span>{TX.doctor} · {TX.amount}</span></span>
+          </div>
+          <!-- The confirmation in a neutral mail frame (B1): real subject, sender, time and message; skeleton toolbar and footer. -->
+          <div class="mail" data-k="M">
+            <div class="mclip" data-k="mClip">
+              <div class="mscroll" data-k="mScroll">
+                <div class="mhd">
+                  <p class="msubj">Payment confirmation</p>
+                  <div class="mfrom"><span class="mav" set:html={I('dp-mark')} /><span class="mwho"><b>Docplanner</b><small>to me</small></span><span class="mtime">09:54</span></div>
+                </div>
+                <div class="mcard" data-k="mCard">
+                  <div class="rcp">
+                    <div class="rhd"><span class="logo" set:html={I('dp-logo')} /><p class="rtl">Payment confirmation</p><p class="rsb">{TX.doctor}</p></div>
+                    <div class="rct">
+                      <div class="rdoc"><Image class="rav" src={doctor} alt="" width={48} height={48} densities={[2, 4]} loading="lazy" /><div><p>{TX.recipient}</p><p class="g">{TX.nip}</p><p class="u">{TX.address}</p></div></div>
+                      <i class="rdv"></i>
+                      <div class="rg"><p class="rk top"><span>{TX.service}</span><span>{TX.amount}</span></p><p class="rk"><span>Status</span><span class="ok">Paid</span></p><Fragment set:html={rk('Paid on', TX.paidOn)} /><p class="rk"><span>Payment method</span><span class="cm"><Fragment set:html={visa24} />{TX.last4}</span></p></div>
+                      <i class="rdv"></i>
+                      <div class="rg"><Fragment set:html={rk('Payment type', TX.type)} /></div>
+                      <i class="rdv"></i>
+                      <div class="rg" data-k="rBy"><Fragment set:html={rk('Paid by', TX.patient) + rk('Phone number', TX.phone) + rk('Email', TX.email)} /></div>
+                      <i class="rdv"></i>
+                    </div>
+                    <p class="rft">This confirmation is not a fiscal receipt.</p>
+                  </div>
+                </div>
+                <div class="mft"><i></i><i></i><i></i></div>
+              </div>
+              <div class="mnav"><div class="mtool"><span class="mback"><span class="ic i20 chev" set:html={I('caret-right')} />Inbox</span><i></i><i></i><i></i></div><i class="msep" data-k="mSep"></i></div>
+            </div>
+          </div>
+          <!-- The confirmation toast (9364:8158), one line (56 pt): its top falls in the 8 pt gap between the bar's buttons. -->
+          <div class="toast" data-k="toast"><span class="ic i16" set:html={I('check')} /><p>Confirmation emailed</p><span class="dis" data-k="view">View<span class="press rnd" data-k="viewPress"></span></span></div>
+          <Fragment set:html={SB('', 'dk', '9:54') + NOTCH} />
+          <span class="home"></span>
+        </div>
+      </div>
+
+      <span class="tap" data-k="tap"></span>
+    </div>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  {import.meta.env.DEV && (
+    <div class="dpw-devsw" role="group" aria-label="Dev controls (not in production)">
+      <style is:inline set:html={DEVSW_CSS}></style>
+      <span class="dsw-lab">Jump</span>
+      <button type="button" data-jump="a">Payments active</button>
+      <button type="button" data-jump="d">Doctor exit</button>
+      <button type="button" data-jump="p">Patient exit</button>
+    </div>
+  )}
+  <figcaption class="sr-only">
+    Two sides of one payment in the Docplanner apps. Dr. Anna Maria Król swipes through the three pages of
+    the doctor app's Payments introduction, activates payments, waits while her account is verified, sees
+    "Payments are active" and turns online payments on for two of her calendars. On the patient's phone a
+    notification arrives: a payment request from Dr. Anna Maria Król for a psychological consultation,
+    200.00 PLN, not paid yet. The patient opens the transaction, pays with the saved Visa card (processing,
+    then "Your payment was successful"), and its status turns from Not paid to Paid, in the details and in
+    the list of transactions. He asks for a payment confirmation; a toast says it was sent to his email, and
+    View opens the email with the confirmation: paid on 8 May 2024, 09:54, Visa •••• 3455.
+  </figcaption>
+</figure>
+
+<style>
+  @font-face { font-family: 'Roboto'; src: url('../assets/fonts/roboto-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Work Sans'; src: url('../assets/fonts/work-sans-600-latin.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+  .dpw { margin: 0; }
+  /* --px: one design point (the 375 × 812 pt screens: iPhone 15/16 proportions, 1 : 2.165) in plate px. The script sets it in px; these cq values
+     are the no-JS still's (the whole phone centred: 16:9 90% of the plate's height, 4:5 84%). */
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem; --hue: #1d1d1f;
+    --px: 0.062346cqw;
+    --shadow: 0 calc(1 * var(--px)) calc(2 * var(--px)) rgb(20 24 40 / 0.06), 0 calc(12 * var(--px)) calc(32 * var(--px)) calc(-8 * var(--px)) rgb(20 24 40 / 0.18);
+    --shadow-soft: 0 calc(1 * var(--px)) calc(2 * var(--px)) rgb(20 24 40 / 0.04), 0 calc(10 * var(--px)) calc(28 * var(--px)) calc(-10 * var(--px)) rgb(20 24 40 / 0.1);
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background: var(--pay-plate);
+  }
+  /* Dark plate: shadows deepen. */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .plate { --shadow: 0 calc(1 * var(--px)) calc(2 * var(--px)) rgb(0 0 0 / 0.25), 0 calc(14 * var(--px)) calc(36 * var(--px)) calc(-8 * var(--px)) rgb(0 0 0 / 0.45); --shadow-soft: 0 calc(10 * var(--px)) calc(28 * var(--px)) calc(-10 * var(--px)) rgb(0 0 0 / 0.35); }
+  }
+  :global(:root[data-theme='dark']) .plate { --shadow: 0 calc(1 * var(--px)) calc(2 * var(--px)) rgb(0 0 0 / 0.25), 0 calc(14 * var(--px)) calc(36 * var(--px)) calc(-8 * var(--px)) rgb(0 0 0 / 0.45); --shadow-soft: 0 calc(10 * var(--px)) calc(28 * var(--px)) calc(-10 * var(--px)) rgb(0 0 0 / 0.35); }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; --px: 0.134236cqw; } }
+  .plate::after { content: ''; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(20 24 40 / 0.06); pointer-events: none; }
+  .world { position: absolute; inset: 0; }
+
+  /* ---------- objects on the plate: screens 375 × 812 pt, moved by transforms only ---------- */
+  .obj {
+    position: absolute; left: 0; top: 0; width: 23.4375em; height: 50.75em; transform-origin: 0 0;
+    font-family: Roboto, system-ui, sans-serif; font-weight: 400; font-size: calc(16 * var(--px)); line-height: 1.5;
+    color: #1b2734; -webkit-font-smoothing: antialiased; font-synthesis: none; font-variant-numeric: tabular-nums;
+    /* No JS: the doctor's phone centred, 5% of the plate's height under its top. */
+    transform: translate(38.3101cqw, 2.8125cqw);
+  }
+  .obj p { margin: 0; }
+  .osh { position: absolute; inset: 0; border-radius: 3.25em; box-shadow: var(--shadow); }
+  .clip { position: absolute; inset: 0; overflow: hidden; border-radius: 3.25em; clip-path: inset(0 round 3.25em); background: #fff; } /* clip-path: composited children never escape the rounded corners */
+  .obj.ph { z-index: 2; } /* (.obj: the success photo is an Image with class "ph" too) */
+  .pp { display: none; }
+  .js .pp { display: block; }
+  .js:not(.live) .pp, .js:not(.live) .avp { visibility: hidden; } /* laid out for the build's measures, not shown before it lands */
+  @media (max-width: 37.4375rem) {
+    .obj { transform: translate(41.661cqw, 8cqw); } /* the doctor's act: the phone right */
+  }
+
+  /* ================= the avatars: medallions beside the phone, under it =================
+     1em = 100 u (u = Ø / 360); Ø = 0.2625 H on 16:9 (author: half of Fable's 0.50 H, then 5% larger), 0.07 H from the phone's edge,
+     centred at 48.5% of H; the script sets the px values (whole pixels), these are the no-JS still's. */
+  .avt { position: absolute; left: 19.6070cqw; top: 19.8984cqw; z-index: 1; width: 3.6em; height: 3.6em; font-size: 4.1016cqw; }
+  .avp { left: 65.6274cqw; display: none; }
+  .js .avp { display: block; }
+  @media (max-width: 37.4375rem) { .avt { left: 8cqw; top: 47.795cqw; font-size: 7.128cqw; } .avp { left: 66.339cqw; } }
+  .avt :global(.l), .avt :global(.wi) { position: absolute; inset: 0; display: block; }
+  .avt :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
+  .avt :global(.wp) { position: absolute; overflow: hidden; display: block; }
+  .avt :global(.wsv) { position: absolute; display: block; }
+  .figc, .avt :global(.bds) { position: absolute; inset: 0; }
+  .disc { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; clip-path: circle(50%); background: #fdf4ee; } /* a static clip */
+  .fig { position: absolute; }
+  .avd .fig { left: -0.194em; top: 0.84em; width: 3.7076em; height: 2.9624em; transform: scaleX(-1); } /* 0.92 u / art px, mirrored */
+  .avp .fig { left: 0.3445em; top: 0.62em; width: 3.0311em; height: 3.774em; }                         /* 1.42 u / art px */
+  .avt :global(.aring circle) { fill: none; stroke: #00c3a5; stroke-width: 1.5; stroke-dasharray: 1; }
+  .avp :global(.aring) { transform: scaleX(-1); } /* his line runs counter-clockwise from the phone's side */
+  .avt :global(.abdg) { position: absolute; left: 2.652em; top: 0.110em; width: 0.972em; height: 0.972em; } /* Ø 0.27, on the ring at 42° */
+  .avp :global(.abdg) { left: -0.024em; }
+  .avt :global(.bds) { opacity: 0; }
+  /* Her sparkles: 0×0 boxes round the badge's old centre (3.138em, 0.596em). */
+  .avt :global(.acc) { position: absolute; left: 3.138em; top: 0.596em; width: 0; height: 0; }
+  .avt :global(.ack) { position: absolute; left: 0; top: 0; display: block; opacity: 0; }
+  /* The disc, ring and dot keep their colours in both site themes (author). */
+
+  .ic { display: block; flex: none; }
+  .ic :global(svg) { display: block; width: 100%; height: 100%; }
+  .i16 { width: 1em; height: 1em; } .i20 { width: 1.25em; height: 1.25em; } .i24 { width: 1.5em; height: 1.5em; } .i40 { width: 2.5em; height: 2.5em; }
+  .h1 { font: 600 2em / 1.25 'Work Sans', Roboto, sans-serif; }
+  .h2 { font: 600 1.5em / 1.3333 'Work Sans', Roboto, sans-serif; }
+  .h3 { font: 600 1.125em / 1.3333 'Work Sans', Roboto, sans-serif; }
+  .lnk, .a { color: #1662c6; }
+  /* One mobile button for both apps (Figma Button, Size Lg: 12549:82108, 9364:8222): 48 pt tall, radius 4, 16 pt
+     sides, 16/24 text (Medium on filled, Regular on outlined), 8 pt to an icon; stacked 8 pt apart in a bottom bar
+     padded 16 / 16 / 34 (Bottom bar 12549:82106). */
+  .btn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 0.5em; height: 3em; padding: 0 1em; box-sizing: border-box; border-radius: 0.25em; font-size: 1em; line-height: 1.5; white-space: nowrap; }
+  .btn.ol { background: #fff; color: #1b2734; box-shadow: inset 0 0 0 var(--px) #dcdfe3; }
+  .btn.pri { background: #3d83df; color: #fff; font-weight: 500; }
+  .cw :global(svg path) { fill: #fff; }
+  .press { position: absolute; inset: 0; background: #1b2734; opacity: 0; pointer-events: none; }
+  .press.rnd { border-radius: 0.5em; }
+  .dv { display: block; position: relative; height: 0; }
+  .dv::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-0.5 * var(--px)); height: var(--px); background: #edeff2; }
+  .home { position: absolute; left: 50%; bottom: 0.5em; z-index: 15; width: 8.375em; height: 0.3125em; margin-left: -4.1875em; border-radius: 1em; background: #000; }
+  .dpw :global(.vs24) { display: block; width: 1.5em; height: 0.487em; }
+  .dpw :global(.vs24 svg) { display: block; width: 100%; height: 100%; }
+  .cm { display: flex; align-items: center; gap: 0.5em; }
+  .pdim { position: absolute; inset: 0; z-index: 10; background: #000; opacity: 0; }
+
+  /* Status bar (dark on white screens, light over the sheet's black band); the notch above it. */
+  .dpw :global(.dsb) { position: absolute; left: 0; top: 0; z-index: 16; width: 100%; height: 2.9375em; }
+  .dpw :global(.dsb .ic), .dpw :global(.dsb .time) { position: absolute; }
+  .dpw :global(.dsb .ic svg) { display: block; width: 100%; height: 100%; }
+  .dpw :global(.dsb.lt) { filter: invert(1); }
+  .dpw :global(.dsb .time) { left: 1.4706em; top: 0.8235em; width: 3.1765em; text-align: center; font: 600 1.0625em / 1.294 -apple-system, 'SF Pro Text', BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -0.024em; color: #010101; }
+  .dpw :global(.dsb .sig) { left: 17.125em; top: 1.25em; width: 1.125em; height: 0.75em; }
+  .dpw :global(.dsb .wifi) { left: 18.75em; top: 1.25em; width: 1.0625em; height: 0.75em; }
+  .dpw :global(.dsb .bat) { left: 20.25em; top: 1.1875em; width: 1.5625em; height: 0.8125em; }
+  .dpw :global(.dsb .bate) { left: 21.875em; top: 1.5em; width: 0.0876em; height: 0.2638em; }
+  .dpw :global(.dsb .batf) { left: 20.375em; top: 1.3125em; width: 1.3125em; height: 0.5625em; }
+  .dpw :global(.dnotch) { position: absolute; left: 6.625em; top: -0.125em; z-index: 17; width: 10.25em; height: 2em; }
+  /* SVGs injected with set:html (no scoped attribute) are sized to their boxes here, or they keep their intrinsic px size. */
+  .dpw :global(.dnotch svg), .logo :global(svg), .bdg :global(svg) { display: block; width: 100%; height: 100%; }
+  [data-k='dSbD'] { opacity: 0; }
+
+  /* ================= the doctor's app ================= */
+  /* Illustrations: one span per layer, each the full box. */
+  .il { position: absolute; }
+  .il :global(.l), .il :global(.wi), .il :global(.cov) { position: absolute; inset: 0; display: block; }
+  .il :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
+  .il :global(.wp) { position: absolute; overflow: hidden; display: block; }
+  .il :global(.wsv) { position: absolute; display: block; }
+  .i3 { overflow: hidden; }
+  .i4 { position: relative; width: 12.5em; height: 10.75em; margin: 0 auto; }
+
+  /* The page sheet (iOS) over the pushed-back Account screen (Figma "StatusBar / Modal" 11064:127849): a black
+     band 66 pt tall, the pushed-back screen as a card 42–52 pt (16 pt in, 10 pt top radius, white under 35% black),
+     the sheet from 52 pt with 10 pt top corners (Body 12549:81990). The band runs under the sheet's corners so they
+     read as rounded (it used to stop at 52 pt and the white screen behind squared them). */
+  .dback { position: absolute; left: 0; right: 0; top: 0; height: 4.125em; background: #000; }
+  .dback i { position: absolute; left: 1em; right: 1em; top: 2.625em; height: 0.625em; border-radius: 0.625em 0.625em 0 0; background: #a6a6a6; }
+  .dsheet { position: absolute; left: 0; right: 0; top: 3.25em; bottom: 0; background: #fff; border-radius: 0.625em 0.625em 0 0; }
+  .gch { position: absolute; inset: 0; }
+  .shh { position: absolute; left: 0; right: 0; top: 0; height: 4em; display: flex; align-items: center; justify-content: center; font-weight: 500; }
+  .shh .ic { position: absolute; right: 1em; top: 1.25em; }
+  .sht { position: absolute; left: 0.6667em; right: 0.6667em; top: 4.6667em; text-align: center; font: 600 1.5em / 1.3333 'Work Sans', Roboto, sans-serif; } /* 112 pt under the sheet's top (ems of its own 24 pt) */
+  /* The pages' track: 232 pt under the sheet's top; the pages slide in it (the sheet's chrome stays). */
+  .pgs { position: absolute; left: 0; top: 14.5em; width: 23.4375em; height: 18.75em; }
+  .pg { position: absolute; left: 0; top: 0; width: 23.4375em; height: 18.75em; }
+  [data-k='pg2'] { transform: translateX(26.25em); } [data-k='pg3'] { transform: translateX(52.5em); }
+  .pg .il { position: absolute; left: 50%; top: 1.5em; height: 11.25em; transform: translateX(-50%); }
+  .pgb { position: absolute; left: 1.5em; right: 1.5em; top: 14.25em; text-align: center; color: #5b6b7b; }
+  .prog { position: absolute; left: 50%; top: 32.5em; width: 12.5em; height: 0.3125em; margin-left: -6.25em; display: flex; gap: 0.5em; }
+  .sg { position: relative; flex: 1; border-radius: 0.15625em; background: #d5e9e4; overflow: hidden; }
+  .sg i { position: absolute; inset: 0; background: #007c68; transform-origin: 0 50%; transform: scaleX(0); }
+  /* No JS and until the first build lands (.live): the still's page 1, its bar full and the shield's check drawn. */
+  .dpw:not(.live) [data-k='pf1'] { transform: none; }
+  .dpw:not(.live) :global([data-k='p1cki']) { transform: translateX(100%); } /* (markup from set:html: unscoped) */
+  .dpw:not(.live) :global([data-k='p1hw']) { transform: translateY(calc(-2 * var(--px))); } /* its drift's end */
+  .sbt { position: absolute; left: 0; right: 0; bottom: 0; padding: 1em 1em 2.125em; display: flex; flex-direction: column; gap: 0.5em; background: #fff; } /* the bottom bar */
+  .btn.dpb { background: #007c68; color: #fff; font-weight: 500; }
+  .btn.dol { background: #fff; color: #1b2734; box-shadow: inset 0 0 0 var(--px) #dcdfe3; }
+  .dk { position: absolute; inset: 0; background: #00665a; opacity: 0; }
+  .lab { position: relative; }
+  .spn { position: absolute; left: 50%; top: 50%; width: 1.25em; height: 1.25em; margin: -0.625em 0 0 -0.625em; border-radius: 50%; box-shadow: inset 0 0 0 0.125em rgb(255 255 255 / 0.3); opacity: 0; }
+  .spn::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 0.125em solid transparent; border-top-color: #fff; }
+
+  /* Payments (pushed screens). */
+  .dver, .dcal { position: absolute; inset: 0; z-index: 0; background: #fff; } /* own stacking contexts: the header's z stays inside (no-JS too) */
+  .dhd { position: absolute; left: 0; right: 0; top: 2.9375em; height: 3em; padding: 0 1em; display: flex; align-items: center; gap: 0.5em; box-sizing: border-box; background: #fff; box-shadow: inset 0 calc(-1 * var(--px)) 0 #dcdfe3; z-index: 1; }
+  .dht { flex: 1; font: 600 1.125em / 1.3333 'Work Sans', Roboto, sans-serif; }
+  .dpill { padding: 0.25em 0.5em; border-radius: 0.25em; background: #e0f7f4; color: #00796b; font-size: 0.75em; line-height: 1.3333; font-weight: 500; opacity: 0; }
+  .dgrp { position: absolute; left: 0; right: 0; top: 0; padding: 0 1em; text-align: center; }
+  .dvt, .dvx { position: relative; }
+  .dvt { margin-top: 1.5em; height: 1.75em; }
+  .dvt p { position: absolute; left: 0; right: 0; top: 0; font: 600 1.25em / 1.4 'Work Sans', Roboto, sans-serif; }
+  .dvx { margin-top: 0.75em; }
+  .dvx p { position: absolute; left: 1em; right: 1em; top: 0; color: #5b6b7b; }
+  .dvt .vb, .dvx .vb { opacity: 0; }
+  .dbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 1em 1em 2.125em; display: flex; flex-direction: column; gap: 0.5em; background: #fff; box-shadow: inset 0 var(--px) 0 #e8ecf0; opacity: 0; }
+  .dcal { background: #f7f9fa; transform: translateX(23.4375em); }
+  .dsec { padding: 1em 1em 1em; display: flex; flex-direction: column; gap: 0.5em; }
+  .dcal .dhd + .dsec { margin-top: 5.9375em; }
+  .st { font-weight: 500; }
+  .dsec .sd { color: #5b6b7b; }
+  .drows { background: #fff; display: flex; flex-direction: column; }
+  .drows + .dsec { margin-top: 0.5em; }
+  .drow { display: flex; align-items: center; gap: 1em; height: 5.25em; padding: 0 1em; }
+  .drow .ic { margin-right: -0.5em; }
+  .dct { flex: 1; display: flex; flex-direction: column; }
+  .dct .g { font-size: 0.875em; line-height: 1.4286; color: #5b6b7b; }
+  .ddv { display: block; height: var(--px); background: #e8ecf0; margin: 0 0 0 1em; }
+  .sw { position: relative; width: 3.5em; height: 2em; flex: none; }
+  .sw .tr { position: absolute; inset: 0; border-radius: 1em; background: #dadee3; }
+  .sw .tr.on { background: #007c68; opacity: 0; }
+  .sw .kn { position: absolute; left: 0.125em; top: 0.125em; width: 1.75em; height: 1.75em; border-radius: 50%; background: #fff; box-shadow: 0 0.0625em 0.1875em rgb(0 0 0 / 0.2); }
+
+  /* ================= the patient's app (blue) ================= */
+  .pay, .det { position: absolute; inset: 0; background: #fff; }
+  .hdr { position: absolute; left: 0; right: 0; top: 2.9375em; height: 4em; padding: 1em 1em 0.5em; display: flex; align-items: center; gap: 1em; background: #fff; box-sizing: border-box; }
+  .hdr .h1 { flex: 1; }
+  .pbody { position: absolute; left: 0; right: 0; top: 6.9375em; }
+  .tabs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 5.5625em; background: #fff; box-shadow: inset 0 calc(0.5 * var(--px)) 0 #dcdfe3; }
+  .it { position: absolute; top: 0.9375em; width: 3em; height: 3em; }
+  .it:nth-child(1) { left: 1em; } .it:nth-child(2) { left: 5.609em; } .it:nth-child(3) { left: 10.219em; } .it:nth-child(4) { left: 14.828em; } .it:nth-child(5) { left: 19.4375em; }
+  .it .ic { position: absolute; left: 0.75em; top: 0; }
+  .it .tl { position: absolute; left: -1.5em; right: -1.5em; top: 2.75em; text-align: center; font-size: 0.75em; line-height: 1.3333; color: #627282; }
+  .it.me .tl { color: #00b39b; }
+  .it :global(.pa) { position: absolute; left: 0.53em; top: -0.1875em; width: 1.875em; height: 1.875em; border-radius: 50%; }
+  .sec { padding: 1.5em 1em; display: flex; flex-direction: column; gap: 1.5em; background: #fff; }
+  .shd { display: flex; justify-content: space-between; align-items: center; height: 1.5em; }
+  .cards { position: relative; display: flex; flex-direction: column; gap: 1.5em; }
+  .card { display: flex; align-items: center; gap: 1em; height: 1.5em; }
+  .card .nm { flex: 1; }
+  .sym { position: relative; width: 1.5em; height: 1.5em; flex: none; }
+  .sym .visa { position: absolute; left: 0; top: 0.5em; width: 1.5em; height: 0.487em; }
+  .sym .mc { position: absolute; left: 0; top: 0.2344em; width: 1.5em; height: 0.992em; }
+  .bdg { position: absolute; left: 0.9375em; top: 0.9375em; width: 0.75em; height: 0.75em; border-radius: 50%; background: #fff; }
+  .low { margin-top: 0.5em; }
+  .list { display: flex; flex-direction: column; gap: 0.5em; }
+  .older { display: flex; flex-direction: column; gap: 0.5em; }
+  .row { position: relative; display: flex; gap: 1em; padding: 0.5em 0; min-height: 4.5em; }
+  .row .ic.i40 { margin-right: -0.5em; }
+  .press.rr { inset: 0 -0.5em; border-radius: 0.375em; }
+  .tt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .t1 { font-weight: 500; white-space: nowrap; }
+  .t2, .t3 { font-size: 0.875em; line-height: 1.7143; }
+  .t3 { color: #627282; }
+  .rc { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5em; flex: none; }
+  .badge { font: 500 0.625em / 1.2 Roboto, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 0.8em; border-radius: 0.4em; background: var(--bg); color: var(--fg); }
+  .amt { font-weight: 500; white-space: nowrap; }
+  .amt.ref { color: #627282; }
+  /* A status badge turning into another (NOT PAID → PAID): two colour layers on one moving shape (left
+     cap, a stretching middle, right cap, anchored at the right), the word rolling in place. */
+  .pm { position: relative; display: block; height: 1.2em; font: 500 0.625em / 1.2 Roboto, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+  .pmb { position: absolute; inset: 0; }
+  .pmb.b { opacity: 0; }
+  .pmb i { position: absolute; top: 0; height: 100%; background: var(--bg); }
+  .pmb .cl { left: 0; width: 0.4em; border-radius: 0.4em 0 0 0.4em; }
+  .pmb .cm { left: 0.3em; right: 0.3em; transform-origin: 100% 0; }
+  .pmb .cr { right: 0; width: 0.4em; border-radius: 0 0.4em 0.4em 0; }
+  .pmt { position: relative; display: block; padding: 0 0.8em; color: var(--fg); }
+  .pmt.b { position: absolute; right: 0; top: 0; opacity: 0; }
+
+  /* Transaction details (pushed). */
+  .det { transform: translateX(26.25em); }
+  .dh { position: absolute; left: 0; right: 0; top: 2.9375em; height: 4em; display: flex; align-items: center; gap: 1em; padding: 0 1em; box-sizing: border-box; box-shadow: inset 0 calc(-1 * var(--px)) 0 #edeff2; }
+  .dh .t { flex: 1; font-weight: 500; font-size: 1.125em; }
+  .dc { position: absolute; left: 0; right: 0; top: 6.9375em; padding: 0 1em; display: flex; flex-direction: column; gap: 0.5em; }
+  .blk { padding: 1em 0; display: flex; flex-direction: column; gap: 0.5em; }
+  .sum { flex-direction: row; justify-content: space-between; }
+  .sum .m { font-weight: 500; }
+  .sum .s { font-size: 0.875em; line-height: 1.7143; }
+  .sum .r { display: flex; flex-direction: column; align-items: flex-end; }
+  .a18 { font: 600 1.125em / 1.3333 'Work Sans', Roboto, sans-serif; color: #242727; }
+  .stw { position: relative; font-weight: 500; text-align: right; }
+  .stw .w { display: block; }
+  .stw .a { color: #ae2f25; }
+  .stw .b { position: absolute; right: 0; top: 0; color: #00796b; opacity: 0; }
+  .det :global(.kv) { display: flex; justify-content: space-between; white-space: nowrap; color: #242727; }
+  .det :global(.kv > span:first-child) { color: #565f5f; }
+  .mrow { display: flex; flex-direction: column; gap: 0.5em; opacity: 0; }
+  .below { display: flex; flex-direction: column; gap: 0.5em; transform: translateY(-4em); }
+  /* The bottom bar (16 / 16 / 34, two 48 pt slots 8 pt apart); the content scrolls above it. */
+  .pbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 9.625em; background: #fff; box-shadow: inset 0 var(--px) 0 #e8ecf0; }
+  .pbar .btn { position: absolute; left: 1em; right: 1em; top: 1em; }
+  .pbar .btn.ol { font-weight: 400; }
+  .pbar [data-k='bHelp'], .pbar [data-k='bSend'] { top: 4.5em; } /* the second slot (16 + 48 + 8) */
+  [data-k='bSend'] { opacity: 0; }
+
+  /* The payment sheet: from 52 pt, over a scrim. */
+  .scrim { position: absolute; inset: 0; z-index: 3; background: rgb(15 20 25 / 0.4); opacity: 0; }
+  .psheet { position: absolute; left: 0; right: 0; top: 3.25em; bottom: 0; z-index: 4; overflow: hidden; border-radius: 0.625em 0.625em 0 0; background: #fff; transform: translateY(47.5em); }
+  .cho, .sts { position: absolute; inset: 0; background: #fff; }
+  .cho { display: flex; flex-direction: column; }
+  /* The header bar (9557:12615): 14 pt above and below the 36 pt photo (64 pt), the close button centred on it. */
+  .chh { display: flex; align-items: center; justify-content: space-between; height: 4em; padding: 0 1em 0 1.25em; flex: none; box-shadow: inset 0 calc(-1 * var(--px)) 0 #edeff2; }
+  .who { display: flex; align-items: center; gap: 0.5em; }
+  .who :global(.av) { width: 2.25em; height: 2.25em; border-radius: 50%; background: #edeff2; }
+  .who b, .who small { display: block; font-size: 0.75em; line-height: 1.5; }
+  .who b { font-weight: 500; }
+  .who small { color: #627282; }
+  .cbody { padding: 1.5em 1em 0; display: flex; flex-direction: column; }
+  .h2b { font: 600 1.5em / 1.3333 'Work Sans', Roboto, sans-serif; color: #000; }
+  .pcs { display: flex; flex-direction: column; gap: 0.5em; margin-top: 1.5em; }
+  .pcd { display: flex; align-items: center; gap: 1em; padding: 1em; border-radius: 0.25em; box-shadow: inset 0 0 0 var(--px) #edeff2; }
+  .pcd.on { box-shadow: inset 0 0 0 var(--px) #1662c6; }
+  .lg { width: 2em; height: 2em; display: grid; place-items: center; flex: none; }
+  .v32 { width: 2em; height: 0.6494em; } .m32 { width: 2em; height: 1.3228em; }
+  .ct { display: flex; flex-direction: column; }
+  .ct b { font-weight: 500; white-space: nowrap; } .ct b i { font-style: normal; font-weight: 400; }
+  .ct small { font-size: 0.75em; line-height: 1.3333; color: #627282; }
+  .addl { align-self: flex-end; display: flex; align-items: center; gap: 0.5em; padding: 0.5em 1em 0.5em 0; margin-top: 1em; color: #1662c6; }
+  .lgl { display: flex; flex-direction: column; gap: 1.5em; margin-top: 1em; }
+  .lgl i { display: block; height: var(--px); background: rgb(0 0 0 / 0.08); }
+  .lgl p { font-size: 0.75em; line-height: 1.3333; color: #627282; }
+  .lgl b { font-weight: 500; color: #1b2734; }
+  .stk { margin-top: auto; padding: 1em 1em 2.125em; display: flex; flex-direction: column; gap: 0.5em; flex: none; box-shadow: inset 0 var(--px) 0 #e8eaea, 0 -0.25em 0.5em rgb(0 0 0 / 0.04); }
+  .stk > p:first-child { font-size: 0.9375em; line-height: 1.6; }
+  .pol { font-size: 0.75em; line-height: 1.3333; color: #627282; text-align: center; }
+  .sts { opacity: 0; }
+  .sts .x { position: absolute; right: 1em; top: 1em; width: 2.5em; height: 2.5em; display: grid; place-items: center; }
+  .sgrp { position: absolute; left: 0; right: 0; top: 0; padding: 0 2em; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .spin { position: relative; width: 3.5em; height: 3.5em; margin-bottom: 2em; }
+  .spin i { position: absolute; inset: 0; background-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; transform: rotate(90deg) scaleX(-1); }
+  .sub { color: #627282; margin-top: 1em !important; }
+  [data-k='doneG'] { padding: 0 1em; }
+  .illu { position: relative; width: 5.5em; height: 5.5em; opacity: 0; }
+  .illu :global(.ph) { position: absolute; left: 0; top: 0; width: 5em; height: 5em; border-radius: 0.25em; background: #edeff2; outline: var(--px) solid rgb(0 0 0 / 0.04); outline-offset: calc(-1 * var(--px)); }
+  .pos { position: absolute; left: 3em; top: 3em; width: 2.5em; height: 2.5em; border-radius: 50%; background: #fff; box-shadow: 0 0.0625em 0.125em rgb(0 0 0 / 0.05); opacity: 0; }
+  .pos .ring { position: absolute; left: 0.4167em; top: 0.4167em; width: 1.6667em; height: 1.6667em; border-radius: 50%; background: #00b39b; }
+  .pos .b1, .pos .b2 { position: absolute; height: 0.125em; border-radius: 0.0625em; background: #fff; transform-origin: 0.0625em 50%; transform: scaleX(0); }
+  .pos .b1 { left: 0.7288em; top: 1.2706em; width: 0.4788em; }
+  .pos .b2 { left: 0.9788em; top: 1.5206em; width: 1.0681em; }
+  .dtx { margin-top: 1.5em; padding: 0 1em; opacity: 0; }
+  .dtx .h2 { margin-top: 0.3333em !important; }
+  .sdl { align-self: stretch; margin-top: 1.5em; padding: 1em 0 1.5em; display: flex; flex-direction: column; gap: 1em; text-align: left; opacity: 0; }
+  .sd { display: flex; gap: 0.5em; }
+  .sd .ic { margin: 0.125em 0.5em; }
+  .sd > span:last-child { display: flex; flex-direction: column; }
+  .sd .j { flex: 1; flex-direction: row !important; justify-content: space-between; white-space: nowrap; }
+  .sd .g { color: #627282; }
+  .gob { position: absolute; left: 0; right: 0; bottom: 0; padding: 1em 1em 2.125em; opacity: 0; }
+
+  /* The push notification: an iOS banner built from our type, on an opaque light material (a blur would
+     repaint every frame while it moves; a translucent fill lets the header read through). */
+  .ntf { position: absolute; left: 0.5em; right: 0.5em; top: 3.125em; z-index: 6; display: flex; align-items: center; gap: 0.75em; padding: 0.75em 0.875em; border-radius: 1.375em; background: #f4f5f7; box-shadow: 0 0.5em 1.875em rgb(20 24 40 / 0.16), 0 0.0625em 0.1875em rgb(20 24 40 / 0.06); transform: translateY(-9em); }
+  .nic { width: 2.375em; height: 2.375em; padding: 0.5em; box-sizing: border-box; border-radius: 0.5625em; background: #00c3a5; color: #fff; }
+  .ntx { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.9375em; line-height: 1.3333; }
+  .nap { display: flex; justify-content: space-between; font-size: 0.8667em; line-height: 1.3; color: #627282; }
+  .ntx b { font-weight: 600; }
+  /* Toasts (both apps): the App UI Kit Toast (1408:227), Success · Low emphasis (2709:20704; the patient design's
+     9364:8228): mint $secondary-light fill, a 1 pt inside stroke #00B39B at 50% (drawn inset: it adds no size, as in Figma), radius 16, padding 16, shadow 0 4 12
+     rgb(0 128 110 / 5%); a 16 pt icon 8 pt from Body text (16/24, gray-900); the action a Body Medium link with 8 pt
+     padding, 16 pt from the text. Full width less 16 pt margins, 32 pt over the screen's foot (9364:8158: y 700, 80
+     tall), over everything in the app: the bottom bar and its buttons, a sheet (as real snackbars); under the mail app
+     that View opens (another app), the status bar and the home indicator. */
+  .toast { position: absolute; left: 1em; right: 1em; bottom: 2em; z-index: 13; display: flex; align-items: center; gap: 0.5em; padding: 1em; box-sizing: border-box; border-radius: 1em; background: #e0f7f4; box-shadow: inset 0 0 0 var(--px) rgb(0 179 155 / 0.5), 0 0.25em 0.75em rgb(0 128 110 / 0.05); color: #1b2734; opacity: 0; }
+  .toast p { flex: 1; min-width: 0; }
+  .dis { position: relative; margin: -0.5em 0 -0.5em 0.5em; padding: 0.5em; font-weight: 500; } /* its 8 pt pad overlaps the toast's: one line stays 56 pt */
+
+  /* ================= the mail app (B1), opened inside the patient's phone ================= */
+  .mail { position: absolute; inset: 0; z-index: 14; opacity: 0; }
+  .mclip { position: absolute; inset: 0; overflow: hidden; background: #f2f4f6; }
+  .mscroll { position: absolute; left: 0; right: 0; top: 0; padding-top: 5.6875em; }
+  /* The navigation bar stays (iOS Mail): status band + 44 pt bar; a hairline appears once content passes under it. */
+  .mnav { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: 5.6875em; padding: 2.9375em 1em 0; box-sizing: border-box; background: #fff; }
+  .msep { position: absolute; left: 0; right: 0; bottom: 0; height: var(--px); background: #d9dee3; opacity: 0; }
+  .mhd { padding: 0.25em 1em 1em; background: #fff; box-shadow: inset 0 calc(-1 * var(--px)) 0 #e3e7eb; }
+  .mtool { display: flex; align-items: center; gap: 0.75em; height: 2.75em; }
+  .mtool i { width: 1.375em; height: 1.375em; border-radius: 0.375em; background: #e6e9ed; }
+  .mback { flex: 1; display: flex; align-items: center; gap: 0.25em; color: #1662c6; font-size: 1.0625em; }
+  .mback :global(svg path) { fill: #1662c6; }
+  .chev { transform: scaleX(-1); margin-left: -0.25em; }
+  .msubj { margin-top: 0.5em !important; font: 600 1.3125em / 1.3333 'Work Sans', Roboto, sans-serif; }
+  .mfrom { display: flex; align-items: center; gap: 0.625em; margin-top: 0.75em; }
+  .mav { width: 2em; height: 2em; padding: 0.4375em; box-sizing: border-box; border-radius: 50%; background: #e0f7f4; color: #00c3a5; flex: none; }
+  .mwho { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+  .mwho b { font-weight: 600; font-size: 0.9375em; }
+  .mwho small, .mtime { font-size: 0.8125em; color: #627282; }
+  .mcard { margin: 0.75em; border-radius: 1em; background: #fff; box-shadow: 0 0.0625em 0.125em rgb(20 24 40 / 0.08), 0 0.5em 1.5em rgb(20 24 40 / 0.08); }
+  .mft { display: flex; flex-direction: column; align-items: center; gap: 0.5em; padding: 1em 0 3em; }
+  .mft i { height: 0.5em; border-radius: 0.25em; background: #e1e5e9; }
+  .mft i:nth-child(1) { width: 70%; } .mft i:nth-child(2) { width: 82%; } .mft i:nth-child(3) { width: 46%; }
+  /* The confirmation (9698:11300), set as the message. */
+  .rcp { display: flex; flex-direction: column; gap: 2.5em; padding: 2em 1em 1.5em; font-family: Arial, Helvetica, sans-serif; color: #1b2734; }
+  .rhd { display: flex; flex-direction: column; align-items: center; gap: 2em; }
+  .logo { display: block; width: 8.9032em; height: 1.5em; }
+  .rsb { margin-top: -1.5em !important; text-align: center; }
+  .rdoc .g { color: #627282; }
+  .rtl { font-weight: 700; font-size: 1.25em; line-height: 1.6; letter-spacing: -0.01em; text-align: center; }
+  .rct { display: flex; flex-direction: column; gap: 1.5em; }
+  .rdoc { display: flex; gap: 1.5em; }
+  .rdoc :global(.rav) { width: 3em; height: 3em; border-radius: 50%; flex: none; background: #f3f0fa; }
+  .rdoc .u { text-decoration: underline; text-underline-offset: 0.15em; }
+  .rdv { display: block; height: var(--px); background: #edeff2; }
+  .rg { display: flex; flex-direction: column; gap: 0.5em; }
+  .rcp :global(.rk) { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; }
+  .rcp :global(.rk > span:first-child) { color: #627282; }
+  .rcp .rk.top > span { color: #1b2734; font-weight: 700; }
+  .rcp .rk.top > span:last-child { font-size: 1.25em; line-height: 1.6; letter-spacing: -0.01em; }
+  .rcp :global(.rk .ok) { color: #00796b; font-weight: 700; }
+  .rft { font-size: 0.875em; line-height: 1.4286; color: #627282; text-align: center; }
+
+  /* A finger's touch: a soft 44 pt disc, still when it lands. */
+  .tap { position: absolute; left: 0; top: 0; z-index: 8; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgb(27 39 52 / 0.16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 2px 10px rgb(20 24 40 / 0.18); opacity: 0; }
+
+  /* Pause/play — the same control as the other visuals, above every layer. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 30;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+</style>
+
+<script>
+  import { seg, mix, CALM, SETTLE, DISSOLVE, TRAVEL, LEAVE, scrollOver, travel } from '../scripts/cover-motion';
+
+  type KF = Keyframe;
+  const px = (v: number) => `${v.toFixed(2)}px`;
+  const n4 = (v: number) => v.toFixed(4);
+  const tr = (x: number, y: number, s = 1) => `translate(${px(x)}, ${px(y)})${s === 1 ? '' : ` scale(${n4(s)})`}`;
+  // A press: 120 ms down, then up (opacity of the pressed shade).
+  const press = (t: number, at: number, k = 0.08) => k * (seg(t, at, at + 60, DISSOLVE) - seg(t, at + 120, at + 300, DISSOLVE));
+
+  // iOS paging: the finger drags the pages 1:1 (accelerating from rest), lets go, and the page settles on a
+  // critically damped curve that starts at the finger's speed (no seam, no overshoot); fraction of a page.
+  const DR = 260, D1 = 0.38, OM = 0.013, SET = 560, V1 = (2 * D1) / DR, R1 = 1 - D1;
+  const swipe = (t: number, g: number) => {
+    const x = t - g;
+    if (x <= 0) return 0;
+    if (x < DR) { const k = x / DR; return D1 * k * k; }
+    const y = x - DR;
+    if (y >= SET) return 1;
+    const e = (R1 + (OM * R1 - V1) * y) * Math.exp(-OM * y); // OM·R1 > V1: the error never changes sign
+    return 1 - e * (1 - seg(y, SET - 160, SET, CALM));
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dpw]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+    const rm = matchMedia('(prefers-reduced-motion: reduce)');
+    let still = rm.matches;
+    root.classList.add('js');
+    let anims: Animation[] = [], inView = false, paused = false;
+    // Dev only: jump-to-moment buttons under the plate.
+    let jumps = { a: 0, d: 0, p: 0 };
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+    // Position of an element inside a root, in px (layout, transforms ignored).
+    const off = (el: HTMLElement, top: HTMLElement) => {
+      let x = 0, y = 0, n: HTMLElement | null = el;
+      while (n && n !== top) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
+      return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+    };
+
+    // Built in slices (each well under 50 ms at Lighthouse's 4× CPU), then started together.
+    let buildId = 0;
+    const slice = () => new Promise<void>((r) => setTimeout(r, 0));
+    const build = async () => {
+      const my = ++buildId;
+      const W = plate.clientWidth, H = plate.clientHeight, nar = H > W;
+      if (import.meta.env.DEV) { const seen = new Set<string>(); root.querySelectorAll<HTMLElement>('[data-k]').forEach((e) => { if (seen.has(e.dataset.k!)) console.error('dpw: duplicate data-k', e.dataset.k); seen.add(e.dataset.k!); }); }
+
+      // ---------------- the stage (choreography.md; the author's 4:5 layout) ----------------
+      // One still phone, whole, no camera. 16:9: 0.90 H, centred on both axes; the medallions (Ø 0.2625 H) centred in
+      // the side gutters. 4:5: one margin M4 (8% of the card's width) round and between the phone and the medallion:
+      // the phone M4 from the top and the foot, the medallion takes the rest of the width (Ø ≈ 0.29 W, the same
+      // share of the phone's height as on 16:9); the doctor's act puts the phone right and her medallion left, the
+      // patient's act the phone left and his medallion right.
+      const M4 = 0.08 * W;
+      const SCR = 812; // the screen's height (pt): 375 × 812, iPhone 15/16 proportions
+      const u = (nar ? H - 2 * M4 : 0.9 * H) / SCR;
+      plate.style.setProperty('--px', `${u}px`);
+      const DIA = nar ? W - 3 * M4 - 375 * u : 0.2625 * H;
+      const xD = nar ? 2 * M4 + DIA : W / 2 - 187.5 * u, xP = nar ? M4 : xD, yTop = (H - SCR * u) / 2;
+      const PIN = 375; // a page / pushed screen enters from one screen's width away (pt)
+      const pt = (el: HTMLElement, top: HTMLElement) => { const o = off(el, top); return { x: o.x / u, y: o.y / u, w: o.w / u, h: o.h / u, b: (o.y + o.h) / u }; };
+
+      // ---------------- measurements ----------------
+      const dScr = q('dScr'), pScr = q('pScr');
+      // Doctor: the status screen's content group centred (status-screen rule) between the header and the
+      // screen's foot (less the home zone), then between the header and the bottom bar.
+      const HDR = 95, gIl = 172 + 24 + 28 + 12, hA = q('dXa').offsetHeight / u, hB = q('dXb').offsetHeight / u, barTop = SCR - q('dBar').offsetHeight / u;
+      const topV = HDR + (SCR - 34 - HDR - (gIl + hA)) / 2, topA = HDR + (barTop - HDR - (gIl + hB)) / 2;
+      // Patient: processing centred between the sheet's top and its foot less the home zone; success between
+      // the sheet's top and the top of its button's container (measured from the layout, not by hand).
+      const sheet = q('sheet'), SHT = 52, SHH = SCR - SHT;
+      const procG = q('procG'), doneG = q('doneG'), goB = q('goB');
+      const offP = (SHH - 34 - procG.offsetHeight / u) / 2;
+      const lastSd = q('sDl').lastElementChild as HTMLElement, sdB = pt(lastSd, doneG);
+      const offD = (goB.offsetTop / u - sdB.b) / 2;
+      procG.style.top = `${offP / 16}em`; doneG.style.top = `${offD / 16}em`;
+      const wa = q('pTA').offsetWidth, wb = q('pTB').offsetWidth; // the status pill's two words (px)
+      const NTFH = q('ntf').offsetHeight / u;
+
+      // ---------------- timeline (ms, one clock; choreography.md, loop 40.9 s) ----------------
+      // Fable's clock, except: the patient's toast holds ≥ 1.6 s before View (+900 ms from View on), so the
+      // tail, the patient's exit and the seam run 0.9 s later than in the spec.
+      const T = {
+        A0: 400, G1: 2800, G2: 5600, ACT: 8000, SD: 9000, TT: 11000, CHK: 11100, CC: 12900, PUSH: 13000, TG1: 14100, TG2: 14900,
+        DEXIT: 15300, DTOAST: 16750, HAND: 18200, PPIN: 18600, PDRAW: 18650, N0: 20300, ARR: 20600, NOUT: 21500, ROW: 21900, PUSHD: 22000,
+        PAY: 24200, SH: 24300, CARD: 25600, PC: 25800, CHECK: 27200, GO: 29300, SHD: 29400, WORD: 30100, GROW: 30200, BTNS: 30250,
+        SEND: 31200, TOAST: 31450, VIEW: 33400, MR: 33500, MSC0: 34500, PEXIT: 34900, SEAM: 38300, DIN: 38700, DDRAW: 38750,
+      };
+      const DD = 40900;
+      const A4 = T.SD + 260;            // the verifying screen's build: from the moment the dropping sheet uncovers it
+      const A4b = T.CHK - 1060;         // its second half (hourglass → check) on its own clock: the check draws from CHK
+      const TT = T.TT;                  // verifying → "Payments are active"
+      const PILLT = T.WORD + 200;       // the list's row turns PAID 200 ms after the details
+      const MR = T.MR;                  // the mail screen covers the app
+      const RST = T.HAND + 600;         // the doctor's phone (gone by now) resets to frame 0
+      const dLive = (t: number) => t < RST;
+      const cy = (_t: number) => yTop, camY = cy;
+
+      // ---------------- tracks ----------------
+      const tracks: [HTMLElement, (t: number) => KF][] = [];
+      const addOne = (k: string, f: (t: number) => KF) => tracks.push([q(k), f]);
+      const add = addOne;
+
+      // ======== the phones (one place, a depth swap between the acts) ========
+      // The carousel's offset (pages): two swipes.
+      const s = (t: number) => (still || !dLive(t) ? 0 : swipe(t, T.G1) + swipe(t, T.G2));
+      // A phone at its act's place, scaled about its own centre (the whole device as one box, shadow included).
+      const at = (x: number, sc = 1, dx = 0) => tr(x + dx + (1 - sc) * 187.5 * u, yTop + (1 - sc) * (SCR / 2) * u, sc);
+      // Out to the back (1 → 0.94, LEAVE 500), in from the front (1.05 → 1, SETTLE 700, opaque within 280 ms). On 4:5
+      // the swap also carries the way the phone changes sides: the leaving phone drifts 3% of the card towards the
+      // other place, the coming one arrives with the last 3% of that drift.
+      const goes = (t: number, a: number) => seg(t, a, a + 500, LEAVE);
+      const comes = (t: number, a: number) => seg(t, a, a + 700, SETTLE);
+      const shown = (t: number, a: number) => seg(t, a, a + 280, DISSOLVE);
+      const DR4 = nar ? 0.03 * W : 0;
+      addOne('D', (t) => {
+        if (t < RST) { const v = goes(t, T.HAND); return { transform: at(xD, 1 - 0.06 * v, -DR4 * v), opacity: n4(1 - v) }; }
+        const c = comes(t, T.DIN); return { transform: at(xD, 1.05 - 0.05 * c, -DR4 * (1 - c)), opacity: n4(shown(t, T.DIN)) };
+      });
+      addOne('Pp', (t) => {
+        if (t < T.SEAM) { const c = comes(t, T.PPIN); return { transform: at(xP, 1.05 - 0.05 * c, DR4 * (1 - c)), opacity: n4(shown(t, T.PPIN)) }; }
+        const v = goes(t, T.SEAM); return { transform: at(xP, 1 - 0.06 * v, DR4 * v), opacity: n4(1 - v) };
+      });
+      // The inactive phone is not rendered outside its act.
+      tracks.push([q('D'), (t) => ({ visibility: t < T.HAND + 520 || t >= T.DIN ? 'visible' : 'hidden' })]);
+      tracks.push([q('Pp'), (t) => ({ visibility: t >= T.PPIN && t < T.SEAM + 520 ? 'visible' : 'hidden' })]);
+
+      // ======== the doctor's phone ========
+      // The sheet over the black band; it drops to the verifying screen.
+      const band = (t: number) => (dLive(t) ? 1 - seg(t, T.SD, T.SD + 340, CALM) : 1);
+      add('dBack', (t) => ({ opacity: n4(band(t)) }));
+      addOne('dSbL', (t) => ({ opacity: n4(band(t)) }));
+      addOne('dSbD', (t) => ({ opacity: n4(1 - band(t)) }));
+      addOne('dSheet', (t) => ({ transform: `translateY(${px(dLive(t) ? SCR * u * seg(t, T.SD, T.SD + 340, LEAVE) : 0)})` }));
+      // The pages page inside the sheet (1:1 with the finger), one pitch apart.
+      [1, 2, 3].forEach((n) => addOne(`pg${n}`, (t) => ({ transform: `translateX(${px((n - 1 - s(t)) * PIN * u)})` })));
+      // Progress: a story bar, cumulative; each segment fills over its page's whole slot (to the press).
+      const fill = (t: number, a: number, d: number) => (still ? (a === T.A0 ? 1 : 0) : dLive(t) ? scrollOver(1, d, 150, 150).at(t - a) : 0);
+      [[T.A0, T.G1 - T.A0], [T.G1, T.G2 - T.G1], [T.G2, T.ACT - T.G2]].forEach(([a, d], i) => addOne(`pf${i + 1}`, (t) => ({ transform: `scaleX(${n4(fill(t, a, d))})` })));
+      // Activate payments: press, the label gives way to a spinner.
+      addOne('actDark', (t) => ({ opacity: n4(dLive(t) ? seg(t, T.ACT, T.ACT + 60, DISSOLVE) - seg(t, T.ACT + 120, T.ACT + 300, DISSOLVE) : 0) }));
+      addOne('actLab', (t) => { const pr = dLive(t) ? seg(t, T.ACT, T.ACT + 60) - seg(t, T.ACT + 120, T.ACT + 240) : 0; return { opacity: n4(dLive(t) ? 1 - seg(t, T.ACT + 120, T.ACT + 270, DISSOLVE) : 1), transform: `scale(${n4(1 - 0.02 * pr)})` }; });
+      addOne('actSpin', (t) => ({ opacity: n4(dLive(t) ? seg(t, T.ACT + 150, T.ACT + 420, DISSOLVE) : 0), transform: `rotate(${((Math.max(0, t - T.ACT - 120) * 0.6) % 360).toFixed(1)}deg)` }));
+      // Verifying → active, in place (the copy in the left seat follows the same tracks).
+      add('dGrp', (t) => ({ transform: `translateY(${px(u * (dLive(t) ? mix(topV, topA, seg(t, TT, TT + 360, SETTLE)) : topV))})` }));
+      const xf = (t: number, a: number) => (dLive(t) ? seg(t, a, a + 240, DISSOLVE) : 0);
+      const xo = (t: number, a: number) => (dLive(t) ? seg(t, a, a + 160, DISSOLVE) : 0);
+      add('dTa', (t) => ({ opacity: n4(1 - xo(t, TT)) }));
+      add('dTb', (t) => { const v = xf(t, TT + 140); return { opacity: n4(v), transform: `translateY(${px(8 * u * (1 - v))})` }; });
+      add('dXa', (t) => ({ opacity: n4(1 - xo(t, TT + 80)) }));
+      add('dXb', (t) => { const v = xf(t, TT + 220); return { opacity: n4(v), transform: `translateY(${px(8 * u * (1 - v))})` }; });
+      add('dBar', (t) => { const v = dLive(t) ? seg(t, TT, TT + 360, SETTLE) : 0; return { opacity: n4(Math.min(1, v * 2)), transform: `translateY(${px(16 * u * (1 - v))})` }; });
+      addOne('calPress', (t) => ({ opacity: n4(press(t, T.CC, 0.14)) }));
+      // Choose calendars: an iOS push (the old screen 30% left under an 8% shade; the new from the right).
+      const push = (t: number) => (dLive(t) ? seg(t, T.PUSH, T.PUSH + 520, SETTLE) : 0);
+      addOne('dVer', (t) => ({ transform: `translateX(${px(-112 * u * push(t))})` }));
+      addOne('dVerDim', (t) => ({ opacity: n4(0.08 * push(t)) }));
+      addOne('dCal', (t) => ({ transform: `translateX(${px(375 * u * (1 - push(t)))})` }));
+      addOne('dPill', (t) => ({ opacity: n4(xf(t, T.PUSH + 380)) }));
+      [[1, T.TG1], [3, T.TG2]].forEach(([n, a]) => {
+        const k = (t: number) => (dLive(t) ? seg(t, a, a + 220, SETTLE) : 0);
+        addOne(`sw${n}k`, (t) => ({ transform: `translateX(${px(24 * u * k(t))})` }));
+        addOne(`sw${n}on`, (t) => ({ opacity: n4(k(t)) }));
+      });
+      addOne('dToast', (t) => { const i = dLive(t) ? seg(t, T.DTOAST, T.DTOAST + 350, SETTLE) : 0; return { opacity: n4(Math.min(1, i * 3)), transform: `translateY(${px(12 * u * (1 - i))})` }; });
+
+      // ---- The illustrations (illu-motion.md): each page on its own clock τ, from its bar's start. ----
+      const tau = (t: number, a: number) => (still ? 1e6 : dLive(t) ? t - a : -1e6);
+      const T_ = (x = 0, y = 0, r = 0, s1 = 1) => `translate(${px(x * u)}, ${px(y * u)}) rotate(${r.toFixed(2)}deg) scale(${n4(s1)})`;
+      const k3 = (x: number, a: number, d: number, e = SETTLE) => seg(x, a, a + d, e);
+      const op = (x: number, a: number, d: number) => seg(x, a, a + d, DISSOLVE);
+      const L_ = (k: string, f: (x: number, t: number) => { x?: number; y?: number; r?: number; s?: number; o?: number }, a: number) =>
+        add(k, (t) => { const x = tau(t, a), v = f(x, t); return { transform: T_(v.x, v.y, v.r, v.s), opacity: n4(v.o ?? 1) }; });
+      const reveal = (k: string, a: number, d: number, c: number) => { // a glyph written left to right
+        add(k, (t) => ({ transform: `translateX(${n4(-100 * (1 - op(tau(t, c), a, d)))}%)` }));
+        add(`${k}i`, (t) => ({ transform: `translateX(${n4(100 * (1 - op(tau(t, c), a, d)))}%)` }));
+      };
+      const uncover = (k: string, a: number, d: number, c: number) => add(`${k}i`, (t) => ({ transform: `translateX(${n4(100 * op(tau(t, c), a, d))}%)` }));
+      // Page 1 · no-show protection.
+      const deal = (_t: number, _i: number) => ({ o: 1, m: 1 });
+      const A1 = T.A0;
+      L_('p1c1', (x, t) => { const d = deal(t, 0); return { x: -10 * (1 - d.m), o: d.o }; }, A1);
+      L_('p1c3', (x, t) => { const d = deal(t, 1); return { x: -10 * (1 - d.m), y: -22 * (1 - k3(x, 200, 380)), o: d.o }; }, A1);
+      L_('p1c4', (x, t) => { const d = deal(t, 2); return { x: -10 * (1 - d.m), y: -22 * (1 - k3(x, 260, 380)), o: d.o }; }, A1);
+      L_('p1hl', (x) => ({ x: -18 * (1 - k3(x, 300, 440)), o: op(x, 300, 150) }), A1);
+      L_('p1av', (x) => ({ x: -12 * (1 - k3(x, 420, 400)), s: 0.86 + 0.14 * k3(x, 420, 400), o: op(x, 420, 140) }), A1);
+      L_('p1ha', (x) => ({ y: seg(x, 1240, 1320, DISSOLVE) - seg(x, 1320, 1520, SETTLE) }), A1);
+      L_('p1sh', (x) => ({ y: -14 * (1 - k3(x, 900, 380)), s: 1.18 - 0.18 * k3(x, 900, 380), o: op(x, 900, 120) }), A1);
+      uncover('p1ck', 1290, 240, A1);
+      L_('p1dB', (x) => ({ s: 0.6 + 0.4 * op(x, 1380, 260), o: op(x, 1380, 260) }), A1);
+      L_('p1dA', (x) => ({ s: 0.6 + 0.4 * op(x, 1490, 260), o: op(x, 1490, 260) }), A1);
+      L_('p1hw', (x) => ({ y: -2 * seg(x, 1650, 2400, CALM) }), A1);
+      // Page 2 · online payment (its clock starts with the swipe; the first layer lands as the page settles).
+      const A2 = T.G1;
+      L_('p2mob', (x) => ({ y: 14 * (1 - k3(x, 380, 520)), o: op(x, 380, 120) }), A2);
+      L_('p2cone', (x) => ({ o: seg(x, 700, 1120, CALM) }), A2);
+      L_('p2hph', (x) => ({ y: 4 + 1.5 * op(x, 820, 120) - 5.5 * k3(x, 940, 420), r: 6 * (1 - k3(x, 940, 420)) }), A2);
+      L_('p2head', (x) => ({ r: 3 * k3(x, 1020, 360) - 4.5 * k3(x, 1980, 380) }), A2);
+      L_('p2ccb', (x) => { const k = k3(x, 1300, 460); return { x: 22 * (1 - k), y: -6 * (1 - k) - seg(x, 2100, 2800, CALM), r: 5 * (1 - k), o: op(x, 1300, 150) }; }, A2);
+      L_('p2ccw', (x) => { const k = k3(x, 1390, 480); return { x: 30 * (1 - k), y: -8 * (1 - k) - 2 * seg(x, 2100, 2800, CALM), r: 7 * (1 - k), o: op(x, 1390, 150) }; }, A2);
+      reveal('p2ln', 1780, 200, A2);
+      L_('p2ping', (x) => { const c = seg(x, 1900, 2200, CALM); return { s: 0.5 + 1.2 * c, o: x < 1900 ? 0 : 0.7 * (1 - c) }; }, A2);
+      L_('p2hpt', (x) => ({ r: -5 * k3(x, 1900, 180) + 3 * k3(x, 2080, 260) }), A2);
+      // Page 3 · one-tap confirmation.
+      const A3 = T.G2;
+      L_('p3ar', (x) => ({ x: seg(x, 1420, 1490, DISSOLVE) - seg(x, 1490, 1670, SETTLE), y: 12 * (1 - k3(x, 380, 520)), r: 4 * (1 - k3(x, 380, 520)) }), A3);
+      L_('p3scr', (x) => ({ o: op(x, 700, 260) }), A3);
+      L_('p3al', (x) => ({ y: 8 * (1 - k3(x, 760, 420)), r: -7 + 5 * k3(x, 760, 420) - 1.5 * op(x, 1180, 110) + 3.5 * op(x, 1290, 130) - 2 * k3(x, 1420, 260) - 0.5 * seg(x, 1750, 2400, CALM) }), A3);
+      L_('p3bub', (x) => ({ x: 8 * (1 - k3(x, 1440, 360)), s: 0.5 + 0.5 * k3(x, 1440, 360), o: op(x, 1440, 120) }), A3);
+      L_('p3bd', (x) => ({ s: 1.18 - 0.18 * k3(x, 1560, 240), o: op(x, 1560, 100) }), A3);
+      uncover('p3ck', 1660, 220, A3);
+      L_('p3bw', (x) => ({ y: -2.5 * seg(x, 1750, 2400, CALM) }), A3);
+      // Page 4 · "Payments are active": the build on the verifying screen's clock (A4), the hourglass turning while
+      // the account is verified, the check and what follows it on A4b (the check draws at CHK).
+      L_('p4tile', (x) => ({ s: 0.9 + 0.1 * k3(x, 0, 280), o: k3(x, 0, 280) }), A4);
+      L_('p4r1', (x) => ({ y: 4 * (1 - k3(x, 120, 260)), o: k3(x, 120, 260) }), A4);
+      reveal('p4w1', 220, 300, A4);
+      L_('p4r2', (x) => ({ y: 4 * (1 - k3(x, 320, 260)), o: k3(x, 320, 260) }), A4);
+      reveal('p4w2', 420, 300, A4);
+      add('p4acc', (t) => ({ transform: `scale(${n4(Math.max(0.001, k3(tau(t, A4b), 900, 220)))}, 1)` }));
+      L_('p4hg', (x) => ({ r: 180 * seg(x, 0, 900 + A4b - A4, CALM), s: 1 - 0.2 * op(x, 960 + A4b - A4, 160), o: 1 - op(x, 960 + A4b - A4, 160) }), A4);
+      L_('p4bd', (x) => ({ s: 1 + 0.14 * seg(x, 900, 1000, DISSOLVE) - 0.14 * k3(x, 1000, 320) }), A4b);
+      reveal('p4ck', 1060, 240, A4b);
+      L_('p4ring', (x) => { const c = seg(x, 1100, 1550, CALM); return { s: 1 + 0.35 * c, o: x < 1100 ? 0 : 0.7 * (1 - c) }; }, A4b);
+      L_('p4bgb', (x) => ({ o: seg(x, 1100, 1700, CALM) }), A4b);
+      L_('p4s1', (x) => { const k = k3(x, 1300, 320); return { s: 0.5 + 0.5 * k, r: -20 * (1 - k) + 8 * seg(x, 1750, 3050, CALM), o: Math.min(1, k * 2.5) }; }, A4b);
+      L_('p4s2', (x) => { const k = k3(x, 1440, 320); return { s: 0.5 + 0.5 * k, r: -20 * (1 - k), o: Math.min(1, k * 2.5) }; }, A4b);
+      L_('p4bw', (x) => ({ y: -2 * seg(x, 1750, 3050, CALM) }), A4b);
+
+      // ======== the patient's phone ========
+      // The request arrives with the notification: the older rows and Payment methods move down one row, the
+      // row fades in once they have made room (no text over text), its NOT PAID badge 150 ms later (the list's copy in the left seat shows the same).
+      const arr = (t: number) => seg(t, T.ARR, T.ARR + 420, SETTLE);
+      add('older', (t) => ({ transform: `translateY(${px(-104 * u * (1 - arr(t)))})` }));
+      add('wal', (t) => ({ transform: `translateY(${px(-104 * u * (1 - arr(t)))})` }));
+      add('row', (t) => ({ opacity: n4(seg(t, T.ARR + 200, T.ARR + 440, DISSOLVE)), transform: `translateY(${px(-12 * u * (1 - seg(t, T.ARR + 120, T.ARR + 540, SETTLE)))})` }));
+      add('pm', (t) => ({ opacity: n4(seg(t, T.ARR + 350, T.ARR + 590, DISSOLVE)) }));
+      addOne('ntf', (t) => ({ transform: `translateY(${px(-(NTFH + 72) * u * (1 - seg(t, T.N0, T.N0 + 380, SETTLE) + seg(t, T.NOUT, T.NOUT + 260, DISSOLVE)))})` }));
+      addOne('rowPress', (t) => ({ opacity: n4(press(t, T.ROW, 0.06)) }));
+      // The row pushes the details in (from one pitch away: they meet their copy at the glass's edge).
+      const pushD = (t: number) => seg(t, T.PUSHD, T.PUSHD + 520, SETTLE);
+      addOne('pay', (t) => ({ transform: `translateX(${px(-112 * u * pushD(t))})` }));
+      addOne('payDim', (t) => ({ opacity: n4(0.08 * pushD(t)) }));
+      addOne('det', (t) => ({ transform: `translateX(${px(PIN * u * (1 - pushD(t)))})` }));
+      addOne('payPress', (t) => ({ opacity: n4(press(t, T.PAY, 0.14)) }));
+      // The payment sheet rises over a scrim; it drops on "Go to my transactions".
+      const shUp = (t: number) => seg(t, T.SH, T.SH + 480, SETTLE) * (1 - seg(t, T.SHD, T.SHD + 520, SETTLE));
+      addOne('sheet', (t) => ({ transform: `translateY(${px(SHH * u * (1 - shUp(t)))})` }));
+      addOne('scrim', (t) => ({ opacity: n4(seg(t, T.SH, T.SH + 300, CALM) * (1 - seg(t, T.SHD, T.SHD + 400, CALM))) }));
+      addOne('cardPress', (t) => ({ opacity: n4(press(t, T.CARD, 0.14)) }));
+      // In the sheet, a quiet page change: the method page dims out, processing rises 8 pt.
+      const pgIn = (t: number, a: number) => seg(t, a, a + 350, SETTLE);
+      addOne('cho', (t) => ({ opacity: n4(1 - seg(t, T.PC, T.PC + 170, DISSOLVE)) }));
+      addOne('sts', (t) => ({ opacity: n4(pgIn(t, T.PC + 60)), transform: `translateY(${px(8 * u * (1 - pgIn(t, T.PC + 60)))})` }));
+      const ck = T.CHECK;
+      addOne('procG', (t) => ({ opacity: n4(1 - seg(t, ck - 100, ck + 60, DISSOLVE)) }));
+      addOne('spin', (t) => ({ transform: `rotate(${((Math.max(0, Math.min(t, ck + 100) - T.PC - 60) * 0.45) % 360).toFixed(1)}deg)` }));
+      addOne('illu', (t) => { const v = seg(t, ck, ck + 300, SETTLE); return { opacity: n4(v), transform: `scale(${n4(0.96 + 0.04 * v)})` }; });
+      addOne('pos', (t) => { const v = seg(t, ck + 150, ck + 450, SETTLE); return { opacity: n4(Math.min(1, v * 2.5)), transform: `scale(${n4(0.8 + 0.2 * v)})` }; });
+      addOne('b1', (t) => ({ transform: `rotate(45deg) scaleX(${n4(Math.max(0.001, seg(t, ck + 260, ck + 370, (x) => x * (2 - x))))})` }));
+      addOne('b2', (t) => ({ transform: `rotate(-45deg) scaleX(${n4(Math.max(0.001, seg(t, ck + 370, ck + 560, SETTLE)))})` }));
+      const riseIn = (k: string, a: number) => addOne(k, (t) => { const v = seg(t, a, a + 350, SETTLE); return { opacity: n4(v), transform: `translateY(${px(8 * u * (1 - v))})` }; });
+      riseIn('dTx', ck + 250); riseIn('sDl', ck + 330); riseIn('goB', ck + 450);
+      addOne('goPress', (t) => ({ opacity: n4(press(t, T.GO, 0.14)) }));
+      // The details turn Paid: the word rolls (old up and out, new up and in); the Paid and method rows unfold
+      // under the date; Pay now goes, Help moves up into its place, Send me a confirmation arrives.
+      const flip = (t: number, a: number, ms = 450) => seg(t, a, a + ms, DISSOLVE);
+      add('stA', (t) => { const v = flip(t, T.WORD); return { opacity: n4(1 - seg(v, 0, 0.4)), transform: `translateY(${px(-6 * u * seg(v, 0, 0.4))})` }; });
+      add('stB', (t) => { const v = flip(t, T.WORD); return { opacity: n4(seg(v, 0.42, 1)), transform: `translateY(${px(6 * u * (1 - seg(v, 0.42, 1)))})` }; });
+      const grow = (t: number) => seg(t, T.GROW, T.GROW + 350, SETTLE);
+      add('below', (t) => ({ transform: `translateY(${px(-64 * u * (1 - grow(t)))})` }));
+      add('mRow', (t) => ({ opacity: n4(seg(t, T.GROW + 120, T.GROW + 470, SETTLE)) }));
+      add('bPay', (t) => { const v = seg(t, T.BTNS, T.BTNS + 200, DISSOLVE); return { opacity: n4(1 - v), transform: `scale(${n4(1 - 0.02 * v)})` }; });
+      add('bHelp', (t) => ({ transform: `translateY(${px(-56 * u * seg(t, T.BTNS + 60, T.BTNS + 410, SETTLE))})` }));
+      add('bSend', (t) => { const v = seg(t, T.BTNS + 160, T.BTNS + 510, SETTLE); return { opacity: n4(v), transform: `translateY(${px(8 * u * (1 - v))})` }; });
+      addOne('sendPress', (t) => ({ opacity: n4(press(t, T.SEND, 0.06)) }));
+      addOne('viewPress', (t) => ({ opacity: n4(press(t, T.VIEW, 0.08)) }));
+      // The list's row (in the left seat) turns NOT PAID → PAID 200 ms after the details.
+      const pill = (t: number) => seg(t, PILLT, PILLT + 450, DISSOLVE);
+      const cap = 4 * 0.625 * u * 1.6; // the caps' width (.4em at 10 pt)
+      const pw = (t: number) => mix(wa, wb, pill(t));
+      const cmK = (t: number) => ({ transform: `scaleX(${n4((pw(t) - 0.6 * cap) / (wa - 0.6 * cap))})` });
+      const clK = (t: number) => ({ transform: `translateX(${px(wa - pw(t))})` });
+      add('pMA', cmK); add('pMB', cmK); add('pLA', clK); add('pLB', clK);
+      add('pB', (t) => ({ opacity: n4(pill(t)) }));
+      add('pTA', (t) => { const v = pill(t); return { opacity: n4(1 - seg(v, 0, 0.4)), transform: `translateY(${px(-5 * u * 0.625 * seg(v, 0, 0.4))})` }; });
+      add('pTB', (t) => { const v = pill(t); return { opacity: n4(seg(v, 0.42, 1)), transform: `translateY(${px(5 * u * 0.625 * (1 - seg(v, 0.42, 1)))})` }; });
+      // The confirmation toast: 350 in, held, 200 out as View is tapped.
+      const tout = T.VIEW + 150;
+      addOne('toast', (t) => { const i = seg(t, T.TOAST, T.TOAST + 350, SETTLE), o = seg(t, tout, tout + 200, LEAVE); return { opacity: n4(Math.min(1, i * 3) * (1 - o)), transform: `translateY(${px((16 * (1 - i) + 10 * o) * u)})` }; });
+
+      // ======== the mail app (B1), inside the patient's phone ========
+      // View: the neutral mail screen covers the app from the bottom (TRAVEL 700); the message then drifts up
+      // at 0.04 H/s (a CALM ramp of 800 ms), never past its end, still running when the seam starts.
+      const mScroll = q('mScroll');
+      const mMax = Math.max(0, mScroll.offsetHeight / u - (SCR - 34));
+      const mV = (0.04 * H) / 1000; // px per ms
+      const mDrift = (t: number) => Math.min(mMax * u, travel(t - T.MSC0, mV, 800));
+      addOne('M', (t) => (t < MR ? { transform: `translateY(${px(SCR * u)})`, opacity: '0' } : { transform: `translateY(${px(SCR * u * (1 - seg(t, MR, MR + 700, TRAVEL)))})`, opacity: '1' }));
+      addOne('mScroll', (t) => ({ transform: `translateY(${px(-mDrift(t))})` }));
+      addOne('mSep', (t) => ({ opacity: n4(Math.min(1, mDrift(t) / (6 * u))) })); // the bar's hairline, once content passes under it
+
+      // ======== the avatars (avatar-motion.md; Ø 0.2625 H on 16:9: the author's half of Fable's size, +5%) ========
+      // Everything in u_a = Ø / 360 (1em = 100 u_a), so the draw-ins and exits scale with the disc. The reactions are
+      // doubled in disc units (author: they must read at the small size): moves ×2, turns ×1.6 and never past 5°.
+      // Angles: + turns the top towards the phone (forward, down), − away (chin up); both figures face the phone.
+      const ua = DIA / 360, KM = 2, KR = 1.6;
+      const turn = (base: number, to: number) => Math.max(-5, Math.min(5, base + KR * (to - base)));
+      const dpr = devicePixelRatio || 1, snap = (v: number) => Math.round(v * dpr) / dpr;
+      // Each medallion beside its phone: 16:9 0.07 H (about half a radius) from the phone's edge; 4:5 one margin M4.
+      // Both centred on the phone (author, after comparing a staggered pair), at 48.5% of H: optically a touch high.
+      const GAP = nar ? M4 : 0.07 * H, gy = 0.485 * H;
+      const avL = { d: snap(xD - GAP - DIA), p: snap(xP + 375 * u + GAP) };
+      const avT = { d: snap(gy - DIA / 2), p: snap(gy - DIA / 2) };
+      for (const [k, s1] of [['avD', 'd'], ['avP', 'p']] as const) Object.assign(q(k).style, { left: px(avL[s1]), top: px(avT[s1]), fontSize: `${(100 * ua).toFixed(4)}px` });
+      const em = (v: number) => `${(v / 100).toFixed(4)}em`;
+      const pose = (x = 0, y = 0, r = 0, sy = 1) => `translate(${em(x)}, ${em(y)}) rotate(${(-r).toFixed(3)}deg)${sy === 1 ? '' : ` scaleY(${n4(sy)})`}`;
+      type P = [number, number, number, ((x: number) => number)?];
+      type Pose2 = { x?: number; y: number; r: number };
+      // A pose held until the next beat (one value; each move starts from wherever the last one is).
+      const hold = (t: number, v0: number, list: P[], f = (v: number) => v) => { let v = v0; for (const [a, d, to, e] of list) { if (t < a) break; v = mix(v, f(to), seg(t, a, a + d, e ?? SETTLE)); } return v; };
+      const blinks = (t: number, at: number[]) => { let b = 0; for (const a of at) b = Math.max(b, seg(t, a, a + 70, DISSOLVE) - seg(t, a + 70, a + 180, DISSOLVE)); return 1 - 0.9 * b; };
+      const once = (t: number, a: number, amp: number, d1: number, d2: number) => amp * (seg(t, a, a + d1, SETTLE) - seg(t, a + d1, a + d1 + d2, SETTLE));
+      // A badge lands (1.18 → 1) and its check wipes in.
+      const land = (t: number, a: number) => ({ s: 1.18 - 0.18 * seg(t, a, a + 320, SETTLE), o: seg(t, a, a + 110, DISSOLVE) });
+      const ckWipe = (k: string, v: (t: number) => number) => {
+        add(k, (t) => ({ transform: `translateX(${n4(-100 * (1 - v(t)))}%)` }));
+        add(`${k}i`, (t) => ({ transform: `translateX(${n4(100 * (1 - v(t)))}%)` }));
+      };
+
+      // ---- The draw-in (the ring draws from the point nearest the phone, the disc blooms, the WHOLE figure rises from
+      // behind the rim) and the exit (author: B, the draw-in played backwards): the badge or accent goes, the figure
+      // sinks behind the rim, the disc folds in, the ring un-draws. The figure rises and sinks as ONE piece, on one
+      // wrapper's transform (author: no gap between the body and the neck at any frame), its layers still. ----
+      type Side = { k: 'd' | 'p'; a: number; back: number; drawAt: number; wraps: boolean };
+      const SIDES: Record<'d' | 'p', Side> = {
+        d: { k: 'd', a: T.DEXIT, back: T.DDRAW, drawAt: T.DDRAW, wraps: true },
+        p: { k: 'p', a: T.PEXIT, back: DD + 1, drawAt: T.PDRAW, wraps: false },
+      };
+      const xOut = (S: Side, t: number) => (t >= S.a && t < S.back ? t - S.a : -1);
+      const SINK = 330; // u_a: the head's crown passes the rim's lowest point before the disc fades (no ghost)
+      const RISE = 330; // u_a: hidden under the rim until the disc is opaque, then up, head first
+      const sink = (S: Side, t: number) => { const τ = xOut(S, t); return τ < 0 ? 0 : SINK * seg(τ, 100, 900, CALM); };
+      const discOut = (S: Side, t: number) => { const τ = xOut(S, t); return τ < 0 ? { s: 1, o: 1 } : { s: 1 - 0.1 * seg(τ, 640, 1120, CALM), o: 1 - seg(τ, 880, 1100, DISSOLVE) }; };
+      const ringOut = (S: Side, t: number) => { const τ = xOut(S, t); return τ < 0 ? 0 : seg(τ, 820, 1440, CALM); };
+      const markOut = (S: Side, t: number) => { const τ = xOut(S, t); if (τ < 0) return { s: 1, o: 1 }; const v = seg(τ, 0, 240, DISSOLVE); return { s: 1 - 0.2 * v, o: 1 - v }; };
+      const wire = (S: Side) => {
+        const k = S.k;
+        const ringIn = (t: number) => (t < S.drawAt ? (S.wraps ? 0 : 1) : 1 - seg(t, S.drawAt, S.drawAt + 620, CALM));
+        const bloomIn = (t: number) => (t < S.drawAt ? (S.wraps ? 1 : 0) : seg(t, S.drawAt + 260, S.drawAt + 740, SETTLE));
+        const bloomInO = (t: number) => (t < S.drawAt ? (S.wraps ? 1 : 0) : seg(t, S.drawAt + 260, S.drawAt + 450, DISSOLVE));
+        add(`${k}Ring`, (t) => ({ strokeDashoffset: n4(Math.min(1, ringIn(t) + ringOut(S, t))) }));
+        add(`${k}Disc`, (t) => { const d = discOut(S, t); return { transform: `scale(${n4((0.9 + 0.1 * bloomIn(t)) * d.s)})`, opacity: n4(bloomInO(t) * d.o) }; });
+        const rise = (t: number) => (t < S.drawAt ? (S.wraps ? 0 : RISE) : RISE * (1 - seg(t, S.drawAt + 400, S.drawAt + 1200, SETTLE)));
+        add(`${k}Figc`, (t) => ({ transform: `translateY(${em(sink(S, t) + rise(t))})` }));
+      };
+      wire(SIDES.d); wire(SIDES.p);
+
+      // ---- Dr. Król (left): drawn in at the seam (DDRAW), alive through act 1. ----
+      const dIn = (t: number) => (t >= T.DDRAW ? t - T.DDRAW : -1);
+      const dHead = (t: number): Pose2 => {
+        const x = dIn(t);
+        if (x >= 0) return { y: 0, r: 0 };
+        return { y: 0, r: hold(t, 0, [[1450, 360, 1.5], [4850, 380, -1], [7150, 360, 1.5], [9700, 520, 2.5, CALM], [11250, 380, -2], [13200, 400, 1], [14250, 260, 2.5], [14800, 320, 0.5]], (v) => turn(0, v)) };
+      };
+      const dHand = (t: number): Pose2 => {
+        const x = dIn(t);
+        if (x >= 0) return { y: 0, r: once(x, 1360, -2.5 * KR, 200, 280) }; // landed, a small wave
+        const r = hold(t, 0, [[7820, 110, 1.5, DISSOLVE], [7930, 300, -3], [9700, 520, 0, CALM]], (v) => turn(0, v)) + once(t, 11550, -3 * KR, 220, 320);
+        return { y: hold(t, 0, [[7930, 300, -2], [9700, 520, 0, CALM]], (v) => KM * v), r };
+      };
+      add('dHead', (t) => { const h = dHead(t); return { transform: pose(0, h.y, h.r) }; });
+      add('dHeadC', (t) => { const h = dHead(t); return { transform: pose(0, h.y, h.r) }; });
+      add('dEyes', (t) => ({ transform: `scaleY(${n4(blinks(t, [3100, 10400, 13500, T.DDRAW + 1280]))})` }));
+      add('dHand', (t) => { const h = dHand(t); return { transform: pose(0, h.y, h.r) }; });
+      // Her sparkles land on "Payments are active" (150 ms after the check on the screen): three Illu Kit stars pop in
+      // 70 ms apart (0.5 → 1, −20° → 0, SETTLE 320, as on the screen's illustration), the big one then turns slowly
+      // until the exit, whose first beat takes them (0.8, fading, 240 ms).
+      const BDL = 11450;
+      const seen0 = (t: number) => (t >= BDL && t < T.DIN ? 1 : 0);
+      [1, 2, 3].forEach((n, i) => add(`aK${n}`, (t) => {
+        const a = BDL + 70 * i, k = seg(t, a, a + 320, SETTLE), e = markOut(SIDES.d, t), drift = n === 1 ? 12 * seg(t, BDL + 400, T.DEXIT, CALM) : 0;
+        return { transform: `rotate(${(-20 * (1 - k) + drift).toFixed(2)}deg) scale(${n4((0.5 + 0.5 * k) * e.s)})`, opacity: n4(seen0(t) * Math.min(1, k * 2.5) * e.o) };
+      }));
+
+      // ---- The patient (right): drawn in as his phone lands (PDRAW); his finger is the visual's finger (each tap on
+      // the glass is his, 120 ms earlier). ----
+      const TAPS = [T.ROW, T.PAY, T.CARD, T.GO, T.SEND, T.VIEW].map((x) => x - 120);
+      const tapR = (t: number) => { let r = 0; for (const a of TAPS) r += -2 * seg(t, a, a + 100, DISSOLVE) + 4.5 * seg(t, a + 100, a + 220, DISSOLVE) - 2.5 * seg(t, a + 220, a + 480, SETTLE); return r; };
+      const tapX = (t: number) => { let x = 0; for (const a of TAPS) x += seg(t, a + 220, a + 290, DISSOLVE) - seg(t, a + 290, a + 470, SETTLE); return x; };
+      const pHead = (t: number): Pose2 => {
+        return { y: 0, r: hold(t, 2.5, [[27400, 400, -2.5], [29180, 360, 2.5], [32450, 400, 3.5], [34400, 400, 1]], (v) => turn(2.5, v)) };
+      };
+      const pPhone = (t: number): Pose2 => {
+        return { x: KM * tapX(t), y: hold(t, 0, [[20450, 300, -2], [27400, 400, -3]], (v) => KM * v), r: 0 };
+      };
+      const pPoint = (t: number): Pose2 => {
+        const r = hold(t, 0, [[30250, 300, -3]], (v) => turn(0, v)) + KR * tapR(t);
+        return { y: hold(t, 0, [[25960, 300, 3]], (v) => KM * v), r };
+      };
+      add('pHead', (t) => { const h = pHead(t); return { transform: pose(0, h.y, h.r) }; });
+      add('pEyes', (t) => ({ transform: `scaleY(${n4(blinks(t, [T.PDRAW + 1340, 22600, 26600, 34400]))})` }));
+      for (const k of ['pPhoneA', 'pPhoneB']) add(k, (t) => { const h = pPhone(t); return { transform: pose(h.x, h.y, h.r) }; });
+      for (const k of ['pPointA', 'pPointB']) add(k, (t) => { const h = pPoint(t); return { transform: pose(0, h.y, h.r) }; });
+      // His badge lands on "Paid" (call and response, 150 ms after the word).
+      const BPL = 30250;
+      add('pBs', (t) => {
+        if (t < BPL) return { transform: 'scale(1)', opacity: '0' };
+        const l = land(t, BPL), e = markOut(SIDES.p, t);
+        return { transform: `scale(${n4(Math.max(0.001, l.s * e.s))})`, opacity: n4(l.o * e.o) };
+      });
+      ckWipe('pCk', (t) => seg(t, BPL + 170, BPL + 390, DISSOLVE));
+      jumps = { a: BDL - 900, d: T.DEXIT - 1200, p: T.PEXIT - 1200 };
+
+      // ======== the touch ========
+      // Taps: a soft disc appears at the target, presses (target still), lifts and fades. Swipes: it lands,
+      // drags with the page, lets go and fades while it carries on a little.
+      const objX = (k: 'D' | 'Pp', _t: number) => (k === 'D' ? xD : xP);
+      const aimD = (el: HTMLElement, fx: number, fy: number, t: number, extraY = 0) => { const o = pt(el, dScr); return { t, x: objX('D', t) + (o.x + o.w * fx) * u, y: camY(t) + (o.y + o.h * fy + extraY) * u }; };
+      const aimP = (el: HTMLElement, fx: number, fy: number, t: number, extraY = 0) => { const o = pt(el, pScr); return { t, x: objX('Pp', t) + (o.x + o.w * fx) * u, y: camY(t) + (o.y + o.h * fy + extraY) * u }; };
+      type Tap = { t: number; x: number; y: number; drag?: number };
+      const taps: Tap[] = [];
+      const swipeAt = (g: number): Tap => { const p = pt(q('pg1'), dScr); return { t: g, x: objX('D', g) + 0.74 * 375 * u, y: camY(g) + (p.y + 96) * u, drag: 1 }; };
+      taps.push(swipeAt(T.G1), swipeAt(T.G2));
+      taps.push(aimD(q('bAct'), 0.8, 0.55, T.ACT), aimD(q('bCal'), 0.78, 0.55, T.CC), aimD(q('sw1'), 0.7, 0.5, T.TG1), aimD(q('sw3'), 0.7, 0.5, T.TG2));
+      taps.push(aimP(q('row'), 0.42, 0.5, T.ROW), aimP(q('bPay'), 0.66, 0.55, T.PAY));
+      taps.push(aimP(q('bCard'), 0.84, 0.55, T.CARD), aimP(q('bGo'), 0.84, 0.55, T.GO));
+      taps.push(aimP(q('bSend'), 0.94, 0.55, T.SEND), aimP(q('view'), 0.5, 0.5, T.VIEW));
+      taps.sort((a, b) => a.t - b.t);
+      const dot = Math.max(28, 44 * u);
+      Object.assign(q('tap').style, { width: px(dot), height: px(dot), margin: `${px(-dot / 2)} 0 0 ${px(-dot / 2)}` });
+      addOne('tap', (t) => {
+        let p = taps[0];
+        for (const c of taps) if (t >= c.t - 400) p = c;
+        const i = seg(t, p.t - 220, p.t - 70, SETTLE);
+        if (p.drag) {
+          const x = t - p.t, sp = PIN * u;
+          const dx = x < DR ? swipe(t, p.t) * sp : D1 * sp + V1 * sp * 90 * (1 - Math.exp(-(x - DR) / 90));
+          const o = seg(x, DR, DR + 170, DISSOLVE);
+          return { transform: `translate(${px(p.x - dx)}, ${px(p.y)}) scale(${n4(1.12 - 0.12 * i - 0.06 * seg(x, -60, 0))})`, opacity: n4(i * (1 - o)) };
+        }
+        const o = seg(t, p.t + 140, p.t + 340, DISSOLVE);
+        const sc = (1.12 - 0.12 * i) * (1 - 0.1 * seg(t, p.t, p.t + 60) + 0.1 * seg(t, p.t + 120, p.t + 240));
+        return { transform: `translate(${px(p.x)}, ${px(p.y)}) scale(${n4(sc)})`, opacity: n4(i * (1 - o)) };
+      });
+
+      // ---------------- keyframes (sampled at 60 fps) ----------------
+      const STEP = 1000 / 60;
+      const ts = Array.from({ length: Math.round(DD / STEP) + 1 }, (_, i) => Math.min(DD, i * STEP));
+      const same = (a: KF, b: KF) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: KF[]) => fr.filter((x, i) => i === 0 || i === fr.length - 1 || !same(x, fr[i - 1]) || !same(x, fr[i + 1]));
+      const list: Animation[] = [];
+      let t0 = performance.now();
+      const setStill = (e: HTMLElement, k: KF) => { for (const [p, v] of Object.entries(k)) e.style.setProperty(p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(v)); };
+      for (const [e, fn] of tracks) {
+        if (still) { setStill(e, fn(0)); continue; }
+        const kf = thin(ts.map((t) => ({ offset: t / DD, ...fn(t) })));
+        if (performance.now() - t0 > 10) { await slice(); t0 = performance.now(); if (my !== buildId) return; }
+        // Idle (draws nothing) until the whole set is built: no element jumps to the new timeline ahead of the rest.
+        list.push(new Animation(new KeyframeEffect(e, kf, { duration: DD, iterations: Infinity, fill: 'both' }), document.timeline));
+      }
+      // Hand over: keep the loop's phase across a rebuild (a resize). The first run starts at the seam's second half
+      // (the phone and her medallion arrive, so the draw-in is seen once) unless the still frame 0 is already on screen:
+      // then it carries on from it (page 1 drawn, its bar about full, just before the first swipe's touch).
+      const r = plate.getBoundingClientRect(), seen = r.bottom > 0 && r.top < innerHeight;
+      const at0 = anims.length ? Number(anims[0].currentTime ?? 0) % DD : seen ? T.G1 - 220 : T.DIN;
+      anims.forEach((a) => a.cancel());
+      list.forEach((a) => (a.currentTime = at0));
+      anims = list;
+      root.classList.add('live');
+      sync();
+    };
+
+    const control = () => { btn.hidden = still; plate.style.cursor = still ? '' : 'pointer'; };
+    control();
+    plate.addEventListener('click', () => { if (still) return; paused = !paused; sync(); });
+    // Reduced motion switched while the page is open: rebuild as the still frame 0, or as the loop again.
+    rm.addEventListener('change', () => { still = rm.matches; control(); w = 0; go(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    if (import.meta.env.DEV) {
+      const panel = root.querySelector<HTMLElement>('.dpw-devsw');
+      panel?.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-jump]');
+        if (!b) return;
+        const at = jumps[b.dataset.jump as 'a' | 'd' | 'p'];
+        anims.forEach((a) => (a.currentTime = at));
+        paused = false; sync();
+      });
+    }
+    let ready = false, w = 0, rt = 0;
+    const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect(); root.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      document.fonts.ready.then(() => { ready = true; go(); });
+    }, { rootMargin: '100% 0px' });
+    near.observe(plate);
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 150); }).observe(plate);
+  }
+</script>

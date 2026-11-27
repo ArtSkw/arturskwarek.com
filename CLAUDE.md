@@ -6,8 +6,9 @@ GitHub repo and self-hosted so the Framer subscription can be cancelled.
 
 Status: **skeleton with six case studies; every section picked** (see
 `docs/DECISIONS.md`; type and colour tokens in `docs/DESIGN.md`). Visuals are
-placeholders; next: Figma-built living visuals, side-project previews, copy for
-Cash and ZENimator, the résumé PDF, Schneider's vector mark.
+being replaced by living visuals (Twisto, Schneider, Docplanner Websites and
+Payments done or in review); next: ZEN.COM Cash and ZENimator. Current state and
+open items: `docs/HANDOVER.md`.
 Case studies: `src/content/projects/*.md` (file name = URL slug). Side
 projects and site facts: `src/data/`.
 
@@ -25,6 +26,7 @@ docs: https://docs.astro.build
 |---|---|
 | `docs/BRIEF.md` | Creative brief: goals, audience, tone, structure, references. Source of truth for direction. |
 | `docs/DECISIONS.md` | Approved decisions and open questions, dated. Read before changing direction or stack. |
+| `docs/HANDOVER.md` | Where the work stands: uncommitted pieces, what's approved, open items, tools. Read first in a new session. |
 | `docs/VISUALS-PLAYBOOK.md` | How we make case-study visuals, cover cards and motion: process, approved look, rejected directions, traps. Read before any project's visuals. |
 | `docs/DESIGN.md` | Mini design system: type scale, weights, colours, layout, motion. Use its tokens, not raw values. |
 | `docs/CONTENT-INVENTORY.md` | Every page, text and media file of the current Framer site. Source for migrating copy. |
@@ -33,6 +35,7 @@ docs: https://docs.astro.build
 | `archive/framer/` | 44 media files downloaded from the current site (git-ignored; copy what we keep into `src/assets/`). |
 | `src/pages/` | Routes. `public/` is copied as-is (includes `.htaccess`: https + www→apex redirects, 404). |
 | `scripts/` | `archive-framer.sh` (media backup), `check-urls.mjs` (legacy URL gate). |
+| `scripts/qa/` | QA toolkit for visuals and covers over headless Chrome (capture frames, contact sheets, speed tables, keyframe hashes, overflow, seam, live glitch checks, no-JS, throttled load). See its README. |
 | `.github/workflows/deploy.yml` | Build on every push/PR; deploy to OVH from `main` (setup in `docs/MIGRATION.md`). |
 
 ## How we work here

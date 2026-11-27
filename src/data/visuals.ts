@@ -33,9 +33,17 @@ export type Visual =
   | { type: 'se-campaign' } // SchneiderCampaign.astro: the Edge Computing campaign across formats
   | { type: 'dp-pages' } // DocplannerPages.astro: the Web UI kit across MioDottore Pro pages
   | { type: 'dp-editor' } // DocplannerEditor.astro: the UI kit in HubSpot's design manager and page editor
-  | { type: 'dp-sites' }; // DocplannerSites.astro: careers, corporate and blog sites at desktop and mobile width
+  | { type: 'dp-sites' } // DocplannerSites.astro: careers, corporate and blog sites at desktop and mobile width
+  | { type: 'pay-area' } // DpPayArea.astro: the doctors' Payments Area in the SaaS (overview, charge patient, request, rules)
+  | { type: 'pay-wallet' } // DpPayWallet.astro: the patients' app (wallet, one-tap pay, transactions), unfolded
+  | { type: 'pay-loop' }; // DpPayLoop.astro: a doctor's request answered by the patient's phone, Pending to paid
 
 export const visuals: Record<string, Record<number, Visual>> = {
+  'docplanner-payments': {
+    0: { type: 'pay-area' },
+    1: { type: 'pay-wallet' },
+    2: { type: 'pay-loop' },
+  },
   'docplanner-web': {
     0: { type: 'dp-pages' },
     1: { type: 'dp-editor' },

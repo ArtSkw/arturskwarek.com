@@ -1,0 +1,1120 @@
+---
+// Docplanner Payments · slot 03, the outcome: "Call and response" (DECISIONS 2026-11-26). One payment
+// seen from both sides in one frame. Home is the whole SaaS window, navbar and Payments navigation
+// included, in the site frame (as slot 01). The doctor resends the request; the camera pans right at
+// the same scale and the patient's phone rises beside the request; the patient pays (Pay →
+// processing → the check), and 200 ms after the check the doctor's status flips to Paid (one
+// slow push toward it) and the timeline gains "Paid". Back home, the Payment requests list
+// replaces the page in place and more requests are paid; opening the next pending one closes the loop. On the 4:5
+// phone plate (2026-11-27, after slot 01's phone poses) the camera tells it on the same desktop at close poses: the
+// summary card with the header's buttons, Resend pressed, a pan off the app window to the patient's phone beside it
+// (whole, centred) where the patient pays, the pan back for Pending → Paid with a push; then one move to the
+// Payment requests list (the page changes under the moving camera), its table whole while two more requests are
+// paid, a pan along the next pending request's row to its Actions menu, and "See details" opens that request:
+// frame 0 (the loop restarts from a visible cause).
+// Every screen is rebuilt from the author's Figma ("AS portfolio 2022-2026" › "2025-2026 assets" ›
+// Payments): Request details – not paid / (request resent) / the succeeded variant (763:30420,
+// 763:32586, 763:31283), Payments (tab 1) (764:32886), Patient's App – request A, processing,
+// successful (767:20638, 767:20751, 767:20757). The lock-screen notification, the PIN and the
+// Visits screen are not in the file, so they are not shown.
+import { Image } from 'astro:assets';
+import doctorPhoto from '../assets/projects/docplanner-payments/loop/doctor.png';
+
+// ---------------------------------------------------------------------------------------------
+// ONE transaction on both sides, the canonical data of slots 02 and 03 (audit r4, G5). Copy rules
+// (G1–G4): amounts `200.00 PLN` (dot decimal, two decimals, a non-breaking space before the currency);
+// dates `8 May 2024`, with weekday `Wed, 8 May 2024, 09:52`, tables without the weekday, editable fields
+// `01/05/2024`; 24-hour times; `Dr.` only on the patient's side; `Visa •••• 3455`; statuses Pending /
+// Paid / Refunded / Canceled / Failed.
+const NB = '\u00a0';
+const money = (n: number) => `${n.toFixed(2)}${NB}PLN`;
+const STORY = {
+  first: 'Artur', patient: 'Artur Skwarek', phoneNo: '+48 551 222 333', email: 'artur.skwarek@docplanner.com',
+  doctor: 'Dr. Anna Maria Król', specialist: 'Anna Maria Król', recipient: 'AMK Anna Maria Król',
+  nip: '522 375 47 51', address: 'Kwiatowa 5/7, 02-247 Warszawa',
+  amount: money(200), service: 'Psychological consultation', reason: 'Follow-up consultation',
+  card: `Visa${NB}•••• 3455`,
+  visit: 'Tue, 30 Apr 2024, 14:00', // the related visit
+  sent: 'Tue, 7 May 2024, 10:15', resent: 'Wed, 8 May 2024, 09:52', paid: 'Wed, 8 May 2024, 09:54',
+  requested: '7 May 2024, 10:15', // the phone's "Requested"
+  row: '7 May 2024, 10:15', nextRow: '4 May 2024, 16:10', // the list's "Created" (tables drop the weekday)
+};
+// ---------------------------------------------------------------------------------------------
+
+// Payment requests (the list of 5tDCRC06OZmyjXhvolDq2n › 5945:20287, under "Payment requests": it holds
+// pending, canceled and refunded requests, so it is not a payment history), newest first. The story where it
+// needs it: on top the request just paid; two pending requests turn Paid while the list is watched (Damian
+// Głos, Jan Kowalski); Artur Skwarek's earlier request (4 May 2024, 16:10) is the next pending one, opened
+// from its row's Actions menu. All rows fall inside the filters (1–8 May 2024).
+type Status = 'Pending' | 'Paid' | 'Refunded' | 'Failed' | 'Canceled';
+const ROWS: { d: string; a: string; s: Status; p: string; sp: string; sv: string; k?: string }[] = [
+  { d: STORY.row, a: STORY.amount, s: 'Paid', p: STORY.patient, sp: STORY.specialist, sv: STORY.service },
+  { d: '6 May 2024, 12:53', a: money(40), s: 'Pending', p: 'Damian Głos', sp: 'Maria Schindler', sv: 'Surgical consultation', k: 'pD' },
+  { d: '6 May 2024, 10:20', a: money(50), s: 'Paid', p: 'Janina Bielak', sp: 'Anna Maria Król', sv: 'Online consultation' },
+  { d: '5 May 2024, 16:22', a: money(80), s: 'Pending', p: 'Jan Kowalski', sp: 'Sergi Chozas', sv: 'Muscle surgery', k: 'pJ' },
+  { d: '5 May 2024, 14:05', a: money(80), s: 'Paid', p: 'Anna Furman', sp: 'Sergi Chozas', sv: 'Muscle surgery' },
+  { d: '5 May 2024, 13:40', a: money(50), s: 'Refunded', p: 'Michał Nowak', sp: 'Anna Maria Król', sv: 'Online consultation' },
+  { d: STORY.nextRow, a: STORY.amount, s: 'Pending', p: STORY.patient, sp: STORY.specialist, sv: STORY.service },
+  { d: '4 May 2024, 15:14', a: money(50), s: 'Canceled', p: 'Michał Żukowski', sp: 'Anna Maria Król', sv: 'Online consultation' },
+  { d: '4 May 2024, 12:26', a: money(80), s: 'Canceled', p: 'Anna Furman', sp: 'Sergi Chozas', sv: 'Muscle surgery' },
+  { d: '1 May 2024, 15:53', a: money(40), s: 'Paid', p: 'Damian Głos', sp: 'Maria Schindler', sv: 'Surgical consultation' },
+];
+const NEXT = 6; // the row the loop opens
+// Badge colours (Watson design system, from the file): background / foreground.
+const PILL: Record<Status, [string, string]> = {
+  Pending: ['#fff6ba', '#865200'], Paid: ['#dbf0ce', '#176d00'], Refunded: ['#e2e9ff', '#1b5ea9'], Failed: ['#ffe5de', '#ae2f25'], Canceled: ['#e7eaf0', '#525f6e'],
+};
+const pillStyle = (s: Status) => `--bg:${PILL[s][0]};--fg:${PILL[s][1]}`;
+
+// The designs' icons (exported from the file as SVG paths, their own fills).
+const ICON: Record<string, [string, (string | number)[][]]> = {
+  arrowLeft: ['0 0 16 16', [["M8.4714 2.19526C8.73175 2.45561 8.73175 2.87772 8.4714 3.13807L3.60948 8L8.4714 12.8619C8.73175 13.1223 8.73175 13.5444 8.4714 13.8047C8.21106 14.0651 7.78895 14.0651 7.5286 13.8047L2.19526 8.4714C1.93491 8.21105 1.93491 7.78894 2.19526 7.52859L7.5286 2.19526C7.78895 1.93491 8.21106 1.93491 8.4714 2.19526Z", "#007C68"], ["M2 8C2 7.63181 2.29848 7.33333 2.66667 7.33333L13.3333 7.33333C13.7015 7.33333 14 7.63181 14 8C14 8.36819 13.7015 8.66667 13.3333 8.66667L2.66667 8.66667C2.29848 8.66667 2 8.36819 2 8Z", "#007C68"]]],
+  close: ['0 0 16 16', [["M2.19526 12.8619C1.93491 13.1223 1.93491 13.5444 2.19526 13.8047C2.45561 14.0651 2.87772 14.0651 3.13807 13.8047L8 8.94281L12.8619 13.8047C13.1223 14.0651 13.5444 14.0651 13.8047 13.8047C14.0651 13.5444 14.0651 13.1223 13.8047 12.8619L8.94281 8L13.8047 3.13807C14.0651 2.87772 14.0651 2.45561 13.8047 2.19526C13.5444 1.93491 13.1223 1.93491 12.8619 2.19526L8 7.05719L3.13807 2.19526C2.87772 1.93491 2.45561 1.93491 2.19526 2.19526C1.93491 2.45561 1.93491 2.87772 2.19526 3.13807L7.05719 8L2.19526 12.8619Z", "#FEFAF8"]]],
+  copy: ['0 0 16 16', [["M2 1.33333C1.63181 1.33333 1.33333 1.63181 1.33333 2V10.6667C1.33333 11.0349 1.63181 11.3333 2 11.3333C2.36819 11.3333 2.66667 11.0349 2.66667 10.6667V3.66667C2.66667 3.11438 3.11438 2.66667 3.66667 2.66667H10C10.3682 2.66667 10.6667 2.36819 10.6667 2C10.6667 1.63181 10.3682 1.33333 10 1.33333H2ZM7 5.33333C6.44772 5.33333 6 5.78105 6 6.33333V12.3333C6 12.8856 6.44771 13.3333 7 13.3333H11.6667C12.219 13.3333 12.6667 12.8856 12.6667 12.3333V6.33333C12.6667 5.78105 12.219 5.33333 11.6667 5.33333H7ZM4.66667 5.33333C4.66667 4.59695 5.26362 4 6 4H12.6667C13.403 4 14 4.59695 14 5.33333V13.3333C14 14.0697 13.403 14.6667 12.6667 14.6667H6C5.26362 14.6667 4.66667 14.0697 4.66667 13.3333V5.33333Z", "#23272D"]]],
+  repeat: ['0 0 16 16', [["M4.66664 4.66663H11.3333V5.85996C11.3333 6.15996 11.6933 6.30663 11.9 6.09329L13.76 4.23329C13.8933 4.09996 13.8933 3.89329 13.76 3.75996L11.9 1.89996C11.6933 1.69329 11.3333 1.83996 11.3333 2.13996V3.33329H3.99997C3.63331 3.33329 3.33331 3.63329 3.33331 3.99996V6.66663C3.33331 7.03329 3.63331 7.33329 3.99997 7.33329C4.36664 7.33329 4.66664 7.03329 4.66664 6.66663V4.66663ZM11.3333 11.3333H4.66664V10.14C4.66664 9.83996 4.30664 9.69329 4.09997 9.90663L2.23997 11.7666C2.10664 11.9 2.10664 12.1066 2.23997 12.24L4.09997 14.1C4.30664 14.3066 4.66664 14.16 4.66664 13.86V12.6666H12C12.3666 12.6666 12.6666 12.3666 12.6666 12V9.33329C12.6666 8.96663 12.3666 8.66663 12 8.66663C11.6333 8.66663 11.3333 8.96663 11.3333 9.33329V11.3333Z", "#23272D"]]],
+  bell: ['0 0 16 16', [["M12 6.66667V11.3333H12.6667C13.0333 11.3333 13.3333 11.6333 13.3333 12C13.3333 12.3667 13.0333 12.6667 12.6667 12.6667H3.33333C2.96667 12.6667 2.66667 12.3667 2.66667 12C2.66667 11.6333 2.96667 11.3333 3.33333 11.3333H4V6.66667C4 4.80667 5.27333 3.24 7 2.8V2.33333C7 1.78 7.44667 1.33333 8 1.33333C8.55333 1.33333 9 1.78 9 2.33333V2.8C10.7267 3.24 12 4.80667 12 6.66667ZM9.33333 13.3333C9.33333 14.0667 8.73333 14.6667 8 14.6667C7.26667 14.6667 6.66667 14.0667 6.66667 13.3333H9.33333Z", "#7D8FA4"]]],
+  plane: ['0 0 16 16', [["M2.26667 13.6L13.9 8.61334C14.44 8.38001 14.44 7.62001 13.9 7.38668L2.26667 2.40001C1.82667 2.20668 1.34 2.53334 1.34 3.00668L1.33333 6.08001C1.33333 6.41335 1.58 6.70001 1.91333 6.74001L11.3333 8.00001L1.91333 9.25335C1.58 9.30001 1.33333 9.58668 1.33333 9.92001L1.34 12.9933C1.34 13.4667 1.82667 13.7933 2.26667 13.6V13.6Z", "#7D8FA4"]]],
+  download: ['0 0 16 16', [["M11.06 6H10V2.66667C10 2.3 9.7 2 9.33333 2H6.66667C6.3 2 6 2.3 6 2.66667V6H4.94C4.34667 6 4.04667 6.72 4.46667 7.14L7.52667 10.2C7.78667 10.46 8.20667 10.46 8.46667 10.2L11.5267 7.14C11.9467 6.72 11.6533 6 11.06 6ZM3.33333 12.6667C3.33333 13.0333 3.63333 13.3333 4 13.3333H12C12.3667 13.3333 12.6667 13.0333 12.6667 12.6667C12.6667 12.3 12.3667 12 12 12H4C3.63333 12 3.33333 12.3 3.33333 12.6667Z", "#23272D"]]],
+  refund: ['0 0 16 16', [["M5.17283 3.10055C5.41245 2.821 5.38008 2.40013 5.10053 2.16051C4.82099 1.92089 4.40012 1.95326 4.1605 2.23281L2.1605 4.56609C1.9465 4.81575 1.9465 5.18415 2.1605 5.43381L4.1605 7.76715C4.40011 8.0467 4.82098 8.07907 5.10053 7.83946C5.38008 7.59984 5.41245 7.17898 5.17284 6.89943L4.11619 5.66667H9.72043C11.2854 5.66667 12.6667 7.09359 12.6667 9C12.6667 10.9064 11.2854 12.3333 9.72043 12.3333H8C7.63181 12.3333 7.33333 12.6318 7.33333 13C7.33333 13.3682 7.63181 13.6667 8 13.6667H9.72043C12.1462 13.6667 14 11.5119 14 9C14 6.48813 12.1462 4.33333 9.72043 4.33333H4.11613L5.17283 3.10055Z", "#23272D"]]],
+  checkCircle: ['0 0 16 16', [["M8 14.6667C11.6819 14.6667 14.6667 11.6819 14.6667 8C14.6667 4.3181 11.6819 1.33333 8 1.33333C4.3181 1.33333 1.33333 4.3181 1.33333 8C1.33333 11.6819 4.3181 14.6667 8 14.6667ZM12.0202 5.68689L6.68689 11.0202C6.49162 11.2155 6.17504 11.2155 5.97978 11.0202L3.97978 9.02022C3.78452 8.82496 3.78452 8.50838 3.97978 8.31311C4.17504 8.11785 4.49162 8.11785 4.68689 8.31311L6.33333 9.95956L11.3131 4.97978C11.5084 4.78452 11.825 4.78452 12.0202 4.97978C12.2155 5.17504 12.2155 5.49162 12.0202 5.68689Z", "#176D00"]]],
+  plus: ['0 0 16 16', [["M7.33333 13.3333C7.33333 13.7015 7.63181 14 8 14C8.36819 14 8.66667 13.7015 8.66667 13.3333V8.66667H13.3333C13.7015 8.66667 14 8.36819 14 8C14 7.63181 13.7015 7.33333 13.3333 7.33333H8.66667V2.66667C8.66667 2.29848 8.36819 2 8 2C7.63181 2 7.33333 2.29848 7.33333 2.66667V7.33333H2.66667C2.29848 7.33333 2 7.63181 2 8C2 8.36819 2.29848 8.66667 2.66667 8.66667H7.33333L7.33333 13.3333Z", "#F6F8FE"]]],
+  cal: ['0 0 16 16', [["M4 2C4 1.63 4.29 1.33 4.66 1.33C5.03 1.33 5.33 1.63 5.33 2V2.66H10.66V2C10.66 1.63 10.96 1.33 11.33 1.33C11.70 1.33 12 1.63 12 2V2.66H12.66C13.40 2.66 14 3.26 14 4V13.33C14 14.06 13.40 14.66 12.66 14.66H3.33C2.59 14.66 2 14.06 2 13.33V4C2 3.26 2.59 2.66 3.33 2.66H4V2ZM3.33 6L3.33 12.66C3.33 13.03 3.63 13.33 4 13.33H12C12.36 13.33 12.66 13.03 12.66 12.66V6H3.33ZM4.66 8.33C4.66 7.960 4.96 7.66 5.33 7.66C5.70 7.66 6 7.96 6 8.33C6 8.70 5.70 9 5.33 9C4.96 9 4.66 8.70 4.66 8.33ZM7.33 8.33C7.33 7.96 7.63 7.66 8 7.66C8.36 7.66 8.66 7.96 8.66 8.33C8.66 8.70 8.36 9 8 9C7.63 9 7.33 8.70 7.33 8.33ZM10.66 7.66C10.29 7.66 10 7.96 10 8.33C10 8.70 10.29 9 10.66 9C11.03 9 11.33 8.70 11.33 8.33C11.33 7.96 11.03 7.66 10.66 7.66ZM5.33 10C4.96 10 4.66 10.29 4.66 10.66C4.66 11.03 4.96 11.33 5.33 11.33C5.70 11.33 6 11.03 6 10.66C6 10.29 5.70 10 5.33 10ZM7.33 10.66C7.33 10.29 7.63 10 8 10C8.36 10 8.66 10.29 8.66 10.66C8.66 11.03 8.36 11.33 8 11.33C7.63 11.33 7.33 11.03 7.33 10.66ZM10.66 10C10.29 10 10 10.29 10 10.66C10 11.03 10.29 11.33 10.66 11.33C11.03 11.33 11.33 11.03 11.33 10.66C11.33 10.29 11.03 10 10.66 10Z", "#7D8FA4"]]],
+  // Global Iconography (TDBWdsUItiF9Hr5mNxCu9x): Action/Show 8:218, Action/Copy 8:60, Action/PaperPlane 8:154 (the
+  // header's Copy link and Resend request glyphs), for the row menu's items; the menu's secondary grey.
+  show: ['0 0 24 24', [["M12 4C7 4 2.73 7.11 1 11.5C2.73 15.89 7 19 12 19C17 19 21.27 15.89 23 11.5C21.27 7.11 17 4 12 4ZM12 16.5C9.24 16.5 7 14.26 7 11.5C7 8.74 9.24 6.5 12 6.5C14.76 6.5 17 8.74 17 11.5C17 14.26 14.76 16.5 12 16.5ZM12 8.5C10.34 8.5 9 9.84 9 11.5C9 13.16 10.34 14.5 12 14.5C13.66 14.5 15 13.16 15 11.5C15 9.84 13.66 8.5 12 8.5Z", "#525F6E"]]],
+  copyM: ['0 0 24 24', [["M3 2C2.44772 2 2 2.44772 2 3V16C2 16.5523 2.44772 17 3 17C3.55228 17 4 16.5523 4 16V5C4 4.44772 4.44772 4 5 4H15C15.5523 4 16 3.55228 16 3C16 2.44772 15.5523 2 15 2H3ZM10 8C9.44772 8 9 8.44771 9 9V19C9 19.5523 9.44772 20 10 20H18C18.5523 20 19 19.5523 19 19V9C19 8.44772 18.5523 8 18 8H10ZM7 8C7 6.89543 7.89543 6 9 6H19C20.1046 6 21 6.89543 21 8V20C21 21.1046 20.1046 22 19 22H9C7.89543 22 7 21.1046 7 20V8Z", "#525F6E"]]],
+  planeM: ['0 0 24 24', [["M3.4 20.4L20.85 12.92C21.66 12.57 21.66 11.43 20.85 11.08L3.4 3.60002C2.74 3.31002 2.01 3.80002 2.01 4.51002L2 9.12002C2 9.62002 2.37 10.05 2.87 10.11L17 12L2.87 13.88C2.37 13.95 2 14.38 2 14.88L2.01 19.49C2.01 20.2 2.74 20.69 3.4 20.4V20.4Z", "#525F6E"]]],
+  visa: ['0 0 24 7.7924', [["M15.6282 0.0136719C13.9258 0.0136719 12.4044 0.896052 12.4044 2.52632C12.4044 4.39592 15.1026 4.52506 15.1026 5.4643C15.1026 5.85977 14.6494 6.21378 13.8753 6.21378C12.7767 6.21378 11.9557 5.71912 11.9557 5.71912L11.6044 7.36424C11.6044 7.36424 12.5502 7.78208 13.806 7.78208C15.6672 7.78208 17.1318 6.85637 17.1318 5.19823C17.1318 3.22265 14.4224 3.09736 14.4224 2.22559C14.4224 1.91579 14.7945 1.57635 15.5663 1.57635C16.4372 1.57635 17.1477 1.9361 17.1477 1.9361L17.4916 0.347192C17.4916 0.347192 16.7184 0.0136719 15.6282 0.0136719ZM0.0529404 0.13359L0.0117188 0.373424C0.0117188 0.373424 0.727917 0.5045 1.37297 0.765967C2.20353 1.06579 2.26269 1.24033 2.40257 1.78245L3.92684 7.65841H5.97012L9.11795 0.13359H7.07935L5.05668 5.24976L4.23131 0.913053C4.15562 0.416721 3.77221 0.13359 3.30289 0.13359H0.0529404ZM9.9377 0.13359L8.33849 7.65841H10.2825L11.8761 0.13359H9.9377ZM20.7799 0.13359C20.3112 0.13359 20.0628 0.384556 19.8805 0.823115L17.0325 7.65841H19.0711L19.4655 6.5192H21.9491L22.189 7.65841H23.9877L22.4185 0.13359H20.7799ZM21.0451 2.16657L21.6493 4.99025H20.0304L21.0451 2.16657Z", "#1434CB"]]], // the Visa mark (as in slot 02)
+  search: ['0 0 16 16', [["M9.33333 6.33333C9.33333 4.67648 7.99019 3.33333 6.33333 3.33333C4.67648 3.33333 3.33333 4.67648 3.33333 6.33333C3.33333 7.99019 4.67648 9.33333 6.33333 9.33333C7.99019 9.33333 9.33333 7.99019 9.33333 6.33333ZM8.88979 9.8326C8.17316 10.357 7.2894 10.6667 6.33333 10.6667C3.9401 10.6667 2 8.72657 2 6.33333C2 3.9401 3.9401 2 6.33333 2C8.72657 2 10.6667 3.9401 10.6667 6.33333C10.6667 7.2894 10.357 8.17316 9.8326 8.88979L13.1381 12.1953C13.3984 12.4556 13.3984 12.8777 13.1381 13.1381C12.8777 13.3984 12.4556 13.3984 12.1953 13.1381L8.88979 9.8326Z", "#627282"]]],
+  updown: ['0 0 16 16', [["M8 3.88665L9.64 5.52665C9.9 5.78665 10.32 5.78665 10.58 5.52665C10.84 5.26665 10.84 4.84665 10.58 4.58665L8.46667 2.46665C8.20667 2.20665 7.78667 2.20665 7.52667 2.46665L5.41333 4.58665C5.15333 4.84665 5.15333 5.26665 5.41333 5.52665C5.67333 5.78665 6.09333 5.78665 6.35333 5.52665L8 3.88665ZM8 12.1133L6.36 10.4733C6.1 10.2133 5.68 10.2133 5.42 10.4733C5.16 10.7333 5.16 11.1533 5.42 11.4133L7.53333 13.5333C7.79333 13.7933 8.21333 13.7933 8.47333 13.5333L10.5867 11.42C10.8467 11.16 10.8467 10.74 10.5867 10.48C10.3267 10.22 9.90667 10.22 9.64667 10.48L8 12.1133Z", "#7D8FA4"]]],
+  sortAsc: ['0 0 16 16', [["M3.80166 6.20167C4.06166 6.46167 4.48166 6.46167 4.74166 6.20167L7.335 3.615L7.335 13.7283C7.335 14.095 7.635 14.395 8.00166 14.395C8.36833 14.395 8.66833 14.095 8.66833 13.7283L8.66833 3.60833L11.255 6.195C11.515 6.455 11.935 6.455 12.195 6.195C12.455 5.935 12.455 5.515 12.195 5.255L8.46833 1.52833C8.20833 1.26833 7.78833 1.26833 7.52833 1.52833L3.80166 5.255C3.54833 5.515 3.54833 5.94167 3.80166 6.20167Z", "#7D8FA4"]]],
+  caret: ['0 0 24 24', [["M7.29289 20.7071C6.90237 20.3166 6.90237 19.6834 7.29289 19.2929L14.5858 12L7.29289 4.70711C6.90237 4.31658 6.90237 3.68342 7.29289 3.29289C7.68342 2.90237 8.31658 2.90237 8.70711 3.29289L16.7071 11.2929C17.0976 11.6834 17.0976 12.3166 16.7071 12.7071L8.70711 20.7071C8.31658 21.0976 7.68342 21.0976 7.29289 20.7071Z", "white"]]],
+  info: ['0 0 16 16', [["M8 14.6667C11.6819 14.6667 14.6667 11.6819 14.6667 8C14.6667 4.3181 11.6819 1.33333 8 1.33333C4.3181 1.33333 1.33333 4.3181 1.33333 8C1.33333 11.6819 4.3181 14.6667 8 14.6667ZM8.83333 5.5C8.83333 5.96024 8.46024 6.33333 8 6.33333C7.53976 6.33333 7.16667 5.96024 7.16667 5.5C7.16667 5.03976 7.53976 4.66667 8 4.66667C8.46024 4.66667 8.83333 5.03976 8.83333 5.5ZM7.33333 8C7.33333 7.63181 7.63181 7.33333 8 7.33333C8.36819 7.33333 8.66667 7.63181 8.66667 8V10.6667C8.66667 11.0349 8.36819 11.3333 8 11.3333C7.63181 11.3333 7.33333 11.0349 7.33333 10.6667V8Z", "#98A1AB"]]],
+  xApp: ['0 0 24 24', [["M3.29289 19.2929C2.90237 19.6834 2.90237 20.3166 3.29289 20.7071C3.68342 21.0976 4.31658 21.0976 4.70711 20.7071L12 13.4142L19.2929 20.7071C19.6834 21.0976 20.3166 21.0976 20.7071 20.7071C21.0976 20.3166 21.0976 19.6834 20.7071 19.2929L13.4142 12L20.7071 4.70711C21.0976 4.31658 21.0976 3.68342 20.7071 3.29289C20.3166 2.90237 19.6834 2.90237 19.2929 3.29289L12 10.5858L4.70711 3.29289C4.31658 2.90237 3.68342 2.90237 3.29289 3.29289C2.90237 3.68342 2.90237 4.31658 3.29289 4.70711L10.5858 12L3.29289 19.2929Z", "#627282"]]],
+  mc: ['0 0 24 15.8734', [["M8.83594 2.76562H15.167V13.1061H8.83594V2.76562Z", "#FF5F00"], ["M9.48688 7.93821C9.4861 6.94251 9.71181 5.95968 10.1469 5.06409C10.5821 4.16851 11.2152 3.38363 11.9985 2.76887C11.0284 2.00648 9.86337 1.53239 8.63658 1.40079C7.40979 1.2692 6.17072 1.4854 5.061 2.02469C3.95127 2.56398 3.01565 3.4046 2.36108 4.45048C1.7065 5.49636 1.35938 6.7053 1.35938 7.93913C1.35937 9.17295 1.7065 10.3819 2.36108 11.4278C3.01565 12.4736 3.95127 13.3143 5.061 13.8536C6.17072 14.3929 7.40979 14.6091 8.63658 14.4775C9.86337 14.3459 11.0284 13.8718 11.9985 13.1094C11.215 12.4944 10.5817 11.7093 10.1465 10.8133C9.7114 9.91741 9.48582 8.93422 9.48688 7.93821Z", "#EB001B"], ["M22.0088 12.0135V11.8017H22.1002V11.7578H21.8828V11.8017H21.9687V12.0135H22.0088ZM22.4308 12.0135V11.7578H22.365L22.2883 11.9405L22.2116 11.7578H22.1458V12.0135H22.1933V11.8199L22.2646 11.9861H22.3139L22.3851 11.8199V12.0135H22.4308Z", "#F79E1B"], ["M22.6401 7.93689C22.6401 9.17081 22.2928 10.3798 21.6382 11.4257C20.9835 12.4717 20.0477 13.3123 18.9378 13.8515C17.828 14.3907 16.5888 14.6068 15.3619 14.475C14.1351 14.3432 12.97 13.8689 12 13.1062C12.7829 12.4909 13.4159 11.7058 13.8512 10.8102C14.2864 9.91456 14.5126 8.93177 14.5126 7.93598C14.5126 6.94019 14.2864 5.9574 13.8512 5.06176C13.4159 4.16612 12.7829 3.38103 12 2.76572C12.97 2.00309 14.1351 1.52878 15.3619 1.39699C16.5888 1.2652 17.828 1.48127 18.9378 2.02048C20.0477 2.5597 20.9835 3.4003 21.6382 4.44622C22.2928 5.49213 22.6401 6.70115 22.6401 7.93507V7.93689Z", "#F79E1B"]]],
+  checkFilled: ['0 0 80 80', [["M40 73.3333C58.4095 73.3333 73.3333 58.4095 73.3333 40C73.3333 21.5905 58.4095 6.66667 40 6.66667C21.5905 6.66667 6.66667 21.5905 6.66667 40C6.66667 58.4095 21.5905 73.3333 40 73.3333ZM60.1011 28.4344L33.4344 55.1011C32.4581 56.0774 30.8752 56.0774 29.8989 55.1011L19.8989 45.1011C18.9226 44.1248 18.9226 42.5419 19.8989 41.5656C20.8752 40.5893 22.4581 40.5893 23.4344 41.5656L31.6667 49.7978L56.5656 24.8989C57.5419 23.9226 59.1248 23.9226 60.1011 24.8989C61.0774 25.8752 61.0774 27.4581 60.1011 28.4344Z", "#00B39B"]]],
+  signal: ['0 0 18 12', [["M10 3C10 2.44772 10.4477 2 11 2H12C12.5523 2 13 2.44772 13 3V11C13 11.5523 12.5523 12 12 12H11C10.4477 12 10 11.5523 10 11V3Z", "black"], ["M15 1C15 0.447715 15.4477 0 16 0H17C17.5523 0 18 0.447715 18 1V11C18 11.5523 17.5523 12 17 12H16C15.4477 12 15 11.5523 15 11V1Z", "black"], ["M5 6.5C5 5.94772 5.44772 5.5 6 5.5H7C7.55228 5.5 8 5.94772 8 6.5V11C8 11.5523 7.55228 12 7 12H6C5.44772 12 5 11.5523 5 11V6.5Z", "black"], ["M0 9C0 8.44772 0.447715 8 1 8H2C2.55228 8 3 8.44772 3 9V11C3 11.5523 2.55228 12 2 12H1C0.447715 12 0 11.5523 0 11V9Z", "black"]]],
+  wifi: ['0 0 17 12', [["M8.50047 2.58753C10.967 2.58764 13.3393 3.55505 15.1269 5.28982C15.2615 5.42375 15.4766 5.42206 15.6092 5.28603L16.896 3.96045C16.9631 3.89146 17.0006 3.798 17 3.70076C16.9994 3.60353 16.9609 3.51052 16.893 3.44234C12.2011 -1.14745 4.79908 -1.14745 0.107163 3.44234C0.0391973 3.51047 0.000634479 3.60345 7.75932e-06 3.70069C-0.00061896 3.79792 0.0367421 3.89141 0.103824 3.96045L1.39096 5.28603C1.52346 5.42226 1.73878 5.42396 1.87331 5.28982C3.66116 3.55494 6.03367 2.58752 8.50047 2.58753ZM8.53591 6.67235C9.89112 6.67227 11.198 7.18644 12.2025 8.11497C12.3384 8.24674 12.5524 8.24389 12.6849 8.10853L13.9702 6.78295C14.0379 6.71342 14.0754 6.61909 14.0744 6.52108C14.0735 6.42306 14.034 6.32954 13.965 6.26142C10.9059 3.35683 6.16853 3.35683 3.10945 6.26142C3.04035 6.32953 3.00092 6.42311 3.00002 6.52115C2.99911 6.6192 3.0368 6.71352 3.10462 6.78295L4.38954 8.10853C4.52199 8.24389 4.73602 8.24674 4.87189 8.11497C5.87578 7.18706 7.18159 6.67293 8.53591 6.67235ZM11.1496 9.34267C11.1515 9.44096 11.1137 9.53573 11.0449 9.60459L8.82165 11.8948C8.75648 11.9621 8.66762 12 8.57491 12C8.4822 12 8.39334 11.9621 8.32817 11.8948L6.10452 9.60459C6.03583 9.53568 5.99804 9.44088 6.00008 9.34259C6.00212 9.2443 6.0438 9.15123 6.11528 9.08534C7.53515 7.8595 9.61467 7.8595 11.0345 9.08534C11.106 9.15128 11.1476 9.24438 11.1496 9.34267Z", "black", "evenodd"]]],
+  bEnd: ['0 0 1.40119 4.22034', [["M0 0V4.22034C0.849061 3.86291 1.40119 3.0314 1.40119 2.11017C1.40119 1.18894 0.849061 0.357438 0 0", "black", 0.4]]],
+  bFill: ['0 0 21 9', [["M0 2C0 0.895431 0.895431 0 2 0H19C20.1046 0 21 0.895431 21 2V7C21 8.10457 20.1046 9 19 9H2C0.89543 9 0 8.10457 0 7V2Z", "black"]]],
+  notch: ['0 0 164 32', [["M4.76826 0H159.184V15C159.184 24.3888 151.572 32 142.184 32H21.7682C12.3794 32 4.76826 24.3888 4.76826 15V0Z", "black"], ["M5.00001 0H1.05519e-05C-2.6001e-05 0 4.71047e-05 0 1.05519e-05 0C2.6506 0 4.79945 2.14875 4.79945 4.79934C4.79945 4.86656 4.79806 4.93345 4.79533 5H5.00001V0Z", "black"], ["M159 0H164C164 0 164 0 164 0C161.349 0 159.201 2.14875 159.201 4.79934C159.201 4.86656 159.202 4.93345 159.205 5H159V0Z", "black"]]],
+};
+const icon = (k: string, w = 16, fill?: string, cls = '') => {
+  const [vb, ps] = ICON[k];
+  const [, , vw, vh] = vb.split(' ').map(Number);
+  return `<svg class="ic ${cls}" viewBox="${vb}" width="${w}" height="${((w * vh) / vw).toFixed(2)}" aria-hidden="true">${ps
+    .map(([d, f, o, r]) => `<path d="${d}" fill="${fill ?? f}"${typeof o === 'number' ? ` opacity="${o}"` : ''}${typeof r === 'string' || typeof o === 'string' ? ` fill-rule="${typeof o === 'string' ? o : r}"` : ''}/>`)
+    .join('')}</svg>`;
+};
+// The SaaS navbar (Request details' own, 763:30421; the same kit icons as slot 01, exported from the designs).
+const NAV: Record<string, { vb: string; p: [string, string | null, string | null][] }> = {"nav-logo":{"vb":"0 0 32 32","p":[["M1.91 8.98L12.02 11.36L12.89 1H19.09L19.88 10.37C16.32 11.59 14.23 12.57 11.83 14.04C10.06 15.12 8.45 16.39 7.01 17.85L0 14.89L1.91 8.98ZM10.51 31.46C14.65 23.03 22.54 16.79 32 14.93L30.07 9.01C18.60 10.30 8.84 17.26 3.61 27.02L10.51 31.46ZM17.74 25.63L22.77 31.47L27.78 27.83L22.89 19.73C20.68 21.09 18.51 23.74 17.74 25.63Z","#00C3A5","evenodd"]]},"nav-calendar":{"vb":"0 0 24 24","p":[["M6 3C6 2.44 6.44 2 7 2C7.55 2 8 2.44 8 3V4H16V3C16 2.44 16.44 2 17 2C17.55 2 18 2.44 18 3V4H19C20.10 4 21 4.89 21 6V20C21 21.10 20.10 22 19 22H5C3.89 22 3 21.10 3 20V6C3 4.89 3.89 4 5 4H6V3ZM5 9L5 19C5 19.55 5.44 20 6 20H18C18.55 20 19 19.55 19 19V9H5ZM7 12.5C7 11.94 7.44 11.5 8 11.5C8.55 11.5 9 11.94 9 12.5C9 13.05 8.55 13.5 8 13.5C7.44 13.5 7 13.05 7 12.5ZM11 12.5C11 11.94 11.44 11.5 12 11.5C12.55 11.5 13 11.94 13 12.5C13 13.05 12.55 13.5 12 13.5C11.44 13.5 11 13.05 11 12.5ZM16 11.5C15.44 11.5 15 11.94 15 12.5C15 13.05 15.44 13.5 16 13.5C16.55 13.5 17 13.05 17 12.5C17 11.94 16.55 11.5 16 11.5ZM8 15C7.44 15 7 15.44 7 16C7 16.55 7.44 17 8 17C8.55 17 9 16.55 9 16C9 15.44 8.55 15 8 15ZM11 16C11 15.44 11.44 15 12 15C12.55 15 13 15.44 13 16C13 16.55 12.55 17 12 17C11.44 17 11 16.55 11 16ZM16 15C15.44 15 15 15.44 15 16C15 16.55 15.44 17 16 17C16.55 17 17 16.55 17 16C17 15.44 16.55 15 16 15Z","#98A1AB",null]]},"nav-patients":{"vb":"0 0 24 24","p":[["M16 10C17.66 10 18.99 8.66 18.99 7C18.99 5.34 17.66 4 16 4C14.34 4 13 5.34 13 7C13 8.66 14.34 10 16 10ZM8 10C9.66 10 10.99 8.66 10.99 7C10.99 5.34 9.66 4 8 4C6.34 4 5 5.34 5 7C5 8.66 6.34 10 8 10ZM8 12C5.67 12 1 13.17 1 15.5V19C1 19.55 1.45 20 2 20H14C14.55 20 15 19.55 15 19V15.5C15 13.17 10.33 12 8 12ZM16 12C15.71 12 15.38 12.02 15.03 12.05C15.05 12.06 15.06 12.08 15.07 12.09C16.21 12.92 17 14.03 17 15.5V19C17 19.35 16.93 19.69 16.82 20H22C22.55 20 23 19.55 23 19V15.5C23 13.17 18.33 12 16 12Z","#98A1AB",null]]},"nav-chat":{"vb":"0 0 24 24","p":[["M20 2H3.99C2.89 2 2.00 2.9 2.00 4L2.00 21.23C2.00 22.25 3.36 22.61 3.87 21.72L5.99 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM8.99 10C8.99 10.55 8.55 11 7.99 11V11C7.44 11 6.99 10.55 6.99 10V10C6.99 9.44 7.44 9 7.99 9V9C8.55 9 8.99 9.44 8.99 10V10ZM13 10C13 10.55 12.55 11 12 11V11C11.44 11 11 10.55 11 10V10C11 9.44 11.44 9 12 9V9C12.55 9 13 9.44 13 10V10ZM17 10C17 10.55 16.55 11 16 11V11C15.44 11 15 10.55 15 10V10C15 9.44 15.44 9 16 9V9C16.55 9 17 9.44 17 10V10Z","#98A1AB",null]]},"nav-chart":{"vb":"0 0 24 24","p":[["M6.4 9.2H6.6C7.37 9.2 8 9.83 8 10.6V17.6C8 18.37 7.37 19 6.6 19H6.4C5.63 19 5 18.37 5 17.6V10.6C5 9.83 5.63 9.2 6.4 9.2V9.2ZM12 5C12.77 5 13.4 5.63 13.4 6.4V17.6C13.4 18.37 12.77 19 12 19C11.23 19 10.6 18.37 10.6 17.6V6.4C10.6 5.63 11.23 5 12 5ZM17.6 13C18.37 13 19 13.63 19 14.4V17.6C19 18.37 18.37 19 17.6 19C16.83 19 16.2 18.37 16.2 17.6V14.4C16.2 13.63 16.83 13 17.6 13V13Z","#98A1AB",null]]},"nav-banknote":{"vb":"0 0 24 24","p":[["M1 18V8C1 7.45 1.45 7 2 7C2.55 7 3 7.45 3 8V17C3 17.55 3.44 18 4 18H19C19.55 18 20 18.45 20 19C20 19.55 19.55 20 19 20H3C1.9 20 1 19.1 1 18ZM23 7V6C23 4.89 22.10 4 21 4H20H8H7C5.89 4 5 4.89 5 6V7V14C5 15.10 5.89 16 7 16H20H21C22.10 16 23 15.10 23 14V13V7ZM14 13C12.34 13 11 11.66 11 10C11 8.34 12.34 7 14 7C15.66 7 17 8.34 17 10C17 11.66 15.66 13 14 13ZM19 5.5H21C21.27 5.5 21.5 5.72 21.5 6V8H21.25C20.00 8 19 6.99 19 5.75V5.5ZM21.5 12V14C21.5 14.27 21.27 14.5 21 14.5H19V14.25C19 13.00 20.00 12 21.25 12H21.5ZM9 14.5H7C6.72 14.5 6.5 14.27 6.5 14V12H6.75C7.99 12 9 13.00 9 14.25V14.5ZM6.5 8V6C6.5 5.72 6.72 5.5 7 5.5H9V5.75C9 6.99 7.99 8 6.75 8H6.5Z","#FFFFFF",null]]},"nav-letter":{"vb":"0 0 24 24","p":[["M3.4 20.4L20.85 12.92C21.66 12.57 21.66 11.43 20.85 11.08L3.4 3.60C2.74 3.31 2.01 3.80 2.01 4.51L2 9.12C2 9.62 2.37 10.05 2.87 10.11L17 12L2.87 13.88C2.37 13.95 2 14.38 2 14.88L2.01 19.49C2.01 20.2 2.74 20.69 3.4 20.4V20.4Z","#98A1AB",null]]},"nav-invoice":{"vb":"0 0 24 24","p":[["M19 5C19 4.44 18.55 4 18 4H9C8.44 4 8 4.44 8 5V16H12H14H16C16.55 16 17 16.45 17 17V19C17 19.55 17.45 20 18 20C18.55 20 19 19.55 19 19V5ZM6 4V16H4C3.45 16 3 16.45 3 17V19C3 20.66 4.34 22 6 22H18C19.66 22 21 20.66 21 19V4C21 2.89 20.10 2 19 2H8C6.89 2 6 2.89 6 4ZM10 7C10 6.44 10.44 6 11 6H13C13.55 6 14 6.44 14 7C14 7.55 13.55 8 13 8H11C10.44 8 10 7.55 10 7ZM15 7C15 6.44 15.44 6 16 6C16.55 6 17 6.44 17 7C17 7.55 16.55 8 16 8C15.44 8 15 7.55 15 7ZM11 9C10.44 9 10 9.44 10 10C10 10.55 10.44 11 11 11H13C13.55 11 14 10.55 14 10C14 9.44 13.55 9 13 9H11ZM15 10C15 9.44 15.44 9 16 9C16.55 9 17 9.44 17 10C17 10.55 16.55 11 16 11C15.44 11 15 10.55 15 10ZM11 12C10.44 12 10 12.44 10 13C10 13.55 10.44 14 11 14H13C13.55 14 14 13.55 14 13C14 12.44 13.55 12 13 12H11ZM15 13C15 12.44 15.44 12 16 12C16.55 12 17 12.44 17 13C17 13.55 16.55 14 16 14C15.44 14 15 13.55 15 13Z","#98A1AB","evenodd"]]},"nav-settings":{"vb":"0 0 24 24","p":[["M9.81 2.75L9.39 4.43C9.08 4.54 8.78 4.66 8.49 4.80L7.01 3.91C6.61 3.68 6.11 3.74 5.79 4.06L4.06 5.79C3.74 6.11 3.68 6.61 3.91 7.01L4.80 8.49C4.66 8.78 4.54 9.08 4.43 9.39L2.75 9.81C2.31 9.92 2 10.32 2 10.78V13.21C2 13.67 2.31 14.07 2.75 14.18L4.43 14.60C4.54 14.91 4.66 15.21 4.80 15.50L3.91 16.98C3.68 17.38 3.74 17.88 4.06 18.20L5.79 19.93C6.11 20.25 6.61 20.31 7.01 20.08L8.49 19.19C8.78 19.33 9.08 19.45 9.39 19.56L9.81 21.24C9.92 21.68 10.32 22 10.78 22H13.21C13.67 22 14.07 21.68 14.18 21.24L14.60 19.56C14.91 19.45 15.21 19.33 15.50 19.19L16.98 20.08C17.38 20.31 17.88 20.25 18.20 19.93L19.93 18.20C20.25 17.88 20.31 17.38 20.08 16.98L19.19 15.50C19.33 15.21 19.45 14.91 19.56 14.60L21.24 14.18C21.68 14.07 22 13.67 22 13.21V10.78C22 10.32 21.68 9.92 21.24 9.81L19.56 9.39C19.45 9.08 19.33 8.78 19.19 8.49L20.08 7.01C20.31 6.61 20.25 6.11 19.93 5.79L18.20 4.06C17.88 3.74 17.38 3.68 16.98 3.91L15.50 4.80C15.21 4.66 14.91 4.54 14.60 4.43L14.18 2.75C14.07 2.31 13.67 2 13.21 2H10.78C10.32 2 9.92 2.31 9.81 2.75ZM12 16C9.79 16 8 14.20 8 12C8 9.79 9.79 8 12 8C14.20 8 16 9.79 16 12C16 14.20 14.20 16 12 16Z","#98A1AB",null]]},"nav-doctor":{"vb":"0 0 24 24","p":[["M8 4C8 2.89 8.89 2 10 2H14C15.10 2 16 2.89 16 4V7H8V4ZM8.12 8C8.56 9.72 10.13 11 12 11C13.86 11 15.43 9.72 15.87 8H8.12ZM7.75 13.73C5.75 14.38 4 15.47 4 17V20C4 20.55 4.45 21 5 21H19C19.55 21 20 20.55 20 20V17C20 15.47 18.24 14.38 16.25 13.73V15.41C16.87 15.71 17.22 16.36 17.40 16.87C17.66 17.60 17.75 18.44 17.75 19C17.75 19.41 17.41 19.75 17 19.75C16.58 19.75 16.25 19.41 16.25 19C16.25 18.55 16.18 17.89 15.99 17.37C15.78 16.80 15.58 16.75 15.5 16.75C15.41 16.75 15.21 16.80 15.00 17.37C14.81 17.89 14.75 18.55 14.75 19C14.75 19.41 14.41 19.75 14 19.75C13.58 19.75 13.25 19.41 13.25 19C13.25 18.44 13.33 17.60 13.59 16.87C13.77 16.36 14.12 15.71 14.75 15.41V13.32C13.74 13.10 12.76 13 12 13C11.23 13 10.25 13.10 9.25 13.32V16.24C9.55 16.47 9.75 16.84 9.75 17.25C9.75 17.94 9.19 18.5 8.5 18.5C7.80 18.5 7.25 17.94 7.25 17.25C7.25 16.84 7.44 16.47 7.75 16.24V13.73ZM12 3C11.72 3 11.5 3.22 11.5 3.5V4H11C10.72 4 10.5 4.22 10.5 4.5C10.5 4.77 10.72 5 11 5H11.5V5.5C11.5 5.77 11.72 6 12 6C12.27 6 12.5 5.77 12.5 5.5V5H13C13.27 5 13.5 4.77 13.5 4.5C13.5 4.22 13.27 4 13 4H12.5V3.5C12.5 3.22 12.27 3 12 3Z","#98A1AB",null]]}};
+const nav = (n: string, size: number) => {
+  const d = NAV[n];
+  return `<svg viewBox="${d.vb}" width="${size}" height="${size}" aria-hidden="true">${d.p.map(([p, f, r]) => `<path d="${p}" fill="${f ?? 'currentColor'}"${r ? ` fill-rule="${r}" clip-rule="${r}"` : ''}/>`).join('')}</svg>`;
+};
+const RAIL = ['nav-calendar', 'nav-patients', 'nav-chat', 'nav-chart', 'nav-banknote', 'nav-letter', 'nav-invoice', 'nav-settings'];
+// An iOS status bar in the app's own points (iPhone 13 from the file: signal, Wi-Fi, battery), at 9:54, the minute of the payment.
+const statusBar = (cls: string) => `<svg class="sb ${cls}" viewBox="0 0 375 48" aria-hidden="true">
+  <text x="52" y="31" text-anchor="middle">9:54</text>
+  <g transform="translate(274 20)">${ICON.signal[1].map(([d]) => `<path d="${d}"/>`).join('')}</g>
+  <g transform="translate(300 20)"><path fill-rule="evenodd" d="${ICON.wifi[1][0][0]}"/></g>
+  <rect x="324.5" y="19.5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+  <g transform="translate(350 24)" opacity="0.4"><path d="${ICON.bEnd[1][0][0]}"/></g>
+  <g transform="translate(326 21)"><path d="${ICON.bFill[1][0][0]}"/></g>
+</svg>`;
+const notch = `<svg class="notch" viewBox="0 0 164 32" aria-hidden="true">${ICON.notch[1].map(([d]) => `<path d="${d}"/>`).join('')}</svg>`;
+
+// A status pill that can turn into another (Pending → Paid): two colour layers on one moving
+// shape (a left cap, a middle that stretches, a right cap), the word rolling in place.
+const morph = (k: string) => `<span class="pm" data-k="${k}">
+  <span class="pm-b a" style="${pillStyle('Pending')}"><i class="cl"></i><i class="cm" data-k="${k}MA"></i><i class="cr" data-k="${k}RA"></i></span>
+  <span class="pm-b b" style="${pillStyle('Paid')}" data-k="${k}B"><i class="cl"></i><i class="cm" data-k="${k}MB"></i><i class="cr" data-k="${k}RB"></i></span>
+  <span class="pm-t a" style="${pillStyle('Pending')}" data-k="${k}TA">Pending</span>
+  <span class="pm-t b" style="${pillStyle('Paid')}" data-k="${k}TB">Paid</span>
+</span>`;
+const COLS = [170, 100, 120, 180, 180, 200]; // the design's columns (5945:20287); Service +20 px (from the actions column, still 131) for "Psychological consultation"
+// Dev-only switcher's styles (rendered only when import.meta.env.DEV; shown on the 4:5 plate only).
+const DEVSW_CSS = `.ppl-devsw { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; margin: 10px 0 0 auto; padding: 8px 10px; border-radius: 12px; background: var(--surface, #fff); color: var(--text, #1d1d1f); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.25); font: 500 12px/1.2 system-ui, sans-serif; } .ppl-devsw .dsw-lab { min-width: 0; opacity: 0.6; } .ppl-devsw button { flex: 0 1 auto; min-width: 0; min-height: 24px; margin: 0; padding: 4px 8px; border: 0; border-radius: 6px; background: rgb(127 127 127 / 0.14); color: inherit; font: inherit; white-space: normal; text-align: center; cursor: pointer; } .ppl-devsw button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; } @media (min-width: 37.5rem) { .ppl-devsw { display: none; } }`;
+---
+
+<figure class="ppl" data-ppl>
+  <div class="plate">
+    <div class="v" aria-hidden="true" inert>
+      <!-- The doctor's side: the whole SaaS window at its design size (1440 px wide), moved by the camera.
+           The chrome (navbar + Payments navigation as in slot 01, 5945:20499; "Payment requests" selected:
+           the request and its list live there) stays put while the pages change. -->
+      <div class="desk" data-k="desk">
+       <div class="app">
+        <nav class="rail">
+          <span class="logo" set:html={nav('nav-logo', 32)} />
+          <span class="ricons">{RAIL.map((n) => <i class:list={{ on: n === 'nav-banknote' }} set:html={nav(n, 24)} />)}</span>
+          <hr />
+          <i set:html={nav('nav-doctor', 24)} />
+        </nav>
+        <div class="side">
+          <p class="nh">Payments</p>
+          <ul class="nl">
+            <li>Overview</li>
+            <li class="on">Payment requests<span class="pill" style="--bg:#e2e9ff;--fg:#1b5ea9">New</span></li>
+            <li>Transaction history</li>
+            <li>Payouts</li>
+            <li>Settings</li>
+          </ul>
+        </div>
+
+        <!-- Request details – not paid (763:30420), with its "request resent" and succeeded states. -->
+        <section class="rq" data-k="rq">
+          <div class="bc"><Fragment set:html={icon('arrowLeft')} /><span>Payment requests</span></div>
+          <div class="ttl">Request for {STORY.amount} from {STORY.patient}</div>
+          <div class="hb" data-k="hbA">
+            <span class="btn rs"><span class="i2"><span data-k="icPlane"><Fragment set:html={icon('plane', 16, '#23272D')} /></span><span class="rep" data-k="icRep"><Fragment set:html={icon('repeat')} /></span></span>Resend request<i class="pr" data-k="rsPr"></i></span>
+            <span class="btn"><Fragment set:html={icon('copy')} />Copy link</span>
+            <span class="btn danger"><Fragment set:html={icon('close', 16, '#C9392D')} />Cancel request</span>
+          </div>
+          <div class="hb b" data-k="hbB">
+            <span class="btn"><Fragment set:html={icon('download')} />Download invoice</span>
+            <span class="btn"><Fragment set:html={icon('refund')} />Refund</span>
+          </div>
+          <div class="col">
+            <div class="sec">
+              <div class="sh">Summary</div>
+              <div class="card sum" data-k="sum">
+                <div class="kv"><span>Amount</span><b class="big">{STORY.amount}</b></div>
+                <div class="kv"><span>Status</span><b><Fragment set:html={morph('pS')} /></b></div>
+                <div class="kv"><span>Recipient</span><b>{STORY.recipient}</b></div>
+                <div class="kv"><span>Reason</span><b>{STORY.reason}</b></div>
+              </div>
+            </div>
+            <i class="dv"></i>
+            <div class="sec">
+              <div class="sh">Timeline</div>
+              <div class="tl">
+                <i class="tl-t"></i><i class="tl-m" data-k="tlM"></i><i class="tl-b" data-k="tlB"></i>
+                <div class="st" data-k="s2"><span class="st-i" data-k="s2i"><Fragment set:html={icon('checkCircle')} /></span><i class="st-c"></i><span class="st-x"><span>Paid</span><span class="st-d">{STORY.card} · {STORY.paid}</span></span></div>
+                <div class="st" data-k="s1"><span class="st-i" data-k="s1i"><Fragment set:html={icon('repeat', 16, '#7D8FA4')} /></span><i class="st-c"></i><span class="st-x"><span>Request resent</span><span class="st-d">{STORY.resent}</span></span></div>
+                <div class="st s0" data-k="s0"><span class="st-i"><Fragment set:html={icon('plane')} /></span><span class="st-x"><span>Request sent</span><span class="st-d">{STORY.sent}</span></span></div>
+              </div>
+            </div>
+            <div class="below" data-k="below">
+              <i class="dv"></i>
+              <div class="sec">
+                <div class="sh">Patient details</div>
+                <div class="card">
+                  <div class="kv"><span>Full name</span><b>{STORY.patient}</b></div>
+                  <div class="kv"><span>Phone number</span><b>{STORY.phoneNo}</b></div>
+                  <div class="kv"><span>Email</span><b>{STORY.email}</b></div>
+                  <span class="lnk">See patient card</span>
+                </div>
+              </div>
+              <i class="dv"></i>
+              <div class="sec">
+                <div class="sh">Related visit</div>
+                <div class="card">
+                  <div class="kv"><span>Date and time</span><b>{STORY.visit}</b></div>
+                  <div class="kv"><span>Specialist</span><b>{STORY.specialist}</b></div>
+                  <div class="kv"><span>Service</span><b>{STORY.service}</b></div>
+                  <span class="lnk">See visit details</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Payment requests (the list of 5945:20287). Rows are hoverable: the hovered row gets its background and an
+             "Actions" button, which opens a Watson dropdown menu (Watson Web 14379:22765). -->
+        <section class="ls" data-k="ls">
+          <div class="ls-h">
+            <div class="ttl">Payment requests</div>
+            <div class="hb"><span class="btn"><Fragment set:html={icon('download')} />Export data</span></div>
+          </div>
+          <div class="lm">
+            <p class="ls-d">Every request you’ve sent and where it stands. Paid requests reach your bank account within 1 business day.</p>
+            <div class="flt">
+              <span class="fl"><span class="lb">Created from</span><span class="in" style="width:264px"><Fragment set:html={icon('cal')} /><span class="val">01/05/2024</span><Fragment set:html={icon('updown')} /></span></span>
+              <span class="fl"><span class="lb">Created to</span><span class="in" style="width:264px"><Fragment set:html={icon('cal')} /><span class="val">08/05/2024</span><Fragment set:html={icon('updown')} /></span></span>
+              <span class="fl"><span class="lb">Patient</span><span class="in" style="width:240px"><Fragment set:html={icon('search')} /><span>Search patients</span><Fragment set:html={icon('updown')} /></span></span>
+              <span class="btn">More filters<Fragment set:html={icon('updown', 16, '#23272D')} /></span>
+            </div>
+            <div class="lc" data-k="lc">
+              <div class="trow th">
+                <span style={`width:${COLS[0]}px`}>Created<span class="desc"><Fragment set:html={icon('sortAsc')} /></span></span>
+                <span class="r" style={`width:${COLS[1]}px`}>Amount</span>
+                <span style={`width:${COLS[2]}px`}>Status</span>
+                <span style={`width:${COLS[3]}px`}>Patient</span>
+                <span style={`width:${COLS[4]}px`}>Specialist</span>
+                <span style={`width:${COLS[5]}px`}>Service</span>
+                <span class="f"></span>
+              </div>
+              {ROWS.map((r, i) => (
+                <div class="trow" data-k={i === NEXT ? 'next' : undefined}>
+                  {i === NEXT && <i class="rh" data-k="rowHov"></i>}
+                  <span style={`width:${COLS[0]}px`}>{r.d}</span>
+                  <span class="r" style={`width:${COLS[1]}px`}>{r.a}</span>
+                  <span style={`width:${COLS[2]}px`}>{r.k ? <Fragment set:html={morph(r.k)} /> : <span class="pill" style={pillStyle(r.s)}>{r.s}</span>}</span>
+                  <span style={`width:${COLS[3]}px`}>{r.p}</span>
+                  <span style={`width:${COLS[4]}px`}>{r.sp}</span>
+                  <span style={`width:${COLS[5]}px`}>{r.sv}</span>
+                  <span class="f">{i === NEXT && (
+                    <span class="actw">
+                      <span class="btn act" data-k="act">Actions<Fragment set:html={icon('updown', 16, '#23272D')} /><i class="pr" data-k="actPr"></i></span>
+                      <span class="menu" data-k="menu">
+                        <span class="mi" data-k="mi0"><i class="mh" data-k="miHov"></i><i class="pr" data-k="miPr"></i><Fragment set:html={icon('show')} /><span>See details</span></span>
+                        <i class="mdv"></i>
+                        <span class="mi"><Fragment set:html={icon('copyM')} /><span>Copy link</span></span>
+                        <span class="mi"><Fragment set:html={icon('planeM')} /><span>Resend request</span></span>
+                        <i class="mdv"></i>
+                        <span class="mi dgr"><Fragment set:html={icon('close', 16, '#C9392D')} /><span>Cancel request</span></span>
+                      </span>
+                    </span>
+                  )}</span>
+                </div>
+              ))}
+            </div>
+            <div class="pgn">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '…', '50', 'Next'].map((n, i) => <span class:list={{ on: i === 0 }}>{n}</span>)}</div>
+          </div>
+        </section>
+       </div>
+      </div>
+
+      <!-- The patient's side: the app (375 × 812 pt), a frameless iPhone 13 screen. -->
+      <div class="ph" data-k="ph">
+       <div class="phc">
+        <div class="scr" data-k="req">
+          <span class="later">Pay later</span>
+          <div class="rqc">
+            <p class="hi">Hi {STORY.first}!</p>
+            <div class="by"><span class="av"><Image src={doctorPhoto} alt="" widths={[48, 96, 144]} sizes="40px" loading="lazy" /></span><span>{STORY.doctor} has requested</span></div>
+            <p class="amt">{STORY.amount}</p>
+            <div class="svc">
+              <div class="kv2"><span>Service</span><b>{STORY.service}</b></div>
+              <div class="kv2"><span>Requested</span><b>{STORY.requested}</b></div>
+              <div class="kv2"><span>Payment method</span><b class="mc"><Fragment set:html={icon('visa', 24)} />{STORY.card}</b></div>
+              <i class="hr"></i>
+              <div class="rcp"><Fragment set:html={icon('info')} /><div><b>Payment recipient</b><p>Business name: <em>{STORY.recipient}</em><br />NIP: <em>{STORY.nip}</em><br />Business address: <em>{STORY.address}</em></p></div></div>
+            </div>
+          </div>
+          <div class="bb">
+            <span class="pay">Pay {STORY.amount}<i class="pr" data-k="payPr"></i></span>
+            <span class="chg">Change payment method</span>
+            <p class="legal">By continuing, you accept the <a>cancellation and refund policy</a>. We use your data only for this payment. Docplanner doesn’t store card details or process payments; <a>a licensed payment institution</a> does.</p>
+          </div>
+          <i class="dim" data-k="dim"></i>
+        </div>
+        <div class="sheet" data-k="sheet">
+          <span class="x"><Fragment set:html={icon('xApp', 24)} /></span>
+          <div class="proc" data-k="proc">
+            <span class="spin" data-k="spin"><i></i></span>
+            <p class="h">Processing payment</p>
+            <p class="t">This may take a few seconds. Please don’t close this page.</p>
+          </div>
+          <div class="done" data-k="done">
+            <span class="chk" data-k="chk"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M21.67 43.33 31.67 53.33 58.33 26.67" /></svg><i class="chk-w" data-k="chkW"></i></span>
+            <p class="dh1">{STORY.amount}</p>
+            <p class="h">Your payment was successful</p>
+            <p class="t">The doctor should receive your payment within 1 business day.</p>
+          </div>
+          <span class="go" data-k="go">Go to my transactions</span>
+        </div>
+        <span class="sbw dark" data-k="sbK"><Fragment set:html={statusBar('k')} /></span>
+        <span class="sbw light" data-k="sbW"><Fragment set:html={statusBar('w')} /></span>
+        <Fragment set:html={notch} />
+        <i class="home"></i>
+        <span class="dot" data-k="dot"></span>
+       </div>
+      </div>
+
+      <svg class="cur" data-k="cur" viewBox="0 0 28 28" aria-hidden="true">
+        <g data-k="arrow"><path d="M5 3.5v17.2l4.3-4.1 2.7 6.4 3.1-1.3-2.7-6.3H18L5 3.5Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></g>
+        <g data-k="hand"><path transform="translate(-5.4 -3.2)" d="M9.2 11.6V8.4c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v2.4-3.8c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7v3.9-2.7c0-1 .8-1.7 1.7-1.7s1.7.8 1.7 1.7V16c0 4-2.6 6.6-6.4 6.6h-.7c-2.3 0-3.8-1-5-2.8l-2.9-4.4c-.6-.9-.3-2 .6-2.5.8-.4 1.7-.2 2.3.5l1.3 1.6v-3.4Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></g>
+      </svg>
+    </div>
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  {import.meta.env.DEV && (
+    <div class="ppl-devsw" role="group" aria-label="Dev controls (not in production)">
+      <style is:inline set:html={DEVSW_CSS}></style>
+      <span class="dsw-lab">Jump</span>
+      <button type="button" data-jump="rs">Resend</button>
+      <button type="button" data-jump="pay">Phone pays</button>
+      <button type="button" data-jump="flip">Status flips</button>
+      <button type="button" data-jump="list">List</button>
+      <button type="button" data-jump="see">See details</button>
+    </div>
+  )}
+  <figcaption class="sr-only">
+    One payment from both sides. In Docplanner's software for doctors, a payment request of {STORY.amount}
+    to {STORY.patient} is still pending; the doctor resends it. On the patient's phone the request
+    reads "{STORY.doctor} has requested {STORY.amount}"; the patient pays with a saved card, the payment
+    processes and succeeds. At that moment the doctor's request turns from Pending to Paid and its
+    timeline adds "Paid". In Payment requests more pending requests are paid, and the doctor opens the
+    next one from its row's Actions menu, "See details".
+  </figcaption>
+</figure>
+
+<style>
+  @font-face { font-family: 'Roboto'; src: url('../assets/fonts/roboto-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Work Sans'; src: url('../assets/fonts/work-sans-600-latin.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+  .ppl { margin: 0; }
+  .plate {
+    --btn: 2.25rem; --btn-inset: 1rem;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    background: var(--pay-plate);
+  }
+  @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
+  .plate::after { content: ''; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(20 24 40 / 0.06); pointer-events: none; }
+  .v { position: absolute; inset: 0; }
+
+  /* ---------- the SaaS (Inter in the file; not shipped, so the system face: SF Pro on Apple) ---------- */
+  .desk {
+    --saas: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    position: absolute; left: 0; top: 0; width: 1440px; height: 1240px; transform-origin: 0 0;
+    font-family: var(--saas); color: #23272d; -webkit-font-smoothing: antialiased; line-height: 1.46;
+    /* No JS: frame 0 (WIDE: the whole app 0.9 of the plate wide, 5% in from each side as slot 01, its top
+       5.3% in, so the page runs off the bottom between Related visit's "Specialist" and "Service" rows). */
+    transform: translate(5cqw, 5.3125cqw) scale(0.8); transform: translate(5cqw, 5.3125cqw) scale(calc(100cqw / 1600px));
+  }
+  /* The app window: the bottom runs off the plate; pages scroll under its top edge. */
+  .app {
+    position: absolute; left: 0; top: 0; width: 1440px; height: 1240px; overflow: hidden;
+    border-radius: 17.6px; background: #f8f9fa;
+    box-shadow: 0 1.25px 2.5px rgb(20 24 40 / 0.06), 0 15px 40px -10px rgb(20 24 40 / 0.18); /* one soft neutral shadow (plate px ÷ 0.8) */
+  }
+  .ppl :global(.app svg) { display: block; flex: none; }
+  .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 71px; background: #fff; border-right: 1px solid #dcdfe3; /* no left line: the window's edge is its shadow, the same on every side */ box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding-top: 5px; }
+  .logo { padding: 9px; }
+  .ricons { display: grid; gap: 5px; margin-top: 10px; }
+  .rail i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 4px; }
+  .rail i.on { background: #007c68; }
+  .rail hr { width: 69px; margin: 10px 0; border: 0; border-top: 1px solid #dcdfe3; }
+  /* Payments' own navigation (5945:20499, as slot 01: 256 wide; "Payment requests" selected) */
+  .side { position: absolute; left: 71px; top: 0; width: 256px; padding: 32px 16px; box-sizing: border-box; font-size: 14px; }
+  .nh { margin: 0; padding: 8px; font-weight: 500; line-height: 1.25; color: #525f6e; }
+  .nl { list-style: none; margin: 0; padding: 0; }
+  .nl li { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; font-weight: 450; white-space: nowrap; }
+  .nl li.on { background: rgb(231 234 240 / 0.6); font-weight: 500; }
+  .nl li.on::before { content: ''; position: absolute; left: -9px; top: 3px; width: 3px; height: 26px; border-radius: 6px; background: #007c68; }
+  .desk :is(b, em) { font-style: normal; }
+  .ppl :global(.ic) { display: block; flex: none; }
+  .ttl { position: absolute; font-size: 24px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+  .btn { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 500; white-space: nowrap; color: #23272d;
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), inset 0 0 0 1px #d3dae5, 0 1px 1.5px -1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.02); }
+  .btn.danger { color: #c9392d; } /* the destructive action as the outline variant, last in the row (audit 03-8) */
+  .btn.primary { background: #007c68; color: #f6f8fe; box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 1px 1.5px -1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.02); }
+  .pr { position: absolute; inset: 0; border-radius: inherit; background: rgb(20 24 40 / 0.08); opacity: 0; pointer-events: none; }
+  .pill { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--bg); color: var(--fg); font-size: 12px; font-weight: 500; line-height: 1.46; white-space: nowrap; vertical-align: top; }
+
+  /* Request details */
+  .rq { position: absolute; left: 0; top: 0; width: 1440px; }
+  .bc { position: absolute; left: 380px; top: 32px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 450; color: #007c68; }
+  .rq .ttl { left: 380px; top: 60.44px; }
+  .hb { position: absolute; right: 68px; top: 58.44px; display: flex; gap: 8px; }
+  .hb.b { opacity: 0; }
+  .i2 { position: relative; width: 16px; height: 16px; }
+  .i2 > span { position: absolute; inset: 0; }
+  .i2 .rep { opacity: 0; }
+  .col { position: absolute; left: 380px; top: 138.44px; width: 992px; display: flex; flex-direction: column; gap: 32px; }
+  .sec { display: flex; justify-content: space-between; align-items: flex-start; }
+  .sh { width: 320px; font-size: 16px; font-weight: 500; line-height: 1.25; }
+  .card { width: 572px; padding: 16px; border: 1px solid #d3dae5; border-radius: 16px; background: #fff; display: flex; flex-direction: column; gap: 16px; }
+  .kv { display: flex; gap: 64px; font-size: 14px; }
+  .kv > * { flex: 1 1 0; min-width: 0; }
+  .kv > span { font-weight: 450; }
+  .kv > b { font-weight: 500; }
+  .kv > b.big { font-size: 16px; font-weight: 500; line-height: 1.25; }
+  .dv { display: block; height: 1px; background: #e7eaf0; }
+  .below { display: flex; flex-direction: column; gap: 32px; }
+  .lnk { font-size: 14px; font-weight: 450; color: #007c68; text-decoration: underline; text-underline-offset: 2px; }
+  /* The timeline card grows by a step (54 px) without a layout change: a top, a stretching middle
+     and a bottom that slides. */
+  .tl { position: relative; width: 572px; height: 72px; }
+  .tl > i { position: absolute; left: 0; width: 100%; background: #fff; }
+  .tl-t { top: 0; height: 20px; border: 1px solid #d3dae5; border-bottom: 0; border-radius: 16px 16px 0 0; }
+  .tl-m { top: 20px; height: 1px; transform-origin: 0 0; transform: scaleY(32); box-shadow: inset 1px 0 #d3dae5, inset -1px 0 #d3dae5; }
+  .tl-b { top: 51px; height: 21px; /* 1 px over the stretching middle: no seam */ border: 1px solid #d3dae5; border-top: 0; border-radius: 0 0 16px 16px; }
+  .st { position: absolute; left: 17px; top: 17px; width: 538px; height: 38px; opacity: 0; }
+  .st.s0 { opacity: 1; }
+  .st-i { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; }
+  .st-c { position: absolute; left: 7px; top: 22px; width: 2px; height: 28px; border-radius: 2px; background: #d3dae5; }
+  .st-x { position: absolute; left: 32px; top: 0; display: flex; flex-direction: column; font-size: 14px; font-weight: 450; white-space: nowrap; }
+  .st-d { font-size: 12px; color: #525f6e; }
+
+  /* A pill turning into another (shape + colour + word). */
+  .ppl :global(.pm) { position: relative; display: inline-block; height: 20px; vertical-align: top; font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; }
+  .ppl :global(.pm-b) { position: absolute; left: 0; top: 0; height: 20px; }
+  .ppl :global(.pm-b.b) { opacity: 0; }
+  .ppl :global(.pm-b i) { position: absolute; top: 0; height: 20px; background: var(--bg); }
+  .ppl :global(.cl) { left: 0; width: 10px; border-radius: 10px 0 0 10px; }
+  .ppl :global(.cm) { left: 0; width: 1px; transform-origin: 0 0; transform: translateX(9px) scaleX(36); }
+  .ppl :global(.cr) { left: 0; width: 10px; border-radius: 0 10px 10px 0; transform: translateX(54px); }
+  .ppl :global(.pm-t) { position: relative; display: block; padding: 0 8px; color: var(--fg); }
+  .ppl :global(.pm-t.b) { position: absolute; left: 0; top: 0; opacity: 0; }
+  .ppl:not(.js) :global(.pm-b.a) { width: 100%; border-radius: 999px; background: var(--bg); }
+  .ppl:not(.js) :global(.pm-b i) { display: none; }
+
+  /* Payment requests (the list of 5945:20287) */
+  .ls { position: absolute; left: 0; top: 0; width: 1440px; opacity: 0; }
+  .ls-h .ttl { left: 343px; top: 33px; }
+  .ls-h .hb { top: 32px; right: 16px; }
+  .lm { position: absolute; left: 343px; top: 80px; width: 1081px; display: flex; flex-direction: column; gap: 16px; }
+  .ls-d { margin: 0; font-size: 14px; font-weight: 450; white-space: nowrap; }
+  .flt { display: flex; align-items: flex-end; gap: 8px; }
+  .fl { display: flex; flex-direction: column; gap: 8px; }
+  .lb { font-size: 14px; font-weight: 500; }
+  .in { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; box-sizing: border-box; border: 1px solid #d3dae5; border-radius: 8px; background: #fff; font-size: 14px; color: #7d8fa4; }
+  .in > span { flex: 1; }
+  .in > .val { color: #23272d; } /* a filled field */
+  .desc :global(.ic) { transform: scaleY(-1); } /* newest first: the sort arrow points down */
+  .trow, .kv > b, .st-d, .pgn { font-variant-numeric: tabular-nums; }
+  .mi.dgr { color: #c9392d; }
+  .lc { position: relative; border: 1px solid #d3dae5; border-radius: 16px; background: #fff; padding-top: 8px; overflow: hidden; }
+  .trow { position: relative; display: flex; height: 64px; box-sizing: border-box; border-bottom: 1px solid #e7eaf0; font-size: 14px; font-weight: 450; }
+  .trow:last-child { border-bottom: 0; }
+  .trow > span { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 16px; box-sizing: border-box; flex: none; white-space: nowrap; }
+  .trow > span.r { justify-content: flex-end; }
+  .trow > .f { flex: 1 1 0; justify-content: flex-end; }
+  .trow.th { height: 37px; font-weight: 500; color: #525f6e; }
+  /* the hovered row: its background and the Actions button; the Watson dropdown under it */
+  .rh { position: absolute; inset: 0; background: #f8f9fa; opacity: 0; }
+  .actw { position: relative; display: inline-flex; }
+  .act { opacity: 0; }
+  .menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 3; min-width: 160px; width: max-content; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column;
+    border-radius: 8px; background: #fff; opacity: 0; transform-origin: 100% 0; transform: scale(0.96);
+    box-shadow: 0 0 1px rgb(0 0 0 / 0.01), 0 1px 2px rgb(0 0 0 / 0.08), 0 2px 4px rgb(0 0 0 / 0.06), 0 4px 8px rgb(0 0 0 / 0.04), 0 6px 12px rgb(0 0 0 / 0.02); }
+  .mi { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 14px; font-weight: 450; line-height: 1.5; }
+  .mi > :is(span, svg) { position: relative; }
+  .mh { position: absolute; inset: 0; border-radius: inherit; background: rgb(231 234 240 / 0.6); opacity: 0; }
+  .mdv { display: block; height: 1px; margin: 8px -8px; background: #e7eaf0; }
+  /* pagination: joined buttons, the first one current */
+  .pgn { align-self: flex-end; display: flex; }
+  .pgn > span { display: flex; align-items: center; height: 32px; padding: 0 8px; margin-right: -1px; background: #fff; font-size: 14px; font-weight: 500;
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08), inset 0 0 0 1px #d3dae5, 0 1px 1.5px -1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.02); }
+  .pgn > span.on { background: rgb(211 218 229 / 0.6); }
+  .pgn > span:first-child { border-radius: 8px 0 0 8px; }
+  .pgn > span:last-child { margin-right: 0; border-radius: 0 8px 8px 0; }
+
+  /* ---------- the app (Roboto and Work Sans, shipped) ---------- */
+  .ph {
+    position: absolute; left: 0; top: 0; width: 375px; height: 812px; transform-origin: 0 0; overflow: hidden;
+    border-radius: 49px; font-family: Roboto, system-ui, sans-serif; color: #1b2734; -webkit-font-smoothing: antialiased;
+    box-shadow: 0 1px 3px rgb(20 24 40 / 0.08), 0 22px 48px -14px rgb(20 24 40 / 0.3);
+    transform: translate(0, 200%); /* no JS: out of the 16:9 still */
+  }
+  /* The body and the screen's clip. Each animated layer inside (screen, sheet, groups) is snapped on its own, so under
+     the phone's own rounded clip their right edges differed by a device pixel (a 1 px step down the edge); one clip
+     path half a point inside the edge cuts them all on one line. On this wrapper, not .ph: it would clip the shadow. */
+  .phc { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: #000; clip-path: inset(0.5px round 48.5px); }
+  .ph p { margin: 0; }
+  .ph :is(b, em) { font-style: normal; }
+  .scr { position: absolute; inset: 0; background: #fff; border-radius: 11px 11px 0 0; transform-origin: 50% 0; overflow: hidden; }
+  .later { position: absolute; right: 24px; top: 68px; font-size: 16px; font-weight: 500; line-height: 24px; color: #3d83df; }
+  .rqc { position: absolute; left: 16px; top: 112px; width: 343px; display: flex; flex-direction: column; align-items: center; }
+  .hi { font: 600 24px/32px 'Work Sans', system-ui, sans-serif; }
+  .by { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 16px; line-height: 24px; }
+  .av { position: relative; width: 40px; height: 40px; border-radius: 50%; background: #e0f7f4; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04); }
+  .av :global(img) { position: absolute; left: 1px; top: 1px; width: 38px; height: 38px; border-radius: 50%; }
+  .amt { font: 600 32px/40px 'Work Sans', system-ui, sans-serif; }
+  .svc { align-self: stretch; margin-top: 24px; padding: 16px; border-radius: 6px; background: #f7f9fa; display: flex; flex-direction: column; gap: 12px; }
+  .kv2 { display: flex; flex-direction: column; gap: 4px; }
+  .kv2 span { font-size: 14px; line-height: 20px; color: #627282; }
+  .kv2 b { font-weight: 400; font-size: 16px; line-height: 24px; }
+  .mc { display: flex; align-items: center; gap: 8px; }
+  .hr { display: block; height: 1px; margin-top: 4px; background: #dcdfe3; }
+  .rcp { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; line-height: 16px; color: #627282; }
+  .rcp b { display: block; margin-bottom: 8px; font-weight: 500; }
+  .rcp em { font-weight: 500; }
+  .bb { position: absolute; left: 0; top: 580px; width: 375px; height: 232px; padding: 16px 16px 0; border-top: 1px solid #dcdfe3; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .pay, .chg { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 4px; font-size: 16px; line-height: 24px; }
+  .pay { background: #3d83df; color: #fff; font-weight: 500; }
+  .chg { border: 1px solid #dcdfe3; }
+  .legal { margin-top: 8px !important; font-size: 12px; line-height: 16px; color: #627282; }
+  .legal a { color: #1662c6; }
+  .dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+  .sheet { position: absolute; left: 0; top: 52px; width: 375px; height: 760px; border-radius: 10px 10px 0 0; background: #fff; transform: translateY(760px); }
+  .x { position: absolute; right: 24px; top: 24px; }
+  .proc, .done { position: absolute; left: 0; top: 0; width: 375px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .proc { padding-top: 168px; }
+  .done { padding-top: 136px; opacity: 0; }
+  .dh1 { margin-top: 48px !important; font: 600 32px/40px 'Work Sans', system-ui, sans-serif; }
+  .done .h { margin-top: 8px !important; }
+  .h { width: 311px; margin-top: 50px !important; font: 600 24px/32px 'Work Sans', system-ui, sans-serif; }
+  .t { width: 311px; margin-top: 16px !important; font-size: 16px; line-height: 24px; color: #627282; }
+  .spin { position: relative; width: 48px; height: 48px; border-radius: 50%;
+    background: conic-gradient(rgb(0 192 162 / 0) 0deg, rgb(0 192 162) 300deg, transparent 300deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px)); }
+  .chk { position: relative; width: 80px; height: 80px; }
+  .chk::before { content: ''; position: absolute; inset: 6.67px; border-radius: 50%; background: #00b39b; }
+  .chk svg { position: absolute; inset: 0; width: 80px; height: 80px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .chk-w { position: absolute; left: 18px; top: 20px; width: 44px; height: 38px; background: #00b39b; transform-origin: 100% 50%; transform: scaleX(0); }
+  .go { position: absolute; left: 16px; top: 678px; width: 343px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #3d83df; color: #fff; font-size: 16px; font-weight: 500; opacity: 0; }
+  .sbw { position: absolute; left: 0; top: 0; width: 375px; height: 48px; }
+  .sbw.dark { color: #000; }
+  .sbw.light { color: #fff; opacity: 0; }
+  .sbw :global(.sb) { display: block; width: 375px; height: 48px; fill: currentColor; }
+  .sbw :global(text) { font: 600 17px -apple-system, 'SF Pro Text', system-ui, sans-serif; letter-spacing: -0.41px; }
+  .ph :global(.notch) { position: absolute; left: 106px; top: -2px; width: 164px; height: 32px; fill: #000; }
+  .home { position: absolute; left: 121px; bottom: 8px; width: 134px; height: 5px; border-radius: 100px; background: #000; }
+  .dot { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgb(255 255 255 / 0.32); opacity: 0;
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9), 0 0 0 2.5px rgb(20 24 40 / 0.16), 0 4px 14px rgb(20 24 40 / 0.28); }
+
+  /* The cursor lives in the plate's own pixels. */
+  .cur { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 5; pointer-events: none; opacity: 0; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.25)); }
+  .cur [data-k='hand'] { opacity: 0; }
+
+  /* ---------- the 4:5 plate: close poses on the same desktop page (see the script); the phone beside the window ---------- */
+  @media (max-width: 37.4375rem) {
+    /* The title wraps (never in frame: it would cross the frame's left edge, which sits beside the summary card). */
+    .rq .ttl { width: 360px; white-space: normal; }
+    /* No JS / before the build: frame 0 (P0 as the script picks it on Apple's fonts at 375–430 px: 652.83 page px wide;
+       at some widths its search lands on 655.93, ≤ 0.8cqw off). */
+    .desk { transform: translate(-116.354cqw, -4.884cqw) scale(0.548); transform: translate(-116.354cqw, -4.884cqw) scale(calc(100cqw / 652.83px)); }
+  }
+
+  /* Pause/play, the same control as the other visuals. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 30;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+</style>
+
+<script>
+  import { TRAVEL, ZOOM, CALM, SETTLE, DISSOLVE, LEAVE, seg, mix, scrollOver, moveMs } from '../scripts/cover-motion';
+
+  type Cam = { cx: number; cy: number; k: number };
+  type Pt = { x: number; y: number };
+  type Track = (t: number) => Keyframe;
+  const STEP = 1000 / 60;
+  const px = (v: number) => `${v.toFixed(2)}px`;
+  // A camera from its top-left corner in design px and its scale.
+  const camAt = (x0: number, y0: number, k: number, W: number, H: number): Cam => ({ cx: x0 + W / (2 * k), cy: y0 + H / (2 * k), k });
+  // Centre moves on a line, scale in log space (zooms feel even).
+  const lerpCam = (a: Cam, b: Cam, u: number): Cam => ({ cx: mix(a.cx, b.cx, u), cy: mix(a.cy, b.cy, u), k: a.k * Math.pow(b.k / a.k, u) });
+  // The same camera pushed by z about a screen point s (the design point under s stays put).
+  const pushCam = (c: Cam, z: number, s: Pt, W: number, H: number): Cam => {
+    const p = { x: c.cx + (s.x - W / 2) / c.k, y: c.cy + (s.y - H / 2) / c.k };
+    return { cx: p.x + (c.cx - p.x) / z, cy: p.y + (c.cy - p.y) / z, k: c.k * z };
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ppl]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!, btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+    const rm = matchMedia('(prefers-reduced-motion: reduce)');
+    let still = rm.matches;
+    let anims: Animation[] = [], inView = false, paused = false;
+    let jumpAt: Record<string, number> = {}; // the dev panel's jumps (4:5 beats)
+    let ready = false, w = 0, rt = 0;
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+
+    // Design-px position of an element inside a page (offset chain up to the page section).
+    const inPage = (el: HTMLElement, page: HTMLElement, fx = 0.5, fy = 0.5): Pt => {
+      let x = 0, y = 0, n: HTMLElement | null = el;
+      while (n && n !== page) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
+      return { x: x + el.offsetWidth * fx, y: y + el.offsetHeight * fy };
+    };
+
+    let gen = 0; // a newer build (a resize) supersedes one still in progress
+    const build = async () => {
+      const my = ++gen;
+      const W = plate.clientWidth, H = plate.clientHeight, n = H > W;
+      root.classList.toggle('n', n);
+      const tr: Record<string, Track> = {};
+
+      // ---------- pills: measured, then each morph is a shape + colour + word ----------
+      const morph = (key: string, u: (t: number) => number) => {
+        const wa = q(`${key}TA`).offsetWidth, wb = q(`${key}TB`).offsetWidth;
+        const w = (t: number) => mix(wa, wb, u(t));
+        const m = (t: number) => ({ transform: `translateX(9px) scaleX(${(w(t) - 18).toFixed(3)})` }); // 1 px under each cap: no seam, no corner past the round
+        const r = (t: number) => ({ transform: `translateX(${px(w(t) - 10)})` });
+        tr[`${key}MA`] = m; tr[`${key}MB`] = m; tr[`${key}RA`] = r; tr[`${key}RB`] = r;
+        tr[`${key}B`] = (t) => ({ opacity: u(t) });
+        // the word rolls: the old one up and out, then the new one up and in (never both at once)
+        tr[`${key}TA`] = (t) => { const v = u(t); return { opacity: 1 - seg(v, 0, 0.4), transform: `translateY(${px(-5 * seg(v, 0, 0.4))})` }; };
+        tr[`${key}TB`] = (t) => { const v = u(t); return { opacity: seg(v, 0.42, 1), transform: `translateY(${px(5 * (1 - seg(v, 0.42, 1)))})` }; };
+      };
+      // A one-way flip at t0 that holds until `until` (then resets while hidden).
+      const flip = (t0: number, until: number, ms = 300) => (t: number) => (t < until ? seg(t, t0, t0 + ms, DISSOLVE) : 0);
+
+      // ---------- geometry ----------
+      const rq = q('rq'), ls = q('ls');
+      // The phone's status screens, centred (see the RULE below): measured here, the 4:5 plate sizes its phone from them.
+      const sheetEl = q('sheet'), goEl = q('go'), HOME = 34, BAR = 16;
+      const group = (box: HTMLElement, first: HTMLElement, last: HTMLElement) => {
+        const top = box.offsetTop + first.offsetTop, bot = box.offsetTop + last.offsetTop + last.offsetHeight;
+        return { top, h: bot - top };
+      };
+      const centre = (g: { top: number; h: number }, below: number) => (below - g.h) / 2 - g.top; // the shift that centres g in [0, below]
+      const procEl = q('proc'), doneEl = q('done');
+      const gP = group(procEl, q('spin'), procEl.querySelector<HTMLElement>('.t')!), gD = group(doneEl, q('chk'), doneEl.querySelector<HTMLElement>('.t')!);
+      const offP = centre(gP, sheetEl.offsetHeight - HOME), offD = centre(gD, goEl.offsetTop - BAR);
+      let D: number, camOf: (t: number) => Cam, phoneOf: (t: number) => { x: number; y: number; s: number };
+      const T: Record<string, number> = {};
+      let cursorOf: ((t: number) => { p: Pt; o: number; hand: number; press: number }) | null = null;
+      const press = (t: number, t0: number) => Math.sin(Math.PI * seg(t, t0 - 20, t0 + 120));
+
+      if (!n) {
+        // One home: WIDE, the whole app (navbar and Payments navigation whole) 5% in from each side as in
+        // slot 01 (vw 1600), its top 5.3% in: the page runs off the bottom between Related visit's
+        // "Specialist" and "Service" rows. Everything happens here except the phone beat.
+        const k = W / 1600;
+        const F0 = camAt(-80, -85, k, W, H);
+        // The phone: whole at ≈0.8× (0.2285 W), centred in the plate's height; on narrow plates never under
+        // 190 px, then running off the bottom between its two buttons and the legal text (no line cut).
+        let pw = 0.2285 * W, ps = pw / 375, pT = (H - 812 * ps) / 2;
+        if (pw < 190) { pT = 0.04 * H; ps = (H - pT) / 708; pw = 375 * ps; }
+        // The pair: the request page as large as the plate's width allows. The page's whole column
+        // (380–1372: labels, cards, header buttons) and the phone, which stands over the app's empty right
+        // margin (straddling the window's edge, never over content). The page fills the height from its
+        // header ("← Payments" at the app's top) and runs off the bottom in a gap. Final gaps (after the
+        // push) all 3%: left crop, content to phone, phone to plate edge.
+        const Z = 0.06, gC = 0.03 * W;
+        // As large as the width allows (kP0); the pair's top edge (between the app's top, 0, and "← Payments")
+        // is then picked so the plate's foot falls in a gap of the page (between rows, never through words or
+        // on a line) at each of its rests: landed (one timeline step), drifted 1%, pushed 6% with "Payment
+        // Paid" added. Measured from the page itself; where no top edge clears (narrow plates, where the
+        // phone's 190 px floor takes width), the pair steps back up to 8%.
+        const kP0 = (0.91 * W - pw) / 1051.5, below = q('below');
+        const bands = (steps: number) => [...below.querySelectorAll<HTMLElement>('.kv, .lnk, .sh, .dv, .card')].flatMap((el) => {
+          const y = inPage(el, rq, 0, 0).y + 54 * steps, h = el.offsetHeight;
+          if (el.classList.contains('card')) return [[y - 6, y + 6], [y + h - 6, y + h + 6]]; // its top and foot edges
+          if (el.classList.contains('dv')) return [[y - 8, y + 9]];
+          return [[y + 2, y + h - 1]]; // a line of text
+        });
+        const clear = (foot: number, b: number[][]) => Math.min(...b.map(([a, c]) => (foot < a ? a - foot : foot > c ? foot - c : -1)));
+        const b1 = bands(1), b2 = bands(2);
+        let y1 = 0, kP = kP0;
+        search: for (let f = 1; f >= 0.919; f -= 0.01) {
+          const Hv = H / (kP0 * f), footAt = (y: number, z: number) => 32 + (y + Hv - 32) / z;
+          for (let y = 0; y <= 14; y += 0.5) { // "← Payments" keeps ≥ 18 px of app above it
+            if (Math.min(clear(footAt(y, 1), b1), clear(footAt(y, 1.01), b1), clear(footAt(y, 1 + Z), b2)) >= 5) { y1 = y; kP = kP0 * f; break search; }
+          }
+        }
+        const g0 = (W - gC - 992 * kP - pw) / 2; // final gaps (after the push) ≥ 3%
+        const phX = g0 + 992 * kP + gC;
+        const P1 = camAt(380 - g0 / kP, y1, kP, W, H);
+        // One push, on the product moment: 6% (the first 1% a slow drift while the phone acts), taken half
+        // from the left crop and half from the phone's right margin: the desk grows about the column's
+        // middle, its header held in place, and the phone drifts right with it.
+        const pivot = { x: g0 + 496 * kP, y: (32 - y1) * kP }, shift = (Z / 2) * 992 * kP;
+        const pv = (t: number) => (t < T.trav + 720 ? 0 : t >= T.back ? 1 : seg(t, T.trav + 720, T.done, CALM) / 6 + (seg(t, T.done, T.flip + 600, CALM) * 5) / 6);
+        const pushed = (t: number) => pushCam(P1, 1 + Z * pv(t), pivot, W, H);
+        // A slow push (2.5%, ≤ 1%/s) about a point above the frame: the page grows and settles down a little,
+        // so once "Reminder sent" has pushed Related visit down, the foot sits in the gap above it.
+        const F0p = pushCam(F0, 1.025, { x: 0.66 * W, y: -839 * k }, W, H);
+
+        Object.assign(T, {
+          curIn: 500, toRs: 900, rs: 1550, step1: 1700, away: 2050, curOut: 2650,
+          trav: 3000, up: 3360, dotIn: 5500, pay: 5780, sheet: 5880, done: 7600, flip: 8250, step2: 8420,
+          hold: 8800, hdr: 8900, down: 10300, back: 10650, cur2: 11250, toBc: 11450, bc: 12050, pc1: 12150,
+          rest: 12350, scroll: 13450, fD: 13800, fJ: 14800, scrollEnd: 16250,
+          // the next pending request: the cursor onto its row (hover + Actions), Actions pressed, the menu,
+          // "See details" clicked, the menu closes and the page changes
+          toRow: 16350, row: 16950, toAct: 17150, act: 17650, toItem: 18150, see: 18750, pc2: 18900,
+        });
+        D = T.pc2 + 1000;
+        const home = T.back + 720; // back at WIDE
+        // The list at WIDE scrolls (a content motion) until its table card's top is 12 px under the app's top
+        // edge (the filters just gone above it): all ten rows and the pagination in view.
+        const scrollD = Math.max(0, inPage(q('lc'), ls, 0, 0).y - 12);
+        const sc = scrollOver(scrollD, T.scrollEnd - T.scroll, 750, 650);
+        const scrollAt = (t: number) => (t < T.scroll ? 0 : t > T.pc2 + 400 ? 0 : sc.at(t - T.scroll));
+        // Home again 12 px lower (the paid request's foot falls between its divider and Related visit; the
+        // list's between its rows), then a slow drift back to frame 0 across the list's rest.
+        const F0q = { ...F0, cy: F0.cy + 12 };
+
+        camOf = (t) => {
+          if (t < 400) return F0;
+          if (t < T.trav) return lerpCam(F0, F0p, seg(t, 400, T.trav, CALM));
+          if (t < T.trav + 720) return lerpCam(F0p, P1, seg(t, T.trav, T.trav + 720, TRAVEL));
+          if (t < T.back) return pushed(t);
+          if (t < home) return lerpCam(pushed(T.back), F0q, seg(t, T.back, home, TRAVEL));
+          return lerpCam(F0q, F0, seg(t, home + 400, D, CALM));
+        };
+        phoneOf = (t) => {
+          const off = H + 0.04 * H, u = seg(t, T.up, T.up + 700, SETTLE) * (1 - seg(t, T.down, T.down + 650, LEAVE)); // exit ≤ 4 H/s
+          return { x: phX + shift * pv(Math.min(t, T.back - 1)), y: mix(off, pT, u), s: ps };
+        };
+
+        // ---------- the doctor's pages ----------
+        // page changes: the old page dims away, the new one rises 8 px
+        tr.rq = (t) => {
+          const out = seg(t, T.pc1, T.pc1 + 120, DISSOLVE), back = seg(t, T.pc2 + 60, T.pc2 + 310, SETTLE);
+          const o = t < T.pc2 ? 1 - out : back;
+          return { opacity: o, transform: `translateY(${px(t >= T.pc2 ? 8 * (1 - back) : 0)})` };
+        };
+        tr.ls = (t) => {
+          const inn = seg(t, T.pc1 + 60, T.pc1 + 310, SETTLE), out = seg(t, T.pc2, T.pc2 + 120, DISSOLVE);
+          const o = t < T.pc1 ? 0 : t < T.pc2 ? inn : 1 - out;
+          return { opacity: o, transform: `translateY(${px(8 * (1 - inn) - scrollAt(t))})` };
+        };
+        // header buttons: the paid request has its own (Download invoice, Refund); they cross-fade in once
+        // "Paid" has landed in the timeline (reset while the page is away)
+        const paidUI = (t: number) => (t < T.pc2 + 50 ? seg(t, T.hdr, T.hdr + 300, DISSOLVE) : 0);
+        tr.hbA = (t) => ({ opacity: 1 - paidUI(t) });
+        tr.hbB = (t) => ({ opacity: paidUI(t) });
+        // Resend: pressed, its icon turns from the paper plane into "repeat" (the resent variant)
+        tr.rsPr = (t) => ({ opacity: press(t, T.rs) });
+        const ic = (t: number) => (t > T.pc2 ? 0 : seg(t, T.rs + 60, T.rs + 280, SETTLE));
+        tr.icPlane = (t) => ({ opacity: 1 - ic(t), transform: `rotate(${(90 * ic(t)).toFixed(1)}deg) scale(${(1 - 0.2 * ic(t)).toFixed(3)})` });
+        tr.icRep = (t) => ({ opacity: ic(t), transform: `rotate(${(-90 * (1 - ic(t))).toFixed(1)}deg) scale(${(0.8 + 0.2 * ic(t)).toFixed(3)})` });
+        // status: Pending → Paid 200 ms after the phone's check has landed
+        morph('pS', flip(T.flip, T.pc2 + 50));
+        // timeline: "Request resent" (the resend), then "Paid"; each step pushes the rest down
+        const u1 = (t: number) => (t > T.pc2 + 50 ? 0 : seg(t, T.step1, T.step1 + 350, SETTLE));
+        const u2 = (t: number) => (t > T.pc2 + 50 ? 0 : seg(t, T.step2, T.step2 + 350, SETTLE));
+        tr.tlM = (t) => ({ transform: `scaleY(${(32 + 54 * (u1(t) + u2(t))).toFixed(3)})` });
+        tr.tlB = (t) => ({ transform: `translateY(${px(54 * (u1(t) + u2(t)))})` });
+        tr.below = (t) => ({ transform: `translateY(${px(54 * (u1(t) + u2(t)))})` });
+        tr.s0 = (t) => ({ transform: `translateY(${px(54 * (u1(t) + u2(t)))})` });
+        // the new step comes in once its room is (nearly) open: never over the step it pushes down
+        const f1 = (t: number) => (t > T.pc2 + 50 ? 0 : seg(t, T.step1 + 200, T.step1 + 420, DISSOLVE));
+        const f2 = (t: number) => (t > T.pc2 + 50 ? 0 : seg(t, T.step2 + 200, T.step2 + 420, DISSOLVE));
+        tr.s1 = (t) => ({ opacity: f1(t), transform: `translateY(${px(54 * u2(t) - 5 * (1 - f1(t)))})` });
+        tr.s2 = (t) => ({ opacity: f2(t), transform: `translateY(${px(-5 * (1 - f2(t)))})` });
+        const tick = (u: number) => ({ transform: `scale(${(0.8 + 0.2 * u).toFixed(3)})` });
+        tr.s1i = (t) => tick(t > T.pc2 + 50 ? 0 : seg(t, T.step1 + 200, T.step1 + 500, SETTLE));
+        tr.s2i = (t) => tick(t > T.pc2 + 50 ? 0 : seg(t, T.step2 + 200, T.step2 + 500, SETTLE));
+        // ---------- the cursor: part of the recorded screen, so it lives in app px and moves with the
+        // camera; straight moves, still on its target when it clicks ----------
+        const rsPt = inPage(q('icRep'), rq, 0.7, 0.75); // on Resend's icon, off its words
+        const bcPt = { x: 389, y: 46 }; // on the back arrow of "← Payments"
+        const nextRow = q('next'), rowPt = inPage(nextRow, ls, 0.885, 0.6); // on the row, past its words
+        const actPt = inPage(q('act'), ls, 0.8, 0.72), itemPt = inPage(q('mi0'), ls, 0.9, 0.6); // off the words
+        const P = {
+          r0: { x: 1150, y: 118 }, rs: rsPt, r1: { x: 1135, y: 116 },
+          r2: { x: 540, y: 116 }, bc: bcPt, r3: { x: 727, y: 421 - scrollD / 2 }, row: { x: rowPt.x, y: rowPt.y - scrollD },
+          act: { x: actPt.x, y: actPt.y - scrollD }, item: { x: itemPt.x, y: itemPt.y - scrollD },
+        };
+        type WP = [number, number, Pt, number]; // move from t0 to t1 to a point; hand (1) or arrow (0) on arrival
+        const wps: WP[] = [
+          [0, 0, P.r0, 0], [T.toRs, T.rs - 70, P.rs, 1], [T.away, T.away + 500, P.r1, 0],
+          [T.cur2, T.cur2, P.r2, 0], [T.toBc, T.bc - 70, P.bc, 1], [T.rest, T.rest + 800, P.r3, 0],
+          [T.toRow, T.row, P.row, 0], [T.toAct, T.toAct + 380, P.act, 1], [T.toItem, T.toItem + 380, P.item, 1],
+        ];
+        cursorOf = (t) => {
+          let i = 0; while (i < wps.length - 1 && t >= wps[i + 1][0]) i++;
+          const [t0, t1, to, hand] = wps[i], from = i > 0 ? wps[i - 1][2] : to;
+          const u = seg(t, t0, t1, SETTLE), c = camOf(t);
+          const p = { x: W / 2 + (mix(from.x, to.x, u) - c.cx) * c.k, y: H / 2 + (mix(from.y, to.y, u) - c.cy) * c.k };
+          // the pointer turns into a hand as it reaches a link or button, and back as it leaves
+          const prevHand = i > 0 ? wps[i - 1][3] : 0;
+          const h = hand ? (prevHand ? 1 : seg(t, t1 - 140, t1 - 40)) : prevHand ? 1 - seg(t, t0, t0 + 100) : 0; // button to menu: stays a hand
+          const o = Math.max(seg(t, T.curIn, T.curIn + 300) * (1 - seg(t, T.curOut, T.curOut + 300)), seg(t, T.cur2, T.cur2 + 250) * (1 - seg(t, T.pc2 + 60, T.pc2 + 300)));
+          const pr = Math.max(press(t, T.rs), press(t, T.bc), press(t, T.act), press(t, T.see));
+          return { p, o, hand: h, press: pr };
+        };
+      } else {
+        // ---------- 4:5 (2026-11-27, after slot 01's phone poses): a camera-led story on the same desktop ----------
+        // Close poses on Request details (the page as on desktop; only its title wraps, never in frame), the camera
+        // travelling off the app window to the patient's phone beside it and back:
+        // 1 frame 0 (P0): the summary card whole, 4% of the frame each side, the header's action buttons above it ·
+        // 2 the pointer presses Resend request during a slow drift towards it; the timeline gains "Request resent" ·
+        // 3 a pan right, at the same scale, off the window to the phone (whole, centred, one margin of 8% of the
+        //   plate's width above and below, as slot 02), where the patient pays · 4 the pan back to P0; Pending →
+        //   Paid with a slow push on the status, the timeline gains "Paid", the header's buttons turn to the paid
+        //   request's · 5 one move to Payment requests, the page changing under the moving camera (no pose holds
+        //   "← Payment requests" and whole cards at this shape, so the link is not clicked here): the table whole, two
+        //   more pending requests turn Paid · 6 the pointer on the next pending request's row, then along it to
+        //   Actions, the camera with it; the menu, "See details" · 7 that request opens: frame 0, no seam.
+        const sumEl = q('sum'), card = inPage(sumEl, rq, 0, 0), cw = sumEl.offsetWidth;
+        const hbTop = inPage(q('hbA'), rq, 0, 0).y;
+        const rsPt = inPage(q('icRep'), rq, 0.7, 0.75), pillPt = inPage(q('pS'), rq, 0.5, 0.5);
+        const below = q('below');
+        // Every rest's foot falls in a gap of the page (between rows, never through words or on a line), with the
+        // timeline at the number of steps it has then. Bands in page px, as on desktop.
+        const bands = (steps: number) => [...below.querySelectorAll<HTMLElement>('.kv, .lnk, .sh, .dv, .card')].flatMap((el) => {
+          const y = inPage(el, rq, 0, 0).y + 54 * steps, h = el.offsetHeight;
+          if (el.classList.contains('card')) return [[y - 6, y + 6], [y + h - 6, y + h + 6]];
+          if (el.classList.contains('dv')) return [[y - 8, y + 9]];
+          return [[y + 2, y + h - 1]];
+        });
+        const clear = (foot: number, b: number[][]) => Math.min(...b.map(([a, c]) => (foot < a ? a - foot : foot > c ? foot - c : -1)));
+        const footOf = (c: Cam) => c.cy + H / (2 * c.k);
+        const scr = (c: Cam, p: Pt): Pt => ({ x: W / 2 + (p.x - c.cx) * c.k, y: H / 2 + (p.y - c.cy) * c.k });
+        // P0: as close as the card allows whole (0.92 of the frame), stepping back ≤ 6% and moving its top (between the
+        // app's top and the buttons' 4% margin). The timeline's step (54 px) is a row and a half, so one pose can't hold
+        // its foot in a gap both before and after a step: the drift towards Resend (P0d, 1–3%) is picked so the step and
+        // the drift cancel, the camera comes back from the phone to P0d, and the push on the status (P0p, 1–3.5%, about
+        // the card's middle at the pill's height, the card keeping ≥ 3% of plate each side) likewise. The first set
+        // whose three rests clear the page's lines by ≥ 7 px (mid-gap) wins; else the best.
+        const pivP = { x: card.x + cw / 2, y: pillPt.y };
+        const b0 = bands(0), b1 = bands(1), b2 = bands(2), vw0 = cw / 0.92;
+        let P0 = camAt(card.x + cw / 2 - vw0 / 2, hbTop - 0.04 * vw0, W / vw0, W, H), P0d = P0, P0p = P0, best = -Infinity;
+        search: for (let f = 1; f <= 1.06; f += 0.005) {
+          const vw = vw0 * f, k = W / vw, x0 = card.x + cw / 2 - vw / 2;
+          for (let y = hbTop - 0.04 * vw; y >= 14; y -= 0.5) {
+            const c = camAt(x0, y, k, W, H), mA = clear(footOf(c), b0);
+            if (mA <= best) continue;
+            for (let zd = 1.01; zd <= 1.0301; zd += 0.0025) {
+              const cd = pushCam(c, zd, scr(c, rsPt), W, H), mB = Math.min(mA, clear(footOf(cd), b1));
+              if (mB <= best) continue;
+              for (let zp = 1.01; zp <= 1.0351; zp += 0.0025) {
+                const cp = pushCam(cd, zp, scr(cd, pivP), W, H);
+                if (cw * cp.k > 0.94 * W) break;
+                const m = Math.min(mB, clear(footOf(cp), b2));
+                if (m > best) { best = m; P0 = c; P0d = cd; P0p = cp; }
+                if (m >= 7) break search;
+              }
+            }
+          }
+        }
+        const k0 = P0d.k, vw = W / k0;
+        // The phone stands on the plate right of the app window (its shadow included), at P0d's height and scale.
+        const psw = (H - 2 * 0.08 * W) / (812 * k0); // page px per phone pt
+        const PPH: Cam = { cx: 1440 + 50 + vw / 2, cy: P0d.cy, k: k0 };
+        const PX = PPH.cx - 187.5 * psw, PY = PPH.cy - 406 * psw;
+        const mv = moveMs((PPH.cx - P0d.cx) * k0 / H); // the pan's on-screen travel (≈ 0.9 H)
+
+        // The second half's poses (the list replaces the request in place, as in the product):
+        // PL, the list's table at its full height (header row and all ten requests), a thin margin of page above
+        // and under it; Amount, Status, Patient and Specialist in view, the left edge in the gap after Created's
+        // dates, the right one between Specialist's names and Service's. Created stays out of view on purpose
+        // (author, 2026-11-27): the request opened at the end is frame 0's, whose timeline shows when it was sent,
+        // and the loop makes that request both the one just paid (the top row) and the next pending one; with no
+        // date in the list, the row opened matches frame 0 in everything shown (amount, status, patient,
+        // specialist) and nothing on screen contradicts it · PA, along the rows to the table's right end and a touch closer, so the row and its menu
+        // sit in the frame's middle: Specialist, Service, Actions; right, 4% of plate past the app window's edge (as
+        // beside the phone); left, 5% of the frame before Specialist's names; the top just under a row's line (no
+        // hairline along the edge); the table's foot and the pagination whole, 5% of the frame under them.
+        const lcEl = q('lc'), lc = inPage(lcEl, ls, 0, 0), SL = 10;
+        const vwL = ((lcEl.offsetHeight + 2 * SL) * W) / H, kL = W / vwL;
+        const th = lcEl.querySelector<HTMLElement>('.th')!;
+        const PL = camAt(inPage(th.children[1] as HTMLElement, ls, 0, 0).x - 18, lc.y - SL, kL, W, H);
+        const row0 = inPage(th, ls, 0, 1).y, rowH = q('next').offsetHeight;
+        const vwA = (1440 - (inPage(th.children[4] as HTMLElement, ls, 0, 0).x + 16)) / 0.91, vhA = (vwA * H) / W, rA = 1440 + 0.04 * vwA;
+        const pgn = ls.querySelector<HTMLElement>('.pgn')!, footA = inPage(pgn, ls, 0, 1).y + 0.05 * vwA;
+        const gapY = 0.1 * rowH; // just under a row's line, clear of the next row's words
+        const PA = camAt(rA - vwA, row0 + rowH * Math.round((footA - vhA - row0 - gapY) / rowH) + gapY, W / vwA, W, H);
+        const onScr = (a: Cam, b: Cam) => (Math.hypot(b.cx - a.cx, b.cy - a.cy) * Math.sqrt(a.k * b.k)) / H; // a move's travel in H
+        const mv1 = 900, mv3 = Math.max(850, moveMs(onScr(PL, PA))), mv4 = 900;
+
+        Object.assign(T, { curIn: 500, toRs: 900, rs: 1550, step1: 1700, away: 2050, curOut: 2650, trav: 3000 });
+        T.arrive = T.trav + mv; T.dotIn = T.arrive + 1150; T.pay = T.dotIn + 280; T.sheet = T.pay + 100; T.done = T.sheet + 1970;
+        T.back = T.done + 1650; T.land = T.back + mv; T.reset = T.land + 300; T.flip = T.land + 450; T.step2 = T.flip + 170;
+        T.hdr = T.flip + 650;
+        // To the list: one move; the page changes under it, around its fastest part (pg1: the request dims away,
+        // the list comes up as the camera settles, so no half-framed page is ever read).
+        T.pc1 = T.flip + 2100; T.pg1 = T.pc1 + 200; T.list = T.pc1 + mv1; T.fD = T.list + 450; T.fJ = T.fD + 1000;
+        // the next pending request: the pointer appears beside it and steps onto its row (hover, held so the row
+        // reads), then along it to Actions with the camera, the menu, "See details"; the camera leaves for frame 0
+        // and the page changes under it (pc2)
+        T.cur2 = T.fJ + 600; T.toRow = T.fJ + 900; T.row = T.toRow + 420; T.m3 = T.row + 620; T.atAct = T.m3 + 70 + mv3;
+        T.act = T.atAct + 250; T.toItem = T.act + 480; T.see = T.toItem + 600; T.m4 = T.see + 90; T.pc2 = T.see + 200;
+        D = T.m4 + mv4 + 120;
+        camOf = (t) => {
+          if (t < 400) return P0;
+          if (t < T.trav) return lerpCam(P0, P0d, seg(t, 400, 2900, CALM));
+          if (t < T.back) return lerpCam(P0d, PPH, seg(t, T.trav, T.arrive, TRAVEL));
+          if (t < T.land) return lerpCam(PPH, P0d, seg(t, T.back, T.land, TRAVEL));
+          if (t < T.pc1) return lerpCam(P0d, P0p, seg(t, T.land, T.pc1, CALM));
+          if (t < T.m3 + 70) return lerpCam(P0p, PL, seg(t, T.pc1, T.list, TRAVEL));
+          if (t < T.m4) return lerpCam(PL, PA, seg(t, T.m3 + 70, T.atAct, TRAVEL));
+          return lerpCam(PA, P0, seg(t, T.m4, T.m4 + mv4, ZOOM)); // lands on frame 0 before the loop wraps
+        };
+        phoneOf = (t) => { const c = camOf(t); return { x: W / 2 + (PX - c.cx) * c.k, y: H / 2 + (PY - c.cy) * c.k, s: psw * c.k }; };
+
+        // ---------- the doctor's pages (the product's page change: the old page dims away, the new one rises 8 px;
+        // here the new one comes up over 340 ms, while the camera settles; the request resets to its frame-0 state
+        // while the list covers it; the new page starts as the old one is all but gone: no double exposure) ----------
+        const pageIn = (t: number, t0: number) => ({ o: seg(t, t0 + 110, t0 + 450, SETTLE), y: 8 * (1 - seg(t, t0 + 110, t0 + 450, SETTLE)) });
+        tr.rq = (t) => {
+          const out = seg(t, T.pg1, T.pg1 + 140, DISSOLVE), back = pageIn(t, T.pc2);
+          return { opacity: t < T.pc2 ? 1 - out : back.o, transform: `translateY(${px(t >= T.pc2 ? back.y : 0)})` };
+        };
+        tr.ls = (t) => {
+          const inn = pageIn(t, T.pg1), out = seg(t, T.pc2, T.pc2 + 140, DISSOLVE);
+          return { opacity: t < T.pg1 ? 0 : t < T.pc2 ? inn.o : 1 - out, transform: `translateY(${px(inn.y)})` };
+        };
+        const live2 = (t: number) => t < T.pg1 + 500;
+        tr.rsPr = (t) => ({ opacity: press(t, T.rs) });
+        const ic = (t: number) => (live2(t) ? seg(t, T.rs + 60, T.rs + 280, SETTLE) : 0);
+        tr.icPlane = (t) => ({ opacity: 1 - ic(t), transform: `rotate(${(90 * ic(t)).toFixed(1)}deg) scale(${(1 - 0.2 * ic(t)).toFixed(3)})` });
+        tr.icRep = (t) => ({ opacity: ic(t), transform: `rotate(${(-90 * (1 - ic(t))).toFixed(1)}deg) scale(${(0.8 + 0.2 * ic(t)).toFixed(3)})` });
+        morph('pS', flip(T.flip, T.pg1 + 500));
+        const paidUI = (t: number) => (live2(t) ? seg(t, T.hdr, T.hdr + 300, DISSOLVE) : 0);
+        tr.hbA = (t) => ({ opacity: 1 - paidUI(t) });
+        tr.hbB = (t) => ({ opacity: paidUI(t) });
+        const u1 = (t: number) => (live2(t) ? seg(t, T.step1, T.step1 + 350, SETTLE) : 0);
+        const u2 = (t: number) => (live2(t) ? seg(t, T.step2, T.step2 + 350, SETTLE) : 0);
+        tr.tlM = (t) => ({ transform: `scaleY(${(32 + 54 * (u1(t) + u2(t))).toFixed(3)})` });
+        tr.tlB = (t) => ({ transform: `translateY(${px(54 * (u1(t) + u2(t)))})` });
+        tr.below = (t) => ({ transform: `translateY(${px(54 * (u1(t) + u2(t)))})` });
+        tr.s0 = (t) => ({ transform: `translateY(${px(54 * (u1(t) + u2(t)))})` });
+        const f1 = (t: number) => (live2(t) ? seg(t, T.step1 + 200, T.step1 + 420, DISSOLVE) : 0);
+        const f2 = (t: number) => (live2(t) ? seg(t, T.step2 + 200, T.step2 + 420, DISSOLVE) : 0);
+        tr.s1 = (t) => ({ opacity: f1(t), transform: `translateY(${px(54 * u2(t) - 5 * (1 - f1(t)))})` });
+        tr.s2 = (t) => ({ opacity: f2(t), transform: `translateY(${px(-5 * (1 - f2(t)))})` });
+        const tick = (u: number) => ({ transform: `scale(${(0.8 + 0.2 * u).toFixed(3)})` });
+        tr.s1i = (t) => tick(live2(t) ? seg(t, T.step1 + 200, T.step1 + 500, SETTLE) : 0);
+        tr.s2i = (t) => tick(live2(t) ? seg(t, T.step2 + 200, T.step2 + 500, SETTLE) : 0);
+
+        // ---------- the pointer (page px, part of the recorded screen): onto Resend's icon, pressed, away; back
+        // beside the next pending row, onto it, along it to Actions, onto "See details". Where it travels with the
+        // camera (lead), it eases across the frame between its two on-screen places, a little ahead of the camera,
+        // and is still on its target when it clicks. ----------
+        const r0 = { x: inPage(q('sum'), rq, 0.72, 0.62).x, y: inPage(q('sum'), rq, 0.72, 0.62).y }, r1 = { x: rsPt.x + 70, y: rsPt.y + 90 };
+        const rowPt = inPage(q('next'), ls, 0.342, 0.62); // on the row, in the gap after its status
+        const r2 = { x: rowPt.x - 22, y: rowPt.y - 0.72 * rowH }; // on the row above, in the same gap
+        const actPt = inPage(q('act'), ls, 0.8, 0.72), itemPt = inPage(q('mi0'), ls, 0.9, 0.6); // off the words
+        type WP = [number, number, Pt, number, boolean?]; // from t0 to t1 to a point; hand (1) or arrow (0) on arrival; lead
+        const wps: WP[] = [
+          [0, 0, r0, 0], [T.toRs, T.rs - 70, rsPt, 1], [T.away, T.away + 500, r1, 0],
+          [T.cur2, T.cur2, r2, 0], [T.toRow, T.row, rowPt, 0],
+          [T.m3, T.atAct - 40, actPt, 1, true], [T.toItem, T.toItem + 380, itemPt, 1],
+        ];
+        cursorOf = (t) => {
+          let i = 0; while (i < wps.length - 1 && t >= wps[i + 1][0]) i++;
+          const [t0, t1, to, hand, lead] = wps[i], from = i > 0 ? wps[i - 1][2] : to;
+          const u = seg(t, t0, t1, SETTLE);
+          let p = scr(camOf(t), { x: mix(from.x, to.x, u), y: mix(from.y, to.y, u) });
+          if (lead && t < t1) { const a = scr(camOf(t0), from), b = scr(camOf(t1), to); p = { x: mix(a.x, b.x, u), y: mix(a.y, b.y, u) }; }
+          const prevHand = i > 0 ? wps[i - 1][3] : 0;
+          const h = hand ? (prevHand ? 1 : seg(t, t1 - 140, t1 - 40)) : prevHand ? 1 - seg(t, t0, t0 + 100) : 0;
+          const o = Math.max(seg(t, T.curIn, T.curIn + 300) * (1 - seg(t, T.curOut, T.curOut + 300)), seg(t, T.cur2, T.cur2 + 250) * (1 - seg(t, T.pc2 + 60, T.pc2 + 300)));
+          return { p, o, hand: h, press: Math.max(press(t, T.rs), press(t, T.act), press(t, T.see)) };
+        };
+        jumpAt = { rs: T.rs - 900, pay: T.dotIn - 500, flip: T.back - 300, list: T.pc1 - 500, see: T.cur2 - 300 };
+      }
+
+      // ---------- the list (both plates) ----------
+      // the list: two more pending requests are paid while it is watched (≥ 950 ms apart)
+      morph('pD', flip(T.fD, T.pc2 + 300));
+      morph('pJ', flip(T.fJ, T.pc2 + 300));
+      // the next pending row: hovered (its background and Actions fade in), Actions pressed, the Watson menu
+      // opens from the button (.96 → 1), "See details" hovered and clicked, the menu closes; the list then
+      // goes with the page change (all reset while it is away)
+      const away = (t: number) => t > T.pc2 + 300;
+      const hov = (t: number) => (away(t) ? 0 : seg(t, T.row, T.row + 150, DISSOLVE));
+      tr.rowHov = (t) => ({ opacity: hov(t) });
+      tr.act = (t) => ({ opacity: hov(t) });
+      tr.actPr = (t) => ({ opacity: press(t, T.act) });
+      tr.menu = (t) => {
+        const o = away(t) ? 0 : seg(t, T.act + 120, T.act + 300, SETTLE), c = seg(t, T.see + 80, T.see + 200, DISSOLVE);
+        return { opacity: o * (1 - c), transform: `scale(${(0.96 + 0.04 * o).toFixed(4)})` };
+      };
+      tr.miHov = (t) => ({ opacity: away(t) ? 0 : seg(t, T.toItem + 250, T.toItem + 350, DISSOLVE) });
+      tr.miPr = (t) => ({ opacity: press(t, T.see) });
+
+      // ---------- the phone (both plates) ----------
+      tr.ph = (t) => { const f = phoneOf(t); return { transform: `translate(${px(f.x)}, ${px(f.y)}) scale(${f.s.toFixed(5)})` }; };
+      // tap: a soft dot over "Pay with Card", pressed, then the processing sheet comes up
+      const PAY = { x: 187.5, y: 620 };
+      const live = (t: number) => t >= T.sheet && t < (n ? T.reset : T.down + 700); // the sheet's life in one loop (reset while the phone is away)
+      const sU = (t: number) => (live(t) ? seg(t, T.sheet, T.sheet + 400, SETTLE) : 0);
+      tr.dot = (t) => {
+        const a = seg(t, T.dotIn, T.dotIn + 160, SETTLE), b = seg(t, T.pay + 160, T.pay + 360, DISSOLVE);
+        const pr = Math.sin(Math.PI * seg(t, T.pay - 20, T.pay + 120));
+        return { opacity: a * (1 - b), transform: `translate(${px(PAY.x)}, ${px(PAY.y)}) scale(${(0.85 + 0.15 * a - 0.1 * pr).toFixed(3)})` };
+      };
+      tr.payPr = (t) => ({ opacity: Math.sin(Math.PI * seg(t, T.pay - 20, T.pay + 120)) });
+      tr.req = (t) => { const u = sU(t); return { transform: `translateY(${px(42 * u)}) scale(${(1 - (32 / 375) * u).toFixed(4)})` }; };
+      tr.dim = (t) => ({ opacity: 0.35 * sU(t) });
+      tr.sheet = (t) => ({ transform: `translateY(${px(760 * (1 - sU(t)))})` });
+      tr.sbK = (t) => ({ opacity: 1 - seg(sU(t), 0.2, 0.8) });
+      tr.sbW = (t) => ({ opacity: seg(sU(t), 0.2, 0.8) });
+      // processing → success in place: the spinner goes, the check grows and draws
+      // (sequenced, not crossfaded: the two titles share a line)
+      const pOut = (t: number) => (live(t) ? seg(t, T.done, T.done + 160, DISSOLVE) : 0);
+      const dn = (t: number) => (live(t) ? seg(t, T.done + 120, T.done + 340, DISSOLVE) : 0);
+      // RULE (author, 2026-11-26), for every mobile status screen (processing, success, failed): the content
+      // group (spinner / check + title + text) is centred vertically, equal space above and below. Above:
+      // from the sheet's top edge (the × row is the sheet's chrome). Below: to the top of the bottom action
+      // container (the button's top minus the bar's 16 pt padding), or with no button to the sheet's foot
+      // less the 34 pt home-indicator area. Measured from the layout (the groups differ in height), not set
+      // by hand. Between the two states the group's offset travels with the change, so nothing jumps.
+      // (the groups' centring offsets offP / offD are measured above, before the plates' geometry)
+      const gOff = (t: number) => mix(offP, offD, live(t) ? seg(t, T.done, T.done + 350, SETTLE) : 0);
+      tr.proc = (t) => ({ opacity: 1 - pOut(t), transform: `translateY(${px(gOff(t))})` });
+      tr.done = (t) => ({ opacity: dn(t), transform: `translateY(${px(gOff(t))})` });
+      tr.go = (t) => ({ opacity: dn(t) });
+      tr.chk = (t) => { const u = live(t) ? seg(t, T.done + 120, T.done + 420, SETTLE) : 0; return { transform: `scale(${(0.8 + 0.2 * u).toFixed(3)})` }; };
+      tr.chkW = (t) => ({ transform: `scaleX(${(live(t) ? 1 - seg(t, T.done + 220, T.done + 520, CALM) : 1).toFixed(3)})` });
+      tr.spin = (t) => ({ transform: `rotate(${live(t) ? ((t - T.sheet) * 0.4).toFixed(1) : 0}deg)` }); // unbounded: a wrap would spin back for a frame
+
+      // ---------- the camera ----------
+      tr.desk = (t) => {
+        const c = camOf(t);
+        return { transform: `translate(${px(W / 2 - c.cx * c.k)}, ${px(H / 2 - c.cy * c.k)}) scale(${c.k.toFixed(5)})` };
+      };
+
+      // ---------- the cursor ----------
+      const cs = Math.min(1, Math.max(0.75, W / 1280));
+      if (cursorOf) {
+        const cur = cursorOf;
+        tr.cur = (t) => { const c = cur(t); return { opacity: c.o, transform: `translate(${px(c.p.x - 6 * cs)}, ${px(c.p.y - 4 * cs)}) scale(${(cs * (1 - 0.1 * c.press)).toFixed(3)})` }; };
+        tr.arrow = (t) => ({ opacity: 1 - cur(t).hand });
+        tr.hand = (t) => ({ opacity: cur(t).hand });
+        q('cur').style.transformOrigin = '0 0';
+      }
+
+      // ---------- keyframes: sampled at 60 fps, repeats dropped; built in slices (each well under
+      // 50 ms at a 4× slower CPU), then every animation starts together ----------
+      const jobs = Object.entries(tr).map(([k, f]) => [q(k), f] as const).filter(([el]) => el);
+      if (still) { for (const [el, f] of jobs) for (const [p, v] of Object.entries(f(0))) (el.style as any)[p] = v; anims.forEach((a) => a.cancel()); anims = []; sync(); return; }
+      const ts = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      const same = (a: Keyframe, b: Keyframe) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: Keyframe[]) => fr.filter((f, i) => i === 0 || i === fr.length - 1 || !same(f, fr[i - 1]) || !same(f, fr[i + 1]));
+      const pause = () => new Promise((r) => setTimeout(r));
+      const frames: Keyframe[][] = [];
+      for (let i = 0; i < jobs.length; i++) {
+        frames.push(thin(ts.map((t) => ({ offset: t / D, ...jobs[i][1](t) }))));
+        if (i % 12 === 11) { await pause(); if (my !== gen) return; }
+      }
+      const list: Animation[] = [];
+      for (let i = 0; i < jobs.length; i++) {
+        // Idle (draws nothing) until the whole set is built: no element jumps to the new timeline ahead of the rest.
+        list.push(new Animation(new KeyframeEffect(jobs[i][0], frames[i], { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        if (i % 24 === 23) { await pause(); if (my !== gen) return; }
+      }
+      anims.forEach((a) => a.cancel()); anims = list;
+      list.forEach((a) => (a.currentTime = 0));
+      sync();
+    };
+
+    if (import.meta.env.DEV) {
+      // the dev panel (stripped from production): jumps to the 4:5 loop's key beats
+      root.querySelector<HTMLElement>('.ppl-devsw')?.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-jump]');
+        const at = b ? jumpAt[b.dataset.jump!] : undefined;
+        if (at === undefined) return;
+        anims.forEach((a) => (a.currentTime = at)); paused = false; sync();
+      });
+    }
+    root.classList.add('js');
+    const control = () => { btn.hidden = still; plate.style.cursor = still ? '' : 'pointer'; };
+    control();
+    plate.addEventListener('click', () => { if (still) return; paused = !paused; sync(); });
+    // Reduced motion switched while the page is open: rebuild as the still frame 0, or as the loop again.
+    rm.addEventListener('change', () => { still = rm.matches; control(); w = 0; go(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect(); root.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      (document.fonts?.ready ?? Promise.resolve()).then(() => { ready = true; go(); });
+    }, { rootMargin: '100% 0px' });
+    near.observe(plate);
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 150); }).observe(plate);
+  }
+</script>

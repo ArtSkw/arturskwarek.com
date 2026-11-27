@@ -45,12 +45,17 @@
   /* Docplanner visuals' plate (author, 2026-11-25): beige to sand; the dark theme's is the brand's
      dark-green CTA band (bg-highlight-inverted-gradient). */
   --dp-plate: linear-gradient(135deg, #f7f2ed 0%, #ede7e1 100%);
+  /* Docplanner Payments visuals' plate (author, 2026-11-26): Docplanner's brand green as in its
+     own marketing: mint with light from the top left; the dark theme's is a deep forest green
+     with a soft turquoise glow from the same corner. */
+  --pay-plate: radial-gradient(120% 100% at 0% 0%, #f6fcfa 0%, rgb(246 252 250 / 0) 55%), linear-gradient(150deg, #e2f6f0 0%, #c6ece1 100%);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #0f0f0f; --surface: #1a1a1a; --line: #242424; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
     --dp-plate: linear-gradient(180deg, #0b4b3f 0%, #007c68 100%);
+    --pay-plate: radial-gradient(90% 80% at 0% 0%, rgb(31 195 166 / 0.22) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(150deg, #0c3b34 0%, #061f1b 100%);
     --glass-bg: rgb(20 18 28 / 0.55); --glass-blur: blur(24px) saturate(1.4) brightness(0.7);
     --glass-spec: rgb(255 255 255 / 0.22); --glass-spec-soft: rgb(255 255 255 / 0.1);
     --glass-shadow: 0 10px 30px -6px rgb(0 0 0 / 0.55); --glass-shadow-soft: 0 6px 20px -8px rgb(0 0 0 / 0.4);
@@ -59,6 +64,7 @@
 :root[data-theme='dark'] {
   --bg: #0f0f0f; --surface: #1a1a1a; --line: #242424; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
   --dp-plate: linear-gradient(180deg, #0b4b3f 0%, #007c68 100%);
+  --pay-plate: radial-gradient(90% 80% at 0% 0%, rgb(31 195 166 / 0.22) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(150deg, #0c3b34 0%, #061f1b 100%);
   --glass-bg: rgb(20 18 28 / 0.55); --glass-blur: blur(24px) saturate(1.4) brightness(0.7);
   --glass-spec: rgb(255 255 255 / 0.22); --glass-spec-soft: rgb(255 255 255 / 0.1);
   --glass-shadow: 0 10px 30px -6px rgb(0 0 0 / 0.55); --glass-shadow-soft: 0 6px 20px -8px rgb(0 0 0 / 0.4);

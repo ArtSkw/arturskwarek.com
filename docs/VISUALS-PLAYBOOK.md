@@ -1,7 +1,8 @@
 # Visuals playbook — case-study visuals, cover cards, motion
 
-What we learned building Twisto (2026-11-19 → 21): the process that worked, the look and
-motion the author approved, the directions he rejected and why, and the technical traps.
+What we learned building Twisto (2026-11-19 → 21), Schneider, Docplanner Websites and Docplanner
+Payments (→ 2026-11-27): the process that worked, the look and motion the author approved, the
+directions they rejected and why, and the technical traps.
 **Read this before starting visuals for any project.** Decisions with dates live in
 `DECISIONS.md`; tokens and rules in `DESIGN.md` (Motion › Case-study visuals, Glass).
 Author quotes are translated from Polish.
@@ -19,11 +20,17 @@ Author quotes are translated from Polish.
 3. **Explore 3 directions (sometimes 4) behind a dev switch.** Safe / bold / medium-native.
    The author compares live and often mixes ("A with C's light effect"). The switch sits
    outside any link (on `body`) and `preventDefault`s, or switching navigates away.
-4. **Use Fable 5.2 for creative direction** when ideas run thin or the author asks
-   ("how would Apple do it?"). Give it the references (apple.com, Teenage Engineering,
-   1X, Stream, jakubantalik.com) and the craft skills; ask for bold, stylish, tasteful.
+4. **Opus builds, Fable plans and reviews** (author, 2026-11-27). For animation, motion and
+   creative assets: Fable 5.2 writes the plan (directions/storyboards with timings, framing, seam,
+   risks); Opus 5.5 builds the first proposals from that plan; Fable reviews the build from the
+   frames and requirements (fresh context, not the builder's conclusions) and Opus fixes what's
+   real. The author then judges the result. Only when the author finds it insufficient or below
+   the bar, and says so, Fable 5.2 takes over the animation or implements the fixes the author
+   points at. Give both the references (`~/.claude/REFERENCES.md`, `~/.claude/CRAFT.md`,
+   apple.com, jakubantalik.com) and the craft skills; ask for bold, stylish, tasteful; the bar is
+   fluidity, creativity, a premium look and quality feel.
 5. **Put it on the page and say so — no screenshot rounds first.** The author audits in
-   his browser. After approval: tests at 320/390/768/1024/1440 × light/dark, a fresh
+   their browser. After approval: tests at 320/390/768/1024/1440 × light/dark, a fresh
    reviewer, build + `check:urls`, then commit — only when asked.
 6. **Iterate in small, exact steps.** Feedback is precise (8% zoom, "a bit higher",
    one token down); apply exactly that, change nothing else, report what changed.
@@ -62,6 +69,24 @@ Author quotes are translated from Polish.
   Balance plate colours across the page (2 purple + 2 green).
 - **No borders.** Not around videos, the website frame or the nav. Elevation is a subtle
   shadow; with a shadow there is no border, hairline or white backing that reads as a rim.
+  That includes the product's own chrome: a divider that sits on the frame's edge (a SaaS rail's
+  left line) reads as a one-sided border and goes. A frame's edge is the same on every side.
+- **A close-up goes where the action is.** When the camera pushes in for an interaction, it frames
+  the element that acts (the card whose button is pressed, the field that changes), with that
+  element in the frame's central area; never a general crop where the action happens at an edge.
+- **Show the best version of the design.** Rebuilt product screens are audited before the author
+  sees them (Fable 5.2 / Opus 5.5) and every flaw is fixed without asking: copy, one amount/date
+  format per currency and language, consistent visit/transaction data, placeholders and typos,
+  UX logic (no "Paid" field while only a card is authorized, no badge duplicated by a field
+  saying the same), weak layouts and components. Report the fixes afterwards.
+- **Choices are made live.** When the author picks between creative or design variants, all of
+  them are built into the component behind a small dev-only switcher on the page (shown only in
+  `astro dev`, stripped from production) with jump-to-moment buttons; the losers are deleted after
+  the pick.
+- **Status screens are centred.** On a mobile status screen (processing, success, failure,
+  confirmation) the content group (icon, title, text) sits with equal space above and below:
+  from the sheet's top edge, and to the top of the bottom action container, or to the sheet's
+  bottom when there is no button. Measure it in the live build; the Figma may be off.
 - **Crop clean.** No slivers of cards or white edges in corners. Zoom in a little (8% on
   the slot 03 wall, 5% on the phone). A first frame fills the card with no background
   showing.
@@ -136,6 +161,18 @@ Author quotes are translated from Polish.
 
 ## 5. Home cover card recipe
 
+- **A cover is a sneak peek that tells the project in its order** (author, Docplanner Payments,
+  2026-11-27). Follow the case study's own sequence (e.g. the doctor's mobile onboarding → the SaaS
+  dashboard → the patient paying on mobile → the transaction details → the list), never open on
+  the outcome. Each product gets a brief wide establishing shot, then the camera pushes in hard
+  (≈ 1.6–2.5× the wide shot on a desktop card, closer on a phone card) on the most interesting
+  interactions, illustrations, transitions and UI details: they are the hero, so the card grabs
+  attention and invites exploring. Pull back gently (reading scale, no empty band under a table)
+  to reveal context such as a toast at its real place. Loop ≈ 16–24 s.
+- **Characters/avatars as story beats:** a medallion avatar can emerge from under the device at the
+  moment of the outcome and slide aside while the device moves the other way (the 02 layout). Its
+  accent must not repeat what the screen already says (no ✓ badge next to a ✓ screen).
+- **Earlier recipe (Twisto):**
 - **Loop:** 12–16 s, four beats, each one medium of the project:
   1. Website: a large fragment, scrolled.
   2. App: the device rises, 2–3 screens dissolve in place.
@@ -248,9 +285,11 @@ Author quotes are translated from Polish.
    picks/mixes → exact refinements.
 4. Motion: continuous, in-place changes, clean loop seam, small clean shapes, crop
    slivers away, spotlight only product value.
-5. Cover: the four-beat long take (§5) adapted to the project's media.
-6. No borders, no captions, glass from tokens, controls readable in both themes.
-7. After approval: widths × themes, fresh reviewer, build, `check:urls`, decision logged,
+5. Cover: the project in its order, wide shot then hero close-ups (§5); the four-beat long take
+   where it fits the project's media.
+6. Narrow (4:5) versions, data in loops, dev panels and the glitch gate: §8.
+7. No borders, no captions, glass from tokens, controls readable in both themes.
+8. After approval: widths × themes, fresh reviewer, build, `check:urls`, decision logged,
    commit when asked.
 
 - **Sampled keyframes interpolate every jump.** A track that switches place while visible (or while
@@ -272,3 +311,58 @@ Author quotes are translated from Polish.
 
 Every animated cover follows `docs/MOTION.md` (speed bands, move durations, the curve set in
 `src/scripts/cover-motion.ts`, holds, framing). Measure a new cover's loop against it before review.
+
+## 8. Lessons from Docplanner Payments (2026-11-26 → 27)
+
+**Narrow (4:5) versions tell the same story, on the same screens, with the camera.**
+- A desktop product stays a desktop product on a phone plate: the same beats as 16:9, a virtual
+  camera over the real desktop page at ~0.45–0.6× design scale, so window chrome and page structure
+  still read as "a desktop screen in a smaller frame". Never swap in the product's mobile app to
+  dodge the framing, and never re-show what another slot already covers (02 owns the phone app).
+- Desktop UI is never relocated for the narrow frame: when a toast, modal, popover or drawer
+  appears, the camera pulls out and/or travels to where it really is, holds, and returns.
+- Real placement and readable scale win over "no cut words" on secondary text; key words and the
+  acting element are never cut. Close-ups go where the action is (a button press, a pill morph).
+- Phone-centred alternatives (the phone alone, a docked summary card, a stack) were tried and
+  rejected for SaaS slots.
+
+**Data in a loop must survive the seam.** When the loop ends by opening something (Actions →
+"See details" → frame 0), the opened row must match frame 0 in every field shown. If one fixed
+frame 0 can't be both the item just finished and the item opened next, frame out the conflicting
+column (Created) rather than show a contradiction or two identical rows. One transaction's data
+(patient, doctor, amount, currency) runs through every beat of a cover.
+
+**Dev-only panels must never move the page.** Switchers and jump buttons wrap (`flex-wrap`,
+`min-width: 0`, labels may wrap) and are capped at the plate's width; a non-wrapping panel once
+widened the whole page on phones (393 → 445 px). Gate: `document.documentElement.scrollWidth ===
+innerWidth` at 360 and 393 with the panel present.
+
+**Glitch gate before the author's final look** (an Opus reviewer found 7 real defects this way):
+- Load: the resting CSS is exactly frame 0 (same px as the script's pose); anything the `.js`
+  class reveals stays hidden until the build is in place (a `.live` class); fonts ready first; no
+  CLS; lazy images loaded before they're seen (Fast 3G + 4× CPU).
+- Build all animations idle, then switch them on together (paused at 0, played in one call) — on
+  first load and on every rebuild after a resize; never create-and-apply one by one while the old
+  loop runs. A rebuild that finishes on screen resumes from the still, not from t = 0.
+- Listen for `prefers-reduced-motion` changes while the page is open (show the still / rebuild).
+- Run ≥ 3 cycles: frame 0 of each cycle pixel-identical; no stuck pointer, menu, toast or pill;
+  the last keyframe present on every track (a missing one blends to CSS in the final ms).
+- Pause/resume off-screen, resize across 16:9 ↔ 4:5 mid-loop, theme toggle mid-loop, frame times
+  (16.7 ms median, no long tasks), flat memory, clean console in dev and in the production build.
+
+**Avatars (medallions).** Illu Kit figures in a fixed beige disc (#FDF4EE) with a brand ring,
+the same in both themes; the figure rises and leaves as ONE wrapper (separate layer tracks showed a
+gap between body and neck); it starts fully hidden under the rim. Accents are contextual: the
+doctor's activation gets sparkles, not a ✓ that repeats the screen's check.
+
+**Working with agents.**
+- Every brief carries the full context (file ownership, what is approved and must not change,
+  the author's words, screenshots' paths, gates, where tools live); one agent per file.
+- Roles (§1 step 4): Fable plans and reviews, Opus builds; Fable takes over only at the
+  author's word. The reviewer gets only the frames, the requirements and the code paths, never
+  the builder's conclusions.
+- When a builder nears its context limit, stop it, snapshot the file, and hand over to a fresh
+  agent with a written state (what's done, what's open, evidence paths).
+- Close every headless tab you open; leftover tabs skewed frame-time measurements. Don't run
+  capture-heavy agents in parallel with a performance audit.
+

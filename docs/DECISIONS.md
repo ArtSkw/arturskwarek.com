@@ -11,6 +11,215 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Figma files.** The author sends the links later. ZEN.COM is not among the
   Figma account's plans (Docplanner is a view-only guest seat).
 
+## 2026-11-26
+
+- **Docplanner Payments case-study visuals** (directions by Fable 5.2; author picked one per slot).
+  Style: the "Selected Works" of jakubantalik.com with an Apple / Linear bar: real UI from the
+  author's Figma ("AS portfolio 2022-2026", page "2025-2026 assets", section Payments, and the flows
+  beside it), shown as whole screens and close-ups, with the story carried by micro-interactions on
+  the real components (a press, a modal, a copied link, a check drawing, a status flipping, a toast).
+  - **01 doctors, "One workspace, one push"** (`DpPayArea`): the SaaS Overview in the site frame;
+    the camera pushes into Upcoming visits, "Charge patient", the create-request modal turning into
+    "Share your payment request" with the link copied, the toast, then Settings and a schedule
+    toggle; the seam zooms back to the Overview.
+  - **02 patients, "Unfolded"** (`DpPayWallet`): the app's Payments screen opens into three tiles
+    (wallet, pay, transactions), each with its own interaction (a card added, Pay to a drawn check,
+    a PAID item arriving with the receipt toast), then folds back into the phone. On phones the
+    screen does not unfold; the same beats play in place.
+  - **03 outcome, "Call and response"** (`DpPayLoop`): the doctor's request behind, the patient's
+    phone rising over its right third (notification, PIN, Pay, check), and 200 ms after the check
+    the doctor's status flips to paid, then more rows do. No metrics in the visual; the copy has them.
+  - **03 narrow (4:5) is camera-led, like 01's narrow version** (2026-11-27): close on the desktop
+    Request details → push to "Resend request" (pressed, the timeline gains a row) → pan off the
+    app window to the patient's phone (whole, centred), who pays → pan back → Pending flips to Paid.
+    The author rejected phone-centred layouts (the phone alone, a docked card, stacked) because
+    slot 02 already shows the phone app. 16:9 unchanged. Text at ~0.55× reads well enough. The loop
+    continues on the desktop: the Payment requests list with statuses changing, then Actions →
+    the details view, which opens frame 0 (a visible cause instead of a fade). Built by Fable
+    (19.7 s loop): one camera move to the list with the page change inside it (no breadcrumb
+    click: no 4:5 pose holds the breadcrumb and whole cards), two rows flip to Paid, the pointer
+    runs along Artur Skwarek's pending 4 May request to Actions → "See details" → frame 0.
+  - **01 narrow (4:5) shows the desktop only** (2026-11-27): the same story as 16:9, told with
+    camera moves over the SaaS screens, poses not too close (it must read as a desktop screen in
+    a smaller frame). No phone act (slot 02 covers the mobile calendar). Desktop UI is never
+    relocated for the narrow frame: the camera pulls out or travels to where it appears (e.g. the
+    toast at the bottom of the SaaS view). Built by Fable and approved (50.5 s loop, ~0.5× poses):
+    real toast placement and a readable desktop scale win over "no cut words" on secondary text;
+    the slider keeps its close-up; the calendar page's own white background was removed (it
+    painted the plate's rounded corners black, in 16:9 too). Toast rests centred on the toast.
+    03 narrow approved too, with the list reached by a camera move (no breadcrumb click). The 4:5
+    list pose frames Amount, Status, Patient and Specialist (Created out of frame), so the opened
+    pending row matches frame 0 in every field shown and no date contradicts it.
+  - **Plate** (`--pay-plate`): Docplanner's brand green, after Doctoralia's own marketing assets
+    (dark green #095D50, turquoise #1FC3A6, mint #E1F7F4). Light: mint with light from the top left
+    (radial #F6FCFA over #E2F6F0 → #C6ECE1); dark: deep forest (#0C3B34 → #061F1B) with a soft
+    turquoise glow from the same corner. Picked "L2 + D3" over a plain mint, a teal wash, the
+    brand green #095D50 and a plain forest; replaces the first grey-blue plate.
+  - **Home cover scenario** (author, 2026-11-27; replaces an earlier SaaS-first order): the
+    doctor's mobile onboarding screens (from 02), the doctor happily activates payments → a quick
+    move to the SaaS dashboard, first a slow wide shot of the whole dashboard → zoom in on the
+    payment request → the patient pays on mobile → the SaaS transaction details, where the timeline
+    fills with the reminder and then the payment (Paid) → a creative transition into the Payment
+    requests list, where several rows change status (Paid, and one Refunded or Canceled), ends the
+    loop. Both mobile acts open a little further out (more of the phone frame); at the doctor's
+    activation, the doctor's medallion (02) emerges from under the phone and slides left as the
+    phone moves right; at the patient's success, the patient's medallion emerges and slides right as
+    the phone moves left. It never opens on a transaction status or the patient's action.
+    Round 2 (author, 2026-11-27): phones a little larger (less plate above and below); a toast
+    confirming the request was sent, at its real place in the dashboard, revealed by a pull-back;
+    the patient's medallion accent must not repeat the phone's check (options built live); the list
+    ends on a gentle pull-back with varied statuses (e.g. Pending → Canceled, Paid → Refunded), no
+    empty band under the table, then a crafted transition back to the doctor's phone.
+    Round 3 (author, same day): transitions between acts are too fast and read as "something
+    disappears, something appears" — they must be fluid and premium. The toast beat pulls back
+    longer and wider while the toast leaves, then the next act; the list end pulls back longer,
+    showing more rows and more of the page, then a refined seam; 2–3 more creative details → list
+    variants behind a switcher. Planned by Fable, built by Opus, reviewed by Fable.
+    Patient medallion accent: **Burst** (stars in the patient's colours, echoing the doctor's
+    sparkles), picked live over a receipt badge, a banknote badge and a "200.00 PLN" chip.
+  - **A cover is a sneak peek, so it zooms in** (author, 2026-11-27): a brief wide shot of the
+    dashboard establishes the product, then the camera pushes in close on the most interesting
+    interactions, transitions, illustrations and UI details, so they are the hero of the card and
+    invite exploring the project. Applies to every cover card.
+  - Open: which transaction is canon where both sides share a frame (03 and the cover); the
+    designs use 50.00 €, 80.00 EUR, 40.00 € and 200,00 PLN.
+  - **Round 2 (author's review, same day).** Desktop app shots are framed like whepworth.co's
+    project visuals: home is the whole app (rail, sidebar, page) at the site frame; close-ups are
+    rare, mild (≤ ~1.5× of home, never the old 1.6× crops) and only for product value (a card's
+    state, the share link, settings unfolding); clicks on buttons and navigation happen wide.
+    Overlays sit where the product puts them: the modal centred in the visible app, whole with its
+    footer; the dark toast at the bottom centre of the wide frame, 32 design px above the visible
+    app's bottom edge (as in the product).
+  - **Round 3 content (author, after Fable's review of all Payments files):**
+    - **02 becomes "The whole life of a payment"** (patient app, Figma Nfl5deye2a03PWJY6K5No0): a
+      NOT PAID transaction in Payments → Transaction details → pay with a card → processing →
+      success → the status turns Paid → "Send me a receipt" toast → the loop ends on the receipt
+      opened on the phone (no refund coda). Picked over "Booked and paid", "Pay your way" and "Two
+      phones". One transaction everywhere: doctor, service, price, dates and card are the same in
+      every screen of the flow.
+    - **01's settings use the newest layout (v1.3, Figma pOFci1Pxud2AgVqfBeYxoP 7753:3005)**: the
+      act still starts on the approved payments-off state (2b card), the toggle turns on and the
+      new three cards unfold; then Customize opens the cancellation modal and the slider glides
+      24 → 48 hours (built first so the author can judge it; a lean variant goes straight to the
+      calendar). **A calendar act follows** (doctor's day view, English layout 4076:85107): the
+      visit as drawn in the design (Miguel Perez, X-Ray Scan, 60 €), popover "Card authorized",
+      the visit drawer, the pill turns Paid.
+    - **Every error found in the designs is fixed in the build** ("Docplannner", `{{value}}` /
+      `{0}` placeholders, mismatched totals and card digits, Spanish copy in English layouts).
+  - **Round 4: the visuals show the best version of the designs** (author's standing mandate: every
+    flaw in copy, data, UX logic, layout or components is fixed without asking; production grade).
+    A Fable audit (82 findings) is implemented in all three. Rules it set:
+    - Amounts: dot decimal, two decimals, currency after a non-breaking space: `60.00 €`,
+      `200.00 PLN` (English UI); never `EUR`, a decimal comma or a bare `60 €`.
+    - One date/time format per context (the audit's G2), 24-hour time, en-dash ranges.
+    - One meaning, one word, one colour per payment status ("Card authorized" is info blue without
+      a check; "Paid" is green with the check); no badge repeated by a field saying the same.
+    - 01 is the Spanish product (euro): "Doctoralia" instead of "ZnanyLekarz", local addresses and
+      +34 phones. 02 and 03 are Polish (PLN). The patient's transaction uses one card everywhere
+      (Visa •••• 3455).
+    - The calendar drawer's card is held at booking and charged after the visit; an invoice is
+      issued on payment.
+    - Switches ON in the doctor's apps (SaaS and mobile) are green #007C68, as in Watson; the
+      graphite #3D4348 used for the doctor app's switches is dropped (author).
+  - **02 becomes "Through the phone"** (Fable V2; author): the doctor's path first: the three
+    onboarding pages lie on the plate and the doctor's phone glides over them while each layered
+    vector illustration builds in its own contextual choreography and the progress bar fills;
+    "Payments are active" (designed from the product's patterns); Dr. Anna Maria Król turns
+    payments on for her calendars; the hand-over to the patient's phone, where the request lands
+    NOT PAID; then the patient flow (pay, Paid, confirmation). Every 16:9 frame holds 2–3
+    intentional objects, never a lone phone. Replaces the patient-only 02.
+    - **Served "in hand, close"** (round 6, Fable A2 + B1, after the author found the white page
+      cards too plain): one still phone ~1.5× larger with real iOS paging and pushes inside it,
+      the app's navigation continuing outside the glass as whole dimmed screens, the camera
+      following the thumb; the patient's phone waits in the next seat from ~9 s, a designed push
+      notification ("Payment request · Dr. Anna Maria Król · 200.00 PLN") carries the hand-over,
+      and the camera moves one seat to the right. The confirmation opens in a neutral mail frame
+      (radius 26, real subject/sender/time, skeleton toolbar) as a rounded message card. Picked
+      over three phones in a row, call and response, a deck; a receipt card, a notification
+      sheet, a PDF page.
+    - **Superseded the same evening by the author's own idea:** ONE phone, centred and as large
+      as the plate allows, still, with the app flowing inside it like a real app (no seat strip,
+      no neighbour screens). The doctor's flow plays with an animated, drawn doctor avatar from the
+      Illu Kit (Figma TJ9xtzrJOJE01aSnT1EFnj, 4713:26645) to its left, which exits creatively at
+      the end; the phone then hands over to the patient's flow with a patient avatar (4713:32696)
+      to its right, which also exits; the loop restarts. Avatars of similar size and shape:
+      matching medallions (peach disc, thin teal ring), Ø 0.25 H at 16:9 (the author halved
+      Fable's 0.50 H), doctor = a woman (Dr. Anna Maria Król, Illu Kit 4713:30304's figure),
+      patient = a dark-haired man (Artur, 4888:9819's figure). On the 4:5 plate the phone moves
+      aside to give the avatar room with even spacing: right for the doctor's act (avatar left),
+      left for the patient's act (avatar right). The medallions sit close to the phone; their
+      disc is always beige #FDF4EE (never follows the site theme). The doctor's and patient's
+      phones swap by a depth move (old recedes to 0.94, new arrives from 1.05, slight overlap).
+    - **Phone frames use real iPhone 15/16 proportions** (screen ≈ 393 × 852 pt, 1 : 2.17); content
+      that doesn't fit scrolls like the real app. Primary actions always sit in the bottom button
+      container, never inline under content. A mail-like screen keeps its top bar sticky while
+      the message scrolls under it.
+    - Avatar exit = reverse draw (the figure sinks behind the disc's rim as one piece, the disc
+      folds, the ring un-draws); the next avatar draws in. Picked live over leaving with the
+      phone, a goodbye gesture, a chip and the original dot. Toasts overlay the bottom of the
+      screen above everything, as real mobile toasts do.
+    - Avatar placement: vertically centred on the phone (the author tried a staggered layout —
+      doctor top, patient bottom — and went back to centred). At "Payments are active" the
+      doctor's medallion gets a burst of three Illu Kit
+      sparkles (not a ✓, which would duplicate the screen's own check); the patient keeps his ✓
+      for the successful payment. Picked live over a switch / złoty coin / "Active" pill accent.
+    - Mobile components follow the design system: sheets with 10 pt top corners over the 66 pt
+      modal status band; toasts are the App UI Kit toast (1408:227, Success · Low); buttons 48 pt,
+      radius 4, bottom bars 16/16/34 (the payment step's 40 pt buttons were a design flaw).
+    - The patients in 01 keep their UFC fighters' names (Amanda Nunes, Jorge Masvidal, …): the
+      author's deliberate easter egg, not to be "fixed" by an audit. Only the spelling is corrected
+      (Volkanovski).
+  - **Loop length is not a cap for case-study visuals** (author): when a beat adds something
+    interesting, valuable and delightful that shows more taste, craft and experience, the loop may
+    run past MOTION.md's 16–22 s band (01 first); nothing is cut just to fit. The other motion rules
+    hold.
+  - **Buttons hug their label; a label change animates the width** (after checking Primer, Carbon,
+    Polaris, Apple HIG, Atlassian — none reserves the widest width): transform-only three-piece
+    surface anchored to the button's right edge, ~220–250 ms SETTLE, labels roll, the neighbour
+    button keeps its gap; a button is never empty and text never pops during a swap.
+  - **A scrollable panel never scrolls past its content**: its final scroll is clamped to the
+    content's end plus the normal padding (the calendar drawer in 01).
+  - 01's share step reads "Sent to Pedro Munoz by SMS and email" above the amount (one line).
+  - **A framed window's edge is the same on every side** (author): the frame has no border, only its
+    one soft shadow, so no product line may sit on the frame's edge (the SaaS rail's left divider,
+    which in the product separates it from the browser's edge, was removed in 01 and 03). Lines
+    inside the UI (rail | sidebar) stay. If a frame ever gets a hairline, it goes all the way round. Readability at the wide frame
+    (small tables and pills) is accepted. Slot 03 gets the app chrome too, the phone beat is a pan,
+    one 6% push on the status flip; the page is shown larger where it would leave an empty band.
+  - Bold UI text one step lighter (500; 24 px titles and the big amount stay 600). Names: "Nachu
+    Herrera" → "Nadia Herrera" everywhere (incl. the mobile settings image); the charged patient in
+    Upcoming visits is "Amanda Nunes" (was Maria Sanchez). The patient e-mail in 03 stays
+    artur.skwarek@docplanner.com (author's OK to show it).
+  - **Configure with online payments off = progressive disclosure:** the settings are hidden; under
+    the Inactive badge a quiet card says "You're managing payments manually. Switch on online
+    payments to set up:" with three lines naming the real sections. Turning the toggle on morphs the
+    badge to Active, the card goes, and the sections unfold in its place in the same order. Picked
+    over the Figma's single sentence and a greyed-out skeleton; no icon tile and no title (author
+    picked "2b": the text and the three lines only).
+  - **The doctor's product (SaaS desktop and the doctor's mobile app) uses the updated Watson
+    palette**, as on the current arturskwarek.com: accents green instead of blue. Primary `#007C68`
+    (primary buttons, links, the selected nav marker, tab underline, toggles on, the rail's active
+    tile with a white icon), brand `#00C3A5` (the logo), checked checkbox black, the mobile app's
+    toggles graphite `#3D4348`. Info (`#E2E9FF` / `#1B5EA9`: "New", "Refunded"), success, warning and
+    danger stay. The patient's app keeps its blue. Source: Figma "Colors" (Main palette) and
+    "Watson Web" (Toggle, Checkbox, Tabs), checked against the live site's images. Done in code; the
+    Figma files themselves were not touched.
+  - Slot 01's table is the newer "Last visits" (Figma 5tDCRC06OZmyjXhvolDq2n, 5945:19134): title
+    with "See all visits" as a link on the right above the card, patient search + Status /
+    Specialist / More filters, a "See details" button per row. Slot 03 takes the same sidebar as 01
+    (5945:20499) and the transactions list from 5945:20287, but its rows are hoverable: on hover an
+    "Actions" button appears and opens a Watson dropdown (14379:22765) with "See details"; no
+    per-row buttons, as in the current portfolio's image.
+- **Schneider's Local Edge Configurator flyer: quieter icons** (author picked "B, balanced" of three
+  options). The four green icons on the white panel were too large for the page (strokes ~6× the
+  body text's stems). They are the flyer's own icons, scaled to 56% with the stroke thickened a
+  touch so they keep their presence. Each icon's left edge sits on its text's left edge, their bottoms
+  share one line a text line above the copy, and icons + copy are centred as one block between the
+  green band and the apc.com/home button (the original's equal air above and below). Column 1's
+  copy, 2 px higher than the others, now shares their top. Both files were edited in place:
+  `campaign/flyer-configurator.png` (the cover) and `flyer-configurator-hd.webp` (slot 03, WebP q95).
+  The originals are in git (`dfbf8e4`).
+
 ## 2026-11-25
 
 - **Twisto's social ad fits its card** with at least 8% of plate above and below (on phones the cover
@@ -342,6 +551,14 @@ Dated log of what the author approved, plus open questions. Newest first.
   text dissolves, the green (the file's measured colour) grows to the card as the scene dives
   6% into the shape, recedes into the next shape as that scene releases from 6%, and dissolves
   while settling. Sampled at 60 fps. Reduced motion / no JS: the home page, still.
+  2026-11-26 (author's request): the loop now opens on PERFORMANCE — frame 0 is the banner just
+  after the green cut into it has dissolved, then home page → tri-fold → flyers → PERFORMANCE. Same
+  cuts, curves and 17.1 s loop (the timeline is rotated, not retimed); the home page still holds
+  its header 0.5 s after its cut. PERFORMANCE's pan is retimed for frame 0 (MOTION.md): it rests
+  with the whole word in the card, centred, holds 0.4 s, ramps in over 0.7 s and cruises at
+  0.08 H/s (0.07 on phone framings: little banner is left to the right) into the unchanged cut. On
+  a 4:3 card (a narrow desktop window) the word can't fit at full height and is cut evenly at both
+  ends. Reduced motion / no JS: this frame, still; only its image loads with the page.
 - The partners-page "long" crop made for the long-take direction was dropped with it.
 
 ## 2026-11-21
@@ -699,3 +916,24 @@ Dated log of what the author approved, plus open questions. Newest first.
 - Full refresh of layout and structure — the current site is a content source,
   not a design to port.
 - The domain `arturskwarek.com` stays; its DNS and mail are at OVH.
+
+## 2026-11-27 — Who builds motion
+
+- **Opus builds, Fable plans and reviews.** For animation, motion and creative assets, Fable 5.2
+  writes the plan and reviews the build; Opus 5.5 builds the first proposals and fixes what the
+  review finds. The author judges the result; if it is insufficient or below the bar, Fable 5.2
+  takes over the animation, or implements the fixes, at the author's word. (Replaces "Fable builds
+  the motion" from earlier the same day; the Payments cover round 2 already running with Fable as
+  builder is finished as is.) Process in `docs/VISUALS-PLAYBOOK.md` §1 step 4.
+
+## 2026-11-28 — Phone cover cards, Payments cover picks
+
+- **Phone cover cards have no caption bar** (author): on phones (touch, ≤ 40rem) a home card is the
+  animated cover alone — no glass bar with the title and sector; the cover fills the whole card,
+  giving the animations more room. The title stays in the link for screen readers. Desktop and
+  touch tablets keep the bar (hover / always shown). `ProjectGrid.astro`.
+- **Payments cover:** details → list is **A · Carry** (the amount and the Paid pill carried from the
+  summary into row 1), picked live over B · Fold and C · Pull-through. The doctor activates
+  payments only after the third onboarding page. On phone cards the phones are shown whole (pulled
+  back) or presented with a calm camera glide, never cut at rest.
+
