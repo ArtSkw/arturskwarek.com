@@ -1,0 +1,107 @@
+---
+// Dev-only copy switcher for a case study (rendered only under import.meta.env.DEV by the
+// caller). Swaps the intro, the facts card and the three chapters' text in place, so copy
+// variants can be read in the real layout next to the real visuals. "Now" = the .md file.
+import { copyVariants } from './copy-variants';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const variants = copyVariants[slug] ?? [];
+---
+
+{variants.length > 0 && (
+  <div class="copysw" role="group" aria-label="Copy variants (dev only)" data-slug={slug}>
+    <script type="application/json" set:html={JSON.stringify(variants)} />
+    <span class="lab">Copy</span>
+    <button type="button" data-v="now" aria-pressed="true">Now</button>
+    {variants.map((v) => <button type="button" data-v={v.id} aria-pressed="false">{v.name}</button>)}
+    <span class="meta" aria-live="polite"></span>
+  </div>
+)}
+
+<style>
+  .copysw {
+    position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 1000;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 32px);
+    padding: 8px 10px; border-radius: 14px; background: var(--surface, #fff); color: var(--text, #1d1d1f);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 10px 28px -10px rgb(0 0 0 / 0.35);
+    font: 500 12px/1.25 system-ui, sans-serif;
+  }
+  .lab { opacity: 0.6; padding-inline: 2px 4px; }
+  button {
+    min-height: 28px; padding: 5px 10px; border: 0; border-radius: 8px; cursor: pointer;
+    background: rgb(127 127 127 / 0.14); color: inherit; font: inherit;
+  }
+  button[aria-pressed='true'] { background: var(--text, #1d1d1f); color: var(--bg, #fff); }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+  .meta { flex-basis: 100%; opacity: 0.6; font-weight: 400; max-width: 60ch; }
+</style>
+
+<script>
+  type V = { id: string; name: string; summary: string; intro: string[]; role?: string; team?: string; teamSize?: string; scope?: string[]; chapters: string[] };
+
+  const panel = document.querySelector<HTMLElement>('.copysw');
+  if (panel) {
+    const variants: V[] = JSON.parse(panel.querySelector('script[type="application/json"]')!.textContent || '[]');
+    const key = 'copy-variant:' + panel.dataset.slug;
+    const intro = document.querySelector<HTMLElement>('.case .intro')!;
+    const texts = [...document.querySelectorAll<HTMLElement>('.case .chapter .text')];
+    const facts = document.querySelector<HTMLElement>('.case .facts');
+    const meta = panel.querySelector<HTMLElement>('.meta')!;
+    const original = {
+      intro: intro.innerHTML,
+      texts: texts.map((t) => t.innerHTML),
+      facts: facts?.innerHTML ?? '',
+      summary: document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '',
+    };
+
+    // New nodes copy the scoped-style attribute (data-astro-cid-*) of their container.
+    const cid = (el: Element) => [...el.attributes].filter((a) => a.name.startsWith('data-astro-cid'));
+    const make = (tag: string, cls: string | null, text: string, host: Element) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      cid(host).forEach((a) => n.setAttribute(a.name, a.value));
+      n.textContent = text;
+      return n;
+    };
+    const paras = (host: HTMLElement, list: string[]) => host.replaceChildren(...list.map((p) => make('p', null, p.trim(), host)));
+    const row = (label: string) => facts && [...facts.querySelectorAll('.row')].find((r) => r.querySelector('dt')?.textContent === label)?.querySelector('dd');
+    const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+
+    const apply = (id: string) => {
+      intro.innerHTML = original.intro;
+      texts.forEach((t, i) => (t.innerHTML = original.texts[i]));
+      if (facts) facts.innerHTML = original.facts;
+      const v = variants.find((x) => x.id === id);
+      let count: number;
+      if (v) {
+        paras(intro, v.intro);
+        texts.forEach((t, i) => paras(t, (v.chapters[i] ?? '').split(/\n\s*\n/)));
+        const role = row('Role'); if (role && v.role) role.textContent = v.role;
+        const team = row('Team');
+        if (team && (v.team || v.teamSize)) {
+          const soft = team.querySelector('.soft');
+          if (v.team) team.firstChild!.textContent = v.team;
+          if (soft && v.teamSize) soft.textContent = v.teamSize;
+        }
+        const scope = row('Scope');
+        if (scope && v.scope) scope.replaceChildren(...v.scope.map((s) => make('span', 'scope', s, scope)));
+        count = words(v.intro.join(' ') + ' ' + v.chapters.join(' '));
+        meta.textContent = `${count} words · meta: ${v.summary}`;
+      } else {
+        count = words(intro.textContent + ' ' + texts.map((t) => t.textContent).join(' '));
+        meta.textContent = `${count} words · meta: ${original.summary}`;
+      }
+      panel.querySelectorAll<HTMLButtonElement>('button[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === id)));
+      try { localStorage.setItem(key, id); } catch {}
+    };
+
+    panel.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-v]');
+      if (b) apply(b.dataset.v!);
+    });
+    let start = 'now';
+    try { start = localStorage.getItem(key) ?? 'now'; } catch {}
+    apply(variants.some((v) => v.id === start) ? start : 'now');
+  }
+</script>

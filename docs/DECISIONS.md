@@ -937,3 +937,93 @@ Dated log of what the author approved, plus open questions. Newest first.
   payments only after the third onboarding page. On phone cards the phones are shown whole (pulled
   back) or presented with a calm camera glide, never cut at rest.
 
+
+## Copy — 2026-11-28
+
+Revising the four existing case studies' copy (Schneider first, then Twisto, Docplanner
+Websites, Docplanner Payments). Working rules from the author:
+
+- **Interview first, short.** Per case study, 5–6 quick questions with clickable answers and one
+  field each (local form, git-ignored: `.paradev/interviews/`, `node .paradev/interviews/server.mjs`
+  → :4399). Answers may be jokes or blunt; only facts go on the page; "off" marks private bits;
+  blank = make the claim smaller. Never invent details or push for numbers the author lacks.
+- **New facts always come through the interview page**, including expansions of approved
+  variants (a new round entry in the form), never as questions in chat.
+- **Improve, don't rewrite from scratch.** Keep the author's facts, names and structure (intro,
+  Role / Team / Scope, three chapters).
+- **No AI slop.** Plain, concrete English (Wikipedia "Signs of AI writing", GOV.UK words to
+  avoid, Paul Graham "Write simply"): no seamless / streamline / robust / leverage, no "-ing"
+  tails, no inflated significance; each sentence passes the "could this be about anyone?" test.
+- **Recruiter frame** (author's references: Jared Tredly, Radu Vucea, Verified Insider): the
+  first lines carry the story; each chapter says what was wrong, what the author did, what came of
+  it; own the contribution ("I"), name collaborators.
+- **Visuals are evidence, not the subject.** Copy describes the body of work (websites, print,
+  campaigns…); the visuals are samples from old files. Never "I designed this brochure", "pages
+  like these", or per-asset credits.
+- **Outcomes only from the author or public sources**, framed honestly: company results are
+  context, never claimed as the author's result.
+- **Every case study shows what the work did for the team and the company**, not only personal
+  growth: a practical outcome (e.g. the team stopped waiting on other departments) and a real
+  result where one exists (author or public source), per the recruiters' "I observed X, did Y,
+  my decision brought Z". Applies to every project.
+- **Variants on the page.** Copy variants live in `src/dev/copy-variants.ts` and switch in place
+  on the case-study page in `astro dev` (`src/dev/CopySwitcher.astro`, a dev-only line in
+  `[slug].astro`; absent from production builds). After the pick: the winner goes into the
+  `.md`, the slug's variants are deleted.
+- **Schneider Electric: variant B+ picked** (over today's text, B, C and C+; A and D dropped
+  earlier). Problem → decision → outcome per chapter, ~340 words: in-house design + front-end
+  (brief on Monday, draft by Friday; the team stopped queuing for other departments), emails in
+  several EMEA languages tested in Outlook, browsers, phones and with local teams; print; the 2018
+  Edge Computing campaign (puzzle idea credited to Dominik Bryński) with Schneider's FY2018
+  results as context, not as the author's result. Scope now Web Design · Web Development · Email
+  Templates · Campaign Design · DTP Design (Product Marketing and Brand Design dropped). Role and
+  team unchanged.
+- **Twisto: variant C+ "problem first, design-led" picked.** The story is winning trust (BNPL
+  read as an ordinary loan in Poland); chapters: checkout UX and how Twisto was presented in
+  shops, integrations, the launch app and usability sessions (→ installments, purchase split,
+  longer deferral) · focus groups → twistuj.pl contest (Twisto's own 50k registered users in three
+  months, money.pl, as context) and the Koszyk Roku audits with EDISONDA · brand book with Filip Wos
+  (named, no link) and 200k+ transactions (author-confirmed). Design is stated first: the author
+  spent at least as much time on design as on code. Scope reordered design-first (UX Design, UI &
+  Prototyping, Usability Testing added/first; Localization dropped). Role "Jack-of-all-trades" kept.
+  No day count for the payment window (2022 deck says 21, the interview 30; open).
+- **Sources may include the author's older decks** (e.g. the 2022 portfolio presentation in
+  Figma), read through the Figma MCP; facts only, same honesty rules.
+- **Correction (author):** the author did not look after docplanner.com, docplanner.tech or the
+  blog after moving into product design; a colleague took them over. (Supersedes "the author ran
+  them until 2025" in the Websites slot 03 entry of 2026-11-24.) The blog for clinics was designed
+  by David Ferreira; the copy names it with the campaigns and credits no designer.
+- **Chapters are balanced in length** (author): roughly even text under each visual, not one
+  short chapter and one long one.
+- **Docplanner Websites: variant C+ (problem first, intro B) picked.** Intro: local teams needed
+  pages fast, but each was built from scratch on years-old templates, teams waited for developers,
+  the brand drifted; the author joined in 2020 as a Web Developer "focusing on front-end and
+  technical implementation, with design work alongside it from the start" (from the original
+  copy). Chapters, balanced (~110 / 110 / 85 words): the UI kit with David Ferreira + HubSpot
+  modules, editor, training (hundreds of pages, 13 countries, days instead of weeks) · year-round
+  localized campaigns and the per-country blog, COVID online consultations (Mexico 3M+ online
+  appointments by early 2021, Mexico Business News) and Jameda / Germany (110k → 130k+ doctors,
+  Forbes.pl / zm-online) as company context · docplanner.com and docplanner.tech (careers and
+  employer branding; designed first by David Ferreira and Katarzyna Księżopolska; the ATS jobs
+  engine), and testing → better conversion. HubSpot's own Docplanner story is not used (it
+  predates the author). Scope: Design System, Web Development, HubSpot CMS, UX & A/B Testing, Data
+  Analytics, Documentation, Localization. Role, team and years unchanged.
+- **Campaign lists:** don't name a few campaigns as if they were all; describe their range
+  ("from seasonal offers to health awareness campaigns").
+- **Docplanner Payments: variant C+ (problem first) picked.** Intro: in 2022 payments were an
+  add-on to online consultations, on Stripe, desktop-first; few doctors activated them, no-shows,
+  patients paid outside; the author designed the product almost from scratch (web, iOS, Android).
+  Chapters: Payments Area for doctors (activation in onboarding, no-show protection in schedule
+  settings, verified review; paid bookings 71% → 78% over 2024 vs a 70% goal, author-confirmed
+  from the workshop board) · patient research (marketplace surveys, prototype tests) and the
+  wallet (Doctoralia's own page: 77% of patients save payment details, 75% fewer no-shows —
+  framed as Doctoralia's claim) · payment requests, design sprint, the 11-star workshop the author
+  ran, and results from the author's 2024 deck: revenue €71K (2021) → €1M+ (2024), TPV €0.97M →
+  €2.89M, 16% QoQ (kept from the old copy at the author's word), 6 countries, after the switch
+  from Stripe to cheaper local providers. Fact card: years 2022–2025, team size "5 → 11 people"
+  (product team; 13 more in infrastructure, sales support and stakeholders not shown), scope
+  Product Strategy, UX Research, User Testing, Workshop Facilitation, UI & Prototyping, Web &
+  Mobile Design.
+- **All four existing case studies now carry revised copy.** Pattern that worked (for ZEN.COM
+  next): problem-first intro → three chapters following the visuals, each ending on an outcome →
+  company results as honest context; design stated before code; ~350–400 words, chapters balanced.

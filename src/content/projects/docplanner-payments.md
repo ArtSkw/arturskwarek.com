@@ -1,28 +1,31 @@
 ---
-# Copy: current arturskwarek.com case study, verbatim (2026-11-17).
+# Copy: variant C+ (problem first) picked by the author (2026-11-28), from the interview in
+# .paradev/interviews/, the author's 2024 Payments deck and workshop board (Figma) and public
+# sources (see DECISIONS).
 title: Docplanner Payments
-summary: A new end-to-end payment experience for patients and healthcare providers at Docplanner.
+summary: "Designing Docplanner Payments almost from scratch: a Payments Area for doctors, a wallet for patients and payment requests, on web, iOS and Android in 6 countries."
 intro:
-  - Docplanner, a leading digital healthcare platform, introduced an online consultation system along with payments functionality in 2020.
-  - In 2022, I joined the team as a product designer to deliver a new end-to-end payment desktop and app experience for both patients and healthcare providers.
+  - "When I joined Docplanner’s Payments team in 2022, payments were mostly an add-on to online consultations, running on Stripe and built for desktop. Few doctors activated them or saw their value, no-shows were common, and patients often paid outside the platform."
+  - "As the team’s product designer, I got to design it almost from scratch, for doctors and patients, on web, iOS and Android."
 company: Docplanner
 sector: Healthcare
+years: 2022–2025
 order: 3
 role: Product Designer
 team: Product & Tech
-teamSize: 11 people
-scope: [Product Strategy, Product Research, UX Research, User Testing, UI & Prototyping]
+teamSize: 5 → 11 people
+scope: [Product Strategy, UX Research, User Testing, Workshop Facilitation, UI & Prototyping, Web & Mobile Design]
 chapters:
   - |
-    My role was to create an end-to-end digital payment flow that served both patient convenience and doctor efficiency.
+    For doctors, I designed one Payments Area inside their Docplanner account: an overview, payment requests, transaction history and payouts in one place. I moved payment activation into the doctor’s onboarding and put no-show protection into schedule settings, where doctors choose which patients pay upfront and which can book now and pay later.
 
-    For doctors, I integrated an entirely new Payments Area right into their Docplanner account in SaaS. This meant they could finally stop worrying about no-shows thanks to flexible payment options, covering upfront payments, ad hoc requests and the Book Now, Pay Later solution. They also got a clear, centralized dashboard to manage everything from finances to calendars in one place.
-
-    As a bonus, patients who paid through our system received a "verified review" label, boosting the doctor's online reputation and trust in our marketplace platform.
+    Visits paid through Docplanner also earned a verified review label, which lifted the doctor’s standing in our marketplace. Over 2024, the share of paid bookings rose from 71% to 78%, past our 70% goal.
   - |
-    For patients, I designed a secure and convenient in-app wallet. This made paying for an appointment super easy, with options like saved cards and one-tap payments. It also gave them a clear overview of their payment history and status.
+    Patients didn’t see why they should pay before a visit, worried about their card data, and in Mexico most paid in cash. I ran surveys on our marketplace in selected countries and tested prototypes with patients and doctors, then designed a wallet in the app: saved cards, one-tap payments and a clear history of what was paid, for which visit and when.
 
-    The whole experience was designed to feel modern and effortless, becoming an integral part of their medical history in the app, linked with their visits and other medical services.
+    The wallet became part of a patient’s medical history in the app, linked to their visits. Doctoralia now tells doctors that 77% of patients save their payment details for future visits and that payments cut no-shows by 75%.
   - |
-    Since the new Payments Area launch in 2024, it quickly gained traction, reaching significant adoption in all 6 countries where Docplanner Payments solution is available, resulting in €2.8M TPV (Total Payments Volume), more than €1M yearly revenue and keeping 16% QoQ increase.
+    For anything outside a booking, I designed payment requests: a doctor creates one in two clicks, the patient pays from their phone, and the status turns paid in the doctor’s list. We got there through a design sprint, an 11-star experience workshop I ran for the team, and quarter planning with product and engineering across two teams.
+
+    With our own product in place, Docplanner swapped Stripe for cheaper local providers and turned payments into a new source of revenue: from €71K in 2021 to over €1M a year in 2024, with total payment volume up from €0.97M to €2.89M and 16% growth quarter on quarter, in 6 countries.
 ---

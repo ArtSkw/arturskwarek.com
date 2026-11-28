@@ -19,6 +19,7 @@ import DpPayWallet from '../../components/DpPayWallet.astro';
 import DpPayLoop from '../../components/DpPayLoop.astro';
 import { companies } from '../../data/site';
 import { visuals } from '../../data/visuals';
+import CopySwitcher from '../../dev/CopySwitcher.astro'; // dev-only copy variants
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -76,6 +77,7 @@ const real = visuals[project.id] ?? {};
   </article>
   <!-- End of the story: three quiet dots, the hero's "typing" dots at rest. -->
   <hr class="end" />
+  {import.meta.env.DEV && <CopySwitcher slug={project.id} />}
 </Base>
 
 <style>
