@@ -1031,3 +1031,10 @@ Websites, Docplanner Payments). Working rules from the author:
 - **All four existing case studies now carry revised copy.** Pattern that worked (for ZEN.COM
   next): problem-first intro → three chapters following the visuals, each ending on an outcome →
   company results as honest context; design stated before code; ~350–400 words, chapters balanced.
+- **Copy process recorded for the next projects:** `docs/COPY-PLAYBOOK.md`; the interview form
+  moved into the repo (`scripts/interview/`, answers git-ignored).
+- **ZEN.COM Cash, next (own workspace):** draft from the author's ZEN.COM Claude project via
+  `docs/research/cash-extraction-prompt.md` (facts tagged public / ok-with-care / internal,
+  achieved vs target, the author's part vs the team's), then the interview, deep public research
+  (ZEN.COM cash results and partnerships, e.g. Euronet, Ria) and visuals from the author's Cash
+  Figma files per `docs/VISUALS-PLAYBOOK.md`.

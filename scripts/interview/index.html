@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wywiad · case studies</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfbfa; --fg: #1b1b1a; --muted: #6b6a66; --line: #e6e5e1;
+    --field: #ffffff; --accent: #1f6f4a;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --fg: #ecebe7; --muted: #9c9a94; --line: #2b2b29;
+      --field: #1c1c1b; --accent: #6fcf9b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 ui-sans-serif, -apple-system, "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 8rem; }
+  header { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 46rem; margin: 0 auto; padding: .75rem 1.25rem; display: flex; gap: 1rem; align-items: center; }
+  .bar select { font: inherit; padding: .35rem .6rem; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--field); color: var(--fg); }
+  .progress { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .status { margin-left: auto; font-size: 14px; color: var(--muted); transition: color .2s; }
+  .status[data-state="saved"] { color: var(--accent); }
+  .status[data-state="error"] { color: #c0392b; }
+  h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 .5rem; text-wrap: balance; }
+  .lede { color: var(--muted); margin: 0 0 2.5rem; text-wrap: pretty; }
+  .q { padding: 2rem 0; border-top: 1px solid var(--line); }
+  .q h2 { font-size: 18px; margin: 0 0 .35rem; letter-spacing: -.01em; display: flex; gap: .6rem; }
+  .q h2 .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.5rem; }
+  .q p.text { margin: 0 0 .75rem; text-wrap: pretty; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .6rem; align-items: center; }
+  .chips .g { width: 100%; font-size: 13px; color: var(--muted); margin-top: .35rem; }
+  .chip { font: inherit; font-size: 14px; padding: .3rem .75rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--field); color: var(--fg); transition: background .15s, border-color .15s, transform .1s; }
+  .chip:hover { border-color: var(--muted); }
+  .chip:active { transform: scale(.96); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  textarea {
+    width: 100%; min-height: 3.2rem; resize: vertical; font: inherit; color: inherit;
+    padding: .75rem .9rem; border-radius: var(--radius); border: 1px solid var(--line); background: var(--field);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .done { margin-top: 3rem; padding: 1.25rem 1.4rem; border-radius: var(--radius); border: 1px solid var(--line); color: var(--muted); }
+  .done strong { color: var(--fg); }
+  .empty { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <select id="study" aria-label="Case study"></select>
+    <span class="progress" id="progress"></span>
+    <span class="status" id="status" role="status" aria-live="polite"></span>
+  </div>
+</header>
+<main id="main"></main>
+
+<script>
+const STUDIES = {
+  'docplanner-payments': {
+    name: 'Docplanner Payments',
+    lede: 'Sześć krótkich pytań. Dużo już wiem z Twojej prezentacji i tablicy z warsztatów; tu chodzi o to, co było Twoje i co dało firmie. Kliknij, co pasuje, dopisz, jeśli chcesz. Puste pole jest OK. Coś tylko między nami? Dopisz „off”.',
+    questions: [
+      { id: 1, title: 'Co nie działało, kiedy dołączyłeś w 2022?',
+        chips: ['płatności tylko na desktopie', 'płatności głównie przy konsultacjach online', 'lekarze nie widzieli wartości płatności', 'dużo no-shows', 'niska aktywacja płatności', 'pacjenci płacili poza platformą'] },
+      { id: 2, title: 'Twoje najważniejsze decyzje projektowe',
+        chips: ['aktywacja płatności w onboardingu lekarza', 'Payments Area jako jedno miejsce (overview, requesty, wypłaty)', 'payment requesty / linki ad hoc', 'no-show protection w ustawieniach grafiku', 'wallet pacjenta z zapisanymi kartami', 'verified review za opłaconą wizytę'] },
+      { id: 3, title: 'Jak pracowałeś?',
+        chips: ['prowadziłem design sprint', 'warsztat 11-star experience', 'testy prototypów z lekarzami', 'testy z pacjentami', 'quarter planning z PM i dev', 'pracowałem z dwoma zespołami'] },
+      { id: 4, title: 'Wyniki: które liczby pokazujemy?',
+        text: 'Prezentacja: 2021 → 2024 przychód 71k → 1M EUR, TPV 0,97M → 2,89M+ EUR. Tablica z warsztatów: % wizyt opłaconych 70,9% → 75,8% → 78,3% (cel 70%), aktywacja +12%, adopcja +12%, TPV +11% QoQ (bez roku). Obecny tekst: €2.8M TPV, €1M+ rocznie, 16% QoQ, 6 krajów (na tablicy widzę 5: PL, BR, IT, ES, MX).',
+        chips: ['liczby z prezentacji (2021 → 2024)', 'zostaw obecne (€2.8M, €1M+, 16% QoQ)', '% wizyt opłaconych 71% → 78% (to 2024)', 'aktywacja i adopcja +12% (to 2024)', '6 krajów (PL, BR, IT, ES, MX + DE)', '5 krajów'] },
+      { id: 5, title: 'Fact card',
+        text: 'Dziś: Product Designer · Product & Tech, 11 people · 2022–2025 (lata z prezentacji). Prezentacja mówi: 2021 1 zespół = 5 osób, 2024 2 zespoły = 24 osoby.',
+        groups: [
+          { label: 'Zespół', chips: ['zostaw 11 people', '2 teams, 24 people', 'Payments, 2 teams'] },
+          { label: 'Rola', chips: ['zostaw Product Designer', 'Senior Product Designer'] },
+          { label: 'Lata', chips: ['dodaj 2022–2025', 'bez lat'] },
+        ] },
+      { id: 6, title: 'Z czego jesteś najbardziej dumny?',
+        text: 'Jedno zdanie wystarczy.' },
+    ],
+  },
+  'docplanner-web': {
+    name: 'Docplanner Websites',
+    lede: 'Sześć krótkich pytań, żeby ulepszyć obecny tekst. Kliknij, co pasuje, dopisz, jeśli coś przychodzi do głowy. Puste pole jest OK. Coś tylko między nami? Dopisz „off”.',
+    questions: [
+      { id: 1, title: 'Co było nie tak, zanim powstał UI kit?',
+        chips: ['każda strona budowana od zera', 'niespójna marka między krajami', 'lokalne zespoły czekały na developerów', 'stare, wolne szablony', 'za dużo narzędzi naraz'] },
+      { id: 2, title: 'Co było Twoje?',
+        groups: [
+          { label: 'Web UI kit', chips: ['projekt komponentów (z Davidem)', 'zasady i dokumentacja', 'głównie projekt Davida'] },
+          { label: 'HubSpot', chips: ['kod modułów', 'edytor dla zespołów lokalnych', 'szkolenia i wsparcie zespołów'] },
+          { label: 'docplanner.com, docplanner.tech, blog', chips: ['projekt', 'kod', 'projekt + kod', 'utrzymanie'] },
+        ] },
+      { id: 3, title: 'Kto z tego korzystał i w jakiej skali?',
+        chips: ['lokalne zespoły marketingu i contentu', 'zespół lead generation', 'sales', 'setki stron i landingów', 'wszystkie kraje Docplannera'] },
+      { id: 4, title: 'Co to dało zespołowi i firmie?',
+        chips: ['nowa strona w dni zamiast tygodni', 'mniej zgłoszeń do developerów', 'spójna marka we wszystkich krajach', 'więcej leadów / lepsza konwersja', 'szybsze strony', 'nie pamiętam liczb'] },
+      { id: 5, title: 'UX testing i analityka: co mierzyłeś albo testowałeś?',
+        chips: ['testy A/B landingów', 'Hotjar / nagrania sesji', 'Google Analytics / Tag Manager', 'testy z użytkownikami', 'dashboardy dla zespołów'] },
+      { id: 6, title: 'Fact card',
+        text: 'Dziś: Web Developer · Global Web, 6 people · 2020–2022. W slajdach z 2022: „we developed numerous pages & web apps with LG, CX & PX teams”.',
+        groups: [
+          { label: 'Rola', chips: ['zostaw Web Developer', 'Web Developer & Designer', 'Design Engineer'] },
+          { label: 'Lata', chips: ['zostaw 2020–2022', '2020–2025 (strony prowadziłem dalej)'] },
+          { label: 'Scope: wyrzuć', chips: ['Web Development', 'UX Testing', 'Design System', 'Data Analytics', 'Documentation'] },
+        ] },
+    ],
+  },
+  'twisto': {
+    name: 'Twisto',
+    lede: 'Sześć krótkich pytań, żeby ulepszyć obecny tekst. Kliknij, co pasuje, dopisz, jeśli coś przychodzi do głowy. Puste pole jest OK. Coś tylko między nami? Dopisz „off”.',
+    questions: [
+      { id: 1, title: 'Z czym Twisto mierzyło się na starcie w Polsce?',
+        chips: ['nikt nie znał marki', 'mało kto znał „kup teraz, zapłać później”', 'zaufanie do odroczonych płatności', 'mało sklepów partnerskich', 'czeski produkt do spolszczenia'] },
+      { id: 2, title: 'Co było Twoje?',
+        groups: [
+          { label: 'Strony (twistuj.pl, twisto.pl, sklepy partnerskie)', chips: ['projekt', 'kod (Django)', 'projekt + kod', 'nie moje'] },
+          { label: 'Aplikacja i karta', chips: ['lokalizacja na PL', 'projekt ekranów', 'z zespołem w Pradze', 'nie moje'] },
+          { label: 'Reklamy, social, motion', chips: ['projekt', 'animacja', 'projekt + animacja', 'z agencją'] },
+          { label: 'Brand book na Polskę', chips: ['mój', 'z zespołem w Pradze'] },
+        ] },
+      { id: 3, title: 'Reklamy i motion: jak to działało?',
+        chips: ['konkurs z Apple Watch (#Twistuj)', 'kampania z partnerem (Szopi.pl)', 'performance ads (Facebook / Google)', 'dobrze działało, ale nie pamiętam liczb'] },
+      { id: 4, title: 'Design system z Pragą: jaki był Twój wkład?',
+        chips: ['komponenty UI', 'kolory i typografia', 'ikony / ilustracje', 'dokumentacja', 'wdrożenie na stronach PL'] },
+      { id: 5, title: 'Co Twoja praca dała zespołowi i firmie?',
+        text: 'Dziś w tekście: „200k+ transactions in less than a year”. Coś jeszcze?',
+        chips: ['200k+ transakcji — potwierdzam', 'nie trzeba było agencji', 'szybsze kampanie', 'jedna spójna marka PL i CZ', 'więcej sklepów partnerskich', 'więcej użytkowników'] },
+      { id: 6, title: 'Fact card',
+        text: 'Rekruterzy radzą czysty tytuł roli. Dziś: „Jack-of-all-trades”, w CV było „Digital Marketing Ninja”.',
+        groups: [
+          { label: 'Rola', chips: ['zostaw Jack-of-all-trades', 'Product & Brand Designer', 'Digital Product Designer', 'Designer & Front-end Developer'] },
+          { label: 'Scope: wyrzuć', chips: ['Product Marketing', 'Brand Design', 'Motion Design', 'UI & Prototyping', 'Web Development', 'Data Analytics'] },
+        ] },
+    ],
+  },
+  'schneider-electric-r2': {
+    name: 'Schneider Electric · runda 2',
+    lede: 'Chcemy rozbudować warianty B i C o więcej konkretów. Kliknij, co pasuje, dopisz, jeśli coś przychodzi do głowy. Puste pole jest OK. Coś tylko między nami? Dopisz „off”.',
+    questions: [
+      { id: 1, title: 'Maile: co to były za wysyłki?',
+        chips: ['newslettery', 'kampanie promocyjne', 'zaproszenia na eventy / webinary', 'komunikacja do partnerów', 'wiele wersji językowych jednej wysyłki'] },
+      { id: 2, title: 'Na ile rynków / języków szła typowa kampania?',
+        chips: ['kilka', 'około 10', '20+', 'nie pamiętam'] },
+      { id: 3, title: 'Jak testowałeś drafty, zanim poszły dalej?',
+        chips: ['w klientach pocztowych (Outlook itd.)', 'Litmus / Email on Acid', 'na różnych przeglądarkach i telefonach', 'review z dyrektorem w US', 'z lokalnymi zespołami rynków'] },
+      { id: 4, title: 'Kampania Edge Computing: do kogo i po co?',
+        chips: ['partnerzy i resellerzy', 'menedżerowie IT', 'promocja Local Edge Configuratora', 'sprzedaż racków i PDU', 'nie pamiętam'] },
+      { id: 5, title: 'Co było najtrudniejsze?',
+        chips: ['maile HTML w Outlooku', 'ograniczenia Salesforce', 'deadline’y przed eventami', 'akceptacje brandu', 'praca z US przez strefy czasowe'] },
+      { id: 6, title: 'Z czego jesteś najbardziej dumny z tamtego okresu?',
+        text: 'Jedno zdanie wystarczy.' },
+    ],
+  },
+  'schneider-electric': {
+    name: 'Schneider Electric',
+    lede: 'Sześć krótkich pytań, żeby ulepszyć obecny tekst, nie pisać go od nowa. Kliknij gotową odpowiedź albo dopisz swoją. Puste pole jest OK. Coś tylko między nami? Dopisz „off”.',
+    questions: [
+      { id: 1, title: 'Dla kogo była ta praca?',
+        chips: ['partnerzy i dystrybutorzy', 'klienci biznesowi', 'klienci domowi', 'wiele rynków i języków', 'głównie jeden region'] },
+      { id: 2, title: 'Ile czekaliście na inne działy, zanim to przejąłeś?',
+        text: 'Rząd wielkości wystarczy.',
+        chips: ['tygodnie → dni', 'miesiące → tygodnie', 'nie pamiętam'] },
+      { id: 3, title: 'Co było Twoje na trzech wizualach?',
+        groups: [
+          { label: 'Strony APC', chips: ['projekt', 'kod', 'projekt + kod', 'nie moje'] },
+          { label: 'Broszura healthcare', chips: ['mój projekt', 'z Dominikiem', 'projekt Dominika'] },
+          { label: 'Kampania Edge Computing', chips: ['koncept', 'rozpisanie na formaty', 'koncept + formaty', 'nie moje'] },
+        ] },
+      { id: 4, title: 'Jakiś wynik?',
+        text: 'Liczba stron, rynków, oszczędność na agencji, cokolwiek.',
+        chips: ['nie pamiętam'] },
+      { id: 5, title: 'Co z tej pracy robisz do dziś?',
+        chips: ['projektuję i koduję naraz', 'szybko od briefu do gotowej rzeczy', 'pracuję w ramach systemu marki'] },
+      { id: 6, title: 'Fact card',
+        groups: [
+          { label: 'Rola i zespół', chips: ['zostaw „Marketing & Web Specialist”', 'zostaw „Marketing Team, 5 people”'] },
+          { label: 'Scope — wyrzuć', chips: ['Product Marketing', 'Brand Design', 'DTP Design', 'Graphic Design', 'Web Development'] },
+        ] },
+    ],
+  },
+};
+const LATER = {};
+
+const $ = (id) => document.getElementById(id);
+const select = $('study'), main = $('main'), statusEl = $('status'), progressEl = $('progress');
+let current, data, timer;
+
+for (const [slug, s] of Object.entries(STUDIES)) select.add(new Option(s.name, slug));
+for (const [slug, name] of Object.entries(LATER)) { const o = new Option(name, slug); o.disabled = true; select.add(o); }
+
+const setStatus = (state, text) => { statusEl.dataset.state = state; statusEl.textContent = text; };
+const grow = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+const updateProgress = () => {
+  const n = data.questions.filter((q) => q.answer.trim()).length;
+  progressEl.textContent = `${n} / ${data.questions.length}`;
+};
+
+async function save() {
+  localStorage.setItem('interview:' + current, JSON.stringify(data));
+  setStatus('saving', 'Zapisuję…');
+  try {
+    const r = await fetch('/api/answers/' + current, { method: 'PUT', body: JSON.stringify(data) });
+    if (!r.ok) throw new Error(r.status);
+    setStatus('saved', 'Zapisane ' + new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }));
+  } catch {
+    setStatus('error', 'Nie zapisano na dysku — kopia w przeglądarce');
+  }
+}
+
+async function load(slug) {
+  current = slug;
+  const def = STUDIES[slug];
+  let saved = {};
+  try { saved = await (await fetch('/api/answers/' + slug)).json(); } catch {}
+  if (!saved.questions) saved = JSON.parse(localStorage.getItem('interview:' + slug) || '{}');
+  const byId = Object.fromEntries((saved.questions || []).map((q) => [q.id, q]));
+  data = { study: slug, questions: def.questions.map((q) => ({ id: q.id, title: q.title, text: q.text || '',
+    answer: byId[q.id]?.answer || '' })) };
+
+  main.innerHTML = '';
+  const h1 = document.createElement('h1'); h1.textContent = def.name;
+  const lede = document.createElement('p'); lede.className = 'lede'; lede.textContent = def.lede;
+  main.append(h1, lede);
+
+  def.questions.forEach((q, i) => {
+    const sec = document.createElement('section'); sec.className = 'q';
+    sec.innerHTML = `<h2><span class="n">${q.id}</span><span></span></h2><p class="text"></p>`;
+    sec.querySelector('h2 span:last-child').textContent = q.title;
+    const p = sec.querySelector('p.text');
+    if (q.text) p.textContent = q.text; else p.remove();
+    const t = document.createElement('textarea'); t.id = 'q' + q.id; t.value = data.questions[i].answer;
+    t.setAttribute('aria-label', q.title);
+    t.addEventListener('input', () => {
+      data.questions[i].answer = t.value; grow(t); updateProgress();
+      setStatus('typing', 'Piszesz…'); clearTimeout(timer); timer = setTimeout(save, 700);
+    });
+    const groups = q.groups || (q.chips ? [{ chips: q.chips }] : []);
+    const chipEls = [];
+    const lines = () => t.value.split('\n').map((l) => l.trim());
+    const sync = () => chipEls.forEach(([b, tok]) => b.setAttribute('aria-pressed', lines().includes(tok)));
+    if (groups.length) {
+      const wrap = document.createElement('div'); wrap.className = 'chips';
+      for (const g of groups) {
+        if (g.label) { const s = document.createElement('span'); s.className = 'g'; s.textContent = g.label; wrap.append(s); }
+        for (const c of g.chips) {
+          const tok = g.label ? `${g.label}: ${c}` : c;
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
+          b.addEventListener('click', () => {
+            const ls = t.value.split('\n');
+            const at = ls.findIndex((l) => l.trim() === tok);
+            if (at >= 0) ls.splice(at, 1); else ls.push(tok);
+            t.value = ls.filter((l, k) => l.trim() || k === ls.length - 1).join('\n').replace(/^\n+/, '');
+            t.dispatchEvent(new Event('input'));
+          });
+          chipEls.push([b, tok]); wrap.append(b);
+        }
+      }
+      sec.append(wrap);
+    }
+    t.addEventListener('input', sync);
+    t.placeholder = groups.length ? 'albo dopisz swoimi słowami…' : '';
+    sec.append(t);
+    sync();
+    requestAnimationFrame(() => grow(t));
+    main.append(sec);
+  });
+
+  const done = document.createElement('div'); done.className = 'done';
+  done.innerHTML = 'Zapisuje się samo. Napisz w czacie „Schneider gotowy”.';
+  main.append(done);
+  updateProgress();
+  setStatus('', '');
+}
+
+select.addEventListener('change', () => load(select.value));
+window.addEventListener('beforeunload', () => { if (data) localStorage.setItem('interview:' + current, JSON.stringify(data)); });
+load(select.value);
+</script>
+</body>
+</html>

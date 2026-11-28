@@ -28,6 +28,7 @@ docs: https://docs.astro.build
 | `docs/DECISIONS.md` | Approved decisions and open questions, dated. Read before changing direction or stack. |
 | `docs/HANDOVER.md` | Where the work stands: uncommitted pieces, what's approved, open items, tools. Read first in a new session. |
 | `docs/VISUALS-PLAYBOOK.md` | How we make case-study visuals, cover cards and motion: process, approved look, rejected directions, traps. Read before any project's visuals. |
+| `docs/COPY-PLAYBOOK.md` | How we write case-study copy: process (interview → variants on the page → pick), structure, rules, language, tools. Read before any case-study text. |
 | `docs/DESIGN.md` | Mini design system: type scale, weights, colours, layout, motion. Use its tokens, not raw values. |
 | `docs/CONTENT-INVENTORY.md` | Every page, text and media file of the current Framer site. Source for migrating copy. |
 | `docs/MIGRATION.md` | Framer exit plan: URLs to keep, DNS, cutover, cancelling Framer. |
@@ -35,6 +36,7 @@ docs: https://docs.astro.build
 | `archive/framer/` | 44 media files downloaded from the current site (git-ignored; copy what we keep into `src/assets/`). |
 | `src/pages/` | Routes. `public/` is copied as-is (includes `.htaccess`: https + www→apex redirects, 404). |
 | `scripts/` | `archive-framer.sh` (media backup), `check-urls.mjs` (legacy URL gate). |
+| `scripts/interview/` | Local interview form for case-study copy (`node scripts/interview/server.mjs` → :4399); answers in `answers/` stay git-ignored. |
 | `scripts/qa/` | QA toolkit for visuals and covers over headless Chrome (capture frames, contact sheets, speed tables, keyframe hashes, overflow, seam, live glitch checks, no-JS, throttled load). See its README. |
 | `.github/workflows/deploy.yml` | Build on every push/PR; deploy to OVH from `main` (setup in `docs/MIGRATION.md`). |
 
@@ -43,6 +45,7 @@ docs: https://docs.astro.build
 - Global rules: `~/.claude/CLAUDE.md`. Quality bar: `~/.claude/REFERENCES.md`.
   Before any UI, motion or 3D work read `~/.claude/CRAFT.md`.
   Before visuals, cover cards or motion for a project read `docs/VISUALS-PLAYBOOK.md`.
+  Before case-study copy read `docs/COPY-PLAYBOOK.md`.
 - Explore 2–3 directions (safe / bold / medium-native) before building; the
   author picks at a gate with screenshots. For every section, offer several
   stylistic variants (inspired by the references, but original), switchable on
