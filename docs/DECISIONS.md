@@ -936,6 +936,10 @@ Dated log of what the author approved, plus open questions. Newest first.
   summary into row 1), picked live over B · Fold and C · Pull-through. The doctor activates
   payments only after the third onboarding page. On phone cards the phones are shown whole (pulled
   back) or presented with a calm camera glide, never cut at rest.
+  The dashboard toast beat must always be in the loop (it went missing once in a retiming). The
+  medallion sparkles use three different colours from the visuals' palette (yellows, greens, no
+  blue), the patient's set related to the doctor's but not identical; the same colours apply to the
+  doctor's sparkles in slot 02 (author, for consistency).
 
 
 ## Copy — 2026-11-28

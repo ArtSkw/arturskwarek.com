@@ -133,8 +133,6 @@ const morph = (k: string) => `<span class="pm" data-k="${k}">
   <span class="pm-t b" style="${pillStyle('Paid')}" data-k="${k}TB">Paid</span>
 </span>`;
 const COLS = [170, 100, 120, 180, 180, 200]; // the design's columns (5945:20287); Service +20 px (from the actions column, still 131) for "Psychological consultation"
-// Dev-only switcher's styles (rendered only when import.meta.env.DEV; shown on the 4:5 plate only).
-const DEVSW_CSS = `.ppl-devsw { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; margin: 10px 0 0 auto; padding: 8px 10px; border-radius: 12px; background: var(--surface, #fff); color: var(--text, #1d1d1f); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.25); font: 500 12px/1.2 system-ui, sans-serif; } .ppl-devsw .dsw-lab { min-width: 0; opacity: 0.6; } .ppl-devsw button { flex: 0 1 auto; min-width: 0; min-height: 24px; margin: 0; padding: 4px 8px; border: 0; border-radius: 6px; background: rgb(127 127 127 / 0.14); color: inherit; font: inherit; white-space: normal; text-align: center; cursor: pointer; } .ppl-devsw button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; } @media (min-width: 37.5rem) { .ppl-devsw { display: none; } }`;
 ---
 
 <figure class="ppl" data-ppl>
@@ -333,17 +331,6 @@ const DEVSW_CSS = `.ppl-devsw { box-sizing: border-box; display: flex; flex-wrap
       <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
     </button>
   </div>
-  {import.meta.env.DEV && (
-    <div class="ppl-devsw" role="group" aria-label="Dev controls (not in production)">
-      <style is:inline set:html={DEVSW_CSS}></style>
-      <span class="dsw-lab">Jump</span>
-      <button type="button" data-jump="rs">Resend</button>
-      <button type="button" data-jump="pay">Phone pays</button>
-      <button type="button" data-jump="flip">Status flips</button>
-      <button type="button" data-jump="list">List</button>
-      <button type="button" data-jump="see">See details</button>
-    </div>
-  )}
   <figcaption class="sr-only">
     One payment from both sides. In Docplanner's software for doctors, a payment request of {STORY.amount}
     to {STORY.patient} is still pending; the doctor resends it. On the patient's phone the request
@@ -619,7 +606,6 @@ const DEVSW_CSS = `.ppl-devsw { box-sizing: border-box; display: flex; flex-wrap
     const rm = matchMedia('(prefers-reduced-motion: reduce)');
     let still = rm.matches;
     let anims: Animation[] = [], inView = false, paused = false;
-    let jumpAt: Record<string, number> = {}; // the dev panel's jumps (4:5 beats)
     let ready = false, w = 0, rt = 0;
     const sync = () => {
       anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
@@ -994,7 +980,6 @@ const DEVSW_CSS = `.ppl-devsw { box-sizing: border-box; display: flex; flex-wrap
           const o = Math.max(seg(t, T.curIn, T.curIn + 300) * (1 - seg(t, T.curOut, T.curOut + 300)), seg(t, T.cur2, T.cur2 + 250) * (1 - seg(t, T.pc2 + 60, T.pc2 + 300)));
           return { p, o, hand: h, press: Math.max(press(t, T.rs), press(t, T.act), press(t, T.see)) };
         };
-        jumpAt = { rs: T.rs - 900, pay: T.dotIn - 500, flip: T.back - 300, list: T.pc1 - 500, see: T.cur2 - 300 };
       }
 
       // ---------- the list (both plates) ----------
@@ -1092,15 +1077,6 @@ const DEVSW_CSS = `.ppl-devsw { box-sizing: border-box; display: flex; flex-wrap
       sync();
     };
 
-    if (import.meta.env.DEV) {
-      // the dev panel (stripped from production): jumps to the 4:5 loop's key beats
-      root.querySelector<HTMLElement>('.ppl-devsw')?.addEventListener('click', (e) => {
-        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-jump]');
-        const at = b ? jumpAt[b.dataset.jump!] : undefined;
-        if (at === undefined) return;
-        anims.forEach((a) => (a.currentTime = at)); paused = false; sync();
-      });
-    }
     root.classList.add('js');
     const control = () => { btn.hidden = still; plate.style.cursor = still ? '' : 'pointer'; };
     control();

@@ -120,12 +120,10 @@ const BADGE = (p: string) => `<div class="abdg"><div class="bds" data-k="${p}Bs"
 // Her accent on "Payments are active" (author: Sparkles; the screen draws its own ✓ there, so hers is not a check):
 // three Illu Kit stars (the "Payments are active" illustration's), each on a 0×0 box offset from the old badge's
 // centre (on the ring at 42°), the star centred on it by margins so it scales and turns about its own middle.
-const SPARKS = ([[1, 0, 0, 0.6, '#FFD968'], [2, -0.6, -0.36, 0.32, '#00C3A5'], [3, 0.44, 0.54, 0.22, '#FFD968']] as const).map(([n, x, y, d, c]) =>
+const SPARKS = ([[1, 0, 0, 0.6, '#FFD968'], [2, -0.6, -0.36, 0.32, '#00C3A5'], [3, 0.44, 0.54, 0.22, '#007C68']] as const).map(([n, x, y, d, c]) =>
   `<div class="acc" style="margin:${y}em 0 0 ${x}em"><span class="ack" data-k="aK${n}" style="width:${d}em;height:${d}em;margin:${-d / 2}em 0 0 ${-d / 2}em;color:${c}">${AV('acc-star')}</span></div>`).join('');
 // The ring: one circle drawn by its dash (pathLength 1), from the point nearest the phone.
 const RING = (k: string) => `<svg class="aring" viewBox="0 0 360 360"><circle data-k="${k}" cx="180" cy="180" r="179.25" pathLength="1" /></svg>`;
-// Dev-only switcher's styles (rendered only when import.meta.env.DEV).
-const DEVSW_CSS = `.dpw-devsw { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; margin: 10px 0 0 auto; padding: 8px 10px; border-radius: 12px; background: var(--surface, #fff); color: var(--text, #1d1d1f); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.25); font: 500 12px/1.2 system-ui, sans-serif; } .dpw-devsw .dsw-lab { min-width: 0; opacity: 0.6; } .dpw-devsw button { flex: 0 1 auto; min-width: 0; min-height: 24px; margin: 0; padding: 4px 8px; border: 0; border-radius: 6px; background: rgb(127 127 127 / 0.14); color: inherit; font: inherit; white-space: normal; text-align: center; cursor: pointer; } .dpw-devsw button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }`;
 ---
 
 <figure class="dpw" data-dpw>
@@ -374,15 +372,6 @@ const DEVSW_CSS = `.dpw-devsw { box-sizing: border-box; display: flex; flex-wrap
       <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
     </button>
   </div>
-  {import.meta.env.DEV && (
-    <div class="dpw-devsw" role="group" aria-label="Dev controls (not in production)">
-      <style is:inline set:html={DEVSW_CSS}></style>
-      <span class="dsw-lab">Jump</span>
-      <button type="button" data-jump="a">Payments active</button>
-      <button type="button" data-jump="d">Doctor exit</button>
-      <button type="button" data-jump="p">Patient exit</button>
-    </div>
-  )}
   <figcaption class="sr-only">
     Two sides of one payment in the Docplanner apps. Dr. Anna Maria Król swipes through the three pages of
     the doctor app's Payments introduction, activates payments, waits while her account is verified, sees
@@ -819,7 +808,6 @@ const DEVSW_CSS = `.dpw-devsw { box-sizing: border-box; display: flex; flex-wrap
     root.classList.add('js');
     let anims: Animation[] = [], inView = false, paused = false;
     // Dev only: jump-to-moment buttons under the plate.
-    let jumps = { a: 0, d: 0, p: 0 };
     const sync = () => {
       anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
       root.classList.toggle('is-paused', paused);
@@ -1205,7 +1193,6 @@ const DEVSW_CSS = `.dpw-devsw { box-sizing: border-box; display: flex; flex-wrap
         return { transform: `scale(${n4(Math.max(0.001, l.s * e.s))})`, opacity: n4(l.o * e.o) };
       });
       ckWipe('pCk', (t) => seg(t, BPL + 170, BPL + 390, DISSOLVE));
-      jumps = { a: BDL - 900, d: T.DEXIT - 1200, p: T.PEXIT - 1200 };
 
       // ======== the touch ========
       // Taps: a soft disc appears at the target, presses (target still), lifts and fades. Swipes: it lands,
@@ -1272,16 +1259,6 @@ const DEVSW_CSS = `.dpw-devsw { box-sizing: border-box; display: flex; flex-wrap
     // Reduced motion switched while the page is open: rebuild as the still frame 0, or as the loop again.
     rm.addEventListener('change', () => { still = rm.matches; control(); w = 0; go(); });
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
-    if (import.meta.env.DEV) {
-      const panel = root.querySelector<HTMLElement>('.dpw-devsw');
-      panel?.addEventListener('click', (e) => {
-        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-jump]');
-        if (!b) return;
-        const at = jumps[b.dataset.jump as 'a' | 'd' | 'p'];
-        anims.forEach((a) => (a.currentTime = at));
-        paused = false; sync();
-      });
-    }
     let ready = false, w = 0, rt = 0;
     const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
     const near = new IntersectionObserver(([e]) => {
