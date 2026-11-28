@@ -118,9 +118,6 @@ const LINK = 'https://pay.doctoralia.es/r/7QK4-M2XA';
 const PATIENT = [['user', PEOPLE.requested], ['phone', '+34 612 345 678'], ['mail', mail(PEOPLE.requested)]];
 const VISIT = [['cal16', 'Thu, 17 Oct 2024, 10:30'], ['doctor16', DOC.angel], ['stetho16', 'Online consultation']];
 const REASON = 'Online consultation on 17 Oct';
-// Dev-only jump panel's styles (rendered only when import.meta.env.DEV; shown on the 4:5 plate only).
-const DEVSW_CSS = `.dpa-devsw { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; margin: 10px 0 0 auto; padding: 8px 10px; border-radius: 12px; background: var(--surface, #fff); color: var(--text, #1d1d1f); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.25); font: 500 12px/1.2 system-ui, sans-serif; } .dpa-devsw .dsw-lab { min-width: 0; opacity: 0.6; } .dpa-devsw button { flex: 0 1 auto; min-width: 0; min-height: 24px; margin: 0; padding: 4px 8px; border: 0; border-radius: 6px; background: rgb(127 127 127 / 0.14); color: inherit; font: inherit; white-space: normal; text-align: center; cursor: pointer; } .dpa-devsw button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; } @media (min-width: 37.5rem) { .dpa-devsw { display: none; } }`;
-const JUMPS = [['charge', 'Charge'], ['toast', 'Toast'], ['req', 'Request'], ['share', 'Share link'], ['set', 'Settings'], ['tog', 'Switch on'], ['slider', 'Slider'], ['saved', 'Saved toast'], ['cal', 'Calendar'], ['drawer', 'Drawer'], ['paid', 'Paid'], ['seam', 'Seam']];
 ---
 
 <figure class="dpa" data-dpa data-slider={SLIDER ? '1' : '0'}>
@@ -473,13 +470,6 @@ const JUMPS = [['charge', 'Charge'], ['toast', 'Toast'], ['req', 'Request'], ['s
       <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
     </button>
   </div>
-  {import.meta.env.DEV && (
-    <div class="dpa-devsw" role="group" aria-label="Dev controls (not in production)">
-      <style is:inline set:html={DEVSW_CSS}></style>
-      <span class="dsw-lab">Jump</span>
-      {JUMPS.map(([k, l]) => <button type="button" data-jump={k}>{l}</button>)}
-    </div>
-  )}
   <figcaption class="sr-only">
     The Payments Area Artur designed for doctors in the Docplanner SaaS, here for a clinic in Barcelona. On the
     Overview, a doctor charges {PEOPLE.charged} for today's visit with one click: her card changes to "Payment
@@ -976,7 +966,6 @@ const JUMPS = [['charge', 'Charge'], ['toast', 'Toast'], ['req', 'Request'], ['s
     let still = rm.matches;
     const world = q('world');
     let anims: Animation[] = [], inView = false, paused = false;
-    let jumpAt: Record<string, number> = {}; // the dev panel's jumps (4:5 beats)
     const sync = () => {
       anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
       root.classList.toggle('is-paused', paused);
@@ -1491,7 +1480,6 @@ const JUMPS = [['charge', 'Charge'], ['toast', 'Toast'], ['req', 'Request'], ['s
         tracks.dInv = fadeUp(Rx.pill + 550, -6);
         roll('nrA', 'nrB', Rx.nr, pb + 200); // the receipt goes out with the charge, read at WIDE once the drawer is at its end
       }
-      if (n) jumpAt = { charge: T.charge - 1200, toast: T.toastIn - 1100, req: T.req - 1500, share: T.send - 900, set: T.close - 400, tog: T.tog - 1100, slider: R.cust - 900, saved: R.save - 900, cal: A - 200, drawer: Rx.visit - 1700, paid: Rx.pill - 1200, seam: Rx.drOut - 300 };
 
       // ---------------- keyframes ----------------
       const ts = Array.from({ length: Math.round(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
@@ -1513,15 +1501,6 @@ const JUMPS = [['charge', 'Charge'], ['toast', 'Toast'], ['req', 'Request'], ['s
       sync();
     };
 
-    if (import.meta.env.DEV) {
-      // the dev panel (stripped from production): jumps to the 4:5 loop's key beats
-      root.querySelector<HTMLElement>('.dpa-devsw')?.addEventListener('click', (e) => {
-        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-jump]');
-        const to = b ? jumpAt[b.dataset.jump!] : undefined;
-        if (to === undefined) return;
-        anims.forEach((a) => (a.currentTime = to)); paused = false; sync();
-      });
-    }
     root.classList.add('js');
     const control = () => { btn.hidden = still; plate.style.cursor = still ? '' : 'pointer'; };
     control();

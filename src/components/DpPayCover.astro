@@ -1006,7 +1006,6 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
     const app = cv.querySelector<HTMLElement>('.app')!;
     const rm = matchMedia('(prefers-reduced-motion: reduce)');
     let still = rm.matches, anims: Animation[] = [], inView = false, ready = false, w = 0, h = 0, rt = 0, gen = 0;
-    let jumpAt: Record<string, number> = {};
     const sync = () => anims.forEach((a) => (inView ? a.play() : a.pause()));
 
     // An element's place in the app window (app px; offset chain up to the window).
@@ -1239,7 +1238,6 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
       T.seam = T.pb1 + 600;
       const D = T.seam + LIFT + 50; // (the lift ends 50 ms before the loop: frame 0 is a still frame on every cycle)
       if (import.meta.env.DEV) (cv as HTMLElement & { qaT?: object }).qaT = { ...T, D }; // (dev only: the QA scripts read the beats)
-      jumpAt = { onboarding: 0, activate: T.ACT - 600, medallion: T.AV - 300, dashboard: T.HAND, charge: T.toCharge, toast: T.pull - 200, toastOut: T.p2 - 300, pay: T.dotIn - 600, success: T.done - 200, accent: T.PAV - 200, details: T.land - 300, paid: T.flip - 500, list: T.toList - 300, wide: T.home + 2600, seam: T.seam - 300 };
       const dLive = (t: number) => t < T.HAND + DROP + 20; // beat 1's phone resets to frame 0 once it is unseen
 
       // =====================================================================================================
@@ -1657,31 +1655,5 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
     near.observe(cv);
     // Rebuilt only after a resize settles.
     new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 150); }).observe(cv);
-
-    if (import.meta.env.DEV && !document.getElementById('dpc-dev')) {
-      // The dev-only jump panel (never in a production build): collapsed to a small fixed chip in the corner, so it
-      // covers no card; a tap opens the jumps to the loop's key beats.
-      const el = document.createElement('div');
-      el.id = 'dpc-dev'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Payments cover: dev controls (not in production)');
-      el.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:1000;box-sizing:border-box;max-width:calc(100vw - 16px);display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;padding:2px;border-radius:10px;background:rgb(22 24 28 / 0.9);color:#fff;font:500 11px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgb(0 0 0 / 0.25)';
-      const mk = (label: string, on: () => void) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.textContent = label;
-        b.style.cssText = 'appearance:none;border:0;border-radius:7px;padding:6px 8px;background:rgb(255 255 255 / 0.12);color:inherit;font:inherit;cursor:pointer';
-        b.addEventListener('click', (e) => { e.preventDefault(); on(); });
-        box.append(b); return b;
-      };
-      const lab = (s: string) => { const sp = document.createElement('span'); sp.textContent = s; sp.style.cssText = 'opacity:0.65;padding:0 2px'; box.append(sp); };
-      const tg = document.createElement('button'), box = document.createElement('span');
-      tg.type = 'button'; tg.textContent = 'Pay'; tg.setAttribute('aria-expanded', 'false');
-      tg.style.cssText = 'appearance:none;border:0;border-radius:7px;padding:6px 8px;background:transparent;color:inherit;font:inherit;cursor:pointer';
-      box.style.display = 'none';
-      tg.addEventListener('click', (e) => { e.preventDefault(); const open = box.style.display === 'none'; box.style.display = open ? 'contents' : 'none'; tg.setAttribute('aria-expanded', String(open)); tg.textContent = open ? 'Pay ×' : 'Pay'; });
-      el.append(tg, box);
-      lab('jump');
-      const jump = (k: string) => { const at = jumpAt[k]; if (at === undefined) return; anims.forEach((a) => (a.currentTime = at)); sync(); };
-      for (const [k, label] of [['onboarding', 'Onboarding'], ['activate', 'Activate'], ['medallion', 'Medallion'], ['dashboard', 'Dashboard'], ['charge', 'Charge'], ['toast', 'Toast'], ['toastOut', 'Toast out'], ['pay', 'Pay'], ['success', 'Success'], ['accent', 'Burst'], ['details', 'Details'], ['paid', 'Paid'], ['list', 'List'], ['wide', 'Wide'], ['seam', 'Seam']]) mk(label, () => jump(k));
-      document.body.append(el);
-    }
   }
 </script>
