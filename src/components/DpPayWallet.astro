@@ -120,7 +120,7 @@ const BADGE = (p: string) => `<div class="abdg"><div class="bds" data-k="${p}Bs"
 // Her accent on "Payments are active" (author: Sparkles; the screen draws its own ✓ there, so hers is not a check):
 // three Illu Kit stars (the "Payments are active" illustration's), each on a 0×0 box offset from the old badge's
 // centre (on the ring at 42°), the star centred on it by margins so it scales and turns about its own middle.
-const SPARKS = ([[1, 0, 0, 0.6, '#FFD968'], [2, -0.6, -0.36, 0.32, '#00C3A5'], [3, 0.44, 0.54, 0.22, '#FFD968']] as const).map(([n, x, y, d, c]) =>
+const SPARKS = ([[1, 0, 0, 0.6, '#FFD968'], [2, -0.6, -0.36, 0.32, '#00C3A5'], [3, 0.44, 0.54, 0.22, '#007C68']] as const).map(([n, x, y, d, c]) =>
   `<div class="acc" style="margin:${y}em 0 0 ${x}em"><span class="ack" data-k="aK${n}" style="width:${d}em;height:${d}em;margin:${-d / 2}em 0 0 ${-d / 2}em;color:${c}">${AV('acc-star')}</span></div>`).join('');
 // The ring: one circle drawn by its dash (pathLength 1), from the point nearest the phone.
 const RING = (k: string) => `<svg class="aring" viewBox="0 0 360 360"><circle data-k="${k}" cx="180" cy="180" r="179.25" pathLength="1" /></svg>`;

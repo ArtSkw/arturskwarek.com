@@ -8,7 +8,9 @@ Update or delete this file when its items are done.
 
 - Worktree: `~/.paradev/worktrees/personal_website/zapoznaj-sie-z-kontekstem-81e1e9fb`, branch
   `poznanie-kontekstu-projek-81e1e9fb`. Last commit: `85d7071` (Schneider cover fix).
-- **Everything below is uncommitted** (commit only when the author asks):
+- Committed in `a6f044f` (checkpoint) and the "Payments home cover" commit after it. The copy work runs in a
+  separate workspace on branch `case-study-copy` (from `a6f044f`); merge it back when done.
+- What these commits contain:
   - Docplanner Payments: `src/components/DpPayArea.astro` (slot 01), `DpPayWallet.astro` (02),
     `DpPayLoop.astro` (03), `DpPayCover.astro` (home cover), `src/assets/projects/docplanner-payments/`,
     plus wiring in `src/data/visuals.ts`, `src/pages/projects/[slug].astro`, `ProjectGrid.astro`,
@@ -27,10 +29,10 @@ Update or delete this file when its items are done.
 | 03 Call and response, 16:9 | Approved |
 | 03 narrow (4:5) | Approved: camera-led, list → "See details" → frame 0 (19.7 s), Created column out of frame |
 | Glitch audit of 01–03 | Done (7 fixes, see DECISIONS / playbook §8) |
-| Home cover `DpPayCover` | **In progress**: round 2 of the author's scenario (bigger phones, dashboard toast + pull-back, patient medallion accent options behind a "Patient accent" switcher, list end with varied statuses, crafted return to frame 0, loop → ~22–24 s) |
+| Home cover `DpPayCover` | Approved and committed ("Payments home cover" commit): author's scenario, Carry, Burst, 33 s desktop / 36 s phone card |
 
 Still to do for Payments, after the cover is approved:
-1. Delete the cover's losing accent variants; keep only Jump buttons in dev panels (or remove them).
+1. Decide whether the dev Jump panels/chips stay (dev-only) or go.
 2. Full gates: `npm run build`, `npm run check:urls`, Lighthouse ≥ 95 (home + the case study;
    mobile TBT — two 70–80 ms load tasks at 4× CPU in 01–03 may cost ~50 ms), screenshots at
    390 / 768 / 1440 in light and dark reviewed by a fresh reviewer, a headed browser and Safari.

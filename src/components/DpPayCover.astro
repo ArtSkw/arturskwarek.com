@@ -232,11 +232,11 @@ const PAT = lay('pPointA', AV('p-pointa'), pPointO) +
   lay('', AV('p-body')) + lay('pPhoneA', AV('p-phonea'), pPhoneO) + lay('', AV('p-lines')) + lay('pPhoneB', AV('p-phoneb'), pPhoneO) +
   lay('pPointB', AV('p-pointb'), pPointO);
 // The stars on a medallion (Illu Kit's, as on slot 02's): hers on her ring's top right, his mirrored onto his
-// ring's top left, in his colours (the patient app's blue, her yellow as the thread). One generator for both.
+// ring's top left; three different hues of the visuals' palette, his lead star teal. One generator for both.
 const sparks = (pre: string, mx: number, cols: string[], cls = '') => ([[1, 0, 0, 0.6], [2, -0.6, -0.36, 0.32], [3, 0.44, 0.54, 0.22]] as const).map(([n, x, y, d], i) =>
   `<div class="m-acc${cls}" style="margin:${y}em 0 0 ${mx * x}em"><span class="m-ack" data-k="${pre}K${n}" style="width:${d}em;height:${d}em;margin:${-d / 2}em 0 0 ${-d / 2}em;color:${cols[i]}">${AV('acc-star')}</span></div>`).join('');
-const SPARKS = sparks('a', 1, ['#FFD968', '#00C3A5', '#FFD968']);
-const BURST = sparks('p', -1, ['#3D83DF', '#FFD968', '#3D83DF'], ' m-accp');
+const SPARKS = sparks('a', 1, ['#FFD968', '#00C3A5', '#007C68']); // (three hues of the visuals' own palette: Illu Kit yellow, brand teal, primary green)
+const BURST = sparks('p', -1, ['#00C3A5', '#FFD968', '#007C68'], ' m-accp'); // (his: the same hues, his lead star teal)
 // The ring: one circle drawn by its dash (pathLength 1), from the point nearest the phone.
 const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle data-k="${k}" cx="180" cy="180" r="179.25" pathLength="1" /></svg>`;
 ---
@@ -421,12 +421,12 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
           {ROWS.map((r, i) => (
             <div class="trow">
               {i === 0 && <i class="hl" data-k="r0hl"></i>}
-              <span style={`width:${COLS[0]}px`}>{r.d}</span>
+              <span style={`width:${COLS[0]}px`} data-k={i === 0 ? 'r0c0' : undefined}>{r.d}</span>
               <span class="r" style={`width:${COLS[1]}px`}>{i === 0 ? <span data-k="r0a">{r.a}</span> : r.a}</span>
               <span style={`width:${COLS[2]}px`}>{r.k ? <Fragment set:html={morphAB(r.k, r.s, r.to!)} /> : <span class="pill" data-k={i === 0 ? 'r0p' : undefined} style={pillStyle(r.s)}>{r.s}</span>}</span>
-              <span style={`width:${COLS[3]}px`}>{r.p}</span>
-              <span style={`width:${COLS[4]}px`}>{r.sp}</span>
-              <span style={`width:${COLS[5]}px`}>{r.sv}</span>
+              <span style={`width:${COLS[3]}px`} data-k={i === 0 ? 'r0c3' : undefined}>{r.p}</span>
+              <span style={`width:${COLS[4]}px`} data-k={i === 0 ? 'r0c4' : undefined}>{r.sp}</span>
+              <span style={`width:${COLS[5]}px`} data-k={i === 0 ? 'r0c5' : undefined}>{r.sv}</span>
               <span class="f"></span>
             </div>
           ))}
@@ -1216,7 +1216,7 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
       const mvIn = zoomMs(F0p, PC);
       T.arrive = T.trav + mvIn; T.curIn = T.arrive - 700; T.toCharge = T.arrive - 500; T.charge = T.arrive + 300; T.cardSwap = T.charge + 90;
       T.away = T.charge + 200; T.curOut = T.away + 300;
-      T.pull = T.charge + 900; T.wide = T.pull + Math.max(1000, zoomMs(PC, TW)); // (pull 1: ≤ 2.5 oct/s on a tall phone card too) T.toast = T.wide - 150;
+      T.pull = T.charge + 900; T.wide = T.pull + Math.max(1000, zoomMs(PC, TW)); T.toast = T.wide - 150; // (pull 1: ≤ 2.5 oct/s on a tall phone card too)
       T.p2 = T.wide + 1600; T.tOut = T.p2 + 300; // (dropped on a frame already opening)
       // beat 4: the patient's phone rises over the SaaS as it recedes (the camera at mid-speed)
       T.up = T.p2 + 1250; T.rest = T.up + LIFT; T.pg = T.up + 1020;
@@ -1228,7 +1228,7 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
       // beat 5: the pair is set down, Request details approaches (the page changed while unseen)
       T.land = T.down + HO; T.reset = T.land;
       T.step1 = T.land + 150; T.flip = T.step1 + 600; T.step2 = T.flip + 170; T.hdr = T.flip + 300;
-      // beat 6: the request becomes its row (toList … home: the variant); a long pull-back to the whole page while
+      // beat 6: the request becomes its row (toList … home); a long pull-back to the whole page while
       // three more requests change, top to bottom (one Canceled, one Refunded, one Paid); a wide rest drifting out;
       // then the list recedes and beat 1's phone rises in (the seam). A phone card (its loop runs longer, two device
       // glides) drops the third change (row 7 is out of its frame) and 400 ms of the pull-back.
@@ -1409,7 +1409,7 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
       // The SaaS: the camera (beats 2, 3, 5, 6)
       // =====================================================================================================
       // On the request (beat 5): one push on the product moment, 3% about the status as it turns Paid; then one
-      // move to the list (beat 6, the variant's), and the long pull-back to the whole page.
+      // move to the list (beat 6), and the long pull-back to the whole page.
       const pivR = scr(PR, pillPt);
       const PRp = (t: number) => pushCam(PR, 1 + 0.03 * seg(t, T.flip - 80, T.flip + 620, CALM), pivR, W, H);
       const toastScr = scr(TW, toastPt);
@@ -1448,7 +1448,7 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
       // The SaaS: the pages
       // =====================================================================================================
       const press = (t: number, t0: number) => Math.sin(Math.PI * seg(t, t0 - 20, t0 + 120));
-      // Overview → Request details (unseen, while the patient pays) → Payment requests (the variant's hand-over);
+      // Overview → Request details (unseen, while the patient pays) → Payment requests (the request carried into its row);
       // the Overview returns, reset, once the SaaS is gone at the seam.
       const onRq = (t: number) => t >= T.pg && t < T.home, onLs = (t: number) => t >= L0 && t < T.seam + 1020;
       tr.ov = (t) => ({ opacity: t >= T.pg && t < T.seam + 1020 ? 0 : 1 });
@@ -1470,6 +1470,9 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
       const [w0, w1] = [250, 650], wx = (t: number) => seg(t, L0 + w0, L0 + w1, CALM);
       // (two copies, the summary's 16 px / 500 and the row's 14 px / 450, at one size on screen; each lands at its own
       // scale, so the row's copy ends at scale 1: rasterised as the row's own text, the swap is invisible)
+      // row 1's own cells (all but the amount and status being carried in) wait until the pair is nearly home, so the
+      // pill never crosses the patient's name on its way (Fable, review r3 §6)
+      for (const c of [0, 3, 4, 5]) tr[`r0c${c}`] = (t) => ({ opacity: n4(t >= L0 && t < T.home + 400 ? seg(t, L0 + 950, L0 + 1170, DISSOLVE) : 1) });
       const inFl = (t: number) => t >= L0 && t < L0 + sw; // (back to the summary's state once unseen: the last keyframe is the first)
       tr.fxA5 = (t) => ({ opacity: n4(inFl(t) ? 1 - wx(t) : 1), transform: `scale(${n4(inFl(t) ? mix(1, 0.875, fl(t)) : 1)})` });
       tr.fxA4 = (t) => ({ opacity: n4(inFl(t) ? wx(t) : 0), transform: `scale(${n4(inFl(t) ? mix(16 / 14, 1, fl(t)) : 16 / 14)})` });
