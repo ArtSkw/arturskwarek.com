@@ -13,8 +13,10 @@
 // down on the card as a stamp, then the card pops into confetti of its own artwork; home, the deck deals, a fresh 50 last:
 // frame 0. The new checkout and the app top-up are designed work: shown, never called live. Faux UI is aria-hidden and
 // inert; the story is in the figcaption. Round 4 picks (docs/DECISIONS.md, 2026-12-03): two desks, the customer's first
-// medallion, medallions A (coin roll + pop-up), card end C1 with the stamp. Dev only (stripped in production): ?lift=1|2|3
-// (how the portal row opens: 1 one ink line, 2 focus by de-emphasis, 3 an ink underline) and a jump to the row.
+// medallion, medallions A (coin roll + pop-up), card end C1 with the stamp; the portal row opens with focus (the other rows dim).
+// Review 1's bold ideas (author, 2026-12-03): A, a copy of the portal's "Redeemed" pill arcs onto the card as the stamp;
+// C, the gamer reacts in one grammar: a blink and a small lean toward the screen when the code is added, the hop of joy
+// with his happy double blink on success (payment completed, top-up successful).
 import ingLogo from '../assets/projects/cash/logos/ing.svg';
 
 const ccA = import.meta.glob('../assets/projects/cash/cashcard/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -26,13 +28,11 @@ const I = (n: string) => hubA[`../assets/projects/cash/hub/${n}.svg`];
 const zdA = import.meta.glob('../assets/projects/cash/zends/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const Z = (n: string) => zdA[`../assets/projects/cash/zends/${n}.svg`];
 
-const DEV = import.meta.env.DEV;
-
 // ---------------- data canon (slot03-paths.md §1, slot03-ending.md §4): no fees, limits, partner terms or metrics ----------------
 // card 50 · purchase 30.00 · 20.00 stays on the card; the 20.00 moves to the account in the app → the card is at 0.00 (Redeemed)
 const NB = ' ', TS = ' ';
 const pln = (v: string) => `${v}${NB}PLN`;
-const EMAIL = 'artur.skwarek@zen.com';
+const EMAIL = 'anna.nowak@mail.example'; // (neutral, the customer is Person1; author, 2026-12-03)
 const MERCH = 'Lumo Games';
 const CODE = 'K9F2 L8M5 W1Q4 P7Z0';
 // The eight denominations of the landing's "Available voucher amounts" (the 67 is a special artwork, not an amount).
@@ -155,7 +155,7 @@ const coMethods = `<div class="wp" ${K('wp-com')} style="opacity:0">`
   + `<div class="cbw" ${K('com-pay2')} style="top:200em;opacity:0">${btnPay('com-payb', `Pay ${pln('30.00')}`, true)}</div>`
   + `<div class="ctw" style="top:276em"><span ${K('com-t0')}>${terms('Continue')}</span><span ${K('com-t1')} style="opacity:0">${terms('Pay')}</span></div>`
   + `<p class="csec" style="top:564em">${ic(U('padlock12'), 12, 12.1)}<span style="${t(10, 500, 12, '#a3a3a3')}">Payment secured and provided by</span>${ic(U('zen-wordmark'), 70.3, 16)}</p></div>`
-  + `<i class="sfade" ${K('com-fade')} style="opacity:0"></i></div>`;
+  + `<i class="sfade co" ${K('com-fade')} style="opacity:0"></i></div>`;
 
 // ---- the CashCard checkout, production design (ivEDpO6y9Rpa4NQSP3uYb8): empty 1214:52301 → code typed with "+ Add"
 // 1214:52339 → the card applied 1214:52423 (the covered state of 1617:6823: no second field, Pay enabled) → processing
@@ -166,14 +166,14 @@ const coMethods = `<div class="wp" ${K('wp-com')} style="opacity:0">`
 // the card; the closed language menu points down (the frames draw it open, ^); the reCAPTCHA line goes (a third
 // party's widget; slot03-paths §1); "Pay" → the method list's pattern (120:20662): the shield and "Pay 30.00 PLN" in
 // both states; the shield stays with the method list's button only (author, 2026-12-03; the terms keep Figma's “Pay”
-// button wording).
+// button wording); "Enter 16-digit PIN number" → "Enter 16-character PIN" (the code has letters; author, 2026-12-03).
 const chip = (label: string, value: string, extra = '') => `<span class="rdchip"${extra}>${hatch}<span><span style="${t(11, 500, 14)}display:block">${label}</span><b style="${t(14, 700, 16)}display:block">${value}</b></span></span>`;
 const rdHead = `<div class="rdhd">${ic(U('bal-logo'), 180, 21.27)}<span class="rdhr">${chip('Your e-mail', EMAIL)}`
   + chip('Balance', `<span class="rdbv"><span class="rdbd" ${K('rd-bd')}>${roll('rd-bal', '')}</span><span class="rdbr" ${K('rd-br')}>0.00${NB}PLN</span></span>`, ' style="min-width:92em"')
   + `<span class="en rden"><b style="${t(16, 700, 20)}">EN</b>${ic(U('caret16'), 16)}<i></i></span></span></div>`;
 const rdAmt = `<div class="rdamt" ${K('rd-amt')}><p style="${t(12, 500, 16)}">Amount to pay</p><p style="${t(42, 700, 48)}">${pln('30.00')}</p><p><span style="${t(16, 500, 24)}">to </span><b style="${t(17, 700, 23)}">${MERCH}</b></p></div>`;
 const rdField = `<div class="rdf" ${K('rd-fld')}><i class="rdfb" ${K('rd-fb')} style="opacity:0"></i>`
-  + `<p class="rdph" ${K('rd-ph')}><span style="${t(18, 700, 24, '#a3a3a3')}">Enter 16-digit PIN number</span></p><span class="rdty">${typed('rty', CODE, '', t(18, 700, 24))}</span>`
+  + `<p class="rdph" ${K('rd-ph')}><span style="${t(18, 700, 24, '#a3a3a3')}">Enter 16-character PIN</span></p><span class="rdty">${typed('rty', CODE, '', t(18, 700, 24))}</span>`
   + `<span class="rdadd" ${K('rd-add')} style="opacity:0">${press('rd-add-prs', 'w')}<span class="rdal" ${K('rd-al')}>${ic(U('plus16'), 16)}<b style="${t(14, 700, 16, '#fff')}">Add</b></span>`
   + `<span class="rdsp" ${K('rd-sp')} style="opacity:0">${ic(U('spinner').replace(/#222222/g, '#fff'), 16)}</span></span></div>`;
 const rdApplied = `<p class="rddiv" ${K('rd-div')} style="opacity:0"><span><b style="${t(9, 700, 12, '#727272')}">APPLIED CARDS</b></span></p>`
@@ -212,7 +212,7 @@ const coStatus = `<div class="wp" ${K('wp-st')} style="opacity:0"><div class="st
 // UI shows: top bar, menu, title, search, rows 76 px with dashed dividers 8 px off each side, day separators 18 px with
 // 16 px under them, 24 px between days. Fixed: EUR → PLN; the "Not issued" row ("Issuing limit exceeded") goes (no
 // limits on screen); the neutral distributor (Kartlink); our card's row: sold online by the distributor's shop at
-// 08:57, used 30.00 PLN at the checkout (it arrives Partially used, 20.00 of 50.00 PLN), then redeemed in the app:
+// 08:57 (the other rows use only real CashCard values: 20 / 30 / 50 / 100), used 30.00 PLN at the checkout (it arrives Partially used, 20.00 of 50.00 PLN), then redeemed in the app:
 // Redeemed (the hatched pill of the row above it), 0.00 PLN.
 const pill = (s: string, g = false) => `<span class="pill${g ? ' g' : ''}">${g ? hatch : ''}<b style="${t(12, 700, 14)}">${s}</b></span>`;
 const meta = (a: string[]) => `<p class="pmeta">${a.map((s) => `<span style="${t(14, 500, 18, '#727272')}">${s}</span>`).join('<i></i>')}</p>`;
@@ -247,16 +247,9 @@ const XH = XD.length * 42 + (XD.length - 1) * 16; // the text column (332 for si
 const xDet = `<div class="pxd" ${K('pt-xd')} style="height:${em(XH + 32)};clip-path:inset(0 0 100% 0)"><i class="pxr" ${K('pt-xr')} style="height:${em(XH)}"></i>`
   + XD.map(([l, v], i) => `<p class="pxb" ${K(`pt-x${i}`)} style="top:${em(16 + 58 * i)}"><span style="${t(14, 500, 18, '#727272')}">${l}</span><span style="${t(16, 500, 20)}">${v}</span></p>`).join('')
   + `<span class="pxa" ${K('pt-xa')} style="top:${em(16 + XH - 56)}">${hatch}${ic(I('download-doc'), 24)}</span></div>`;
-// How the row opens (round 4: no raised container): 1 one ink line drops from the row's icon into the record's rule;
-// 2 focus by de-emphasis, the other rows dim and a flat band of the 15 % hatch lies behind ours; 3 an ink underline
-// under the row runs out as the record unfolds, its left end turning down into the rule, the icon turns over. The pick
-// (LIFT) is the only one in production; dev builds carry all three for ?lift=.
-const LIFT = 1;
-const lifts = (n: number) => DEV || LIFT === n;
-const liftH = (lifts(1) ? `<i class="pxk pxk1" ${K('pt-k1')}></i><i class="pxk pxk2" ${K('pt-k2')}></i>` : '')
-  + (lifts(2) ? `<i class="pxh" ${K('pt-hb')} style="opacity:0">${hatch}</i>` : '')
-  + (lifts(3) ? `<i class="pxk pxu" ${K('pt-u')}></i>` : '');
-const ours = `<div class="prw pxw" ${K('pt-row')}>${liftH}${xDet}<span class="pxi" ${K('pt-ic')}>${ic(U('pt-cardvirt'), 32)}</span><div class="pmain"><p class="pser"><b style="${t(18, 700, 24)}">CC-8841-2093-5678</b>`
+// How the row opens (round 4: no raised container; author's pick 2026-12-03): focus by de-emphasis, the other rows dim
+// and a flat band of the 15 % hatch lies behind ours.
+const ours = `<div class="prw pxw" ${K('pt-row')}><i class="pxh" ${K('pt-hb')} style="opacity:0">${hatch}</i>${xDet}<span class="pxi" ${K('pt-ic')}>${ic(U('pt-cardvirt'), 32)}</span><div class="pmain"><p class="pser"><b style="${t(18, 700, 24)}">CC-8841-2093-5678</b>`
   + `<span class="hp" ${K('pt-hp')}><i class="hph" ${K('pt-ph')} style="opacity:0">${hatch}</i><span class="hpo" ${K('pt-po')}><i class="hpl"></i><i class="hpm" ${K('pt-pm')}></i><i class="hpr" ${K('pt-pr')}></i></span>`
   + `<span ${K('pt-p0')} style="${t(12, 700, 14)}">Partially used</span><span ${K('pt-p1')} style="${t(12, 700, 14)}opacity:0">Redeemed</span></span></p>`
   + `${meta(['08:57', ECOM, 'Order 4470-D'])}</div><div class="pval"><b style="${t(16, 700, 20)}"><span class="rlw">${roll('pt-roll', '2')}0.00${NB}PLN</span></b><span style="${t(14, 500, 18, '#727272')}">of ${pln('50.00')}</span></div></div>`;
@@ -264,13 +257,13 @@ const dv = `<i class="pdv"></i>`;
 const portal = `<div class="wp pt" ${K('wp-portal')}><div class="ptw">${pTop}${pSide}<div class="pct" ${K('pt-ct')}>`
   + `<div ${K('pt-hd')}><p style="${t(34, 700, 40)}height:1.647em;display:flex;align-items:center">All CashCards</p><p style="${t(16, 500, 20)}">We show CashCards issued in the last 24 months. Older ones are available in Reports.</p>${pSearch}</div>`
   + `<div class="pgrp">${pday('Today', 'pt-d0')}<div class="prs2">`
-  + `<div class="pnx" ${K('pt-n0')}>${pRow({ s: 'CC-8841-2093-5591', tm: '09:14', wh: 'Store #03 (POS)', o: '4471-C', st: 'Redeemed', g: true, v: pln('0.00'), of: pln('25.00') })}${dv}</div>` + ours
+  + `<div class="pnx" ${K('pt-n0')}>${pRow({ s: 'CC-8841-2093-5591', tm: '09:14', wh: 'Store #03 (POS)', o: '4471-C', st: 'Redeemed', g: true, v: pln('0.00'), of: pln('20.00') })}${dv}</div>` + ours
   + `<div class="pnx" ${K('pt-n1')}>${dv}${pRow({ s: 'CC-8841-2093-5161', tm: '08:12', wh: 'Store #02 (POS)', o: '4455-B', st: 'Issued', v: pln('50.00'), of: pln('50.00') })}</div></div></div>`
   + `<div class="pgrp" ${K('pt-n2')}>${pday('Yesterday')}<div class="prs2">`
-  + pRow({ s: 'CC-8841-2093-9101', tm: '15:12', wh: 'Store #02 (POS)', o: '4469-B', st: 'Issued', v: pln('25.00'), of: pln('25.00') }) + dv
-  + pRow({ s: 'CC-8841-2093-1121', tm: '14:03', wh: 'Store #01 (POS)', o: '4468-A', st: 'Redeemed', g: true, v: pln('0.00'), of: pln('25.00') }) + dv
+  + pRow({ s: 'CC-8841-2093-9101', tm: '15:12', wh: 'Store #02 (POS)', o: '4469-B', st: 'Issued', v: pln('30.00'), of: pln('30.00') }) + dv
+  + pRow({ s: 'CC-8841-2093-1121', tm: '14:03', wh: 'Store #01 (POS)', o: '4468-A', st: 'Redeemed', g: true, v: pln('0.00'), of: pln('20.00') }) + dv
   + pRow({ s: 'CC-8841-2093-3141', tm: '08:12', wh: ECOM, o: '4462-D', st: 'Partially used', v: pln('72.40'), of: pln('100.00') })
-  + `</div></div></div></div><i class="sfade b"></i></div>`;
+  + `</div></div></div><i class="ptbk"></i><i class="sfade ptf"></i></div><i class="sfade b"></i></div>`;
 
 const laptop = `<div class="lap" ${K('lap')}><i class="lid"></i><i class="bez"></i><i class="base"></i><i class="notch"></i>`
   + `<div class="scr" ${K('lscr')}>${bar}<div class="pg" ${K('lpg')}>${shopA}${coMethods}${coRedeem}${coStatus}</div></div></div>`;
@@ -312,13 +305,13 @@ const medM3 = medal('m3', `<g class="co" transform="translate(36.42 37.22) scale
 // Figma flaws fixed: "Fee: 5%" out; "80 PLN" → 20 PLN (the card's remainder); "Balance: 250.00 PLN" → the canon's
 // 2 260.00 PLN; one card covers it (one row, the reorder note and the "unused funds" note go: nothing is left);
 // "Top up 76.00 PLN" → Top up 20.00 PLN; "76.00 PLN is now…" → 20.00 PLN; "Your CashCards have been" → "Your CashCard
-// has been" (one card).
+// has been" (one card); "Enter 16-digit PIN number" → "Enter 16-character PIN" (as the checkout).
 const statusBar = `<div class="asb"><span class="sbt">${I('status-time')}</span><span class="sbi">${I('status-indicators')}</span></div><i class="home"></i>`;
 const nav = (left: string, title: string, right = '') => `<div class="anav">${ic(left, 24, 24, 'position:absolute;left:22em;top:54em')}<p><b style="${t(17, 700, 23)}">${title}</b></p>${right ? ic(right, 24, 24, 'position:absolute;left:329em;top:54em') : ''}</div>`;
 const abtn = (label: string, on: boolean, extra = '', inner = '') => `<span class="abtn${on ? '' : ' off'}" ${extra}>${inner}<b style="${t(17, 700, 23, on ? '#222' : '#b5b5b5')}">${label}</b></span>`;
 const sRed = `<div class="scr0" ${K('s-red')}>${nav(I('arrow-left'), 'Redeem CashCard', U('question24'))}`
   + `<p class="ac" style="top:112em"><span style="${t(15, 600, 19, '#727272')}">Amount to top up</span></p><p class="ac" style="top:147em"><span style="${t(48, 600, 60)}">20${NB}PLN</span></p>`
-  + `<div class="ain" ${K('red-in')}><i class="ainf" ${K('red-fb')} style="opacity:0"></i><span class="aty">${typed('aty', CODE, '', t(15, 700, 19))}</span><p class="aph" ${K('red-ph')}><span style="${t(15, 600, 19, '#727272')}">Enter 16-digit PIN number</span></p>`
+  + `<div class="ain" ${K('red-in')}><i class="ainf" ${K('red-fb')} style="opacity:0"></i><span class="aty">${typed('aty', CODE, '', t(15, 700, 19))}</span><p class="aph" ${K('red-ph')}><span style="${t(15, 600, 19, '#727272')}">Enter 16-character PIN</span></p>`
   + `<span class="aadd" ${K('red-add')} style="opacity:0">${press('pr-add', 'w')}${ic(U('plus16'), 16)}<b style="${t(14, 700, 16, '#fff')}">Add</b></span><i class="aspin" ${K('red-spin')} style="opacity:0"></i></div>`
   + `<div class="aapp" ${K('red-app')} style="opacity:0"><p class="adiv"><span><b style="${t(10, 700, 12, '#727272')}">APPLIED CARDS</b></span></p>`
   + `<div class="arw">${hatch}<span style="${t(15, 700, 19, 'rgb(34 34 34 / 0.5)')}">${CODE}</span><span style="${t(15, 700, 19)}margin-left:auto">${pln('20.00')}</span>${ic(U('clear20'), 20)}</div></div>`
@@ -353,7 +346,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   <div class="plate">
     <div class="scene" aria-hidden="true" inert>
       <div class="st s1" data-k="cam1"><Fragment set:html={medM1 + laptop + medM3 + monitor} /></div>
-      <i class="haze" data-k="haze"></i>
+      <div class="hazew"><i class="haze" data-k="haze"></i></div>
       <div class="cards"><Fragment set:html={cards} /></div>
       <div class="st s2" data-k="cam2"><Fragment set:html={medM2 + phone} /></div>
       <Fragment set:html={marks} />
@@ -374,12 +367,6 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
     card's row in my.zen.com turns from partially used to redeemed, 0.00 of 50.00 PLN, and opens into its record. The
     card is stamped redeemed and bursts into confetti; a fresh set of cards is dealt.
   </figcaption>
-  {DEV && (
-    <div class="cc-dev" role="group" aria-label="Slot 03 variants (dev only, not in production)">
-      <span>Slot 03 · the row opens</span><a data-q="lift" data-v="1" href="?lift=1">1 Ink line</a><a data-q="lift" data-v="2" href="?lift=2">2 Focus</a><a data-q="lift" data-v="3" href="?lift=3">3 Underline</a>
-      <span>·</span><button type="button" data-jump="portal">Jump to the row</button>
-    </div>
-  )}
 </figure>
 
 <style is:global>
@@ -390,7 +377,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   /* The brand plate (as slots 01 and 02), a token so the haze over the resting laptop registers with it exactly.
      --cw: the spread's card width (frame 0); the script reads every size from the plate. */
   .cc .plate {
-    --btn: 2.25rem; --btn-inset: 1rem; --cw: 12.8cqw;
+    --btn: 2.25rem; --btn-inset: 1rem; --cw: 12.8cqw; --haze-k: 0.4;
     --ink: #222; --paper: #ecede9; --ink-plate: #222; --spk-fill: #fff; --veil: rgb(20 38 26 / 0.08);
     --ksh: 0 1px 2px rgb(30 26 16 / 0.08), 0 14px 30px -10px rgb(30 26 16 / 0.22);
     --ksh2: 0 30px 46px -14px rgb(30 26 16 / 0.3);
@@ -401,11 +388,11 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) .cc .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
-      --paper: #dfe3dc; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1);
+      --paper: #dfe3dc; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1); --haze-k: 0.2;
       --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55); }
   }
   :root[data-theme='dark'] .cc .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
-    --paper: #dfe3dc; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1);
+    --paper: #dfe3dc; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1); --haze-k: 0.2;
     --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55); }
   @media (min-width: 58.7501rem) and (max-width: 75rem) { .cc .plate { aspect-ratio: 3 / 2; } }
   @media (max-width: 58.75rem) { .cc .plate { aspect-ratio: 4 / 5; --cw: 24cqw; } }
@@ -422,6 +409,9 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   .cc .s2 { z-index: 2; }
   .cc .mks { z-index: 3; }
   .cc .ptr { z-index: 4; }
+  /* the haze over the resting laptop: the plate's own background, its strength per theme (the track is theme-free;
+     dark 0.2, as 0.4 of the deep green over a white screen reads disabled; review 1, P2-7) */
+  .cc .hazew { position: absolute; inset: 0; opacity: var(--haze-k); pointer-events: none; }
   .cc .haze { position: absolute; inset: 0; background: var(--plate-bg); opacity: 0; pointer-events: none; }
   .cc .hatch { position: absolute; inset: 0; border-radius: inherit; opacity: 0.15; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M-0.475 0h.95l-32 32h-.95zM3.525 0h.95l-32 32h-.95zM7.525 0h.95l-32 32h-.95zM11.525 0h.95l-32 32h-.95zM15.525 0h.95l-32 32h-.95zM19.525 0h.95l-32 32h-.95zM23.525 0h.95l-32 32h-.95zM27.525 0h.95l-32 32h-.95zM31.525 0h.95l-32 32h-.95zM35.525 0h.95l-32 32h-.95zM39.525 0h.95l-32 32h-.95zM43.525 0h.95l-32 32h-.95zM47.525 0h.95l-32 32h-.95zM51.525 0h.95l-32 32h-.95zM55.525 0h.95l-32 32h-.95zM59.525 0h.95l-32 32h-.95zM63.525 0h.95l-32 32h-.95z'/%3E%3C/svg%3E") 0 0 / 32em 32em repeat; }
   .cc .prs { position: absolute; inset: 0; border-radius: inherit; background: #222; opacity: 0; pointer-events: none; }
@@ -479,6 +469,9 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
     background: linear-gradient(0deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.75) 55%, #fff 100%);
     -webkit-backdrop-filter: blur(2em); backdrop-filter: blur(2em); -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 65%); mask-image: linear-gradient(0deg, transparent 0%, #000 65%); }
   .cc .sfade.b { top: auto; bottom: 0; transform: scaleY(-1); }
+  /* the method list's: 52 su, its top 16 su fully white, so nothing parks half-faded under the bar (review 1, P2-5) */
+  .cc .sfade.co { height: 52em; background: linear-gradient(0deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.75) 40%, #fff 69.24%);
+    -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 45%); mask-image: linear-gradient(0deg, transparent 0%, #000 45%); }
 
   /* ---------- the shop: ZenDS illustration language, Geist type, no colour but the green ---------- */
   .cc .shd { left: 0; top: 0; width: 1120em; height: 64em; display: flex; align-items: center; gap: 12em; padding: 0 48em; box-shadow: inset 0 -1em 0 #ececea; }
@@ -599,7 +592,11 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   /* ---------- portal (16156:35750): a 1280 design-px page at 0.875 su per px ---------- */
   .cc .ptw { left: 0; top: 0; width: 1280em; height: 746em; font-size: 0.875em; }
   .cc .ptw > * { position: absolute; }
-  .cc .ptop { left: 24em; top: 24em; width: 1232em; height: 48em; display: flex; align-items: center; gap: 20em; }
+  .cc .ptop { left: 24em; top: 24em; width: 1232em; height: 48em; display: flex; align-items: center; gap: 20em; z-index: 3; }
+  /* the top band's white backing over the content column and the scroll fade under it (24 su; review 1, P2-9): the
+     record's scroll runs under it, the menu beside it never moves */
+  .cc .ptbk { left: 320em; top: 0; width: 960em; height: 88em; background: #fff; z-index: 2; }
+  .cc .ptw > .sfade.ptf { left: 320em; top: 88em; width: 960em; height: 27.43em; z-index: 2; -webkit-backdrop-filter: blur(2.29em); backdrop-filter: blur(2.29em); }
   .cc .pav { display: grid; place-items: center; width: 48em; height: 48em; border-radius: 50%; box-shadow: inset 0 0 0 2em #222; }
   .cc .psep { display: block; width: 1em; height: 12em; background: #ebebeb; }
   .cc .pacc { display: flex; align-items: center; gap: 12em; }
@@ -648,15 +645,10 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   .cc .hpr { right: 0; border-radius: 0 12em 12em 0; box-shadow: inset -1em 0 0 #222, inset 0 1em 0 #222, inset 0 -1em 0 #222; }
   .cc .hp > span:not(.hpo) { position: absolute; left: 0.8333em; top: 0.4167em; white-space: nowrap; }
   .cc .hpo { position: absolute; inset: 0; }
-  /* our row opening in place (16552:86601): the details clipped from the row's bottom. How it opens (dev ?lift=): ink
-     pieces in the rule's weight (2, r 1.5) drawn by scale (1: from the icon down, across into the rule; 3: an underline
-     running out from the rule's top), or a flat band of the 15 % hatch behind the row (2) */
+  /* our row opening in place (16552:86601): the details clipped from the row's bottom, a flat band of the 15 % hatch
+     behind the row */
   .cc .pxw { isolation: isolate; }
   .cc .pxi { display: block; flex: none; }
-  .cc .pxk { position: absolute; display: block; border-radius: 1.5em; background: #222; transform-origin: 0 0; pointer-events: none; }
-  .cc .pxk1 { left: 15em; top: 60em; width: 2em; height: 24em; transform: scaleY(0); }
-  .cc .pxk2 { left: 15em; top: 82em; width: 45em; height: 2em; transform: scaleX(0); }
-  .cc .pxu { left: 58em; top: 82em; width: 830em; height: 2em; transform: scaleX(0); }
   .cc .pxh { position: absolute; left: -16em; right: -16em; top: 0; bottom: 0; z-index: -1; border-radius: 12em; pointer-events: none; }
   .cc .pxd { position: absolute; left: 0; top: 76em; width: 100%; pointer-events: none; }
   .cc .pxr { position: absolute; left: 58em; top: 16em; width: 2em; border-radius: 1.5em; background: #222; transform-origin: 0 0; }
@@ -752,11 +744,6 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   .cc .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
   .cc .i-play, .cc.is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
   .cc.is-paused .i-play { opacity: 1; scale: 1; filter: none; }
-
-  /* dev only: the author's switches (not rendered in production) */
-  .cc-dev { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font: 12px/1.3 system-ui, sans-serif; color: var(--soft); max-width: 100%; min-width: 0; }
-  .cc-dev :is(a, button) { min-width: 0; min-height: 24px; padding: 4px 8px; border: 0; border-radius: 6px; background: rgb(127 127 127 / 0.14); color: inherit; font: inherit; cursor: pointer; text-decoration: none; white-space: normal; }
-  .cc-dev a.on { background: var(--text); color: var(--bg); }
 </style>
 
 <script>
@@ -819,13 +806,6 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
     return P;
   })();
 
-  // dev only: ?lift=1|2|3, how the portal row opens (production: LIFT, the same pick as the markup's)
-  const LIFT_PICK = 1;
-  const CFG = { lift: LIFT_PICK };
-  if (import.meta.env.DEV) { const v = new URLSearchParams(location.search).get('lift'); if (v === '1' || v === '2' || v === '3') CFG.lift = +v; }
-  const DEV = import.meta.env.DEV;
-  const LIFT = CFG.lift;
-
   for (const root of document.querySelectorAll<HTMLElement>('[data-cc]')) {
     const plate = root.querySelector<HTMLElement>('.plate')!;
     const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
@@ -833,7 +813,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
     const rm = matchMedia('(prefers-reduced-motion: reduce)');
     let still = rm.matches;
     root.classList.add('js');
-    let anims: Animation[] = [], inView = false, paused = false, jumpAt: Record<string, number> = {};
+    let anims: Animation[] = [], inView = false, paused = false;
     // (visibility measured at the moment of syncing, not only from the observer's last event; every track restarted on one
     // clock, so no layer runs a frame ahead of another)
     const visible = () => { const r = plate.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
@@ -844,19 +824,6 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       root.classList.toggle('is-paused', paused);
       btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
     };
-    if (DEV) {
-      root.querySelectorAll<HTMLAnchorElement>('.cc-dev a').forEach((a) => {
-        const q2 = new URLSearchParams(location.search); q2.set(a.dataset.q!, a.dataset.v!); a.href = `?${q2}`;
-        a.classList.toggle('on', String(CFG[a.dataset.q as keyof typeof CFG]) === a.dataset.v);
-      });
-      root.querySelector('.cc-dev')?.addEventListener('click', (e) => {
-        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-jump]');
-        const to = b ? jumpAt[b.dataset.jump!] : undefined;
-        if (to === undefined) return;
-        anims.forEach((a) => (a.currentTime = to)); paused = false; sync();
-      });
-    }
-
     let buildId = 0;
     const slice = () => new Promise<void>((r) => setTimeout(r, 0));
     const build = async () => {
@@ -935,8 +902,10 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       const endTimes = () => {
         const S = T.R + (nar ? 0 : 150);
         T.STAMP = S; T.CONTACT = S + 140; T.ANT = S + 940; T.POP = T.ANT + 160;
-        T.JUMP = T.POP; T.CAM = T.POP + 80;
-        if (!nar) T.M3X = T.POP - 20;
+        // (16:9 / 3:2: the frame holds through the burst, the camera leaves 250 ms after the pop and M3 with it; review 1,
+        // P1-1 and P2-1; the quicker return, author 2026-12-03)
+        T.JUMP = T.POP; T.CAM = T.POP + (nar ? 80 : 250);
+        if (!nar) T.M3X = T.CAM;
       };
       // the code's 16 keystrokes, ms after the first: ~65 ms a key with a hand's slight unevenness; the space comes with
       // the next group's first character, a little slower than two keys. Typed = one key after the last (≈ 1.28 s).
@@ -961,16 +930,25 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       T.PAY = t + 400; T.CC = T.PAY + 300;
       t = nar ? go(T.CC + 500, 1300, cRD) + 100 : go(T.CC + 400, 800, cRD, ZOOM) + 100;
       T.FOCUS = t + 200; T.TYPE = T.FOCUS + 300; T.TYPED = T.TYPE + TYPE_D;
-      T.ADD = T.TYPED + 300; T.APPLIED = T.ADD + 500; T.HOP = T.APPLIED + 350; T.BAL = T.APPLIED + 450;
+      // (BACK: the card, leaning toward the screen since the focus, sits back up once the gamer's "added" reaction is over)
+      T.ADD = T.TYPED + 300; T.APPLIED = T.ADD + 500; T.BACK = T.APPLIED + 350; T.BAL = T.APPLIED + 450;
       T.PAYON2 = T.BAL + 400; T.PAY2 = T.PAYON2 + 500; T.PROC = T.PAY2 + 250;
-      if (!nar) go(T.PROC, 1050, cAW, ZOOM);
-      T.SPARK = T.PROC + 2300;
+      // (16:9 / 3:2: the ring → check plays in the close-up; the pull-back starts once the check's tail has landed, review 1
+      // P2-2. The payment's sparkles sit round the check and ride the pull-back.)
+      T.PB = T.PROC + (nar ? 0 : 2150);
+      if (!nar) go(T.PB, 1050, cAW, ZOOM);
+      T.SPARK = T.PROC + (nar ? 2300 : 2120);
+      // the card's hop of joy on "Payment completed" (the same hop as the top-up's; at rest 700 ms after it starts, before
+      // the camera moves). 16:9: in the close-up, its dip just before the ring closes, the lift-off as it closes (+90), the apex
+      // as the title lands, at rest ~120 ms before the pull-back. 3:2: the card is off the plate in the close-up, so it
+      // hops 150 ms after the pull-back has landed and the relay waits ~80 ms after its rest (+800 ms).
+      T.HOP1 = T.PROC + (f === 'm' ? 3350 : 1300);
       // the customer's top-up: the laptop steps back under the haze and a little blur, the phone rises with Redeem CashCard
       // open, her medallion comes out from under its right rim (4:5: one travel to the phone)
-      T.RELAY = T.PROC + 2873;
+      T.RELAY = T.PROC + (nar ? 2873 : f === 'm' ? 4200 : 3400);
       t = nar ? go(T.RELAY, dur(camAt(T.RELAY), cPh, 1400), cPh) + 100 : T.RELAY + 960;
       // M2 once the phone has landed; the field's focus ≥ 620 ms after it (the coin's roll is never shortened)
-      T.M2 = T.RELAY + 700;
+      T.M2 = T.RELAY + (nar ? 700 : 860); // (16:9 / 3:2: the card crosses first, then the phone rises; review 1, P2-3)
       T.FOCUS2 = nar ? t + 200 : T.M2 + 620; T.TYPE2 = T.FOCUS2 + 300; T.TYPED2 = T.TYPE2 + TYPE_D;
       T.ADD2 = T.TYPED2 + 250; T.APPLIED2 = T.ADD2 + 450; T.BTN = T.APPLIED2 + 250;
       T.TOP = T.BTN + 500; T.OK = T.TOP + 300; T.OKCHK = T.OK + 450;
@@ -1003,14 +981,13 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         // (its lift settles at XP + 1050); the stamp comes down from R + 150, its contact 150 ms after that rest
         T.PILL = T.SW + 2250; T.ROLL = T.PILL + 420; T.XP = T.ROLL + 380; T.R = T.XP + 910;
         endTimes();
-        T.HOMEEND = go(T.CAM, 2000, cO, CALM); T.DEAL = T.CAM + 1200;
+        // home in one 1.25 s CALM move; the deal starts 750 ms before the camera is home (as it did with the 1.7 s trip)
+        T.HOMEEND = go(T.CAM, 1250, cO, CALM); T.DEAL = T.CAM + 500;
       }
       // the deck deals the seven (60 ms apart, 460 ms each), a fresh 50 last; its neighbours' thunk on contact; the seam
       T.LAND = T.DEAL + 8 * 60 + 460; D = T.DEAL + 1200;
       T.MOFF = T.HOMEEND + 10; // the monitor is off the plate: it steps out and resets
       T.RESET = T.HIDE + 50; // the laptop and the phone go back to their first state
-      jumpAt = { portal: T.PILL - 600 };
-      if (DEV) (root as HTMLElement & { __cc?: unknown }).__cc = { T, D, f, W, H };
 
       // ---------------- the camera ----------------
       const camPath = (t: number) => {
@@ -1041,7 +1018,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       const lp = (t: number): Lp => { const k = relayK(t); return k ? { x: mix(L0.x, LB.x, k), y: mix(L0.y, LB.y, k), m: mix(1, LB.m, k) } : L0; };
       const lapOn = (t: number) => (t > 3000 && t < T.HIDE ? 1 : 0);
       add('lap', (t) => { const l = lp(t), k = relayK(t); return { transform: `translate(${n2(l.x)}px,${n2(l.y)}px) scale(${n4(l.m / Z)})`, opacity: String(lapOn(t)), filter: k > 0.002 ? `blur(${n2(1.4 * Z * k * W / 1280)}px)` : 'none' }; });
-      add('haze', (t) => ({ opacity: n4(t < T.HIDE ? 0.4 * relayK(t) * (1 - seg(t, T.SW, T.SW + 500, CALM)) : 0) }));
+      add('haze', (t) => ({ opacity: n4(t < T.HIDE ? relayK(t) * (1 - seg(t, T.SW, T.SW + 500, CALM)) : 0) }));
       add('mon', () => ({ transform: `translate(${n2(MX)}px,${n2(MY)}px) scale(${n4(1 / Z)})` }));
       add('mon', (t) => ({ opacity: t >= T.SW && t < T.MOFF ? '1' : '0' }));
       // su on the screen → screen px at t; the centre of an element of a screen, in su (layout, untransformed)
@@ -1124,36 +1101,44 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       const cA_W: Pose = f === 'm' ? { x: 0.875 * W, y: 0.517 * H, a: 5, s: cwAt(0.14) } : { x: 0.864 * W, y: 0.517 * H, a: 5, s: cwAt(0.152) };
       // (the close shots: lower right, clear of the column and of the header's chips; 3:2 has no room: it steps out)
       const cA_C: Pose = f === 'm' ? { x: 1.2 * W, y: 0.517 * H, a: 9, s: cwAt(0.14) } : { x: 0.915 * W, y: 0.6 * H, a: 5, s: cwAt(0.106) };
-      const cB_A: Pose = f === 'm' ? { x: 0.6 * W + dG, y: 0.65 * H, a: -9, s: cwAt(0.12) } : { x: 0.56 * W + dG, y: 0.65 * H, a: -9, s: cwAt(0.131) };
+      // (its whole "50" clear of the phone's rim through the top-up; review 1, P2-4)
+      const cB_A: Pose = f === 'm' ? { x: 0.556 * W + dG, y: 0.65 * H, a: -7, s: cwAt(0.12) } : { x: 0.538 * W + dG, y: 0.65 * H, a: -7, s: cwAt(0.131) };
       // at the distributor's: lower right of the band, under the medallion
       const cMc: Pose = f === 'm' ? { x: 0.89 * W, y: 0.7 * H, a: 5, s: cwAt(0.112) } : { x: 0.898 * W, y: 0.694 * H, a: 5, s: cwAt(0.118) };
-      // the top-up hop (x from T.HOP2): a 130 ms dip (squash 2.5 %, a lean back), a 200 ms rise to 0.03 H with a stretch
-      // and a 5° lean toward the phone (its apex = the sparkles' peak), then a closed-form spring down (ζ 0.55: one
-      // overshoot, 13 % of the height, squashed as it lands), at rest by +930. Every piece meets the next with the same
-      // value; the apex and the start of the fall share zero speed.
-      const TH = 0.03 * H, TILT = 5;
-      const hopUp = (t: number): { dy: number; da: number; sy: number } | null => {
-        const x = t - T.HOP2; if (x <= 0 || x >= 930) return null;
-        if (x < 130) { const k = sstep(x / 130); return { dy: 0.005 * H * k, da: -1.5 * k, sy: 1 - 0.025 * k }; }
+      // before the stamp it steps forward for it (R − 300 → R), so the stamp and the burst play inside the band (review 1, P1-1)
+      const cMs: Pose = f === 'm' ? { x: 0.868 * W, y: 0.66 * H, a: 3, s: cwAt(0.122) } : { x: 0.872 * W, y: 0.66 * H, a: 3, s: cwAt(0.13) };
+      // the hop of joy (x from t0, on both successes; dir: −1 toward the laptop on its left, +1 toward the phone on its
+      // right): a dip (0.005 H down and back over 200 ms, from rest to rest, squash 2.5 %, a lean back) under a rise
+      // that starts from rest at +90 and reaches 0.03 H at +330 (an ease that pushes off, then floats: no one-frame
+      // launch), stretched by its speed and leaning 5° toward the device (the top-up's apex = its sparkles' peak); then a
+      // closed-form spring down (ζ 0.55: one overshoot, 13 % of the height, squashed as it lands), under 0.5 px from its
+      // rest by +700, exactly at rest by +930.
+      const TH = 0.03 * H, TILT = 5, RISE_E = bez(0.3, 0, 0.2, 1);
+      const riseV = (() => { let v = 1e-6; for (let u = 0; u <= 1; u += 0.01) v = Math.max(v, (RISE_E(Math.min(1, u + 0.01)) - RISE_E(u)) / 0.01); return v; })();
+      const hopUp = (t: number, t0: number, dir: number): { dy: number; da: number; sy: number } | null => {
+        const x = t - t0; if (x <= 0 || x >= 930) return null;
         if (x < 330) {
-          const u = (x - 130) / 200, e = 1 - (1 - u) * (1 - u);
-          return { dy: mix(0.005 * H, -TH, e), da: mix(-1.5, TILT, sstep(u)), sy: u < 0.25 ? mix(0.975, 1.03, sstep(u / 0.25)) : mix(1.03, 1, sstep((u - 0.25) / 0.75)) };
+          const c = Math.sin(Math.PI * clamp01(x / 200)) ** 2, u = clamp01((x - 90) / 240), e = RISE_E(u);
+          const v = u <= 0 || u >= 1 ? 0 : (RISE_E(Math.min(1, u + 0.01)) - RISE_E(Math.max(0, u - 0.01))) / 0.02 / riseV;
+          return { dy: 0.005 * H * c - TH * e, da: dir * (-1.5 * c + TILT * e), sy: 1 - 0.025 * c + 0.03 * v };
         }
         const k = spr((x - 330) / 1000, 0.55, (2 * Math.PI) / 0.42, 0.6), dy = -TH * (1 - k);
-        return { dy, da: TILT * (1 - k), sy: 1 - 5.7 * Math.max(0, dy) / H };
+        return { dy, da: dir * TILT * (1 - k), sy: 1 - 5.7 * Math.max(0, dy) / H };
       };
       const comp = (t: number): Pose => {
-        const k = seg(t, T.SCROLL, T.SCROLL + 700, ZOOM) * (1 - seg(t, T.PROC, T.PROC + 1050, ZOOM));
+        const k = seg(t, T.SCROLL, T.SCROLL + 700, ZOOM) * (1 - seg(t, T.PB, T.PB + 1050, ZOOM));
         let p = lerpP(cA_W, cA_C, k);
-        p.a += -9 * (seg(t, T.FOCUS, T.FOCUS + 300, SETTLE) - seg(t, T.HOP, T.HOP + 300, SETTLE));
-        p.y -= 0.02 * H * hop(seg(t, T.HOP, T.HOP + 420));
+        p.a += -9 * (seg(t, T.FOCUS, T.FOCUS + 300, SETTLE) - seg(t, T.BACK, T.BACK + 300, SETTLE));
         // the relay: it tucks behind the phone's left rim; at the switch it un-tucks and rides to the distributor's band
-        p = lerpP(p, cB_A, seg(t, T.RELAY + 160, T.RELAY + 760, SETTLE));
-        // one hop, on "Top-up successful" (round 4): a dip, a springy hop leaning toward the phone, one soft settle
-        const h2 = hopUp(t);
+        p = lerpP(p, cB_A, seg(t, T.RELAY, T.RELAY + 520, SETTLE));
+        // the card's only hops: of joy, on "Payment completed" (toward the laptop) and "Top-up successful" (toward the
+        // phone): a dip, a springy hop, one soft settle
+        const h2 = hopUp(t, T.HOP1, -1) ?? hopUp(t, T.HOP2, 1);
         if (h2) { p.y += h2.dy; p.a += h2.da; p.sy = h2.sy; p.sx = 1 + 0.6 * (1 - h2.sy); }
         const kr = seg(t, T.SW + 100, T.SW + 1400);
         if (kr > 0) { p = lerpP(p, cMc, CARRY(kr)); p.y -= 0.05 * H * Math.sin(Math.PI * Math.min(1, kr * 1.2)); }
+        const ks = seg(t, T.R - 300, T.R, CALM); // (CALM: from rest, no kick)
+        if (ks > 0) p = lerpP(p, cMs, ks);
         return p;
       };
       // (quick, so it is on the right before the laptop slides in under it: the card is the foreground)
@@ -1210,7 +1195,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         // (Chrome rasters an animated layer once, for the largest scale in its keyframes, and minifies it from there: a card
         // seen through the 4:5 camera at 2.5× would come back soft at frame 0. So a card never scales past its own
         // largest moment: 1.1 for the row, the pop for the picked one; the camera's zoom-out reads through position.)
-        const sMax = i === pk ? Math.max(1.1, popTo.s * 1.07, cA_W.s, cB_A.s, cMc.s * 1.07) : 1.1;
+        const sMax = i === pk ? Math.max(1.1, popTo.s * 1.07, cA_W.s, cB_A.s, cMs.s * 1.07) : 1.1;
         const offCap = (p: Pose): Pose => (p.s > sMax ? { ...p, s: sMax } : p);
         add(`cd${i}`, (t) => ({ transform: cardTf(offCap(i === pk ? pickScreen(t) : toScr(world(i, t), cam(t)))), zIndex: String(zOf(i, t)) }));
         if (i === pk) {
@@ -1226,16 +1211,28 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       // swivels; the fresh 50 blinks once as it is dealt ----
       const W0 = 2450, blink1 = (t: number, c: number) => (t < c || t > c + 90 ? 1 : 1 - 0.9 * Math.sin((Math.PI * (t - c)) / 90));
       const nt = T.CONTACT; // he notices
-      add('c50-sw', (t) => ({ transform: `rotate(${n2(wig(t, W0, 540, [-6, 4, -2]) + (nar ? 0 : wig(t, T.HOP, 420, [-4, 2]) + wig(t, T.SPARK - 300, 420, [-4, 2]) + wig(t, T.HOP2 + 130, 420, [-4, 2])) + wig(t, nt + 40, 420, [-4, 2]))}deg)` }));
-      add('c50-eyes', (t) => ({ transform: `scale(1, ${n4(Math.min(blink(t, W0 + 120), blink1(t, nt + 20), blink1(t, T.DEAL + 770)))})` }));
+      // he reacts in one grammar in both flows (16:9 / 3:2; 4:5 the card waits off the shot). The code added: one blink
+      // (+80) and a 3° lean toward the screen (in 140 ms, held, back by +340), no hop. Success: the card's hop of joy, his
+      // swivel kicking off with it (+130) and a pleased double blink at its apex (+300, +510). Eyes shut through the
+      // gather before the pop.
+      const leanTo = (t: number, t0: number, dir: number) => 3 * dir * (seg(t, t0, t0 + 140, SETTLE) - seg(t, t0 + 200, t0 + 340, CALM));
+      const swA = (t: number) => wig(t, W0, 540, [-6, 4, -2]) + wig(t, nt + 40, 420, [-4, 2])
+        + (nar ? 0 : leanTo(t, T.APPLIED, -1) + leanTo(t, T.APPLIED2, 1) + wig(t, T.HOP1 + 130, 420, [-4, 2]) + wig(t, T.HOP2 + 130, 420, [-4, 2]));
+      const eyA = (t: number) => Math.min(blink(t, W0 + 120), blink1(t, nt + 20), blink1(t, T.DEAL + 770),
+        nar ? 1 : Math.min(blink1(t, T.APPLIED + 80), blink1(t, T.APPLIED2 + 80), blink(t, T.HOP1 + 300), blink(t, T.HOP2 + 300)),
+        t >= T.ANT && t < T.POP ? 1 - 0.9 * seg(t, T.ANT, T.ANT + 50, DISSOLVE) : 1);
+      add('c50-sw', (t) => ({ transform: `rotate(${n2(swA(t))}deg)` }));
+      add('c50-eyes', (t) => ({ transform: `scale(1, ${n4(eyA(t))})` }));
+      let stpFly: ((t: number) => KF | null) | null = null; // (16:9 / 3:2: the stamp's flight from the portal's pill)
       // ---- the stamp: it comes down (× 1.9 → 1, −20° → −12°, 140 ms ease-in, in from its first 60 ms), presses
       // on contact (1 → 0.94 → 1, 120 ms) and leaves with the card ----
       {
-        const off = T.POP;
+        const off = T.POP, tp = !nar ? 'translate(0px,0px) ' : '';
         add('stp', (t) => {
-          if (t < T.STAMP || t >= off) return { transform: 'rotate(-12deg) scale(1)', opacity: '0' };
+          if (stpFly) { const fl = stpFly(t); if (fl) return fl; }
+          if (t < (tp ? T.CONTACT : T.STAMP) || t >= off) return { transform: `${tp}rotate(-12deg) scale(1)`, opacity: '0' };
           const k = EIN(clamp01((t - T.STAMP) / 140)), pr = 1 - 0.06 * Math.sin(Math.PI * seg(t, T.CONTACT, T.CONTACT + 120));
-          return { transform: `rotate(${n2(mix(-20, -12, k))}deg) scale(${n4(mix(1.9, 1, k) * pr)})`, opacity: n4(seg(t, T.STAMP, T.STAMP + 60)) };
+          return { transform: `${tp}rotate(${n2(mix(-20, -12, k))}deg) scale(${n4(mix(1.9, 1, k) * pr)})`, opacity: tp ? '1' : n4(seg(t, T.STAMP, T.STAMP + 60)) };
         });
         cuts.push(off);
       }
@@ -1255,8 +1252,8 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       add('inkg', (t) => { const a = aff(t); return { transform: `translate(${n2(a.tx)}px,${n2(a.ty)}px) scale(${n4(a.k)})` }; });
 
       // ---- C1's confetti: twenty pieces of the card's artwork (its svg by <use>, the stamp copied), each the card's box cut
-      // by one polygon of the mesh; at the pop they show in exactly its pose, then fly (seeded: radial 0.20–0.46 W/s, the
-      // leftward part × 0.6, 0.26 W/s lift, gravity 2.4 H/s², x-drag, decaying spin, a paper tumble that never goes
+      // by one polygon of the mesh; at the pop they show in exactly its pose, then fly (seeded: radial 0.20–0.46 W/s × 0.6,
+      // 0.40 W/s lift, gravity 2.4 H/s², x-drag, decaying spin, a paper tumble that never goes
       // edge-on), shrink, and are gone by pop + 1.1 s. Only transform and a stepped opacity animate. ----
       root.querySelector('.pcs')?.remove();
       {
@@ -1271,8 +1268,8 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
           const lx = (u0 - 0.5) * cwB, ly = (v0 - 0.5) * chB, qx = P.x + (lx * co - ly * si) * P.s, qy = P.y + (lx * si + ly * co) * P.s;
           const dl = Math.hypot(qx - P.x, qy - P.y) || 1, ux = (qx - P.x) / dl, uy = (qy - P.y) / dl;
           const sp = (0.2 + 0.26 * r7()) * W, om = (r7() < 0.5 ? -1 : 1) * (200 + 420 * r7()), fq = 1.4 + 1.8 * r7(), ph = r7() * Math.PI, life = 0.9 + 0.2 * r7();
-          let lf = ux < 0 ? 0.6 : 1;
-          const at = (tau: number, lfx: number): XY => { const vx = ux * sp * lfx, vy = uy * sp - 0.26 * W; return [qx + (vx * (1 - Math.exp(-1.6 * tau))) / 1.6, qy + vy * tau + 0.5 * 2.4 * H * tau * tau]; };
+          let lf = 0.6; // (both sides damped, a higher lift: a fountain that stays in the band ~500 ms; review 1, P1-1)
+          const at = (tau: number, lfx: number): XY => { const vx = ux * sp * lfx, vy = uy * sp - 0.4 * W; return [qx + (vx * (1 - Math.exp(-1.6 * tau))) / 1.6, qy + vy * tau + 0.5 * 2.4 * H * tau * tau]; };
           if (cb) for (let n = 0; n < 6; n++) { // (keep it off the portal: less leftward speed until it stays clear)
             let hitBox = false;
             for (let tau = 0; tau < life; tau += 0.02) { const [x, y] = at(tau, lf); if (x < cb[2] && x > cb[0] && y > cb[1] && y < cb[3]) { hitBox = true; break; } }
@@ -1322,18 +1319,21 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       svg.querySelectorAll('path').forEach((p) => p.setAttribute('vector-effect', 'non-scaling-stroke'));
       // (the twinkle only when it fits before the exit; the exit leaves from whatever pose the mark is in, so a mark that
       // has to go mid-pop never jumps)
-      const spark = (j: number, s: number, out: number) => {
-        const tw = out - s >= 800;
+      // (fol: a mark that rides with what it marks, its screen offset and scale from where it was placed)
+      const spark = (j: number, s: number, out: number, fol?: (t: number) => [number, number, number]) => {
+        const tw = out - s >= 800, g = RS[j % 3] * W;
+        const tr = (t: number) => { if (!fol) return ''; const [dx, dy] = fol(t); return `translate(${n2(dx / g)}px,${n2(dy / g)}px) `; };
+        const fk = (t: number) => (fol ? fol(t)[2] : 1);
         const held = (d: number) => {
           if (d < 260) { const ez = d / 260; return { sc: ez < 0.6 ? 1.15 * SETTLE(ez / 0.6) : 1.15 - 0.15 * CALM((ez - 0.6) / 0.4), r: -30 * (1 - SETTLE(ez)) }; }
           return { sc: tw ? 1 - 0.18 * Math.sin(Math.PI * clamp01((d - 500) / 260)) : 1, r: 0 };
         };
         add(`mk${j}`, (t) => {
           const d = t - s;
-          if (d < 0 || t >= out + 180) return { transform: 'rotate(0deg) scale(0)', opacity: '0' };
+          if (d < 0 || t >= out + 180) return { transform: `${fol ? 'translate(0px,0px) ' : ''}rotate(0deg) scale(0)`, opacity: '0' };
           let { sc, r } = held(Math.min(d, out - s));
           if (t >= out) { const ez = EIN((t - out) / 180); sc *= 1 - ez; r = mix(r, 30, ez); }
-          return { transform: `rotate(${n2(r)}deg) scale(${n4(sc)})`, opacity: '1' };
+          return { transform: `${tr(t)}rotate(${n2(r)}deg) scale(${n4(sc * fk(t))})`, opacity: '1' };
         });
       };
       {
@@ -1342,10 +1342,19 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       }
       {
         const c = cam(T.SPARK), l = lp(T.SPARK);
-        let pts: XY[];
-        if (nar) { const a = (x: number, y: number) => scr(l.x + x * kL, l.y + y * kL, c); pts = [a(700, 120), a(752, 196), a(668, 96)]; }
-        else { const [x, y] = scr(l.x + 1160 * kL, l.y - 40 * kL, c); pts = [[x + 0.02 * W, y + 0.02 * H], [x + 0.045 * W, y + 0.08 * H], [x + 0.055 * W, y + 0.015 * H]]; }
-        pts.forEach(([x, y], j) => { place(3 + j, x, y); spark(3 + j, T.SPARK + 70 * j, T.SPARK + 850); });
+        if (nar) {
+          const a = (x: number, y: number) => scr(l.x + x * kL, l.y + y * kL, c), pts = [a(700, 120), a(752, 196), a(668, 96)];
+          pts.forEach(([x, y], j) => { place(3 + j, x, y); spark(3 + j, T.SPARK + 70 * j, T.SPARK + 850); });
+        } else {
+          // (16:9 / 3:2: round the drawn check's upper right, in the close-up, as its halo blooms; they ride the pull-back
+          // and are gone before the relay; review 1, P2-2 / P3-2. The check's centre: 560, 282 su; its halo r ≈ 69 su.)
+          const k0 = c.s * l.m;
+          [[1.03, -1.08], [1.35, -0.58], [0.67, -1.4]].forEach(([dx, dy], j) => {
+            const a = 560 + 69 * dx, b = 282 + 69 * dy, [x0, y0] = lsu(a, b)(T.SPARK);
+            place(3 + j, x0, y0);
+            spark(3 + j, T.SPARK + 70 * j, T.SPARK + 850, (t) => { const [x, y] = lsu(a, b)(t); return [x - x0, y - y0, (cam(t).s * lp(t).m) / k0]; });
+          });
+        }
       }
 
       // C1's marks at the card's centre as it pops: the outlined star (turned 12°), the solid star, the open dot; they stay
@@ -1446,7 +1455,11 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       // the opening's tap: from the lower left onto the picked card's lower half
       taps.push({ at: 2050, glide: 380, leave: 350, from: [-0.12 * W, 0.25 * H], xy: () => { const r = rest[pk]; return [r.x - 0.1 * cwB, r.y + 0.22 * chB]; } });
       const presses = (k: string, at: number, a = 0.18) => add(k, (t) => ({ opacity: n4(a * (seg(t, at, at + 60, DISSOLVE) - seg(t, at + 140, at + 320, DISSOLVE))) }));
-      const tapAt = (at: number, k: string, dy: (t: number) => number = () => 0) => { const [x, y] = cen(k); taps.push({ at, xy: (t) => lsu(x, y + dy(t))(t) }); };
+      const tapAt = (at: number, k: string, dy: (t: number) => number = () => 0, dx = 0) => { const [x, y] = cen(k); taps.push({ at, xy: (t) => lsu(x + dx, y + dy(t))(t) }); };
+      // the amount buttons: the dot lands right of the label, inside the pill, so the amount stays readable (review 1, P2-6:
+      // ≥ 0.30 of the width, more where the label is wide; w, label and dot radius in the surface's units)
+      const rightOf = (w: number, lw: number, r: number) => Math.min(w / 2 - r - 6, Math.max(0.3 * w, lw / 2 + r + 6));
+      const dotSu = (t: number) => (14 * PSZ) / (kL * lp(t).m * cam(t).s);
 
       // ---------------- the laptop's pages: a quiet web change (URL, progress line, dissolve) ----------------
       const pages: [number, string, string | null][] = []; // [at, page, url key or null (in place)]
@@ -1522,7 +1535,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       add('com-t1', (t) => ({ opacity: n4(live(t) ? seg(t, T.PAYON, T.PAYON + 240, DISSOLVE) : 0) }));
       presses('com-payb-prs', T.PAY, 0.2);
       tapAt(T.ROW, 'com-ccrow', (t) => -SCR * sc(t));
-      tapAt(T.PAY, 'com-payb-prs');
+      { const b = q('com-payb'); tapAt(T.PAY, 'com-payb-prs', undefined, rightOf((b?.offsetWidth ?? 0) / kS, (b?.querySelector<HTMLElement>('.cbx')?.offsetWidth ?? 0) / kS, dotSu(T.PAY))); }
       // ---- the CashCard page: focus, the code typed, + Add, its loading, the card applied, the balance, Pay ----
       const cl = (t: number) => t < T.PROC + 900;
       add('rd-fb', (t) => ({ opacity: n4(cl(t) ? on(t, T.FOCUS, T.APPLIED, 200, 160) : 0) }));
@@ -1550,7 +1563,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       add('rd-pay', (t) => ({ opacity: n4(cl(t) ? seg(t, T.PAYON2, T.PAYON2 + 240, DISSOLVE) : 0) }));
       presses('rd-pay-prs', T.PAY2, 0.2);
       tapAt(T.ADD, 'rd-add');
-      tapAt(T.PAY2, 'rd-pay', (t) => 32 * (cl(t) ? 1 : 0));
+      { const b = q('rd-pay'); tapAt(T.PAY2, 'rd-pay', (t) => 32 * (cl(t) ? 1 : 0), rightOf((b?.offsetWidth ?? 0) / kS, (b?.parentElement?.querySelector<HTMLElement>('.cbx')?.offsetWidth ?? 0) / kS, dotSu(T.PAY2))); }
       // ---- processing → completed: one ring (t from PROC) ----
       {
         const P = T.PROC, live2 = (t: number) => t >= P && t < T.RESET;
@@ -1612,12 +1625,20 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         const ph = q('pt-ph'); if (ph) ph.style.width = `${w1}em`;
         // ---- our row opens in place (16552:86601): the details open from its bottom edge (a clip, so nothing is laid
         // out again) as the rows below glide down with that edge and the column scrolls the record into the window; the
-        // rule draws down, the six lines rise 7 px one by one (50 ms apart). Nothing lifts (round 4); LIFT picks how the
-        // row is marked (see the markup's note) ----
+        // rule draws down, the six lines rise 7 px one by one (50 ms apart). Nothing lifts (round 4); the row is marked by
+        // focus (see the markup's note) ----
         // (16:9 / 3:2: the column scrolls so the opened row and its record sit centred between the browser bar and the
         // screen's bottom edge, author 2026-12-03; 4:5 keeps its 150 px, its camera frames the record)
         const X = T.XP, XE = parseFloat(q('pt-xd')?.style.height || '364');
-        const SCR2 = nar ? 150 : (() => { const [, rc] = cenIn('pt-row', q('mscr')), top = rc - 38 * 0.875, h = (76 + XE) * 0.875; return Math.max(150, (top + h / 2 - (48 + 700) / 2) / 0.875); })();
+        // (crop clean under the top band, review 1 P2-9: the row above ours keeps its content ≥ 8 px below the band's fade
+        // (design px: band 88, fade to 115.4; a row's content starts 15 px in), "Today" rests under the band; the centring
+        // gives way where they disagree)
+        const SCR2 = nar ? 150 : (() => {
+          const ms = q('mscr'), [, rc] = cenIn('pt-row', ms), top = rc - 38 * 0.875, h = (76 + XE) * 0.875;
+          const n0 = q('pt-n0'), d0 = q('pt-d0'), dp = (k: string, el: HTMLElement | null, sgn: number) => (cenIn(k, ms)[1] + (sgn * (el?.offsetHeight ?? 0)) / kS / 2 - 48) / 0.875;
+          const cen0 = (top + h / 2 - (48 + 700) / 2) / 0.875, n0Max = dp('pt-n0', n0, -1) + 15 - 123.4, d0Min = dp('pt-d0', d0, 1) - 92;
+          return Math.max(150, d0Min, Math.min(cen0, n0Max));
+        })();
         T.SCR2 = SCR2;
         const xh = (t: number) => (lv(t) ? XE * NAVE(seg(t, X + 100, X + 800)) : 0); // (eased in: no kick on the rows below)
         const xs = (t: number) => (lv(t) ? NAVE(seg(t, X + 100, X + 800)) : 0); // (the open's own curve: what is below moves one way)
@@ -1627,30 +1648,12 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         add('pt-ct', (t) => ({ transform: `translateY(${n2(-SCR2 * u * xs(t))}px)` }));
         // (the title, the note and the search leave under the top bar: they dissolve as the column scrolls)
         add('pt-hd', (t) => ({ opacity: n4(1 - CALM(clamp01((xs(t) - 0.05) / 0.5))) }));
-        // the rule: 1 and 3 start it 10 su higher (at the ink that turns into it, 6 su under the row), 2 keeps Figma's 16
-        const XR = XE - 32, xrE = q('pt-xr');
-        if (xrE) { xrE.style.top = LIFT === 2 ? '16em' : '6em'; xrE.style.height = `${LIFT === 2 ? XR : XR + 10}em`; }
-        if (LIFT === 1) {
-          // one ink line, one pen: down from under the icon (24), across to the rule (44), down the record (XR + 10); one
-          // CALM stroke over 780 ms, behind the opening clip all the way
-          const L1 = 24, L2 = 44, L3 = XR + 10, pen = (t: number) => (lv(t) ? (L1 + L2 + L3) * CALM(seg(t, X, X + 780)) : 0);
-          add('pt-k1', (t) => ({ transform: `scaleY(${n4(clamp01(pen(t) / L1))})` }));
-          add('pt-k2', (t) => ({ transform: `scaleX(${n4(clamp01((pen(t) - L1) / L2))})` }));
-          add('pt-xr', (t) => ({ transform: `scaleY(${n4(clamp01((pen(t) - L1 - L2) / L3))})` }));
-        } else {
-          add('pt-xr', (t) => ({ transform: `scaleY(${n4(lv(t) ? NAVE(seg(t, X + 120, X + 720)) : 0)})` }));
-        }
-        if (LIFT === 2) {
-          // focus by de-emphasis: the band of hatch fades in behind the row, everything else in the list steps back to 45 %
-          const fk = (t: number) => (lv(t) ? CALM(seg(t, X, X + 320)) : 0);
-          add('pt-hb', (t) => ({ opacity: n4(fk(t)) }));
-          for (const k of ['pt-d0', 'pt-n0', 'pt-n1', 'pt-n2']) add(k, (t) => ({ opacity: n4(1 - 0.55 * fk(t)) }));
-        }
-        if (LIFT === 3) {
-          // the underline runs out from the rule's top as the record unfolds; the icon turns over (its back: the card mirrored)
-          add('pt-u', (t) => ({ transform: `scaleX(${n4(lv(t) ? NAVE(seg(t, X + 60, X + 620)) : 0)})` }));
-          add('pt-ic', (t) => ({ transform: `scaleX(${n4(lv(t) ? Math.cos(Math.PI * INOUT(seg(t, X, X + 360))) : 1)})` }));
-        }
+        // the rule (Figma's 16 su under the row, the markup's height)
+        add('pt-xr', (t) => ({ transform: `scaleY(${n4(lv(t) ? NAVE(seg(t, X + 120, X + 720)) : 0)})` }));
+        // focus by de-emphasis: the band of hatch fades in behind the row, everything else in the list steps back to 45 %
+        const fk = (t: number) => (lv(t) ? CALM(seg(t, X, X + 320)) : 0);
+        add('pt-hb', (t) => ({ opacity: n4(fk(t)) }));
+        for (const k of ['pt-d0', 'pt-n0', 'pt-n1', 'pt-n2']) add(k, (t) => ({ opacity: n4(1 - 0.55 * fk(t)) }));
         const rise = (k: string, a: number) => add(k, (t) => {
           const o = lv(t) ? seg(t, a, a + 260, DISSOLVE) : 0, y = lv(t) ? 1 - SETTLE(seg(t, a, a + 320)) : 1;
           return { opacity: n4(o), transform: `translateY(${n2(7 * u * y)}px)` };
@@ -1658,11 +1661,31 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         for (let i = 0; i < 6; i++) rise(`pt-x${i}`, X + 200 + 50 * i);
         rise('pt-xa', X + 500);
       }
+      // ---- (16:9 / 3:2) the portal's "Redeemed" pill throws the stamp: a copy lifts off the pill (which stays) and arcs
+      // onto the card in 320 ms, × 1.9 at its height, landing as the stamp at the contact; C1 unchanged from there ----
+      if (!nar) {
+        const w1 = tw('700 12px Nunito', 'Partially used') + 20, w2 = tw('700 12px Nunito', 'Redeemed') + 20;
+        const xs = (t: number) => NAVE(seg(t, T.XP + 100, T.XP + 800)), [ha, hb] = cenIn('pt-hp', q('mscr')), ux = cwB / 200, SY = 36.308;
+        const pill = (t: number): XY => scr(MX + (ha - ((w1 - w2) * 0.875) / 2) * kL, MY + (hb - T.SCR2 * 0.875 * xs(t)) * kL, cam(t));
+        const F0 = T.CONTACT - 320, FE = bez(0.35, 0, 0.75, 0.7);
+        const qd = (a: XY, c: XY, b: XY, k: number): XY => [(1 - k) * (1 - k) * a[0] + 2 * (1 - k) * k * c[0] + k * k * b[0], (1 - k) * (1 - k) * a[1] + 2 * (1 - k) * k * c[1] + k * k * b[1]];
+        stpFly = (t) => {
+          if (t < F0 || t >= T.CONTACT) return null;
+          const p = pickScreen(t), s = p.s, ar = (p.a * Math.PI) / 180, co = Math.cos(ar), si = Math.sin(ar), sl = SY * ux * s;
+          const land: XY = [p.x - si * sl, p.y + co * sl], st = pill(t), k = seg(t, F0, T.CONTACT), e = FE(k);
+          const S = qd(st, [(st[0] + land[0]) / 2, Math.min(st[1], land[1]) - 0.14 * H], land, e);
+          const f0 = (24 * 0.875 * kL * cam(t).s) / (38.769 * ux * s);
+          const sc = k < 0.55 ? mix(f0, 1.9, SETTLE(k / 0.55)) : mix(1.9, 1, EIN((k - 0.55) / 0.45));
+          const th = k < 0.55 ? mix(0, -22, SETTLE(k / 0.55)) : mix(-22, -12 + p.a, EIN((k - 0.55) / 0.45));
+          const dx = S[0] - p.x, dy = S[1] - p.y, lx = (dx * co + dy * si) / s, ly = (-dx * si + dy * co) / s;
+          return { transform: `translate(${n2(lx)}px,${n2(ly - SY * ux)}px) rotate(${n2(th - p.a)}deg) scale(${n4(sc)})`, opacity: n4(seg(t, F0, F0 + 60)) };
+        };
+      }
       // ---- the phone: Redeem CashCard → Top-up successful; it rests (0.90, the 8 % veil) at the switch ----
       {
         const phE = q('phw')!; phE.style.fontSize = `${uP}px`;
         const reset = T.RESET;
-        const phY = (t: number) => (nar ? PH.y : PH.y + H * (1 - seg(t, T.RELAY + 160, T.RELAY + 920, SETTLE)));
+        const phY = (t: number) => (nar ? PH.y : PH.y + H * (1 - seg(t, T.RELAY + 320, T.RELAY + 1080, SETTLE)));
         add('phw', (t) => { const m = phM(t); return { transform: `translate(${n2(PH.x - 187.5 * uP * m)}px,${n2(phY(t) - 406 * uP * m)}px) scale(${n4(m)})`, opacity: (nar ? t > T.RELAY - 200 && t < T.HIDE : t > T.RELAY && t < T.HIDE) ? '1' : '0' }; });
         add('ph-v', (t) => ({ opacity: n4(nar ? 0 : seg(t, T.SW, T.SW + 400, DISSOLVE) * (t < T.HIDE ? 1 : 0)) }));
         const pdp = (x: number, y: number) => (t: number): XY => scr(PH.x - 187.5 * uP + x * uP, phY(t) - 406 * uP + y * uP, cam(t));
@@ -1691,7 +1714,8 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         add('ok-cw', (t) => ({ transform: `translateX(${n2(-125.07 * (1 - ck(t)))}em)` }));
         add('ok-cwi', (t) => ({ transform: `translateX(${n2(125.07 * (1 - ck(t)))}em)` }));
         taps.push({ at: T.ADD2, xy: pdp(274, 271), from: [-0.03 * W, 0.05 * H] });
-        taps.push({ at: T.TOP, xy: pdp(187.5, 722), from: [-0.03 * W, 0.05 * H] });
+        { const b = q('red-btn'), r = (14 * PSZ) / (uP * phM(T.TOP) * cam(T.TOP).s);
+          taps.push({ at: T.TOP, xy: pdp(187.5 + rightOf(240, (b?.querySelector('b')?.offsetWidth ?? 0) / uP, r), 722), from: [-0.03 * W, 0.05 * H] }); }
       }
 
       // ---------------- keyframes (60 fps samples; the last is D itself) ----------------

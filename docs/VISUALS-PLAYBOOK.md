@@ -450,3 +450,28 @@ The approved bar for every ZEN.COM visual (Cash 02, 03, ZENimator). Reference bu
 switch → the author picks live and tunes → a fresh Fable review (P1/P2/P3 with exact values,
 plus optional bold ideas built as switchable variants) → the author picks → all switches and
 losing code removed.
+
+**Added after Cash slots 02–03 (2026-12-01 → 03)**
+- Drawn objects (an ATM, a laptop, a monitor, a shop mock) follow the ZenDS illustration grammar:
+  one even line, each part outlined once, 2–3 solid black shapes for weight, ZEN green as the only
+  accent, no hatch fields on the object. Overdrawing (seams, side faces, many hatch areas) reads
+  busy; reference `CashEuronet.astro`, spec `archive/zen-cash/directions/slot02-zends-variant.md`.
+- Hardware follows the real device (the Euronet photo mockup in Figma); never add parts a machine
+  doesn't have (speaker grille, receipt slot, lens). Readability may win over a real proportion
+  only where the author says (the wide note slot with the 50 · 50 · 100 fan).
+- The off-focus device in a close-up gets a soft depth-of-field blur (~0.005 W, ≤ 8 px) with haze,
+  ramped with the camera; close-ups centre the object with equal margins (measured ≤ 1 px).
+- A carried or tilted phone gets the frame's soft shadow on what's behind it and a thin #222 side
+  face; never a drawn/hatched shadow.
+- Screen fidelity is checked against Figma at DPR 2: type family and weight per element (Inter in
+  Figma → Geist SemiBold stand-in; Nunito for ZEN app/web), rows' icon/text alignment, rounded
+  boxes keep every corner at every moment of a change (animate a clip with a fixed radius), timer
+  rings and spinners as clean stroke arcs with one stroke weight and diameter.
+- Product delights follow one grammar per object: a subtle reaction on an intermediate step
+  (blink, 2–3° lean, ≤ 450 ms) and one hop of joy on success; never two hops for the same thing.
+- People/role markers: real ZenDS person or place illustrations in a ringed medallion (coin roll
+  in, figure pops up and blinks, ducks and rolls out), one per side, never two on screen at once.
+- An ending that "uses up" an object must say so at once (a stamp from the UI it came from, then
+  confetti of its own artwork) and return to frame 0 quickly (≈ 250 ms hold, ≈ 1.25 s home).
+- QA traps: seek with playback frozen (frames come out late otherwise); `kfhash.mjs` hashes in the
+  page; kill every headless Chrome and stray `astro check` when an agent finishes.

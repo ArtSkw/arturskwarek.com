@@ -7,7 +7,7 @@
 // workflow: run before the refactor -> before.json, after -> after.json, then --compare.
 // example: node kfhash.mjs --url /projects/my-case --root '[data-hero]' --out /tmp/before.json --width 390
 import { cli, need, openPage, sleep } from './cdp.mjs';
-import fs from 'node:fs'; import crypto from 'node:crypto';
+import fs from 'node:fs';
 
 const a = cli({ root: { type: 'string', multiple: true }, out: { type: 'string' }, width: { type: 'string', default: '1440' }, key: { type: 'string', default: 'data-k' }, dom: { type: 'boolean' }, compare: { type: 'boolean' } });
 if (a.compare) {
@@ -20,18 +20,20 @@ if (a.compare) {
   process.exit(bad ? 1 : 0);
 }
 need(a.root?.length, 'root'); need(a.out, 'out');
-const h = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 const p = await openPage(+a.width); await p.go(a.url); const res = {};
 for (const root of a.root) {
   await p.center(root); await p.waitAnims(root); await sleep(1500);
-  const o = JSON.parse(await p.ev(`(()=>{const R=${p.q(root)},seen={},o={};
+  const o = JSON.parse(await p.ev(`(async()=>{const R=${p.q(root)},seen={},o={};
     for(const x of R.getAnimations({subtree:true})){const t=x.effect&&x.effect.target;if(!t)continue;const n=t.getAttribute(${JSON.stringify(a.key)})||t.id||t.tagName+'.'+String(t.className.baseVal??t.className).split(' ')[0];
       seen[n]=(seen[n]||0)+1;const ti=x.effect.getTiming();o[n+'#'+seen[n]]=JSON.stringify([ti.duration,ti.iterations,ti.fill,ti.delay,x.animationName||'',x.effect.getKeyframes()])}
     ${a.dom ? `R.getAnimations({subtree:true}).forEach(x=>{x.pause();x.currentTime=0});
     o['@dom']=R.innerHTML.replace(/data-astro-[a-z-]+(="[^"]*")?/g,'');
     o['@css']=[...R.querySelectorAll('*')].map(e=>{const c=getComputedStyle(e);return[e.tagName,c.transform,c.opacity,c.width,c.height,c.left,c.top,c.color,c.backgroundColor,c.font,c.boxShadow,c.borderRadius,c.clipPath].join('|')}).join('\\n');` : ''}
-    return JSON.stringify(o)})()`));
-  res[root] = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, h(v)]));
+    // hash in the page: big visuals carry > 4 MB of keyframes, which stalls the CDP transfer
+    const out={};for(const [k,v] of Object.entries(o)){const d=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(v));
+      out[k]=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,12)}
+    return JSON.stringify(out)})()`));
+  res[root] = o;
   console.log(a.width, root, Object.keys(res[root]).length, 'entries');
 }
 fs.writeFileSync(a.out, JSON.stringify(res, null, 1)); console.log('wrote', a.out, p.logs.length ? 'CONSOLE ' + JSON.stringify(p.logs) : ''); await p.close();

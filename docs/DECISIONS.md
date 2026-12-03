@@ -1385,3 +1385,23 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     something subtler and different (variants welcome).
   - During the top-up the card beside the phone hops twice (on add and on success); keep only
     one, nicely animated, at "Top-up successful".
+- **Portal row highlight = lift 2 "focus" (author, 2026-12-03):** the other rows dim to ~45 %
+  and a flat 15 % ZenDS hatch band sits behind the chosen row (no container, no shadow). Variants
+  1 and 3 and the last dev switch go. Next: a fresh Fable review of slot 03, then the site-wide
+  review of every visual and cover, then a commit.
+- **Slot 03 review 1 (2026-12-03):** P1 and all P2 applied, P2-2 included (~+0.5 s loop); bold
+  ideas A/B/C behind a switch for the author. Copy fix: "16-digit PIN" → "16-character" (the code
+  is alphanumeric). The checkout e-mail becomes the neutral `anna.nowak@mail.example` to fit the
+  woman customer (author).
+- **Slot 03 bold ideas (author, 2026-12-03):** A (a copy of the portal's "Redeemed" pill arcs onto
+  the card as the stamp) and C (the card's gamer reacts) kept; B (balance tag) dropped. One
+  reaction grammar for the card in both flows: when the code is added (desktop payment and app
+  top-up) a subtle reaction (blink, small lean); on success (payment completed and top-up
+  successful) a hop of joy, as the success beats do now. The portal record keeps the builder's
+  scroll (about 30 px below centre at 1440) unless the author says otherwise.
+- **Faster loop return (author, 2026-12-03):** after the portal and the confetti, the return to
+  frame 0 (the spread of eight cards) is quicker. Then the site-wide review and a commit.
+- **Site-wide review 1 done (2026-12-03):** `archive/site-review/site-review-1.md` (git-ignored).
+  Its open questions go to the author: plate palette (greens collapse once ZEN covers land),
+  Payments 02 at 390, a loop budget per page, a tablet band for Cash/ZENimator plates, a home
+  "Pause motion" toggle, Cash cover before ZENimator visuals. Nothing applied yet.
