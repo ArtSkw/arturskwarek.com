@@ -411,13 +411,16 @@ The approved bar for every ZEN.COM visual (Cash 02, 03, ZENimator). Reference bu
 - Between 58.75rem and 75rem the plate is 3:2, so 12 dp text never drops under ~8 px.
 
 **Phone widths (4:5)**
-- One screen at a time; the camera travels between them (CALM, 1.3–1.6 s, peak ≤ ~1.1 plate
-  heights/s, one smooth arc). Neighbours, rim and shadow included, stay fully outside the plate
+- One screen at a time; the camera travels between them in one smooth bell-shaped arc of
+  ~0.9–1.1 s (up to ~1.3 s for long distances; 1.3–1.6 s read as too slow, author 2026-12-03). Neighbours, rim and shadow included, stay fully outside the plate
   when a screen is settled: widen the gap, don't crop.
 - Scale ~0.72 px per dp (a slight zoom-out; 15 dp text ≈ 11 px). Pan top → bottom only on
   screens with content lower down worth reading; screens with content up top don't pan.
 - The action waits for the camera: nothing draws or types while the frame still moves (a check
   drawn mid-travel was a P1).
+- Smooth beats fast for dwell, not for travel: let a detail read, but camera moves between
+  screens stay brisk (CALM 1.3–1.6 s read as too slow on phones; aim ~0.9–1.1 s, one arc).
+  Loop length is not a goal in itself (author, 2026-12-03).
 
 **Screens**
 - Figma fidelity: hatch fills rebuilt from Figma's values (ZEN: 32 dp tile, #161616 at 15 %,

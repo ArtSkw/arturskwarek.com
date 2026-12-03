@@ -1405,3 +1405,57 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
   Its open questions go to the author: plate palette (greens collapse once ZEN covers land),
   Payments 02 at 390, a loop budget per page, a tablet band for Cash/ZENimator plates, a home
   "Pause motion" toggle, Cash cover before ZENimator visuals. Nothing applied yet.
+
+## ZEN.COM Cash — closing plan (author, 2026-12-03)
+
+- Site-wide review findings and bold ideas wait: they become the next iteration once every project
+  has landed in its current, acceptable form. First finish all projects.
+- Cash order to close the project: (1) the Cash visuals on phones (slot 03's 4:5 framed closer with
+  camera work, Payments pattern; slots 01–02 checked and polished at phone widths), (2) the ZEN
+  green ribbon in slots 01, 02 and 03 — in motion, appearing and disappearing, guiding the flow and
+  suggesting what is shown, not always on screen (source: Figma Onboarding 2.0
+  `Mdm0dh3nFW1IzyS28YGWJ0` node `2202:148976`; landing references in
+  `archive/zen-cash/research/cashcard-landing/`), (3) the Cash home cover card.
+- **Slot 03 at 4:5 (author, 2026-12-03, refines the earlier note):** secondary beats that take
+  much space may be dropped at phone width. Payments' approach: close-ups on details, then quicker
+  transitions to the next element; use the space for what is charming, eye-catching and beautiful
+  in a small frame. Key moments of every act stay.
+- **Pacing on phones (author, 2026-12-03):** loop length is not a goal in itself; smooth beats
+  fast. Push in on details and show them fluidly; no quick jumps on a phone. Balanced, pleasant,
+  premium, Apple-level; length limits give way when they would cost quality.
+- **Phones, round 2 (author, 2026-12-03):** camera transitions between screens at 4:5 are clearly
+  too slow in slots 01, 02 and 03 — make them faster (the "smooth beats fast" note still holds for
+  dwell on details, not for travel). Slot 03 at 4:5: the shop push-in is too close (mostly white
+  space around the button) — frame wider; refine the camera pan on the checkout (the left edge);
+  the portal record frame lacks centring and visual balance; the card is slightly cropped; the
+  top-up phone's top-right rim is slightly clipped.
+- **Ribbon picks (author, 2026-12-03, from the comparison page):** overall direction yes, with a
+  change of role: the ribbon is decorative — it weaves through, appearing in the background as the
+  flow moves, rather than pointing at or marking things. No ring around the picked card in slot 03
+  (the lifted card already says which one); the pick keeps its sparkles. Slot 01: two threads
+  (Withdraw → Ria, Locate → map). Width is not constant: like ZEN's marketing ribbons it is alive,
+  thicker and thinner as it moves (a fixed width looks poor). Tail opaque pale green.
+- **Tablet band (author):** Cash plates between 37.5rem and 58.75rem capped at 34rem wide and
+  centred.
+- **Ribbon reference (author, 2026-12-03):** ZenDS-Assets `EKDrUoGy0WzN34vhlXOIyl` node `7737:2`
+  shows how fluid and alive the ribbon is (width variation, end variants); the prototype follows it.
+- **Ribbon prototype feedback (author, 2026-12-03):** Slim width is best; the motion is fine. The
+  ends must not taper to sharp points (it reads as a snake): ZEN's ribbon keeps thick, rounded,
+  blunt ends, sometimes with small dots beyond the end like brush flicks.
+- **Ribbon as short pieces (author, 2026-12-03):** not one long continuous object. Like the brand
+  assets, a short ribbon appears, disappears and appears again, accenting the flow here and there,
+  while its journey still runs through the whole frame in the background.
+- **Ribbon final pick (author, 2026-12-03, prototype):** Medium width (44 px on a 1280 plate),
+  "Liquid tip + dot" ends, short pieces in every gap of the path, pale opaque tail. The width
+  breathes too much: keep it steady (at most a very slight swell; no frequent width changes).
+  Spec: `archive/zen-cash/directions/ribbon.md` (Round 3, R3.3), prototype
+  `archive/zen-cash/reviews/ribbon/prototype.html`. Next: build it into slots 01–03 (16:9, 3:2, 4:5).
+- **Cash copy (author, 2026-12-03):** variant C "What people came for", reordered to the visuals
+  (01 Hub + locator + Ria, 02 Euronet deposit/withdrawal, 03 CashCard). The portal screen is
+  my.zen.com, the portal for ZEN's B2B clients (not a merchant back office). Status words: Ria
+  pickup "ready but not yet live"; the app CashCard top-up "still to ship"; the CashCard checkout
+  as in production. The 67 % ATM gross-profit line moved to the Euronet chapter. 419 words.
+- **Ria in the copy (author, 2026-12-03):** Ria pickup launches within days; the copy states no
+  status (no "not yet live"). This replaces the earlier rule for Ria in the copy only.
+- **Cash copy approved (author, 2026-12-03):** the Euronet withdrawal by phone number + push is
+  live; `draft: true` removed (the page is indexed); the copy variants are deleted.
