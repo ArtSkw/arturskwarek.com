@@ -99,6 +99,16 @@ Author quotes are translated from Polish.
   page that runs past the plate's edge shows no corners there (cut only where it is cropped by
   design, e.g. the top). To read a whole mobile page, pull back to a full phone-screen shape
   (iPhone 16 proportions) with all four corners, rather than a strip bleeding off the plate.
+- **ZEN.COM phone screens (default for every ZEN.COM visual with mobile screens; author,
+  2026-11-28, Cash slot 02):** the phone screen gets a **2 dp rim in ZEN's dark `#222`** (the
+  same colour and weight as the app's outlined chips, clusters and buttons), in light and dark
+  themes, a nod to ZEN.COM's outlined style. It is the one exception to "No borders" above. The
+  drop shadow under it stays soft: `0 2dp 8dp rgb(30 26 16 / 0.06), 0 24dp 60dp -12dp
+  rgb(30 26 16 / 0.16)`. Screen 375 × 812 dp, corners 50 dp; the rim is concentric with them
+  on every corner. Trap: if the rim is a spread shadow on a layer scaled to the screen (as in
+  `CashLocator.astro`, where the screen itself is a `clip-path`), divide that layer's radius by
+  its scale per axis, or the corners come out larger than the screen's and the screen covers
+  the rim there (thin corners).
 - **Website pages' corners:** about 1.2–1.5% of the plate's width (≈9–13 px), scaled with the
   page so they stay round when pulled back. Smaller (≈5 px) read as sharp.
 - **No captions under visuals.** What a piece is belongs in the copy.
@@ -112,6 +122,15 @@ Author quotes are translated from Polish.
   - A click on the plate toggles it.
 - **One glass material** (`--glass-*`) for anything floating over content: card hover mat,
   floating nav.
+
+- **Scroll fade on mobile screens (author, 2026-11-30, every project):** where scrollable content
+  runs under a bottom button container, a sheet, a sticky header or a container's edge, add a
+  fade with a soft blur at that edge (a gradient to the surface colour over a light backdrop
+  blur, masked so the blur fades too), so it reads as "more to scroll". Never let content just
+  clip at a hard line under a button.
+- **Patterns at Figma fidelity:** fills like ZEN.COM's diagonal hatch are rebuilt from Figma's
+  own values (pitch, stroke, angle, colour) as a crisp pattern, never approximated with a coarse
+  repeating gradient (author, 2026-11-30: "looks poor").
 
 ## 3. Motion that works
 
@@ -158,6 +177,7 @@ Author quotes are translated from Polish.
 | Pausing the cover on hover | "unnecessary" | Don't add behaviour nobody asked for |
 | Cover morphing into the case study's first visual | wrong: different content | Continuity only where the content really is the same |
 | Text fading in with blur after the bar | "sloppy" | Attach text to its surface |
+| One phone centred on a 16:9 plate, again in the next slot (ZEN.COM Cash 01, 2026-11-29) | "too plain and poor, nothing creative", "weak use of desktop width" | On desktop show several screens side by side or flows that mesh; never repeat one slot's composition in the next |
 
 ## 5. Home cover card recipe
 
@@ -366,3 +386,67 @@ doctor's activation gets sparkles, not a ✓ that repeats the screen's check.
 - Close every headless tab you open; leftover tabs skewed frame-time measurements. Don't run
   capture-heavy agents in parallel with a performance audit.
 
+
+## 9. Lessons from ZEN.COM Cash slots 01–02 (2026-11-28 → 30)
+
+The approved bar for every ZEN.COM visual (Cash 02, 03, ZENimator). Reference build:
+`src/components/CashHub.astro` (slot 01, approved 2026-11-30).
+
+**Composition**
+- Desktop never shows one centred phone. Several whole screens side by side or flows that mesh;
+  each slot of a project gets its own composition and camera idea.
+- Depth relay between screens: the active one at 1.08 with a lifted shadow, the resting ones at
+  0.90 under an 8 % dark layer (12–16 % reads as disabled). The hand-over rests first and wakes
+  the next 160 ms later; a hand-over follows a real control in the design (a tile, "Locate"),
+  so it reads as cause → effect.
+- Every screen, active or resting, sits on the plate's vertical centre (equal space above and
+  below at its current scale). No "one phone a bit higher" offsets.
+- Resting screens show a meaningful state that comes before their beat (e.g. the Ria form's empty
+  initial state, which then fills), never an empty list and never the flow's outcome before it
+  happens (the confirmed order at frame 0 read as a spoiler). A screen may stay on its outcome
+  to the end of the loop, then return to its start state with a visible, designed transition
+  that lands exactly on frame 0.
+- The plate is the project's brand plate (ZEN green tint, light and dark), not a map or a
+  busy picture; a map lives inside a screen.
+- Between 58.75rem and 75rem the plate is 3:2, so 12 dp text never drops under ~8 px.
+
+**Phone widths (4:5)**
+- One screen at a time; the camera travels between them (CALM, 1.3–1.6 s, peak ≤ ~1.1 plate
+  heights/s, one smooth arc). Neighbours, rim and shadow included, stay fully outside the plate
+  when a screen is settled: widen the gap, don't crop.
+- Scale ~0.72 px per dp (a slight zoom-out; 15 dp text ≈ 11 px). Pan top → bottom only on
+  screens with content lower down worth reading; screens with content up top don't pan.
+- The action waits for the camera: nothing draws or types while the frame still moves (a check
+  drawn mid-travel was a P1).
+
+**Screens**
+- Figma fidelity: hatch fills rebuilt from Figma's values (ZEN: 32 dp tile, #161616 at 15 %,
+  45°, 4 dp pitch); strokes keep their design weight at any size (scaling a drawing down thins
+  its strokes: re-set them); type one token up where captions were Micro.
+- DS sizes from the component, not guesses (ImageContainer 128 / 164 / 198; the success check
+  uses 164).
+- Progress fills are ZEN dark `#222` on the hatched track (grey reads as a placeholder; green on
+  white fails 3:1).
+- Scroll fades with a soft blur wherever content runs under a bar, button container, sheet or
+  header; the fade belongs to the screen, not the content.
+- Scroll rest positions are measured live so large type never parks under a fade.
+- Full-screen sheets and modals dim the screen under them and carry a top shadow (white on white
+  reads as a clipped screen).
+- Typing at ~150 ms a digit with a caret; never several digits at once.
+- Fix Figma's sample-data and copy flaws (one country, correct arithmetic, grouped codes, no
+  fee/limit lines, wrapping names, grammar) and note each fix.
+
+**Motion**
+- No double exposures: two things never change in the same place at once (a sheet leaving while
+  a card rises, a bar filling while the check draws): sequence them.
+- Ambient life on resting screens is small and constant (a coin bob, a location-dot pulse, a
+  drifting map), so the plate is never a still gallery.
+- Illustrations animate into their best pose and rest there (the globe's continents enter from
+  the left and settle centred, never drift off and leave it empty).
+- A map fly-to keeps the cluster moment (points gathering into counts) with a short stall at
+  the top (~250 ms) and one settled sequence after landing.
+
+**Process that worked:** Fable plans 2–3 directions per slot → Opus builds them behind a dev
+switch → the author picks live and tunes → a fresh Fable review (P1/P2/P3 with exact values,
+plus optional bold ideas built as switchable variants) → the author picks → all switches and
+losing code removed.

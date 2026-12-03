@@ -1,0 +1,1177 @@
+---
+// ZEN.COM Cash · slot 02, Euronet ATMs: the app and the machine (plan: Fable 5.2, archive/zen-cash/directions/
+// cash-directions.md §3.2, rev 2026-11-29b; style: docs/VISUALS-PLAYBOOK.md §9). A cardless deposit and a cardless
+// withdrawal at a Euronet ATM, the author's part of the 17 Mar 2026 launch: the QR path one way, the phone-number path
+// the other. Every screen is a frame of the FigJam board YRtn5KFTUwQMUtnLCOSAH6 ("ZENGO flows"), rebuilt as live UI;
+// kiosk values from DnMfkb2dWyr3kXeFlHTWQk (display 983 × 899, Nunito 38/34, Inter 30 buttons). The machine is drawn
+// to the board's photo (touch only: no keys). Faux UI: aria-hidden + inert; the story is in the figcaption.
+// Direction 2B "Cash in, cash out" with the author's picks (2026-12-01; archive/zen-cash/directions/slot02-2b-refine.md):
+// the kiosk drawn to Euronet's photo mockup; the camera centres the object in every close-up and the other device moves
+// instead (the phone steps right in machine close-ups; in phone close-ups the machine steps back under the plate's
+// haze); the phone carried to the screen to scan, with depth (its cast shadow, its body); the wide frame centred.
+// Style: "Drawn", ZenDS's illustration grammar (slot02-zends-variant.md, D2 trimmed by the author: no ribbon, no
+// mascot, no halos; picked 2026-12-01, the render style deleted).
+import maskEuronet from '../assets/projects/cash/euronet/euronet-wordmark-mask.png';
+
+const eu = import.meta.glob('../assets/projects/cash/euronet/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const hub = import.meta.glob('../assets/projects/cash/hub/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const E = (n: string) => eu[`../assets/projects/cash/euronet/${n}.svg`];
+const I = (n: string) => hub[`../assets/projects/cash/hub/${n}.svg`];
+
+// ---------------- data canon (§3.0, §3.2 rev 29b): one 200.00 PLN in, the same 200.00 PLN out; no fees or limits ----------------
+const NB = ' ';
+const C = {
+  name: 'Artur Skwarek', ini: 'AS', amount: `200.00${NB}PLN`, out: `−200.00${NB}PLN`, kAmount: `200${NB}PLN`,
+  device: 'Krakowska 42, Gdańsk (PL)', addr: 'Krakowska 42, Gdańsk', depAt: '09:39, Today', wdAt: '09:41, Today',
+  iban: 'LT74 3130 0101 0115 2893', phone: ['+48' + NB, '5', '0', '0', ' 5', '0', '0', ' 5', '0', '0'],
+};
+
+// ---------------- helpers ----------------
+const em = (v: number) => `${+v.toFixed(3)}em`;
+const ic = (svg: string, cls: string) => `<span class="ic ${cls}">${svg}</span>`;
+const hatch = `<i class="hatch"></i>`;
+
+// The QR code on the machine: decorative modules (seeded; finder squares, no format information, so it scans to
+// nothing). One drawing, used on the display and in the phone's viewfinder (the same picture at two sizes).
+const QR = (() => {
+  const N = 25; let s = 14072026; const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const fin = (x: number, y: number) => (x < 7 && y < 7) || (x >= N - 7 && y < 7) || (x < 7 && y >= N - 7);
+  let d = '';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (fin(x, y) || (x === 7 || y === 7) && (x < 8 && y < 8)) continue; if (r() < 0.47) d += `M${x} ${y}h1v1h-1z`; }
+  const sq = (x: number, y: number) => `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
+  return `<svg viewBox="-1 -1 27 27" width="27" height="27"><path fill="#111" fill-rule="evenodd" d="${d}${sq(0, 0)}${sq(N - 7, 0)}${sq(0, N - 7)}"/></svg>`;
+})();
+
+// ---------------- the kiosk display (983 × 899 ku: Figma px of the display frame) ----------------
+// Header: the ZEN.COM logo and Euronet's wordmark. Content: a column centred between the header and the buttons
+// (image 250, gap 10, title Nunito SemiBold 38/52 #222, subtitle 34/43 #727272, gap 8). Buttons: Inter SemiBold 30,
+// 99 high, 3 ku outline, two columns 24 apart, rows at 637 and 760.
+const kHead = `<div class="khd"><span class="kzen">${E('zen-logo')}</span><i class="keu euw"></i></div>`;
+type Btn = [string, 'l' | 'r', 1 | 2, boolean?, string?];
+const kBtns = (id: string, bs: Btn[]) => bs.map(([t, c, r, dark, key]) => `<span class="kb ${c} r${r}${dark ? ' dk' : ''}">${key ? `<i class="kpr" data-k="kp-${id}-${key}"></i>` : ''}<b>${t}</b></span>`).join('');
+const kScr = (id: string, body: string, bs: Btn[], extra = '') => `<div class="ks${id === 'auth' ? ' k0' : ''}" data-k="k-${id}">${kHead}<div class="kc">${body}</div>${kBtns(id, bs)}${extra}</div>`;
+const kText = (t: string, sub = '') => `<div class="ktx"><p class="kt">${t}</p>${sub ? `<p class="ksub">${sub}</p>` : ''}</div>`;
+// The kiosk's banknote drawing, its front note in its own group (.kcf: it answers the slot's gulps)
+const kCash = (p: string) => { const s = E('kiosk-cash'), i = s.indexOf('<path d="M81.1968'), j = s.lastIndexOf('</g>\n</g>');
+  return `<span class="kimg">${s.slice(0, i)}<g class="kcf" data-k="kcf-${p}">${s.slice(i, j)}</g>${s.slice(j)}</span>`; };
+// The status check (the app's 232 family, 12387:76828) in the kiosk's 250 image box: hatch ring, circle, check.
+const kCheck = (p: string) => `<span class="kimg kchk"><span class="chk" data-k="${p}-chk"><i class="cdisc" data-k="${p}-cring">${hatch}</i><span class="cf">${I('check-fill4')}</span>`
+  + `<span class="ccir" data-k="${p}-ccir"><span class="cs6">${I('check-stroke6')}</span></span>`
+  + `<span class="cw" data-k="${p}-cw"><span class="cwi" data-k="${p}-cwi">${I('check-stroke8')}</span></span></span></span>`;
+const kField = (id: string, states: string[], suffix: string, w: number) => `<div class="kfw" style="width:${em(w)}">`
+  + states.map((s, i) => `<p class="kf" data-k="${id}${i}" style="${i ? 'opacity:0' : ''}"><span>${s}</span><i class="kcr" data-k="${id}c${i}" style="opacity:0"></i></p>`).join('')
+  + `<i class="kul"></i>${suffix ? `<span class="kfs">${suffix}</span>` : ''}</div>`;
+const AMT = ['', '2', '20', '200'];
+const PHN = C.phone.map((_, i) => C.phone.slice(0, i + 1).join(''));
+const recRow = (k: string, a: string, b: string, dark = false) => `<p class="kr${dark ? ' dk' : ''}" data-k="${k}"><span>${a}</span><span>${b}</span></p>`;
+const kiosk = (live: boolean) => !live
+  // the viewfinder's copy: the QR screen only (a still picture of the machine)
+  ? kScr('vqr', `<span class="kqr">${QR}</span>${kText('Scan the QR code in the ZEN.COM app')}`, [['Back', 'l', 2]]).replace('class="ks"', 'class="ks k0"').replace(/ data-k="[^"]*"/g, '')
+  : kScr('auth', kText('Select authentication method', 'Choose how to confirm your transaction'), [['Scan QR code', 'l', 1, false, 'qr'], ['Use phone number', 'r', 1, false, 'ph'], ['Back', 'l', 2]])
+  + kScr('qr', `<span class="kqr">${QR}</span>${kText('Scan the QR code in the ZEN.COM app')}`, [['Back', 'l', 2]])
+  // Figma flaw: "The maximum deposit limit is 100 banknotes" goes (no limits on any screen)
+  + kScr('place', kCash('place') + kText('Place the banknotes in the deposit machine', 'Remember that the banknotes cannot be damaged or creased.'), [['Cancel', 'l', 2], ['Continue', 'r', 2, true]])
+  // Figma flaw: 5 × 200 + 10 × 100 = 2000 PLN → the canon's 2 × 50 + 1 × 100 = 200 PLN
+  + kScr('recog', `<p class="kt">The following banknotes have been recognized</p><div class="ktab">${recRow('kr0', '2 x', `50${NB}PLN`)}${recRow('kr1', '1 x', `100${NB}PLN`)}<i class="kdv" data-k="kr2"></i>${recRow('kr3', 'Total:', C.kAmount, true)}</div>`, [['Cancel', 'l', 2], ['Continue', 'r', 2, true, 'go']])
+  // Figma flaw: "90% of deposits reach the account within 30 minutes" goes
+  + kScr('ddone', kCheck('kd') + kText('Done! Funds will soon be credited to your ZEN.COM account.'), [['Done', 'r', 2, true, 'go']])
+  // Figma flaw: "The maximum amount is 4000 PLN" goes; the amount is the canon's
+  + kScr('amt', kText('Enter the amount you want to withdraw from your ZEN.COM account') + kField('ka', AMT, 'PLN', 152), [['Back', 'l', 2], ['Continue', 'r', 2, true, 'go']])
+  + kScr('phn', kText('Enter the phone number', 'which we will use to verify the transaction') + kField('kn', PHN, '', 490), [['Back', 'l', 2], ['Continue', 'r', 2, true, 'go']])
+  + kScr('wck', `<span class="kimg kph">${E('kiosk-phone')}<span class="kpw" data-k="kpw"><span class="kpwi" data-k="kpwi">${E('kiosk-phone-check')}</span></span></span>` + kText('Confirm the transaction in the ZEN.COM app'), [['Cancel', 'l', 2]])
+  + kScr('take', kCash('take') + kText('Done, take the banknotes', 'and spend them on something that brings you joy.'), [['Print confirmation', 'l', 2], ['Done', 'r', 2, true, 'go']]);
+
+// Numerals as stroked paths on a 102-high grid (no condensed face may be added): [path, width]; advance = width + 16
+const LGL: Record<string, [string, number]> = { '0': ['<rect x="2" y="2" width="42" height="98" rx="21"/>', 46], '1': ['<path d="M2 20L20 2V100"/>', 22], '5': ['<path d="M42 2H6V42H22a22 22 0 0 1 22 22v14a22 22 0 0 1-22 22H2"/>', 46] };
+const lNum = (s: string, h: number) => {
+  let x = 0, o = '';
+  for (const c of s) { o += `<g transform="translate(${x},0)">${LGL[c][0]}</g>`; x += LGL[c][1] + 16; }
+  const k = h / 102;
+  return { w: (x - 16) * k, svg: `<g class="lnum" transform="scale(${+k.toFixed(5)})" style="stroke-width:calc(var(--ik) / ${+k.toFixed(5)})">${o}</g>` };
+};
+// The banknotes, drawn the ZenDS way (archive/zen-cash/directions/slot02-zends-variant.md §5): an S-waved sheet
+// (50 PLN 440 × 220 ku, 100 PLN 456 × 228), the value once in the left column, one black disc. Long edge first
+// into the wide slot, fanned so the left columns read 50 · 50 · 100.
+const NXL = [-110, -10, 90], NRL = [-5, -1, 4], NWL = [440, 440, 456];
+const lNote = (i: number, v: string) => {
+  const w = NWL[i], h = w / 2, a = 11, f = (x: number) => +x.toFixed(2);
+  const p = `M3 ${3 + a}C${f(0.26 * w)} ${f(3 - 1.1 * a)} ${f(0.74 * w)} ${f(3 + 3.1 * a)} ${w - 3} ${3 + a}V${h - 3 - a}C${f(0.74 * w)} ${f(h - 3 + 1.1 * a)} ${f(0.26 * w)} ${f(h - 3 - 3.1 * a)} 3 ${h - 3 - a}Z`;
+  const n = lNum(v, 0.24 * h);
+  return `<div class="bnote" data-k="n${i}" style="width:${w}em;height:${h}em;left:${460 - w / 2}em;transform:translate(${NXL[i]}em,1100em) rotate(${NRL[i]}deg)">`
+    + `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="lwo" d="${p}"/>`
+    + `<circle class="lk" cx="${f(0.62 * w)}" cy="${h / 2 + 3}" r="${f((v === '100' ? 0.2 : 0.17) * h)}"/>`
+    + `<g transform="translate(24,${f(0.56 * h)})">${n.svg}</g></svg></div>`;
+};
+
+// The machine: one group in ku (its font-size is px per ku), drawn to Euronet's photo mockup (Figma 11563:110313,
+// archive/zen-cash/figma/euronet-atm/), frontal and flat, in ZenDS's grammar: one even ink weight (--ik ku = the
+// phone's 2 dp rim on screen), each part outlined once; flat tones, no hatch, no seams, no side face. The drawing
+// (.lb): the body's paper, the two pillars one tone lighter (no seam line; their outer tops follow the body's corners),
+// the body's outline (open at the foot: it runs off the plate), the white shelf. Then the HTML parts: Euronet's sign;
+// black only for the openings and the bezel: the card reader (a pill, its lamp a green disc under its own ink ring,
+// .cap2) and the note slot (a pill, the lip that lights green); the display in its bezel, the notes (clipped at the
+// slot's lip, long edge first) and the notes-out sparkles. One body: the viewfinder's copy (live = false) has no
+// animated keys.
+const L_SHELL = 'M0 2600V115A115 115 0 0 1 115 0H1285A115 115 0 0 1 1400 115V2600';
+const lBody = `<svg class="lb" viewBox="-4 -4 1408 2608" aria-hidden="true"><path class="lp" d="${L_SHELL}Z"/>`
+  + `<path class="lpl" d="M0 2600V115A115 115 0 0 1 115 0H117V2600Z"/><path class="lpl" d="M1283 0H1285A115 115 0 0 1 1400 115V2600H1283Z"/>`
+  + `<path class="lo" d="${L_SHELL}"/><rect class="lsf" x="132" y="1442" width="1136" height="64" rx="32"/></svg>`;
+// ZenDS's sparkle (TransferDone's star: four arcs bulging to the centre) and its open dot, centred on 0 0; a set of three
+// marks (outlined star, solid star, open dot), placed by the script (their groups' transform)
+const star = (R: number) => `M0 ${-R}A${R} ${R} 0 0 0 ${R} 0A${R} ${R} 0 0 0 0 ${R}A${R} ${R} 0 0 0 ${-R} 0A${R} ${R} 0 0 0 0 ${-R}Z`;
+const dot = (r: number) => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const marks = (p: string, [a, b, c]: number[]) => `<svg class="lmk${p === 'sc' ? ' lcs' : ''}" viewBox="0 0 2000 2000" aria-hidden="true">`
+  + [['so', star(a)], ['ss', star(b)], ['sd', dot(c)]].map(([cl, d], j) => `<g data-g="${p}${j}"><path class="lsk ${cl}" data-k="${p}${j}" d="${d}"/></g>`).join('') + `</svg>`;
+const bodyParts = (live: boolean) => `<div class="body">${lBody}<i class="sign euw"></i>`
+  + `<i class="cslot"><i class="cap2"${live ? ' data-k="cap2"' : ''}></i><i class="led"${live ? ' data-k="led"' : ''}></i></i>`
+  + `<i class="nslot"${live ? ' data-k="nslot"' : ''}></i><i class="nlip"${live ? ' data-k="nlip"' : ''}></i><i class="nlg"${live ? ' data-k="nlg"' : ''}></i></div>`;
+const machine = `<div class="mc" data-k="mc">`
+  + bodyParts(true)
+  + `<i class="bezel"></i><div class="disp">${kiosk(true)}</div>`
+  + `<div class="nclip">${lNote(0, '50')}${lNote(1, '50')}${lNote(2, '100')}</div>`
+  + marks('sk', [46, 18, 12])
+  + `</div>`;
+
+// ---------------- the phone (375 × 812 dp; the app's type scale, Nunito) ----------------
+const statusBar = (cls: string, k = '') => `<div class="asb ${cls}"${k ? ` data-k="${k}"` : ''}><span class="sbt">${I('status-time')}</span><span class="sbi">${I('status-indicators')}</span></div>`;
+const btn = (t: string, top: number, key: string) => `<span class="btn" style="top:${em(top)}"><i class="prs" data-k="${key}"></i><b class="f-h5">${t}</b></span>`;
+
+// Profile (2154:12327). Fixed: the board's sample person → the canon's customer; "Pricing plan" carried a price → the
+// plan's name only.
+const ROWS = [['icon-person', 'My data', ''], ['icon-star', 'Pricing plan', 'Pro'], ['icon-support', 'Customer Lounge', 'ZEN Care, warranty and support'], ['icon-settings', 'Settings', 'Personalization and app security']];
+const sProf = `<div class="scr s-prof" data-k="s-prof"><div class="nav"><span class="ic i24 nl">${I('cancel')}</span></div>`
+  + `<p class="pacc"><span class="f-s17 sec">Personal (Founders Edition)</span><svg viewBox="0 0 20 20" width="20" height="20"><path d="M6 8l4 4 4-4" stroke="#727272" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></p>`
+  + `<p class="f-h2 pname">${C.name}</p><span class="pav">${hatch}<b>${C.ini}</b></span>`
+  + `<span class="pqr"><i class="prs" data-k="pr-qr"></i>${ic(E('icon-qr'), 'i32')}</span><p class="f-h6 pql">QR code</p>`
+  + ROWS.map(([i, t, s], n) => `<div class="prow" style="top:${em(477 + 80 * n)}">${ic(E(i), 'i32 pri')}<div class="prt${s ? '' : ' one'}"><p class="f-h4">${t}</p>${s ? `<p class="f-p13 sec">${s}</p>` : ''}</div>${ic(E('chev-big-right'), 'pch')}</div>`).join('')
+  + `<i class="dim" data-k="d-prof"></i></div>`;
+
+// The app's QR scanner (2154:8689). Fixed: the board's picture is a phone photo of an older Polish kiosk screen → the
+// camera sees our machine, its live English QR screen in the window; "Zen" → "ZEN".
+const sScan = `<div class="scr s-scan" data-k="s-scan"><div class="cam"><div class="camimg" data-k="camimg"><div class="mc vmc">${bodyParts(false)}<i class="bezel"></i><div class="disp">${kiosk(false)}</div></div></div></div>`
+  + `<i class="hole" data-k="hole"></i><i class="hole hd" data-k="holed"></i>`
+  + `<div class="nav dk"><span class="ic i24 nl">${I('arrow-left')}</span><p class="f-h5 nt">QR code</p></div>`
+  + `<p class="f-s17 scant">Scan the ZEN QR code to quickly pay, receive cashback or send money to loved ones</p>`
+  + `<p class="f-s17 scanb">Don’t scan codes from people you don’t know — you could fall victim to financial fraud</p>`
+  + `<p class="seg2"><b class="on">Scan</b><b>My code</b></p><i class="dim" data-k="d-scan"></i></div>`;
+
+// The timer ring (2154:8741 / 2154:12524: 80 dp, r 40): a light track (#e9e9e9, 2 dp) and the dark arc (#222, 2 dp,
+// round caps) running clockwise from 12 o'clock for the time left. At 2:50 the board draws 270° (frame 0); the arc then
+// shortens at its tail at the rate that empties it at 0:00 (270° over 170 s), counting down a second at a time.
+// The digits' cap height sits 1.1 dp under the ring's centre (as the board's).
+const RING0 = 270, RING_S = 170;
+const ringDigits = (p: string) => Array.from({ length: 8 }, (_, i) => { const s = RING_S - i; return `<b class="rgd" data-k="${p}-rd${i}" style="${i ? 'opacity:0' : ''}">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>`; }).join('');
+const ring = (p: string, top: number) => `<div class="ring" style="top:${em(top)}"><svg viewBox="0 0 90 90" width="90" height="90"><circle cx="45" cy="45" r="40" stroke="#e9e9e9" stroke-width="2" fill="none"/>`
+  + `<circle class="rarc" data-k="${p}-arc" cx="45" cy="45" r="40" pathLength="360" transform="rotate(-90 45 45)" style="stroke-dashoffset:${360 - RING0}px"/></svg>${ringDigits(p)}</div>`;
+const card = (top: number, lab: string, val: string) => `<div class="dloc" style="top:${em(top)}">${hatch}<p class="f-s15 sec">${lab}</p><p class="f-h6">${val}</p></div>`;
+const confFoot = (p: string, what: string) => `<p class="f-p13 sec cnote">Only confirm if you initiated this ${what} at the ATM.</p>${btn('Confirm', 628, `pr-${p}`)}<u class="f-h5 rej">Reject</u>`;
+// Deposit confirmation (2154:8739; the twin with the daily-limit card 2154:8691 is not used). Fixed: the device's
+// address → the canon's Euronet ATM in Gdańsk; the location card styled as in the withdrawal (label grey, value bold).
+const sDconf = `<div class="scr" data-k="s-dconf">${ring('r1', 83)}<p class="f-h4 ctit" style="top:10.5263em">The deposit process has started</p>`
+  + `<p class="f-s17 sec cbody">Confirm that you want to deposit money into your ZEN.COM account</p>${card(320, 'Device location', C.device)}${confFoot('c1', 'deposit')}<i class="dim" data-k="d-dconf"></i></div>`;
+// Withdrawal confirmation (2154:12520). Fixed: −500.00 → the canon's −200.00 PLN; "EURONET MIELEC" → "EURONET";
+// "Fee: 3.00 PLN" goes (the card moves up into its place); Kraków → Gdańsk.
+const sWconf = `<div class="scr modal" data-k="s-wconf">${ring('r2', 99)}<p class="f-h6 ctit" style="top:13.8em">Confirm cash withdrawal without card</p>`
+  + `<p class="f-hero wamt">${C.out}</p><p class="f-s17 weu">EURONET</p><p class="f-s15 sec wsub">ATM withdrawal</p>${card(364, 'Device location', C.device)}${confFoot('c2', 'withdrawal')}<i class="dim" data-k="d-wconf"></i></div>`;
+// "Continue at the device" (2154:8782, 2154:12546) with the app's ATM drawing; its note slides into the slot for a
+// deposit, out of it for a withdrawal. Fixed: the daily-limit card goes; the group is centred between the nav and the
+// button bar (§2: status screens are centred).
+const atm = (p: string) => `<span class="atm">${E('app-atm')}<span class="atn"><span class="atni" data-k="${p}-note">${E('app-atm-note')}</span></span></span>`;
+const sCont = (id: string, t: string, top: number) => `<div class="scr" data-k="s-${id}"><div class="cgrp" style="top:${em(top)}">${atm(id)}<p class="f-h4">${t}</p></div>${btn('Close', 672, `pr-x-${id}`)}<i class="dim" data-k="d-${id}"></i></div>`;
+
+// Transaction details over the history (2154:8501 Pending → 2154:8546 Completed; 2154:12890). Fixed: 2000.00 / −500.00
+// / a 400.00 row → the canon's 200.00 PLN; the Pending card's "Most deposits complete within 30 minutes…" goes (it keeps
+// "Funds aren't available yet."); "10:45" → the canon's morning; the withdrawal's "Fee 0.00 PLN" row goes and its
+// address (ZEN's office in Vilnius, misspelt) → the ATM's. As in the app: History is pushed, then the sheet rises over
+// it (.ovl dims History; .sht from the phone's foot); at the seam the sheet goes down first, then History pops.
+const DASH = `<svg viewBox="0 0 375 10" width="375" height="10"><circle cx="0" cy="5" r="5" fill="#222"/><circle cx="375" cy="5" r="5" fill="#222"/><path d="M13 4.5H363" stroke="#dfdfdf" stroke-dasharray="4 4"/></svg>`;
+const histBg = (p: string, amt: string, sign: string) => `<div class="hist"><p class="tab on f-h5">History</p><p class="tab f-s17 sec">Statistics</p><i class="tabl"></i>`
+  + `<p class="today f-p13 sec"><span>Today</span></p><p class="hrow"><i class="hdisc">${sign}</i><b class="f-h5">${amt}</b></p></div><i class="ovl" data-k="${p}-ovl"></i>`;
+const acts = `<span class="act" style="left:98em"><i class="adisc">${hatch}${ic(E('icon-docs'), 'i32')}</i><b class="f-h6">Statement</b></span><span class="act" style="left:210em"><i class="adisc">${hatch}${ic(E('icon-zencare'), 'i32')}</i><b class="f-h6">Get Help</b></span>`;
+const kv = (top: number, k: string, v: string) => `<p class="kv f-s15" style="top:${em(top / 15)}"><span class="sec">${k}</span><span>${v}</span></p>`;
+const disc = (plus: boolean) => `<svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="24" fill="#222"/><path d="${plus ? 'M24 14v20M14 24h20' : 'M16 24h16'}" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+const chkFill = `<svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6.67" fill="#222" stroke="#222" stroke-width="1.5"/><path d="M4 8.19L6.88 11L12 6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+const sheetTop = (p: string, amt: string, plus: boolean, sub: string) => `<div class="sht" data-k="${p}-sht"><span class="hdl">${E('handle')}</span><span class="tdisc">${disc(plus)}</span><p class="f-hero tamt">${amt}</p><p class="f-h5 teu">EURONET</p><p class="f-h4 sec tsub">${sub}</p>`;
+const sDdet = `<div class="scr s-det" data-k="s-ddet">${histBg('dd', `+ ${C.amount}`, '+')}${sheetTop('dd', C.amount, true, 'Cardless ATM deposit')}`
+  + `<div class="tst" data-k="dt-st">${hatch}<span class="tsl" data-k="dt-pl">${ic(E('icon-clock-16'), 'i16')}<b class="f-h6">Pending</b></span><span class="tsl" data-k="dt-cl" style="opacity:0">${ic(chkFill, 'i16')}<b class="f-h6">Completed</b></span>`
+  + `<p class="f-p13 sec tsx" data-k="dt-tx">Your ATM deposit is being processed. Funds aren’t available yet.</p></div>`
+  + `<div class="low" data-k="dt-low"><span class="dsh">${DASH}</span><p class="f-s15 sec tin" data-k="dt-in" style="opacity:0">Incoming</p>`
+  + `<div class="blk" data-k="dt-blk"><p class="f-s15 sec ttm">${C.depAt}</p>${acts}<span class="dsh" style="top:214em">${DASH}</span>${kv(241.5, 'IBAN', C.iban)}${kv(264.5, 'Amount', C.amount)}</div></div><i class="sfade" style="top:614em"></i></div>`
+  + `<i class="dim" data-k="d-ddet"></i></div>`;
+const sWdet = `<div class="scr s-det" data-k="s-wdet">${histBg('wd', `− ${C.amount}`, '−')}${sheetTop('wd', C.out, false, 'Cardless ATM withdrawal')}`
+  + `<div class="low" style="top:259em"><span class="dsh">${DASH}</span><p class="f-s15 sec tin">Completed</p><div class="blk" style="transform:translateY(20em)"><p class="f-s15 sec ttm">${C.wdAt}</p>${acts}<span class="dsh" style="top:214em">${DASH}</span>${kv(241.5, 'IBAN', C.iban)}${kv(264.5, 'Amount', C.amount)}${kv(287.5, 'Address', C.addr)}</div></div><i class="sfade" style="top:614em"></i></div>`
+  + `<i class="dim" data-k="d-wdet"></i></div>`;
+
+// Pushes, as iOS banners over the app (the board draws them on a lock screen; here the app is open). Fixed: the
+// withdrawal push is in Polish on the board → English; amounts → the canon's.
+const banner = (k: string, t: string, b: string) => `<div class="bn" data-k="${k}"><i class="prs" data-k="pr-${k}"></i><span class="bic">${E('zen-mark')}</span><div class="btx"><p class="bt"><b>${t}</b><small>now</small></p><p class="bb">${b}</p></div></div>`;
+// The scan's depth (the carried phone, picked 2026-12-01): .pcs the shadow it casts on the kiosk and the plate (a tight
+// and a soft pre-blurred copy; only their transform and opacity move), .pbk its body behind it (the side the turn shows).
+const phone = `<i class="pcs" data-k="pcs"><i class="pct" data-k="pct"></i><i class="pcf" data-k="pcf"></i></i><i class="phs" data-k="phs"></i><i class="pbk" data-k="pbk"></i><div class="ph" data-k="ph">`
+  + sProf + sScan + sDconf + sCont('dcont', 'Continue cash deposit at the device', 225) + sDdet + sWconf + sCont('wcont', 'Continue cash withdrawal at the ATM', 212) + sWdet
+  + banner('b1', 'Funds will soon be credited to your ZEN.COM account.', `${C.amount} is already on its way to your account.`)
+  + banner('b2', 'Confirm the withdrawal of funds at the ATM', 'Cash withdrawal without a card has been requested.')
+  + banner('b3', 'Cash withdrawn at the ATM', `${C.amount} has been withdrawn from your account.`)
+  + statusBar('sbd') + statusBar('sbl', 'sbl') + `<i class="home"></i><i class="home hl" data-k="hml"></i></div>`;
+
+// .haze: the plate's own light over the kiosk's edge while the phone is in close-up (wide formats); the Completed
+// sparkles (dp) sit beside the phone, over it
+const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', [19, 8, 4.5])}<span class="tap" data-k="tap"></span></div><i class="haze" data-k="haze"></i>`;
+---
+
+<figure class="ce" data-ce style={`--euw:url(${maskEuronet.src})`}>
+  <div class="plate">
+    <div class="scene" aria-hidden="true" inert set:html={html} />
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    A Euronet ATM and the ZEN.COM app working together. A cardless deposit: on the machine's touch screen the customer
+    picks "Scan QR code", scans the code with the app's own scanner, confirms the deposit in the app and puts in two
+    50 PLN notes and one 100 PLN note; the machine counts 200 PLN, and the app shows the deposit pending, then completed.
+    Then a cardless withdrawal of the same 200 PLN, confirmed the other way: the customer types the amount and their phone
+    number on the machine, confirms the push notification in the app, and the notes come back out of the slot.
+  </figcaption>
+</figure>
+
+<style is:global>
+  @font-face { font-family: 'Nunito'; src: url('../assets/projects/cash/fonts/nunito-latin.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Nunito'; src: url('../assets/projects/cash/fonts/nunito-latin-ext.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+
+  .ce { margin: 0; }
+  /* The frame-0 layout of 2B (the no-JS still; the script sets the same in px). --u: px per dp (the phone), --sm: px
+     per ku (the machine), --mx/--my: the machine's top left, --px/--py: the phone's. 16:9: the phone 88 % of the
+     plate's height, the machine 47 % of its width, 12.07 % apart; the pair centred (equal margins left and right),
+     the machine's display and the phone on the plate's vertical centre. */
+  .ce .plate {
+    --btn: 2.25rem; --btn-inset: 1rem;
+    --u: 0.0609606cqw; --sm: 0.0335714cqw; --mx: 9.0349cqw; --my: 2.4932cqw; --px: 68.1048cqw; --py: 3.375cqw;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    /* The brand plate (as slot 01): ZEN green, lit from the top left; dark: a deep emerald that reads as green. A token,
+       so the haze over the kiosk registers with it exactly. */
+    --plate-bg: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%);
+    background: var(--plate-bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .ce .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  }
+  :root[data-theme='dark'] .ce .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  /* 58.75–75rem: 3:2, so the phone's 12 dp text stays ≥ ~8 px. */
+  @media (min-width: 58.7501rem) and (max-width: 75rem) {
+    .ce .plate { aspect-ratio: 3 / 2; --u: 0.0722496cqw; --mx: 7.9766cqw; --my: 7.7015cqw; --px: 64.9298cqw; --py: 4cqw; }
+  }
+  /* 4:5: one device at a time, the camera travels. The display fills 90 % of the width (centred: frame 0); the phone at
+     ~0.72 px per dp waits off the plate on the right, far enough that no part of either shows while the other is framed. */
+  @media (max-width: 58.75rem) {
+    .ce .plate { aspect-ratio: 4 / 5; --u: min(0.245333cqw, max(0.141626cqw, 0.72px)); --sm: 0.0915565cqw; --mx: -14.1353cqw; --my: -7.4034cqw;
+      --px: calc(54cqw + max(114.0896cqw + 40px, 50cqw + 187.5 * var(--u) + 40px) - 187.5 * var(--u)); --py: calc(62.5cqw - 406 * var(--u)); }
+  }
+
+  .ce .scene { position: absolute; inset: 0; }
+  /* the haze: the plate's own light, strongest at the plate's left edge (over the kiosk while the phone is in close-up) */
+  .ce .haze { position: absolute; inset: 0; background: var(--plate-bg); opacity: 0; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 6%, transparent 30%); mask-image: linear-gradient(90deg, #000 0%, #000 6%, transparent 30%); }
+  .ce .stage { position: absolute; left: 0; top: 0; width: 0; height: 0; font-size: var(--u); transform-origin: 0 0; }
+  .ce .stage :is(img, svg) { display: block; max-width: none; }
+  .ce .stage p { margin: 0; }
+  .ce .stage * { box-sizing: content-box; }
+  .ce .ic, .ce .ic svg { display: block; }
+  .ce .ic svg { width: 100%; height: 100%; }
+  .ce .i16 { width: 16em; height: 16em; } .ce .i24 { width: 24em; height: 24em; } .ce .i32 { width: 32em; height: 32em; }
+
+  /* ---------- the machine (em = ku) ---------- */
+  .ce .mc { position: absolute; left: 0; top: 0; width: 1400em; height: 2600em; font-size: var(--sm); transform: translate(var(--mx), var(--my)); transform-origin: 700.5em 763.5em; }
+  .ce .mc > *, .ce .body > * { position: absolute; display: block; }
+  .ce .body { inset: 0; }
+  /* the ink: #222 at one weight (--ik ku); the kiosk's paper is a touch under the screen's white in both themes, so the
+     display reads as the brightest surface */
+  .ce .plate { --ink: #222; --ik: 3.6; --paper: #ecede9; --pillar: #f7f7f4; --shelf: #fff; --ink-plate: #222; --spk-fill: #fff; }
+  @media (min-width: 58.7501rem) and (max-width: 75rem) { .ce .plate { --ik: 4.3; } }
+  @media (max-width: 58.75rem) { .ce .plate { --ik: 4.2; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ce .plate { --paper: #dfe3dc; --pillar: #eaede7; --shelf: #f4f5f1; --ink-plate: #e6ebe4; --spk-fill: none; } }
+  :root[data-theme='dark'] .ce .plate { --paper: #dfe3dc; --pillar: #eaede7; --shelf: #f4f5f1; --ink-plate: #e6ebe4; --spk-fill: none; }
+  /* the viewfinder's copy is a camera picture in daylight: the light values in both themes */
+  .ce .vmc { --paper: #ecede9; --pillar: #f7f7f4; --shelf: #fff; }
+  .ce :is(.lo, .lwo) { stroke: var(--ink); stroke-width: var(--ik); stroke-linecap: round; stroke-linejoin: round; }
+  .ce .lo { fill: none; }
+  .ce .lwo { fill: #fff; }
+  .ce .lk { fill: var(--ink); }
+  .ce .lnum { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+  /* the body (1 user unit = 1 ku) */
+  .ce .lb { left: -4em; top: -4em; width: 1408em; height: 2608em; }
+  .ce .lb .lp { fill: var(--paper); }
+  .ce .lb .lpl { fill: var(--pillar); }
+  .ce .lb .lsf { fill: var(--shelf); stroke: var(--ink); stroke-width: var(--ik); }
+  .ce .euw { -webkit-mask: var(--euw) 0 0 / 100% 100% no-repeat; mask: var(--euw) 0 0 / 100% 100% no-repeat;
+    background: linear-gradient(#00b7b0, #00b7b0) 4% 48.2% / 8.17% 14.9% no-repeat, #243f90; }
+  .ce .sign { left: 450em; top: 118em; width: 500em; height: 89.53em; }
+  /* the openings: two black pills (card reader, note slot); the lamp a green disc under its own ink ring (.cap2), so its
+     breath never fades the ring */
+  .ce .cslot { left: 204em; top: 1348em; width: 150em; height: 40em; border-radius: 20em; background: #222; }
+  .ce .cslot > * { position: absolute; display: block; }
+  .ce .cap2 { left: 173em; top: 11em; width: 18em; height: 18em; border-radius: 50%; z-index: 1;
+    box-shadow: 0 0 0 calc(var(--ik) * 0.5em) #222, inset 0 0 0 calc(var(--ik) * 0.5em) #222; }
+  .ce .led { left: 173em; top: 11em; width: 18em; height: 18em; border-radius: 50%; opacity: 0.25; background: #22e243; }
+  .ce .nslot { left: 520em; top: 1344em; width: 680em; height: 62em; border-radius: 20em; background: #222; transform-origin: 50% 0; }
+  /* the slot's lip: white, lit green while it takes or gives notes */
+  .ce :is(.nlip, .nlg) { left: 534em; top: 1388em; width: 652em; height: 10em; border-radius: 5em; }
+  .ce .nlip { background: #fff; }
+  .ce .nlg { background: #22e243; opacity: 0; }
+  .ce .bezel { left: 180em; top: 285em; width: 1041em; height: 977em; border-radius: 52em; background: #222; }
+  .ce .disp { left: 209em; top: 314em; width: 983em; height: 899em; border-radius: 19em; background: #fff; overflow: hidden; isolation: isolate; }
+
+  /* the notes: clipped at the slot's lip (they go up into it; the clip is wider than the slot, so a tilted note hangs
+     whole); hidden at rest (frame 0) */
+  .ce .nclip { left: 400em; top: 1406em; width: 920em; height: 2000em; overflow: hidden; }
+  .ce .bnote { position: absolute; top: 0; transform-origin: 50% 0; opacity: 0; }
+  .ce .bnote svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+
+  /* sparkles (ZenDS: an outlined star, a small solid star, an open dot); they scale and turn, never fade; hidden at rest */
+  /* (2000 units wide: a 1-unit box would snap to 1/64 px and misplace far marks by ~2 %) */
+  .ce .lmk { left: 0; top: 0; width: 2000em; height: 2000em; overflow: visible; z-index: 3; pointer-events: none; }
+  .ce .stage > .lcs { position: absolute; z-index: 45; }
+  .ce .lsk { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; stroke: #222; stroke-width: var(--ik); stroke-linejoin: round; }
+  .ce .lsk.so { fill: #fff; }
+  .ce .lsk.ss { fill: #222; }
+  .ce .lsk.sd { fill: none; }
+  .ce .lcs .lsk { stroke: var(--ink-plate); stroke-width: 2; }
+  .ce .lcs .lsk.so { fill: var(--spk-fill); }
+  .ce .lcs .lsk.ss { fill: var(--ink-plate); }
+
+  /* ---------- the kiosk display (em = ku) ---------- */
+  .ce .ks { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .ce .ks.k0 { opacity: 1; }
+  .ce .ks > * { position: absolute; }
+  .ce .khd { left: 40em; top: 40em; width: 903em; height: 53.25em; }
+  .ce .kzen { position: absolute; left: 0; top: 0; width: 234em; height: 53.25em; }
+  .ce .kzen svg { width: 100%; height: 100%; }
+  .ce .keu { position: absolute; right: 0; top: 10em; width: 188.8em; height: 33.8em; }
+  .ce .kc { left: 40em; top: 133em; width: 903em; height: 587em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10em; }
+  .ce .kc > * { position: relative; flex: none; }
+  .ce .kimg { display: block; width: 250em; height: 250em; }
+  .ce .kimg > svg { width: 100%; height: 100%; }
+  .ce .kimg :is(path, circle) { stroke-width: 2.6; }
+  .ce .kcf { transform-box: fill-box; transform-origin: 50% 50%; }
+  .ce .ktx { display: flex; flex-direction: column; align-items: center; gap: 8em; text-align: center; }
+  /* titles one step over Figma's SemiBold (author, 2026-12-01): Nunito Bold, a real cut of the variable face (400–800) */
+  .ce .stage .kt { font: 700 38em / 1.3684 Nunito, sans-serif; color: #222; width: 15.79em; text-align: center; }
+  .ce .stage .ksub { font: 600 34em / 1.26 Nunito, sans-serif; color: #727272; max-width: 19.7em; }
+  .ce .kqr { display: block; width: 190em; height: 190em; margin-bottom: 30em; }
+  .ce .kqr svg { width: 100%; height: 100%; }
+  .ce .kb { width: 453.5em; height: 99em; border-radius: 100em; background: #fff; box-shadow: inset 0 0 0 3em #222; display: grid; place-items: center; overflow: hidden; }
+  .ce .kb.l { left: 26em; } .ce .kb.r { left: 503.5em; } .ce .kb.r1 { top: 637em; } .ce .kb.r2 { top: 760em; }
+  .ce .kb.dk { background: #222; }
+  /* Figma (38:7499): Inter SemiBold 30, uppercase, no tracking. Inter is not shipped: the site's Geist (loaded on every
+     page, 400–600) stands in. (.stage in the selector: the app's Nunito rule below must not win the family.) */
+  .ce .stage .kb > b { position: relative; font: 600 30em / 1 Inter, var(--font-geist, 'Helvetica Neue'), Arial, sans-serif; letter-spacing: 0; text-transform: uppercase; color: #222; white-space: nowrap; }
+  .ce .kb.dk > b { color: #fff; }
+  .ce .kpr { position: absolute; inset: 0; background: #222; opacity: 0; }
+  .ce .kb.dk .kpr { background: #fff; }
+  .ce .ktab { display: grid; grid-template-columns: auto auto; column-gap: 20em; margin-top: 24em; }
+  .ce .kr { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .ce .stage .kr > span { font: 600 34em / 1.7 Nunito, sans-serif; color: #727272; }
+  .ce .stage .kr > span:first-child { text-align: right; }
+  .ce .stage .kr.dk > span { color: #222; }
+  .ce :is(.kr, .kdv) { opacity: 0; transform: translateY(10em); }
+  .ce .kdv { grid-column: 1 / -1; height: 2em; margin: 10em -110em; background: #dfdfdf; }
+  .ce .kfw { position: relative; height: 84em; margin-top: 40em; }
+  .ce .stage .kf { position: absolute; left: 0; top: 0; width: 100%; text-align: center; white-space: nowrap; font: 600 56em / 1.3 Nunito, sans-serif; color: #222; }
+  .ce .kf > span { position: relative; }
+  .ce .kcr { display: inline-block; width: 0.04em; height: 0.95em; margin-left: 0.04em; vertical-align: -0.12em; background: #222; }
+  .ce .kul { position: absolute; left: 0; bottom: 0; width: 100%; height: 3em; background: #222; }
+  .ce .stage .kfs { position: absolute; left: calc(100% + 0.4em); bottom: 0.3em; font: 600 34em / 1 Nunito, sans-serif; color: #727272; }
+  .ce .kph { position: relative; }
+  .ce .kpw { position: absolute; left: 113em; top: 86em; width: 40em; height: 48em; overflow: hidden; transform: translateX(-40em); }
+  .ce .kpwi { position: absolute; left: -113em; top: -86em; width: 250em; height: 250em; transform: translateX(40em); }
+  .ce .kpwi svg { width: 100%; height: 100%; }
+  /* the status check in the kiosk's 250 box (the 232 family at 0.965; strokes re-set to the kiosk's 2.6) */
+  .ce .kchk { position: relative; }
+  .ce .kchk .chk { position: absolute; left: 13em; top: 6em; transform-origin: 0 0; scale: 0.965; }
+  .ce .kchk .chk :is(.cs6, .cwi) path { stroke-width: 2.7; }
+  .ce .kchk .cdisc { opacity: 0; transform: rotate(-20deg); }
+  .ce .kchk .ccir { opacity: 0; transform: rotate(-90deg) scale(0.92); }
+
+  /* the status check (232 dp: hatch ring, circle drawn by a moving mask, check swept by a window) */
+  .ce .chk { position: relative; width: 232em; height: 232em; display: block; }
+  .ce .chk > * { position: absolute; }
+  .ce .cdisc { left: 1.74em; top: 1.74em; width: 230.24em; height: 230.24em; border-radius: 50%; overflow: hidden; }
+  .ce .cf { left: 20.72em; top: 20.69em; width: 192.35em; height: 192.35em; }
+  .ce .ccir { left: 37.05em; top: 37.05em; width: 159.66em; height: 159.66em; }
+  .ce .cs6 { position: absolute; inset: 0; }
+  .ce .cw { left: 77.12em; top: 5.37em; width: 125.07em; height: 155.43em; overflow: hidden; transform: translateX(-125.07em); }
+  .ce .cwi { position: absolute; inset: 0; transform: translateX(125.07em); }
+  .ce .chk svg { width: 100%; height: 100%; }
+  .ce .hatch { position: absolute; inset: 0; border-radius: inherit; opacity: 0.15; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M-0.475 0h.95l-32 32h-.95zM3.525 0h.95l-32 32h-.95zM7.525 0h.95l-32 32h-.95zM11.525 0h.95l-32 32h-.95zM15.525 0h.95l-32 32h-.95zM19.525 0h.95l-32 32h-.95zM23.525 0h.95l-32 32h-.95zM27.525 0h.95l-32 32h-.95zM31.525 0h.95l-32 32h-.95zM35.525 0h.95l-32 32h-.95zM39.525 0h.95l-32 32h-.95zM43.525 0h.95l-32 32h-.95zM47.525 0h.95l-32 32h-.95zM51.525 0h.95l-32 32h-.95zM55.525 0h.95l-32 32h-.95zM59.525 0h.95l-32 32h-.95zM63.525 0h.95l-32 32h-.95z'/%3E%3C/svg%3E") 0 0 / 32em 32em repeat; }
+
+  /* ---------- the phone (em = dp): 375 × 812, 50 dp corners, the 2 dp #222 rim (ZEN.COM default), soft shadow ---------- */
+  .ce :is(.ph, .phs) { position: absolute; left: 0; top: 0; width: 375em; height: 812em; border-radius: 50em; transform-origin: 187.5em 406em; transform: translate(var(--px), var(--py)); }
+  .ce .ph { overflow: hidden; background: #fff; isolation: isolate; box-shadow: 0 0 0 2em #222, 0 2em 8em rgb(30 26 16 / 0.06); }
+  .ce .phs { box-shadow: 0 24em 60em -12em rgb(30 26 16 / 0.16); }
+  /* The scan's depth (C2; 0 at rest, so frame 0 and the seam hold). .pcs: the phone's cast shadow on the kiosk and the
+     plate, on the key light's far side (down right); two pre-blurred copies of its outline (tight, soft) whose opacity
+     cross-fade, so no blur is ever animated. .pbk: the body behind the phone (the side that turns into view: lit
+     graphite, the #222 family). */
+  .ce :is(.pcs, .pbk) { position: absolute; left: 0; top: 0; width: 375em; height: 812em; transform-origin: 187.5em 406em; transform: translate(var(--px), var(--py)); pointer-events: none; }
+  .ce .pcs > i { position: absolute; inset: 0; border-radius: 50em; opacity: 0; }
+  .ce .pct { background: rgb(20 38 26 / 0.3); filter: blur(9em); }
+  .ce .pcf { background: rgb(20 38 26 / 0.2); filter: blur(28em); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ce .pct { background: rgb(0 6 2 / 0.5); } :root:not([data-theme='light']) .ce .pcf { background: rgb(0 6 2 / 0.36); } }
+  :root[data-theme='dark'] .ce .pct { background: rgb(0 6 2 / 0.5); }
+  :root[data-theme='dark'] .ce .pcf { background: rgb(0 6 2 / 0.36); }
+  .ce .pbk { left: -2em; top: -2em; width: 379em; height: 816em; border-radius: 52em; transform-origin: 189.5em 408em; opacity: 0;
+    background: linear-gradient(90deg, #4b4b4f 0%, #2e2e31 1.1%, #1d1d1f 2.3%, #1d1d1f 97.7%, #141415 100%); }
+  .ce .scr { position: absolute; left: 0; top: 0; width: 375em; height: 812em; background: #fff; overflow: hidden; opacity: 0; transform: translateX(375em); }
+  .ce .scr > * { position: absolute; }
+  .ce .s-prof { opacity: 1; transform: none; }
+  .ce .modal { box-shadow: 0 -10em 28em rgb(30 26 16 / 0.1); }
+  .ce .dim { inset: 0; background: #000; opacity: 0; z-index: 30; }
+  .ce .asb { position: absolute; left: 0; top: 0; width: 375em; height: 44em; z-index: 20; }
+  .ce .asb > * { position: absolute; }
+  .ce .sbt { left: 34.19em; top: 18.39em; width: 26.784em; height: 10.356em; }
+  .ce .sbi { left: 293.99em; top: 17em; width: 66.328em; height: 12em; }
+  .ce .asb svg { width: 100%; height: 100%; }
+  .ce .sbl { opacity: 0; filter: invert(1); }
+  .ce .home { position: absolute; left: 120.5em; top: 799em; width: 134em; height: 5em; border-radius: 3em; background: #000; z-index: 20; }
+  .ce .home.hl { background: #fff; opacity: 0; }
+
+  /* ZEN's type scale (Nunito; Figma variables) */
+  .ce .stage :is(p, b, u, small) { font-family: Nunito, sans-serif; color: #222; font-style: normal; }
+  .ce .f-hero { font: 600 48em / 1.25 Nunito, sans-serif; }
+  .ce .f-h2 { font: 700 28em / 1.3571 Nunito, sans-serif; }
+  .ce .f-h4 { font: 700 19em / 1.3684 Nunito, sans-serif; }
+  .ce .f-h5 { font: 700 17em / 1.3529 Nunito, sans-serif; }
+  .ce .f-s17 { font: 600 17em / 1.3529 Nunito, sans-serif; }
+  .ce .f-h6 { font: 700 15em / 1.3333 Nunito, sans-serif; }
+  .ce .f-s15 { font: 600 15em / 1.2667 Nunito, sans-serif; }
+  .ce .f-p13 { font: 600 13em / 1.3077 Nunito, sans-serif; }
+  .ce .stage .sec { color: #727272; }
+  .ce .stage u { text-decoration: underline; text-underline-position: from-font; text-decoration-skip-ink: none; }
+  .ce .nav { left: 0; top: 0; width: 375em; height: 88em; }
+  .ce .nav > * { position: absolute; }
+  .ce .nl { left: 22em; top: 54em; }
+  .ce .nt { left: 0; top: 3.2059em; width: 22.0588em; text-align: center; white-space: nowrap; }
+  .ce .btn { left: 67.5em; width: 240em; height: 60em; border-radius: 32em; background: #fff; box-shadow: inset 0 0 0 2em #222; display: grid; place-items: center; overflow: hidden; }
+  .ce .btn > b { position: relative; white-space: nowrap; }
+  .ce .prs { position: absolute; inset: 0; border-radius: inherit; background: #222; opacity: 0; }
+
+  /* Profile (2154:12327) */
+  .ce .pacc { left: 0; top: 118em; width: 375em; height: 23em; display: flex; justify-content: center; align-items: center; gap: 4em; }
+  .ce .pacc > * { position: relative; }
+  .ce .pacc svg { width: 20em; height: 20em; }
+  .ce .pname { left: 0; top: 5.75em; width: 13.393em; text-align: center; }
+  .ce .pav { left: 127.5em; top: 219em; width: 120em; height: 120em; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+  .ce .stage .pav > b { position: relative; font: 500 36em / 1.2778 Nunito, sans-serif; }
+  .ce .pqr { left: 157.5em; top: 359.5em; width: 60em; height: 60em; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1em #dfdfdf; display: grid; place-items: center; overflow: hidden; }
+  .ce .pqr > .ic { position: relative; }
+  .ce .pql { left: 0; top: 28.4667em; width: 25em; text-align: center; }
+  .ce .prow { left: 0; width: 375em; height: 80em; }
+  .ce .prow > * { position: absolute; }
+  .ce .pri { left: 20em; top: 24em; }
+  .ce .pch { left: 336em; top: 24em; width: 16em; height: 32em; }
+  /* the row (ListElement/Navigation, 38:7680): 80 high, icon 32 at 20 and the text block both centred on the row, 16
+     apart; title 19/26, subtitle 13/17 (Micro 12/14 one token up). Two lines: 43 high, so top 18.5 */
+  .ce .prt { left: 68em; top: 18.5em; display: flex; flex-direction: column; gap: 0; white-space: nowrap; }
+  .ce .prt.one { top: 27em; }
+  .ce .prt > * { position: relative; }
+
+  /* the scanner (2154:8689): the camera sees the machine; outside the window it is dimmed */
+  .ce .s-scan { background: #2a2b2c; }
+  .ce .cam { left: 0; top: 0; width: 375em; height: 812em; overflow: hidden; background: #c9cdc9; }
+  .ce .camimg { position: absolute; left: 0; top: 0; width: 375em; height: 812em; }
+  .ce .vmc { font-size: 0.315em; transform: translate(-105.8em, 581.4em); transform-origin: 0 0; }
+  .ce .vmc .disp .ks { opacity: 1; }
+  .ce .hole { left: 37.5em; top: 258em; width: 300em; height: 297em; border-radius: 26em; box-shadow: 0 0 0 900em rgb(18 18 18 / 0.78); }
+  /* the aim's extra dim outside the window (0.78 → ~0.89 while the picture is pushed in), so the cropped machine
+     around the code (its sign, the header, the Back button) stays quiet; only its opacity moves */
+  .ce .hole.hd { box-shadow: 0 0 0 900em rgb(18 18 18 / 0.5); opacity: 0; }
+  .ce .nav.dk .nt { color: #fff; }
+  .ce .nav.dk .nl svg path { stroke: #fff; }
+  .ce .stage .scant, .ce .stage .scanb { left: 1.7647em; width: 18.5294em; text-align: center; color: #fff; }
+  .ce .scant { top: 6.7059em; opacity: 0.85; }
+  .ce .scanb { top: 37.0588em; }
+  .ce .seg2 { left: 107.5em; top: 712em; width: 160em; height: 46em; border-radius: 24em; background: #fff; display: flex; align-items: center; padding: 0 4em; box-sizing: border-box !important; }
+  .ce .stage .seg2 > b { position: relative; flex: 1; height: 2.5333em; display: grid; place-items: center; font: 700 15em / 1 Nunito, sans-serif; }
+  .ce .stage .seg2 > b.on { background: #222; color: #fff; border-radius: 1.2667em; flex: 0.8; }
+
+  /* confirm screens (2154:8739, 2154:12520) */
+  .ce .ring { left: 142.5em; width: 90em; height: 90em; }
+  .ce .rarc { fill: none; stroke: #222; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 360px 360px; }
+  .ce .ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the digits' ink centred 1.2 dp under the ring's centre, as the board's (top: 1.67 dp) */
+  .ce .stage .rgd { position: absolute; left: 0; top: 0.0879em; display: grid; place-items: center; font: 600 19em / 1 Nunito, sans-serif; width: 4.7368em; height: 4.7368em; font-variant-numeric: tabular-nums; }
+  .ce .ctit { left: 0; width: 375em; text-align: center; }
+  .ce .f-h4.ctit { width: 19.7368em; }
+  .ce .f-h6.ctit { width: 25em; }
+  .ce .cbody { left: 1.7647em; top: 14.1765em; width: 18.5294em; text-align: center; }
+  .ce .wamt { left: 0; top: 4.8542em; width: 7.8125em; text-align: center; white-space: nowrap; }
+  .ce .weu { left: 0; top: 17.5294em; width: 22.0588em; text-align: center; }
+  .ce .wsub { left: 0; top: 21.7667em; width: 25em; text-align: center; }
+  .ce .dloc { left: 20em; width: 335em; height: 72em; border-radius: 20em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4em; }
+  .ce .dloc > p { position: relative; }
+  .ce .cnote { left: 2.3077em; top: 44.3077em; width: 24.2308em; text-align: center; }
+  .ce .rej { left: 0; top: 42.2em; width: 22.0588em; text-align: center; }
+
+  /* "Continue at the device" (2154:8782, 2154:12546) */
+  .ce .cgrp { left: 30em; width: 315em; display: flex; flex-direction: column; align-items: center; gap: 32em; text-align: center; }
+  .ce .cgrp > * { position: relative; }
+  .ce .atm { display: block; width: 232em; height: 232em; }
+  .ce .atm > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ce .atn { position: absolute; left: 0; top: 144.5em; width: 232em; height: 88em; overflow: hidden; }
+  .ce .atni { position: absolute; left: 0; top: -144.5em; width: 232em; height: 232em; }
+  .ce .atni svg { width: 100%; height: 100%; }
+
+  /* transaction details over the history (2154:8501 / 8546 / 12890) */
+  .ce .hist { left: 0; top: 0; width: 375em; height: 812em; }
+  .ce .hist > * { position: absolute; }
+  .ce .tab { top: 54em; width: 187.5em; text-align: center; }
+  .ce .tab.on { left: 0; } .ce .tab:not(.on) { left: 187.5em; }
+  .ce .f-h5.tab { width: 11.0294em; top: 3.1765em; }
+  .ce .f-s17.tab { width: 11.0294em; top: 3.1765em; left: 11.0294em; }
+  .ce .tabl { left: 0; top: 81em; width: 375em; height: 1em; background: #ebebeb; box-shadow: inset 187.5em 0 0 #222; }
+  .ce .today { left: 0; top: 6.3846em; width: 28.846em; text-align: center; background: linear-gradient(#dfdfdf, #dfdfdf) 0 50% / 100% 1px no-repeat; }
+  .ce .stage .today > span { background: #fff; padding: 0 0.6em; color: #727272; }
+  .ce .hrow { left: 0; top: 126em; width: 375em; display: flex; justify-content: center; align-items: center; gap: 8em; }
+  .ce .hrow > * { position: relative; }
+  .ce .hdisc { width: 24em; height: 24em; border-radius: 50%; background: #222; color: #fff; font: 700 16em/1.5 Nunito, sans-serif; font-style: normal; text-align: center; width: 1.5em; height: 1.5em; }
+  .ce .ovl { left: 0; top: 0; width: 375em; height: 812em; background: rgb(34 34 34 / 0.2); opacity: 0; }
+  .ce .sht { left: 0; top: 158em; width: 375em; height: 700em; border-radius: 6em 6em 0 0; background: #fff; box-shadow: 0 -2em 12em rgb(34 34 34 / 0.12); transform: translateY(654em); }
+  .ce .sht > * { position: absolute; }
+  .ce .hdl { left: 167.5em; top: 8em; width: 40em; height: 14em; }
+  .ce .hdl svg, .ce .tdisc svg { width: 100%; height: 100%; }
+  .ce .tdisc { left: 163.5em; top: 48em; width: 48em; height: 48em; }
+  .ce .tamt { left: 0; top: 2.3958em; width: 7.8125em; text-align: center; white-space: nowrap; }
+  .ce .teu { left: 0; top: 12.2059em; width: 22.0588em; text-align: center; }
+  .ce .tsub { left: 0; top: 12.3158em; width: 19.7368em; text-align: center; }
+  .ce .tst { left: 20em; top: 280em; width: 335em; height: 100em; border-radius: 20em; clip-path: inset(0 0 0 0 round 20em); }
+  .ce .tst > * { position: absolute; }
+  .ce .tsl { left: 20em; top: 22em; display: flex; align-items: center; gap: 8em; }
+  .ce .tsl > * { position: relative; }
+  .ce .tsx { left: 1.5385em; top: 3.6923em; width: 22.6923em; }
+  /* the part under the status card (white): it rises with the card's foot as the card shrinks to Completed (Figma
+     38:7521 → 38:7566: 335 wide, radius 20, padding 20; 100 → 60 high here). The card shrinks by its own clip
+     (inset from the bottom, round 20 at every moment), so all four corners stay round and its hatch never moves. */
+  .ce .low { left: 0; top: 380em; width: 375em; height: 600em; background: #fff; }
+  .ce .low > * { position: absolute; }
+  .ce .dsh { left: 0; top: 19em; width: 375em; height: 10em; }
+  .ce .dsh svg { width: 100%; height: 100%; }
+  .ce .tin { left: 0; top: 3.2333em; width: 25em; text-align: center; }
+  .ce .blk { left: 0; top: 0; width: 375em; height: 400em; }
+  .ce .blk > * { position: absolute; }
+  .ce .ttm { left: 0; top: 3.2333em; width: 25em; text-align: center; }
+  .ce .act { top: 88em; width: 60em; height: 100em; display: flex; flex-direction: column; align-items: center; gap: 9em; white-space: nowrap; }
+  .ce .act > * { position: relative; }
+  .ce .adisc { display: grid; place-items: center; width: 60em; height: 60em; border-radius: 50%; overflow: hidden; flex: none; }
+  .ce .adisc > .ic { position: relative; }
+  .ce .kv { left: 1.3333em; width: 22.3333em; display: flex; justify-content: space-between; white-space: nowrap; }
+  .ce .sfade { left: 0; width: 375em; height: 40em; z-index: 5; pointer-events: none;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.7) 55%, #fff 100%);
+    -webkit-backdrop-filter: blur(calc(2.5 * var(--u))); backdrop-filter: blur(calc(2.5 * var(--u)));
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 65%); mask-image: linear-gradient(180deg, transparent 0%, #000 65%); }
+
+  /* iOS banners (the board's pushes) */
+  .ce .bn { position: absolute; left: 8em; top: 50em; width: 331em; padding: 13em 14em 14em; border-radius: 24em; background: rgb(246 246 246 / 0.97); box-shadow: 0 10em 34em rgb(0 0 0 / 0.16), 0 1em 3em rgb(0 0 0 / 0.08); z-index: 15; overflow: hidden; transform: translateY(-190em); }
+  .ce .bic { position: absolute; left: 14em; top: 15em; width: 38em; height: 38em; border-radius: 9em; background: #111; display: grid; place-items: center; }
+  .ce .bic svg { width: 22em; height: 22em; }
+  .ce .btx { position: relative; margin-left: 48em; }
+  .ce .stage .bn p { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #111; }
+  .ce .stage .bt { display: flex; justify-content: space-between; gap: 8em; }
+  .ce .stage .bt b { font: 600 15em / 1.33 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #111; }
+  .ce .stage .bt small { font: 400 13em / 1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #8a8a8e; flex: none; }
+  .ce .stage .bb { font: 400 15em / 1.33 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #111; }
+  .ce .bn > .prs { z-index: 2; border-radius: 24em; }
+
+  /* the finger's touch */
+  .ce .tap { position: absolute; left: 0; top: 0; width: 44em; height: 44em; margin: -22em 0 0 -22em; border-radius: 50%; background: rgb(34 34 34 / 0.1); box-shadow: inset 0 0 0 2em #222; opacity: 0; z-index: 50; }
+
+  /* Pause/play — the same control as the other visuals. */
+  .ce .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 30;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .ce .toggle[hidden] { display: none; }
+  .ce .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .ce .plate:hover .toggle, .ce .toggle:focus-visible, .ce.is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .ce .toggle { opacity: 1; scale: 1; } }
+  .ce .toggle:active { scale: 0.96; }
+  .ce .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .ce .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .ce .i-play, .ce.is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .ce.is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+
+</style>
+
+<script>
+  import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, TRAVEL, ZOOM, LEAVE, LIN, type Ease } from '../scripts/cover-motion';
+
+  type KF = Keyframe;
+  type Add = (k: string, f: (t: number) => KF) => void;
+  type Cam = { x: number; y: number; s: number }; // the world point (dp) at the plate's centre, px per dp
+  type XY = { x: number; y: number };
+  type Tg = 'W' | 'D' | 'S' | 'P' | 'Q' | 'T'; // wide · display · slot · phone · the scan (both, where they fit) · the phone's top (pushes)
+  type Ev = [number, 'push' | 'pop' | 'up' | 'down', string, string];
+
+  // the notes' fan and tilt (as the markup's); NRO: the withdrawal's rest tilts (wider, so three notes read, not one)
+  const NXL = [-110, -10, 90], NRL = [-5, -1, 4], NWL = [440, 440, 456], NRO = [-7, -1.5, 5];
+  // the deposit's notes: one every NGAP ms; each rises (560), hangs whole under the lip (120) and is drawn in (300)
+  const NGAP = 260, NRISE = 560, NHANG = 120, NDRAW = 300, NIN = NRISE + NHANG + NDRAW;
+  const n4 = (v: number) => v.toFixed(4);
+  const n2 = (v: number) => v.toFixed(2);
+  const lerpCam = (a: Cam, b: Cam, k: number): Cam => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), s: a.s * Math.pow(b.s / a.s, k) });
+  // A pan with a zoom as one zoom about its fixed point (the world point at the same place on screen in both framings):
+  // every point travels a straight line with one speed peak (2B; lerpCam's separate pan and zoom can reverse a point).
+  const zoomCam = (a: Cam, b: Cam, k: number): Cam => {
+    if (Math.abs(Math.log(b.s / a.s)) < 1e-3) return lerpCam(a, b, k);
+    const s = a.s * Math.pow(b.s / a.s, k), f = (pa: number, pb: number) => (pa * a.s - pb * b.s) / (a.s - b.s), fx = f(a.x, b.x), fy = f(a.y, b.y);
+    return { x: fx - ((fx - a.x) * a.s) / s, y: fy - ((fy - a.y) * a.s) / s, s };
+  };
+  const io = (t: number, a: number, d1: number, b: number, d2: number, e1: Ease = SETTLE, e2: Ease = SETTLE) => seg(t, a, a + d1, e1) * (1 - seg(t, b, b + d2, e2));
+  const press = (t: number, at: number, k = 0.06) => k * (seg(t, at, at + 60, DISSOLVE) - seg(t, at + 140, at + 320, DISSOLVE));
+  const NAVE = bez(0.3, 0, 0.12, 1), DRAW = bez(0.55, 0, 0.9, 0.6);
+  // the scan's carry: the hand moves at once and settles long
+  const ARC = bez(0.3, 0, 0.1, 1), CARRY = 1000;
+  const spring = (k: number, z = 0.8, w = 11) => {
+    if (k <= 0) return 0; if (k >= 1) return 1;
+    const x = k * w, wd = Math.sqrt(1 - z * z);
+    return 1 - Math.exp(-z * x) * (Math.cos(wd * x) + (z / wd) * Math.sin(wd * x));
+  };
+
+  // ---------------- the app's navigation (as slot 01): place, dim and visibility of every screen from events ----------------
+  const scrAt = (evs: Ev[], id: string, home: string, t: number) => {
+    let x = id === home ? 0 : 375, y = 0, dim = 0, o = id === home ? 1 : 0;
+    for (const [at, k, a, b] of evs) {
+      if (t < at) break;
+      if (a !== id && b !== id) continue;
+      const e = t - at;
+      if (k === 'push') { const q = NAVE(clamp01(e / 420)); if (b === id) { x = 375 * (1 - q); y = 0; dim = 0; o = 1; } else { x = -112.5 * q; dim = 0.08 * q; o = q < 1 ? 1 : 0; } }
+      else if (k === 'pop') { const q = NAVE(clamp01(e / 380)); if (a === id) { x = 375 * q; dim = 0; o = q < 1 ? 1 : 0; } else { x = -112.5 * (1 - q); y = 0; dim = 0.08 * (1 - q); o = 1; } }
+      else if (k === 'up') { const q = SETTLE(clamp01(e / 420)); if (b === id) { x = 0; y = 812 * (1 - q); dim = 0; o = 1; } else { dim = 0.14 * q; o = q < 1 ? 1 : 0; } }
+      else { const q = LEAVE(clamp01(e / 320)); if (a === id) { y = 812 * q; o = q < 1 ? 1 : 0; } else { x = 0; y = 0; dim = 0.14 * (1 - q); o = 1; } }
+    }
+    return { x, y, dim, o };
+  };
+  // The kiosk redraws in place: the old screen out (160 ms), the new in (140–380 ms): never both at once.
+  const kioskO = (sw: [number, string][], id: string, t: number) => {
+    let o = 0;
+    sw.forEach(([at, s], i) => {
+      if (s !== id) return;
+      const end = i + 1 < sw.length ? sw[i + 1][0] : Infinity;
+      const inn = i === 0 ? 1 : seg(t, at + 140, at + 380, DISSOLVE), out = 1 - seg(t, end, end + 160, DISSOLVE);
+      if (t >= (i === 0 ? -1 : at) && t < end + 200) o = Math.max(o, Math.min(inn, out));
+    });
+    return o;
+  };
+  // A finger's touch: lands (150 ms), presses (the target is still), lifts. [t, x, y, size]
+  const touch = (add: Add, taps: [number, number, number, number][]) => add('tap', (t) => {
+    let p = taps[0]; for (const c of taps) if (t >= c[0] - 400) p = c;
+    if (!p || t < p[0] - 400) return { opacity: '0', transform: 'tx(0,0) scale(1)' };
+    const i = seg(t, p[0] - 220, p[0] - 70, SETTLE), o = seg(t, p[0] + 140, p[0] + 340, DISSOLVE);
+    const sc = p[3] * (1.12 - 0.12 * i) * (1 - 0.1 * seg(t, p[0], p[0] + 60) + 0.1 * seg(t, p[0] + 120, p[0] + 240));
+    return { transform: `tx(${n2(p[1])},${n2(p[2])}) scale(${n4(sc)})`, opacity: n4(i * (1 - o)) };
+  });
+  const presses = (add: Add, list: [string, number, number?][]) => {
+    const by = new Map<string, [number, number][]>();
+    for (const [k, at, a] of list) by.set(k, [...(by.get(k) ?? []), [at, a ?? 0.06]]);
+    for (const [k, ats] of by) add(k, (t) => ({ opacity: n4(Math.max(0, ...ats.map(([at, a]) => press(t, at, a)))) }));
+  };
+  // The status check: hatch ring in turning (300 ms), circle drawn (360 ms), check swept tail last (480 ms), settle 2 %.
+  const check = (add: Add, p: string, t0: number, off: number) => {
+    const f = add; add = (k, fn) => f(k, (t) => fn(t > off ? -1e9 : t));
+    add(`${p}-cring`, (t) => { const k = seg(t, t0, t0 + 300, SETTLE); return { transform: `rotate(${n2(-20 * (1 - k))}deg)`, opacity: n4(k) }; });
+    const cc = (t: number) => seg(t, t0 + 120, t0 + 480, CALM);
+    add(`${p}-ccir`, (t) => ({ opacity: n4(Math.min(1, cc(t) * 4)), transform: `rotate(${n2(-90 + 90 * cc(t))}deg) scale(${n4(0.92 + 0.08 * cc(t))})` }));
+    const ck = (t: number) => seg(t, t0 + 440, t0 + 920, CALM);
+    add(`${p}-cw`, (t) => ({ transform: `kx(${n2(-125.07 * (1 - ck(t)))},0)` }));
+    add(`${p}-cwi`, (t) => ({ transform: `kx(${n2(125.07 * (1 - ck(t)))},0)` }));
+    add(`${p}-chk`, (t) => ({ transform: `scale(${n4(t < t0 ? 1 : 1 - 0.02 * (1 - spring(clamp01((t - t0 - 700) / 600))))})` }));
+  };
+
+  // ---------------- the kiosk: display coordinates (ku) of the buttons' centres ----------------
+  const KB = { l1: [252.75, 686.5], r1: [730.25, 686.5], l2: [252.75, 809.5], r2: [730.25, 809.5] } as const;
+  const DISP = { x: 209, y: 314 }, DC = { x: 700.5, y: 763.5 }, LIP = 1406;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ce]')) {
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`);
+    const rm = matchMedia('(prefers-reduced-motion: reduce)');
+    let still = rm.matches;
+    root.classList.add('js');
+    let anims: Animation[] = [], inView = false, paused = false;
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+
+    // ---------------- geometry: world = px at frame 0 / u (dp); frame 0's camera is the identity ----------------
+    // wide: dxP = how far the phone steps right (foreground parallax) while the machine is in close-up, so the centred
+    // frame never shows a strip of it; scanDx = the phone's carry in the scan pose (dp)
+    type Geo = { u: number; sm: number; km: number; M: XY; Ph: XY; cams: Record<Tg, Cam>; nar: boolean; H: number; dxP: number; scanDx: number };
+    const geo = (W: number, H: number): Geo => {
+      const nar = H > W;
+      let u: number, sm: number, Mpx: XY, Ppx: XY; // Mpx: the machine's top left; Ppx: the phone's centre (px at frame 0)
+      if (nar) {
+        u = Math.min((0.92 * W) / 375, Math.max((0.92 * H) / 812, 0.72));
+        sm = 0.9 * W / 983;
+        Mpx = { x: W / 2 - DC.x * sm, y: H / 2 - DC.y * sm };
+        Ppx = { x: W / 2 + Math.max(W / 2 + 700 * sm + 40, W / 2 + 187.5 * u + 40) + 0.04 * W, y: H / 2 };
+      } else {
+        // the machine 47 % of the width, the phone 88 % of the height, the gap between them as in the first build; the
+        // pair centred (equal margins)
+        u = (0.88 * H) / 812; sm = (0.47 * W) / 1400;
+        const gap = 0.235 * W - 187.5 * u, m = (0.53 * W - gap - 375 * u) / 2;
+        Mpx = { x: m, y: H / 2 - DC.y * sm }; Ppx = { x: m + 0.47 * W + gap + 187.5 * u, y: H / 2 };
+      }
+      const km = sm / u, M = { x: Mpx.x / u, y: Mpx.y / u }, Ph = { x: Ppx.x / u - 187.5, y: Ppx.y / u - 406 };
+      const mk = (x: number, y: number) => ({ x: M.x + x * km, y: M.y + y * km });
+      const at = (p: XY, s: number): Cam => ({ ...p, s: s * u });
+      const w0: Cam = { x: W / 2 / u, y: H / 2 / u, s: u };
+      const pc = { x: Ph.x + 187.5, y: Ph.y + 406 };
+      let cams: Record<Tg, Cam>, dxP = 0, scanDx = 0;
+      if (nar) {
+        // the slot shot on the shell's axis (the shelf symmetric; display → slot is a pure vertical pan)
+        const d = at(mk(DC.x, DC.y), 1), s = at(mk(700, 1180), 1), p = at(pc, 1);
+        // the phone's top: its upper edge 4 % of the width under the plate's top (pushes drop in there)
+        const tp = at({ x: pc.x, y: Ph.y + (H / 2 - 0.04 * W) / u }, 1);
+        cams = { W: d, D: d, S: s, P: p, Q: tp, T: tp };
+      } else {
+        // The camera centres the object and never moves to keep the other device out: the display and the slot on the
+        // shell's axis, the phone on its centre. The other device moves instead (dxP here; the machine steps back).
+        // (the slot shot: the lip at ~69 % of the plate's height, the fan and its sparkles clear of the foot; review 1)
+        const D = at({ x: mk(700, 0).x, y: mk(0, DC.y).y }, 1.3), S = at(mk(700, 1150), 1.25), P = at(pc, 1.1);
+        const fr = (c: Cam) => c.x + W / 2 / c.s;
+        dxP = Math.max(0, Math.max(fr(D), fr(S)) + 0.05 * W / u - Ph.x);
+        // the scan pose: the phone's left edge 0.022 W right of the bezel's; the camera: the pair (shell's left edge →
+        // the phone's right edge) centred at 1.1
+        scanDx = M.x + 1221 * km + 0.022 * W / u - Ph.x;
+        const Q = at({ x: (M.x + Ph.x + scanDx + 375) / 2, y: w0.y }, 1.1);
+        cams = { W: w0, Q, D, S, P, T: P };
+      }
+      return { u, sm, km, M, Ph, cams, nar, H, dxP, scanDx };
+    };
+
+    // ---------------- the story: one set of beats for every format (h: a hand-over's duration) ----------------
+    const beats = (G: Geo) => {
+      // (wide: 950 ms keeps the phone's hand-overs, its step right included, under ~4 H/s; review 1 P2.6)
+      const h = G.nar ? 1700 : 950;
+      const turn = !G.nar;
+      const T: Record<string, number> = {};
+      const F: [number, Tg, number, Ease?][] = [];
+      let cur: Tg = G.nar ? 'D' : 'W';
+      // a hand-over happens only where the camera's framing changes
+      const go = (tg: Tg, at: number, dd?: number, ee?: Ease) => {
+        const A = G.cams[cur], B = G.cams[tg];
+        const camSame = Math.abs(A.x - B.x) + Math.abs(A.y - B.y) < 1 && Math.abs(A.s / B.s - 1) < 0.001;
+        cur = tg;
+        if (camSame) return at;
+        // (a pan within the phone, top ↔ centre, is short: 900 ms)
+        // (4:5: a long hand-over stretches so its CALM peak stays ≤ 1.1 plate heights/s)
+        const trv = Math.hypot(A.x - B.x, A.y - B.y) * A.s / G.H;
+        const d = G.nar ? (trv < 0.4 ? 900 : Math.max(h, Math.round(1530 * trv))) : h;
+        F.push([at, tg, dd ?? d, ee]); return at + (dd ?? d);
+      };
+      // the scan (wide): the phone is carried to the screen and brought back with the camera's move to the phone (one
+      // coordinated move, after "The deposit process has started" holds). The scan framing crops the phone at rest
+      // (where the QR tap happens): the camera moves with the carry instead, one coordinated move (same start, length
+      // and ease, as the return), so the phone's speed on screen has one peak; the beat times stay as if the camera
+      // had moved before the tap.
+      T.SCANQR = 700; T.KQR = T.SCANQR + 120;
+      let a = turn ? T.KQR + 300 + 350 : go('Q', T.KQR + 300);
+      T.QRBTN = a + 250; T.SCAN = T.QRBTN + 60;
+      T.TURN = T.SCAN + 520; T.LOCK = turn ? T.TURN + 1150 : T.SCAN + 1100;
+      if (turn) go('Q', T.TURN, CARRY, ARC);
+      T.DCONF = T.LOCK + 600; T.UNTURN = T.DCONF + (turn ? 520 : 80);
+      a = go('P', turn ? T.UNTURN : T.DCONF + 450);
+      T.CONF1 = Math.max(a + 250, T.DCONF + (turn ? 1400 : 1200)); T.DCONT = T.CONF1 + 60; T.DNOTE = T.DCONT + 560;
+      a = go('S', T.DNOTE + 550);
+      T.PLACE = a + 150; T.LIGHT1 = T.PLACE + 300; T.N1 = T.PLACE + 650;
+      // (notes 260 ms apart, each 980 ms from its first frame to gone; the Total row holds before Continue)
+      T.RECOG = T.N1 + 2 * NGAP + NIN + 200; T.CONT1 = T.RECOG + 1900; T.DDONE = T.CONT1 + 120; T.CK = T.DDONE + 260;
+      // (the lamp rings once the check has drawn, then the camera leaves)
+      T.LAMP1 = T.CK + 920;
+      a = go('T', T.DDONE + 1530);
+      // (History is pushed at DDET, the sheet rises over it 220 ms later)
+      T.B1 = a + 120; T.B1TAP = T.B1 + 1300; T.DDET = T.B1TAP + 300; T.DONE = T.DDET + 1150 + 220;
+      // (the Completed sparkles pop and leave before the camera does: +320 ms; wide: the two-shot breathes first, 500 ms)
+      let at = T.DONE + 1050 + 320;
+      if (turn) at = go('W', at) + 500;
+      a = go('D', at);
+      T.KDONE = a + 250; T.AMT = T.KDONE + 120; T.ATYPE = T.AMT + 450; T.ACONT = T.ATYPE + 300 + 300 + 400;
+      T.AUTH2 = T.ACONT + 120; T.USEPH = T.AUTH2 + 900; T.PHN = T.USEPH + 120; T.PTYPE = T.PHN + 450; T.PCONT = T.PTYPE + 150 * 8 + 450;
+      T.WCK = T.PCONT + 120; T.TICK = T.WCK + 450;
+      a = go('T', T.WCK + 800);
+      T.B2 = a + 120; T.B2TAP = T.B2 + 1200; T.WCONF = T.B2TAP + 300;
+      a = go('P', T.WCONF + 500); T.CONF2 = Math.max(a + 250, T.WCONF + 1200); T.WCONT = T.CONF2 + 60; T.WNOTE = T.WCONT + 560;
+      a = go('S', T.WNOTE + 550);
+      T.TAKE = a + 150; T.LIGHT2 = T.TAKE + 300; T.N2 = T.TAKE + 600;
+      // (the notes-out sparkles leave before the camera does: +100 ms)
+      // (the settled fan holds 450 ms after its sparkles)
+      T.NLEAVE = T.N2 + 320 + 520 + 550 + 100 + 450; a = go('T', T.NLEAVE);
+      T.B3 = a + 120; T.B3TAP = T.B3 + 1200; T.WDET = T.B3TAP + 300;
+      T.SEAM = T.WDET + 1300 + 220;
+      a = go(G.nar ? 'D' : 'W', T.SEAM);
+      T.TAKEN = T.SEAM + 150; T.KDONE2 = Math.max(a + 200, T.TAKEN + 900); T.KAUTH = T.KDONE2 + 120;
+      // the receipt's sheet goes down (260 ms), then History pops to Profile (380 ms)
+      T.HOME = T.KDONE2 + 300; T.POP = T.HOME + 260;
+      const D = Math.max(T.POP + 380, T.KAUTH + 400) + 500;
+      return { T, F, D };
+    };
+
+    let buildId = 0;
+    const slice = () => new Promise<void>((r) => setTimeout(r, 0));
+    const build = async () => {
+      const bid = ++buildId;
+      const W = plate.clientWidth, H = plate.clientHeight;
+      const G = geo(W, H);
+      const { T, F, D } = beats(G);
+      const { u, sm, km, M, Ph } = G;
+      if (import.meta.env.DEV) (root as HTMLElement & { __ce?: unknown }).__ce = { T, F, D, G, W, H };
+      plate.style.setProperty('--u', `${u}px`); plate.style.setProperty('--sm', `${sm}px`);
+      const P = (v: number) => `${(v * u).toFixed(2)}px`, PK = (v: number) => `${(v * sm).toFixed(2)}px`;
+      const tracks: [HTMLElement, (t: number) => KF][] = [];
+      const add: Add = (k, f) => { const e = q(k); if (e) tracks.push([e, (t) => {
+        const kf = f(t) as Record<string, string>;
+        if (kf.transform) kf.transform = kf.transform.replace(/tx\(([-\d.e]+),([-\d.e]+)\)/g, (_m, a, b) => `translate(${P(+a)}, ${P(+b)})`).replace(/kx\(([-\d.e]+),([-\d.e]+)\)/g, (_m, a, b) => `translate(${PK(+a)}, ${PK(+b)})`);
+        return kf;
+      }]); };
+
+      // ---- focus: the camera ----
+      const cams = G.cams, cam0 = cams[G.nar ? 'D' : 'W'];
+      const move = (tg: Tg, from: Tg) => {
+        const a = cams[from], b = cams[tg];
+        return Math.abs(Math.log(a.s / b.s)) > 0.01 ? ZOOM : G.nar ? CALM : TRAVEL;
+      };
+      // the camera's moves: [start, end, target, ease]
+      const mv = (() => {
+        let prev: Tg = G.nar ? 'D' : 'W';
+        return F.map(([t0, tg, d, ee]) => { const e = ee ?? move(tg, prev); prev = tg; return [t0, t0 + d, tg, e] as [number, number, Tg, Ease]; });
+      })();
+      // a focus: 1 while the camera's target is one of `on`, eased with that camera move's ease and window (fin/fout:
+      // the part of the window it takes to arrive / to leave)
+      const focus = (on: Tg[], fin = 1, fout = 1) => (t: number) => {
+        let v = 0;
+        for (const [t0, t1, tg, e] of mv) { if (t < t0) break; const to = on.includes(tg) ? 1 : 0; v = mix(v, to, e(clamp01((t - t0) / ((t1 - t0) * (to ? fin : fout))))); }
+        return v;
+      };
+      const wide = !G.nar;
+      const mFocus = focus(['D', 'S']), pFocus = focus(['P', 'T']);
+      const camPath = (t: number) => {
+        let c = cam0;
+        for (const [t0, t1, tg, e] of mv) { if (t < t0) break; c = t < t1 ? (wide ? zoomCam : lerpCam)(c, cams[tg], e((t - t0) / (t1 - t0))) : cams[tg]; }
+        // never quite still: a breath of 0.6 % over the loop
+        return { ...c, s: c.s * (1 + 0.006 * Math.sin((2 * Math.PI * t) / D)) };
+      };
+      const cmemo = new Map<number, Cam>();
+      const cam = (t: number) => { let c = cmemo.get(t); if (!c) { c = camPath(t); cmemo.set(t, c); } return c; };
+      add('stage', (t) => { const c = cam(t); return { transform: `translate(${(W / 2 - c.x * c.s).toFixed(2)}px, ${(H / 2 - c.y * c.s).toFixed(2)}px) scale(${n4(c.s / u)})` }; });
+
+      // ---- "aim, then lock": while the phone is carried (wide: the carry's own window and ease, ARC; 4:5: after the
+      // scanner lands) the camera picture pushes in, one zoom about one fixed point F (every point on a straight line,
+      // one speed peak), from 1 to Z, where the kiosk's QR group (the code and its caption, G) sits on the window's
+      // centre and the display’s header and Back button sit 14 dp outside the window, under its dim. Back to 1 while the
+      // scanner is hidden. aim(t, dx, dy, s0): the picture's transform (about its centre) with that push folded in.
+      const vmc = root.querySelector<HTMLElement>('.vmc')!, hole = root.querySelector<HTMLElement>('[data-k="hole"]')!;
+      const vbox = (sel: string) => {
+        const e0 = vmc.querySelector<HTMLElement>(sel)!, m = new DOMMatrix(getComputedStyle(vmc).transform);
+        let x = 0, y = 0;
+        for (let e: HTMLElement | null = e0; e && e !== vmc; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+        return { x: (m.e + x) / u, y: (m.f + y) / u, w: e0.offsetWidth / u, h: e0.offsetHeight / u };
+      };
+      const kcB = vbox('.kc'), hdB = vbox('.khd'), bkB = vbox('.kb');
+      const HC = { x: (hole.offsetLeft + hole.offsetWidth / 2) / u, y: (hole.offsetTop + hole.offsetHeight / 2) / u }, HH = hole.offsetHeight / 2 / u;
+      const GC = { x: kcB.x + kcB.w / 2, y: kcB.y + kcB.h / 2 };
+      const ZM = (HH + 14) / Math.min(GC.y - (hdB.y + hdB.h), bkB.y - GC.y);
+      const FP = { x: (HC.x - ZM * GC.x) / (1 - ZM), y: (HC.y - ZM * GC.y) / (1 - ZM) };
+      const pk = (t: number) => (t > T.DCONF + 600 ? 0 : wide ? ARC(clamp01((t - T.TURN) / CARRY)) : ARC(clamp01((t - T.SCAN - 350) / (T.LOCK - T.SCAN - 450))));
+      const aim = (t: number, dx: number, dy: number, s0: number) => {
+        const s = s0 * (1 + (ZM - 1) * pk(t));
+        return `tx(${n2(dx + (1 - s) * (FP.x - 187.5))},${n2(dy + (1 - s) * (FP.y - 406))}) scale(${n4(s)})`;
+      };
+
+      // ---- the machine ----
+      const mx = M.x, my = M.y;
+      if (wide) {
+        // ---- the machine in phone close-ups: it steps back 0.06 W under the plate's haze and falls out of focus (a
+        // depth of field: 0.005 W on screen, cap 8 px; ~6 px at 1440), with the camera move's ease and window: full at
+        // 70 % of the move in, clear in the first 60 % of the move out (so it is sharp before anything on it changes).
+        // Wide formats only.
+        const kdx = 0.06 * W / u, dof = focus(['P', 'T'], 0.7, 0.6), BL = Math.min(8, 0.005 * W) / (cams.P.s / u);
+        add('mc', (t) => ({ transform: `tx(${n2(mx - kdx * pFocus(t))},${n2(my)})`, filter: `blur(${n2(BL * dof(t))}px)` }));
+        add('haze', (t) => ({ opacity: n4(0.55 * pFocus(t)) }));
+        // ---- the scan gesture: the phone carried to the screen, its back toward the machine, no opacity or filter on
+        // it; offsets exactly 0 outside the gesture. g: the carry (0 → 1 → 0), r: the wrist's turn, lift: the arc on
+        // the way in. The hand: a small sway while aiming that steadies over the 700 ms before the lock, then a 1.5 dp
+        // "got it".
+        const hold = (t: number) => (t > T.DCONF + 600 ? 0 : 1 - seg(t, T.LOCK - 700, T.LOCK, CALM));
+        const pose = (() => {
+          // the return rides the camera's move to the phone: its ease and its 850 ms
+          const bm = mv.find(([t0]) => t0 === T.UNTURN), back = bm?.[3] ?? TRAVEL, bd = bm ? bm[1] - bm[0] : 950;
+          const kIn = (t: number) => ARC(clamp01((t - T.TURN) / CARRY));
+          const kBack = (t: number) => back(clamp01((t - T.UNTURN) / bd));
+          const rIn = (t: number) => spring(clamp01((t - T.TURN - 180) / 900), 0.85, 9), rOut = (t: number) => SETTLE(clamp01((t - T.UNTURN) / 500));
+          const RY = 11, RZ = -1, LIFT = 0.028 * H / u;
+          return (t: number) => {
+            const g = kIn(t) - kBack(t), r = rIn(t) - rOut(t), a = kIn(t) * hold(t), d = t - T.TURN;
+            const push = seg(t, T.LOCK, T.LOCK + 120, DISSOLVE) - seg(t, T.LOCK + 120, T.LOCK + 380, SETTLE);
+            const sx = a * 1.6 * Math.sin(d / 270), sy = a * 1.2 * Math.cos(d / 410), lift = t < T.UNTURN ? Math.sin(Math.PI * kIn(t)) : 0;
+            return {
+              x: G.scanDx * g + sx - 1.5 * push, y: -LIFT * lift + sy,
+              ry: RY * r + a * (0.5 * Math.sin(d / 270) + 0.2 * Math.sin(d / 110)), rz: RZ * r + a * 0.3 * Math.sin(d / 340),
+              g, sx, sy, lift,
+            };
+          };
+        })();
+        const pmemo = new Map<number, ReturnType<typeof pose>>();
+        const ps = (t: number) => { let v = pmemo.get(t); if (!v) { v = pose(t); pmemo.set(t, v); } return v; };
+        // the phone's transform (it also steps right, foreground parallax, while the machine is in close-up), offset by
+        // (dx, dy) dp and scaled by s for the parts that ride it
+        const pf = (t: number, dx = 0, dy = 0, s = 1) => {
+          const p = ps(t);
+          return `tx(${n2(Ph.x + G.dxP * mFocus(t) + p.x + dx)},${n2(Ph.y + p.y + dy)}) perspective(${P(1800)}) rotateY(${n2(p.ry)}deg) rotateZ(${n2(p.rz)}deg)${s === 1 ? '' : ` scale(${n4(s)})`}`;
+        };
+        add('ph', (t) => ({ transform: pf(t) }));
+        add('phs', (t) => { const g = ps(t).g; return { transform: pf(t, -8 * g, 6 * g) }; });
+        // ---- the scan's depth (picked 2026-12-01; every value 0 outside the gesture). The cast shadow on the key
+        // light's far side, on the carry's own pose: wide and soft at the top of the lift (the soft copy), tight and
+        // close as the phone settles at the screen (the tight copy; author 2026-12-01). The body: the phone's
+        // 42 dp depth (an iPhone's 7.8 mm on its 71.5 mm width), its side shown by the turn (depth × sin rotateY, ~8 dp
+        // at the full 11°).
+        const gk = (t: number) => clamp01(ps(t).g);
+        add('pcs', (t) => { const g = gk(t), l = ps(t).lift; return { transform: pf(t, g * (12 + 20 * l), g * (16 + 24 * l), 1 + 0.035 * g * l) }; });
+        add('pct', (t) => ({ opacity: n4(gk(t) * (1 - ps(t).lift)) }));
+        add('pcf', (t) => ({ opacity: n4(gk(t) * ps(t).lift) }));
+        add('pbk', (t) => {
+          const p = ps(t), o = -42 * Math.sin((p.ry * Math.PI) / 180), z = (p.rz * Math.PI) / 180;
+          return { transform: pf(t, o * Math.cos(z), o * Math.sin(z)), opacity: n4(clamp01(Math.abs(p.ry) / 2)) };
+        });
+        // the viewfinder's picture moves against the hand (−3 × its sway); its 1.012 scale steadies with the hold; it
+        // pushes in on the code with the carry (aim)
+        add('camimg', (t) => { const p = ps(t), k = t < T.SCAN ? 0 : hold(t); return { transform: aim(t, -3 * p.sx, -3 * p.sy, 1 + 0.012 * k) }; });
+      } else {
+        // 4:5: one device at a time, nothing turns
+        add('mc', () => ({ transform: `tx(${n2(mx)},${n2(my)})` }));
+        const pf = () => `tx(${n2(Ph.x)},${n2(Ph.y)})`;
+        add('ph', () => ({ transform: pf() }));
+        add('phs', () => ({ transform: pf() }));
+      }
+
+      // ---- the kiosk ----
+      const ksw: [number, string][] = [[0, 'auth'], [T.KQR, 'qr'], [T.PLACE, 'place'], [T.RECOG, 'recog'], [T.DDONE, 'ddone'], [T.AMT, 'amt'], [T.AUTH2, 'auth'], [T.PHN, 'phn'], [T.WCK, 'wck'], [T.TAKE, 'take'], [T.KAUTH, 'auth']];
+      for (const id of ['auth', 'qr', 'place', 'recog', 'ddone', 'amt', 'phn', 'wck', 'take']) add(`k-${id}`, (t) => ({ opacity: n4(kioskO(ksw, id, t)) }));
+      ['kr0', 'kr1', 'kr2', 'kr3'].forEach((k, i) => add(k, (t) => { const v = t > T.AMT + 600 ? 0 : seg(t, T.RECOG + 320 + 200 * i, T.RECOG + 580 + 200 * i, SETTLE); return { opacity: n4(v), transform: `kx(0,${n2(10 * (1 - v))})` }; }));
+      check(add, 'kd', T.CK, T.AMT + 600);
+      // typing on the machine: ~150 ms a digit, the caret after the last one (gone 400 ms after it)
+      const typing = (p: string, n: number, t0: number, off: number) => {
+        const at = (i: number) => t0 + 150 * i;
+        const cnt = (t: number) => (t < t0 - 300 || t > off + 600 ? 0 : Array.from({ length: n - 1 }, (_, i) => i).filter((i) => t >= at(i)).length);
+        for (let i = 0; i < n; i++) {
+          add(`${p}${i}`, (t) => ({ opacity: cnt(t) === i ? '1' : '0' }));
+          add(`${p}c${i}`, (t) => ({ opacity: cnt(t) === i && t >= t0 - 300 && t < at(n - 2) + 400 && t < off ? '1' : '0' }));
+        }
+      };
+      typing('ka', 4, T.ATYPE, T.ACONT);
+      typing('kn', 10, T.PTYPE, T.PCONT);
+      // the phone drawing's check ticks
+      const tk = (t: number) => (t > T.TAKE + 600 ? 0 : seg(t, T.TICK, T.TICK + 420, CALM));
+      add('kpw', (t) => ({ transform: `kx(${n2(-40 * (1 - tk(t)))},0)` }));
+      add('kpwi', (t) => ({ transform: `kx(${n2(40 * (1 - tk(t)))},0)` }));
+      presses(add, [['kp-auth-qr', T.SCANQR, 0.08], ['kp-recog-go', T.CONT1, 0.18], ['kp-ddone-go', T.KDONE, 0.18], ['kp-amt-go', T.ACONT, 0.18], ['kp-auth-ph', T.USEPH, 0.08], ['kp-phn-go', T.PCONT, 0.18], ['kp-take-go', T.KDONE2, 0.18]]);
+      // the slot's lip: green while it takes or gives notes; the card slot's LED breathes (ambient)
+      const lip = (t: number) => ({ opacity: n4(Math.max(io(t, T.LIGHT1, 300, T.N1 + 2 * NGAP + NIN + 300, 500, DISSOLVE, CALM), io(t, T.LIGHT2, 300, T.TAKEN + 600, 500, DISSOLVE, CALM))) });
+      add('nlg', lip); add('nli', lip);
+      // (2B wide: the breath steadies while the phone is in close-up, so nothing in the defocused machine redraws)
+      // On "Done!" (once its check has drawn) and on "take the banknotes" (200 ms after the screen changes) the lamp
+      // blinks twice (1 → 0.25 → 1 → 0.25 → 1, 2 × 280 ms), reached from and back to the breath in 100 ms; its ink ring
+      // rings out with the first blink (1 → 1.5 → 1, 280 ms).
+      const LP = D / Math.max(1, Math.round(D / 2200));
+      const blinks = [T.LAMP1, T.TAKE + 200];
+      add('cap2', (t) => ({ transform: `scale(${n4(1 + 0.5 * Math.max(0, ...blinks.map((at) => (t < at || t > at + 280 ? 0 : Math.sin(Math.PI * SETTLE((t - at) / 280))))))})` }));
+      add('led', (t) => {
+        let v = 0.25 + 0.55 * (wide ? 1 - pFocus(t) : 1) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / LP));
+        for (const at of blinks) {
+          const w = seg(t, at - 100, at, DISSOLVE) * (1 - seg(t, at + 560, at + 660, DISSOLVE));
+          if (w > 0) v = mix(v, 0.625 + 0.375 * Math.cos((4 * Math.PI * clamp01((t - at) / 560))), w);
+        }
+        return { opacity: n4(v) };
+      });
+      // the notes (ku, relative to the lip): in — each rises with its own tilt, hangs whole under the lip, is drawn
+      // in; out — they come down fanned and rest stepped (the 50s higher than the 100: −0.44 / −0.32 / −0.20 of a note’s
+      // height, tilts NRO), with a ±0.6° flutter while the slot is framed; taken — down off the plate; hidden while they
+      // jump.
+      // Out 90 ms apart over 620 ms, each overshooting its rest by 6 % of the travel and 40 % of its tilt, then
+      // settling (keys 0 / 55 / 78 / 100 % = 0 / 1.06 / 0.985 / 1; damping ≈ 0.55). Position and rotation bounce.
+      const BOUNCE = (k: number) => (k < 0.55 ? 1.06 * SETTLE(k / 0.55) : k < 0.78 ? 1.06 - 0.075 * CALM((k - 0.55) / 0.23) : 0.985 + 0.015 * CALM((k - 0.78) / 0.22));
+      const gulpAt: number[] = [];
+      [0, 1, 2].forEach((i) => {
+        const s1 = T.N1 + NGAP * i, s2 = T.N2 + 90 * (2 - i), tk2 = T.TAKEN + 70 * i, Y0 = 1100, nh = NWL[i] / 2, rest = -(0.44 - 0.12 * i) * nh;
+        const fl = (t: number) => seg(t, T.N2 + 900, T.N2 + 1200, CALM) * (1 - seg(t, T.NLEAVE, T.NLEAVE + 300, CALM));
+        const pos = (t: number) => {
+          if (t < s1) return { y: Y0, r: NRL[i] };
+          if (t < T.N2 - 200) {
+            const a = SETTLE(clamp01((t - s1) / NRISE)), b = DRAW(clamp01((t - s1 - NRISE - NHANG) / NDRAW));
+            return { y: mix(Y0, 18, a) + (-(nh + 20) - 18) * b, r: NRL[i] * (1 - a) };
+          }
+          if (t < T.TAKEN) {
+            const ff = 0.6 * Math.sin(t / (290 + 60 * i)) * fl(t);
+            const k = clamp01((t - s2) / 620), p = BOUNCE(k), rk = k < 0.55 ? (p / 1.06) * 1.4 : 1 + (p - 1) * (0.4 / 0.06);
+            return { y: mix(-(nh + 20), rest, p), r: NRO[i] * rk + ff };
+          }
+          const c = LEAVE(clamp01((t - tk2) / 600)); return { y: rest + 1500 * c, r: NRO[i] * (1 + 0.5 * c) };
+        };
+        const vis = (t: number) => (t >= s1 - 120 && t < T.TAKEN + 140 * 2 + 700 ? 1 : 0);
+        add(`n${i}`, (t) => { const p = pos(t); return { transform: `kx(${NXL[i]},${n2(p.y)}) rotate(${n2(p.r)}deg)`, opacity: String(vis(t)) }; });
+        // the moment its leading edge reaches the lip
+        let tg = s1; while (tg < s1 + NIN + 200 && pos(tg).y > 0) tg += 4; gulpAt.push(tg);
+      });
+      // The gulp: as each note's edge reaches the lip, the slot opens 24 % (from its top) and the lip dips 10 ku in
+      // 110 ms (ease-out), back in 240 ms; with the notes 260 ms apart the gulps stay apart
+      const OPEN = bez(0, 0, 0.2, 1);
+      const bump = (t: number, c: number) => seg(t, c, c + 110, OPEN) * (1 - seg(t, c + 110, c + 350, SETTLE));
+      const gulp = (t: number) => Math.max(0, ...gulpAt.map((c) => bump(t, c)));
+      add('nslot', (t) => ({ transform: `scale(1, ${n4(1 + 0.24 * gulp(t))})` }));
+      const dip = (t: number) => ({ transform: `kx(0,${n2(10 * gulp(t))})` });
+      add('nlip', dip); add('nlg', dip);
+      // the display's banknote drawing answers the slot: its front note slides 8 ku up and tilts −3° with each gulp (in),
+      // 8 ku down and +3° 200 ms ahead of each note coming out
+      const outAt = [0, 1, 2].map((i) => T.N2 + 90 * (2 - i) - 200);
+      add('kcf-place', (t) => { const k = gulp(t); return { transform: `translate(0px, ${n2(-8 * k)}px) rotate(${n2(-3 * k)}deg)` }; });
+      add('kcf-take', (t) => { const k = Math.max(0, ...outAt.map((c) => bump(t, c))); return { transform: `translate(0px, ${n2(8 * k)}px) rotate(${n2(3 * k)}deg)` }; });
+
+      // ---- the phone ----
+      const evs: Ev[] = [[T.SCAN, 'push', 'prof', 'scan'], [T.DCONF, 'push', 'scan', 'dconf'], [T.DCONT, 'push', 'dconf', 'dcont'], [T.DDET, 'push', 'dcont', 'ddet'], [T.WCONF, 'up', 'ddet', 'wconf'], [T.WCONT, 'push', 'wconf', 'wcont'], [T.WDET, 'push', 'wcont', 'wdet'], [T.POP, 'pop', 'wdet', 'prof']];
+      for (const id of ['prof', 'scan', 'dconf', 'dcont', 'ddet', 'wconf', 'wcont', 'wdet']) {
+        add(`s-${id}`, (t) => { const s = scrAt(evs, id, 'prof', t); return { transform: `tx(${n2(s.x)},${n2(s.y)})`, opacity: s.o > 0.001 ? n4(s.o) : '0' }; });
+        add(`d-${id}`, (t) => { const s = scrAt(evs, id, 'prof', t); return { opacity: n4(s.o > 0.001 ? s.dim : 0) }; });
+      }
+      // the receipts: History arrives with the push, then (+220 ms) its dim fades in (200 ms) and the sheet rises from the
+      // phone's foot (420 ms SETTLE); the deposit's resets while hidden under the withdrawal, the withdrawal's goes down
+      // at the seam (260 ms LEAVE) before History pops
+      const sheet = (p: string, at: number, k: (t: number) => number, o: (t: number) => number) => {
+        add(`${p}-sht`, (t) => ({ transform: `tx(0,${n2(654 * (1 - k(t)))})` }));
+        add(`${p}-ovl`, (t) => ({ opacity: n4(o(t)) }));
+      };
+      sheet('dd', T.DDET, (t) => (t > T.WCONF + 700 ? 0 : seg(t, T.DDET + 220, T.DDET + 640, SETTLE)), (t) => (t > T.WCONF + 700 ? 0 : seg(t, T.DDET + 220, T.DDET + 420, DISSOLVE)));
+      sheet('wd', T.WDET, (t) => seg(t, T.WDET + 220, T.WDET + 640, SETTLE) * (1 - seg(t, T.HOME, T.HOME + 260, LEAVE)), (t) => seg(t, T.WDET + 220, T.WDET + 420, DISSOLVE) * (1 - seg(t, T.HOME, T.HOME + 200, DISSOLVE)));
+      // the white status bar and home bar while the dark scanner covers the screen
+      const dark = (t: number) => { const s = scrAt(evs, 'scan', 'prof', t); return s.o ? clamp01(1 - Math.max(0, s.x) / 375) : 0; };
+      add('sbl', (t) => ({ opacity: n4(dark(t)) }));
+      add('hml', (t) => ({ opacity: n4(dark(t)) }));
+      // the viewfinder: a hand-held drift that calms; the window opens 3 % with the push (same ease and window), then
+      // tightens on the code at the lock (240 ms); the extra dim outside it rides the push
+      const hold = (t: number) => (t > T.DCONF + 600 ? 0 : 1 - seg(t, T.LOCK - 700, T.LOCK, CALM));
+      if (!wide) add('camimg', (t) => { const d = t - T.SCAN, k = t < T.SCAN ? 0 : hold(t); return { transform: aim(t, k * (5 * Math.sin(d / 420) + 2 * Math.sin(d / 170)), k * (4 * Math.cos(d / 510) - 3), 1 + 0.012 * k) }; });
+      const hs = (t: number) => ({ transform: `scale(${n4(1 + 0.03 * pk(t) * (1 - seg(t, T.LOCK, T.LOCK + 240, SETTLE)))})` });
+      add('hole', hs);
+      add('holed', (t) => ({ ...hs(t), opacity: n4(pk(t)) }));
+      // timer rings: 2:50 and on, a second at a time; the arc's tail shortens with the time left (270° at 2:50, empty
+      // at 0:00; the one linear motion); back to 2:50 while the screen is hidden
+      const timer = (p: string, t0: number, off: number) => {
+        const e = (t: number) => (t > off ? 0 : Math.max(0, t - t0));
+        add(`${p}-arc`, (t) => ({ strokeDashoffset: `${n4(360 - (270 * (170 - e(t) / 1000)) / 170)}px` }));
+        for (let i = 0; i < 8; i++) add(`${p}-rd${i}`, (t) => ({ opacity: Math.min(7, Math.floor(e(t) / 1000)) === i ? '1' : '0' }));
+      };
+      timer('r1', T.DCONF, T.DDET + 600); timer('r2', T.WCONF, T.WDET + 600);
+      // the app's ATM drawings: the note slides into the slot (deposit), out of it (withdrawal)
+      add('dcont-note', (t) => ({ transform: `tx(0,${n2(t < T.DDET + 600 ? -66 * seg(t, T.DNOTE, T.DNOTE + 520, bez(0.45, 0, 0.6, 1)) : 0)})` }));
+      add('wcont-note', (t) => ({ transform: `tx(0,${n2(t > T.WCONT - 200 && t < T.HOME ? -66 * (1 - seg(t, T.WNOTE, T.WNOTE + 560, SETTLE)) : 0)})` }));
+      // Pending → Completed in place: the note goes, the card's lower half is covered as the part below rises 40 dp,
+      // then the label changes and "Incoming" arrives; reset while the screen is hidden (under the withdrawal)
+      const live = (t: number) => t < T.WCONF + 700;
+      const p1 = (t: number) => (live(t) ? seg(t, T.DONE, T.DONE + 180, DISSOLVE) : 0), p2 = (t: number) => (live(t) ? seg(t, T.DONE + 140, T.DONE + 560, SETTLE) : 0), p3 = (t: number) => (live(t) ? seg(t, T.DONE + 520, T.DONE + 800, DISSOLVE) : 0);
+      add('dt-tx', (t) => ({ opacity: n4(1 - p1(t)) }));
+      add('dt-low', (t) => ({ transform: `tx(0,${n2(-40 * p2(t))})` }));
+      add('dt-st', (t) => ({ clipPath: `inset(0px 0px ${P(40 * p2(t))} 0px round ${P(20)})` }));
+      add('dt-blk', (t) => ({ transform: `tx(0,${n2(20 * p2(t))})` }));
+      add('dt-pl', (t) => ({ opacity: n4(1 - Math.min(1, p3(t) * 2)) }));
+      add('dt-cl', (t) => ({ opacity: n4(clamp01(p3(t) * 2 - 1)) }));
+      add('dt-in', (t) => ({ opacity: n4(p3(t)) }));
+      // the pushes: drop in (420 SETTLE), leave up when tapped (260)
+      for (const [k, at, tap] of [['b1', T.B1, T.B1TAP], ['b2', T.B2, T.B2TAP], ['b3', T.B3, T.B3TAP]] as [string, number, number][]) {
+        add(k, (t) => ({ transform: `tx(0,${n2(-190 * (1 - io(t, at, 420, tap + 120, 280, SETTLE, LEAVE)))})` }));
+      }
+      presses(add, [['pr-qr', T.QRBTN], ['pr-c1', T.CONF1, 0.1], ['pr-c2', T.CONF2, 0.1], ['pr-b1', T.B1TAP], ['pr-b2', T.B2TAP], ['pr-b3', T.B3TAP]]);
+
+      // ---- the sparkles: three marks per outcome, 50 ms apart. Each pops (scale 0 → 1.15 → 1, −30° → 0°, 240 ms),
+      // twinkles once (1 → 0.82 → 1 at +280, 260 ms) and leaves (scale → 0, +30°, 160 ms ease-in, at +580); never a fade
+      // (opacity only steps to 0 while hidden). ----
+      const place = (k: string, x: number, y: number) => root.querySelector(`[data-g="${k}"]`)?.setAttribute('transform', `translate(${n2(x)} ${n2(y)})`);
+      const EIN = bez(0.5, 0, 0.9, 0.6);
+      const spark = (k: string, s: number) => add(k, (t) => {
+        const d = t - s;
+        if (d < 0 || d >= 740) return { transform: 'rotate(0deg) scale(0)', opacity: '0' };
+        let sc = 1, r = 0;
+        if (d < 240) { const e = d / 240; sc = e < 0.6 ? 1.15 * SETTLE(e / 0.6) : 1.15 - 0.15 * CALM((e - 0.6) / 0.4); r = -30 * (1 - SETTLE(e)); }
+        else if (d < 580) sc = 1 - 0.18 * Math.sin(Math.PI * clamp01((d - 280) / 260));
+        else { const e = EIN((d - 580) / 160); sc = 1 - e; r = 30 * e; }
+        return { transform: `rotate(${n2(r)}deg) scale(${n4(sc)})`, opacity: '1' };
+      });
+      // notes out (ku): on the body's paper under the shelf, as the fan settles (4:5: the dot moves left of the fan, clear
+      // of the plate's edge and the pause button)
+      (G.nar ? [[404, 1612], [318, 1552], [486, 1540]] : [[404, 1612], [318, 1552], [1238, 1592]]).forEach(([x, y], j) => { place(`sk${j}`, x, y); spark(`sk${j}`, T.N2 + 640 + 50 * j); });
+      // Completed (dp, in .stage): outside the phone's right rim, on the status card's centre once the part below has
+      // risen 40 dp (measured), as the card shrinks to its new state; on 4:5 the set narrows to the plate's margin
+      const tst = root.querySelector<HTMLElement>('[data-k="s-ddet"] .tst')!;
+      const cy = (tst.offsetTop + (tst.parentElement as HTMLElement).offsetTop + (tst.offsetHeight - 40 * u) / 2) / u;
+      const fx = G.nar ? clamp01(((W / 2) / u - 187.5 - 10) / 76) : 1;
+      [[46, -34], [26, 22], [70, 12]].forEach(([dx, dy], j) => { place(`sc${j}`, Ph.x + 375 + dx * Math.max(0.5, fx), Ph.y + cy + dy); spark(`sc${j}`, T.DONE + 520 + 50 * j); });
+
+      // ---- touches (world dp) ----
+      const kt = (b: readonly [number, number]): [number, number] => [M.x + (DISP.x + b[0]) * km, M.y + (DISP.y + b[1]) * km];
+      const pt = (x: number, y: number): [number, number] => [Ph.x + x, Ph.y + y];
+      const KS = Math.max(0.62, Math.min(1, km * 1.6));
+      touch(add, [
+        [T.SCANQR, ...kt(KB.l1), KS], [T.QRBTN, ...pt(187.5, 389.5), 1], [T.CONF1, ...pt(187.5, 658), 1],
+        [T.CONT1, ...kt(KB.r2), KS], [T.B1TAP, ...pt(187.5, 92), 1], [T.KDONE, ...kt(KB.r2), KS], [T.ACONT, ...kt(KB.r2), KS],
+        [T.USEPH, ...kt(KB.r1), KS], [T.PCONT, ...kt(KB.r2), KS], [T.B2TAP, ...pt(187.5, 88), 1], [T.CONF2, ...pt(187.5, 658), 1],
+        [T.B3TAP, ...pt(187.5, 88), 1], [T.KDONE2, ...kt(KB.r2), KS],
+      ]);
+
+
+      // ---------------- keyframes (60 fps samples; the last is D itself) ----------------
+      const STEP = 1000 / 60;
+      const ts = Array.from({ length: Math.ceil(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      const same = (a: KF, b: KF) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: KF[]) => fr.filter((x, i) => i === 0 || i === fr.length - 1 || !same(x, fr[i - 1]) || !same(x, fr[i + 1]));
+      const list: Animation[] = [];
+      let t0 = performance.now();
+      const setStill = (e: HTMLElement, k: KF) => { for (const [p, v] of Object.entries(k)) if (p !== 'offset') e.style.setProperty(p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(v)); };
+      // (one element may carry two tracks: the later one wins, as in the timeline)
+      const byEl = new Map<HTMLElement, (t: number) => KF>();
+      for (const [e, fn] of tracks) { const prev = byEl.get(e); byEl.set(e, prev ? (t) => ({ ...prev(t), ...fn(t) }) : fn); }
+      for (const [e, fn] of byEl) {
+        if (still) { setStill(e, fn(0)); continue; }
+        const kf = thin(ts.map((t) => ({ offset: t / D, ...fn(t) })));
+        if (performance.now() - t0 > 10) { await slice(); t0 = performance.now(); if (bid !== buildId) return; }
+        list.push(new Animation(new KeyframeEffect(e, kf, { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+      }
+      const keep = anims.length && anims[0].effect && anims[0].effect.getTiming().duration === D ? Number(anims[0].currentTime ?? 0) % D : 0;
+      anims.forEach((a) => a.cancel());
+      list.forEach((a) => (a.currentTime = keep));
+      anims = list;
+      root.classList.add('live');
+      sync();
+    };
+
+    const control = () => { btn.hidden = still; plate.style.cursor = still ? '' : 'pointer'; };
+    control();
+    plate.addEventListener('click', () => { if (still) return; paused = !paused; sync(); });
+    rm.addEventListener('change', () => { still = rm.matches; control(); anims.forEach((a) => a.cancel()); anims = []; w = 0; go(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    let ready = false, w = 0, rt = 0;
+    const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      document.fonts.ready.then(() => { ready = true; go(); });
+    }, { rootMargin: '100% 0px' });
+    near.observe(plate);
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 150); }).observe(plate);
+  }
+</script>

@@ -1,0 +1,107 @@
+{
+ "city": {
+  "x0": -3700,
+  "y0": -2560,
+  "x1": 3700,
+  "y1": 2620
+ },
+ "street": {
+  "x0": -2300,
+  "y0": -1500,
+  "x1": 2100,
+  "y1": 1450
+ },
+ "streets": [
+  {
+   "name": "Lwowska",
+   "x": -154,
+   "y": -57,
+   "a": 4.4
+  },
+  {
+   "name": "al. Gen. Józefa Hallera",
+   "x": -1,
+   "y": 262,
+   "a": -84.6
+  },
+  {
+   "name": "Tadeusza Kościuszki",
+   "x": 203,
+   "y": 137,
+   "a": 4.1
+  },
+  {
+   "name": "Stanisława Dubois",
+   "x": -142,
+   "y": 544,
+   "a": -85.9
+  },
+  {
+   "name": "Kopalniana",
+   "x": -194,
+   "y": -196,
+   "a": -0.3
+  },
+  {
+   "name": "Bolesława Chrobrego",
+   "x": -334,
+   "y": -420,
+   "a": -85
+  },
+  {
+   "name": "Jana Kochanowskiego",
+   "x": 592,
+   "y": 140,
+   "a": -76.7
+  },
+  {
+   "name": "Pokoleń Lechii Gdańsk",
+   "x": 1030,
+   "y": -305,
+   "a": -62.3
+  },
+  {
+   "name": "Sebastiana Klonowicza",
+   "x": 630,
+   "y": -224,
+   "a": -49.3
+  }
+ ],
+ "districts": [
+  {
+   "name": "Brzeźno",
+   "x": 966,
+   "y": -2049
+  },
+  {
+   "name": "Letnica",
+   "x": 1686,
+   "y": -75
+  },
+  {
+   "name": "Młyniska",
+   "x": 696,
+   "y": 1182
+  },
+  {
+   "name": "Wrzeszcz Górny",
+   "x": -976,
+   "y": 1239
+  },
+  {
+   "name": "Zaspa-Młyniec",
+   "x": -1620,
+   "y": -344
+  },
+  {
+   "name": "Zaspa-Rozstaje",
+   "x": -969,
+   "y": -1109
+  },
+  {
+   "name": "Wrzeszcz Dolny",
+   "x": -473,
+   "y": 655
+  }
+ ]
+}

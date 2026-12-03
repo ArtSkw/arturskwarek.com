@@ -11,6 +11,20 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Figma files.** The author sends the links later. ZEN.COM is not among the
   Figma account's plans (Docplanner is a view-only guest seat).
 
+- **ZEN.COM polish pass, after every project is done (author, 2026-12-01).**
+  - Green ribbons: ZEN's thick green brush ribbon carrying money, for Cash slots 01, 02 and 03,
+    added once all content, flows and screens are right. Source vectors and variants: Figma
+    Onboarding 2.0 `Mdm0dh3nFW1IzyS28YGWJ0`, node `2202:148976`; rebuild them faithfully and
+    animate them fluidly.
+  - Zenek (the ZenDS mascot) in slot 02's Drawn style: only with animation at the level of
+    ZENimator or the real app (bouncy, fluid).
+  - Halo discs behind devices (ZenDS ground): reconsider.
+  - Ribbon look reference (author, 2026-12-02): the CashCard landing's green brush strokes — thick
+    strokes fading from ZEN green to pale green, round ends, a detached "drip" dot at the start —
+    used as rings around the cards and as icon line work (screenshots in
+    `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
+    ribbon across all ZEN.COM visuals as a strong later direction.
+
 ## 2026-11-26
 
 - **Docplanner Payments case-study visuals** (directions by Fable 5.2; author picked one per slot).
@@ -1038,3 +1052,336 @@ Websites, Docplanner Payments). Working rules from the author:
   achieved vs target, the author's part vs the team's), then the interview, deep public research
   (ZEN.COM cash results and partnerships, e.g. Euronet, Ria) and visuals from the author's Cash
   Figma files per `docs/VISUALS-PLAYBOOK.md`.
+
+## ZEN.COM Cash — 2026-11-28
+
+Sources: the author's extraction from his ZEN.COM Claude project (private,
+`scripts/interview/answers/cash-extraction.md`), interview round 1 (private, `answers/cash.md`),
+public research `docs/research/2026-11-28-cash-public-research.md`, Figma inventories and Fable's
+directions in `archive/zen-cash/` (git-ignored: internal screens).
+
+- **Three chapters (author):** 01 Cash Hub in the app · 02 the ATM and cash point locator (app +
+  zen.com; the author's favourite strand, it gets its own visual) · 03 the CashCard path end to end:
+  bought at Euronet ATMs → managed by distributors in my.zen.com and in ZEN's Back Office.
+- **What is live (author):** Cash Hub v2.1 (two main tiles + a wide locator tile; the "Cash &
+  crypto" tile is left out, Bitomat is on hold), the web locator on zen.com, the new Paysafecash
+  top-up, cardless deposits and withdrawals at Euronet ATMs, CashCard at Euronet ATMs, CashCard in
+  my.zen.com and in Back Office. Ria cash pickup in Cash Hub is queued for release, not live: show
+  it as designed work only, until the author says it shipped.
+- **The author's part in the Euronet launch (17 Mar 2026):** the in-app deposit flow, its
+  instructions and copy, the fee modals, and the screens on the ATM. The Euronet logo may be shown.
+- **Numbers allowed on the page (rounded):** about 155,000 people used Cash Hub in its first four
+  months of tracking (May–Aug 2026); about 7 in 10 of them went to the point search. ZEN's ATM
+  gross profit +67% since Oct 2025 only as company context, never as the author's result. No
+  conversion rates, fees, limits or partner terms.
+- **Research:** an in-app survey the author set up with ZEN's researcher, plus product analytics
+  (Google Analytics); other validation was review with the team and stakeholders.
+- **Fact card:** Senior Product Designer · Cash team of 4 · 2025–2026.
+- **Locator map:** a map drawn by us from OpenStreetMap in ZEN's greys and greens (with the OSM
+  credit), not Google tiles. Point hosts' logos (shops, banks) may appear, not only partners'.
+- **Slot 01 may show the 2×2 Cash Hub (v2.0 grid with "Cash & crypto" and the locator) in one
+  variant** (author: a good, interesting design); copy never claims crypto as live.
+- **Map fallback:** if the OSM map doesn't work out, use the map look from the author's Figma
+  frames (Google Maps / Apple Maps preview). **App font:** Nunito (confirmed in Figma).
+- **CashCard channels (round 2):** ATM purchases and distributors are separate channels; a card
+  bought at an ATM does not appear in a distributor's my.zen.com list. Slot 03 must not show that
+  move literally.
+- **Distributor and retail names on portal / Back Office screens:** build both a real-names and a
+  neutral-names variant; the author compares and picks.
+- **Chapter 03 outcomes (author):** distributors check their cards and balances themselves, fewer
+  questions reach support and operations, and settlement reports are generated automatically
+  instead of by hand. No numbers.
+- **Settlement reports stay out of the visuals:** they ship as downloadable PDF files, and no
+  layout of the PDF or of a CashCard reports screen exists (the only "Reports" frame is a 2023
+  payment-gateway screen). Automatic reports are an outcome in the chapter 03 copy only.
+- **Back Office shows every CashCard, ATM-sold ones included** (author): it is ZEN's operations
+  view across channels, so slot 03 may close on Back Office holding both cards. A card still never
+  moves from the ATM into a distributor's list.
+- **ATM card's Back Office row uses a stand-in** (author approved, the real values are unknown):
+  Sales channel "ATM"; Distributor ID = Euronet (the partner selling at its ATMs), Retailer code
+  empty ("-", as Back Office writes empty cells), IDs as UUIDs like every ID in the frames. Plausible and
+  operationally logical, not taken from production.
+- **Slot 02 (locator): direction C "The city under the phone" picked** (author, 2026-11-28), with
+  changes: the phone sits in the centre of the plate; point grouping on zoom must be rebuilt to the
+  Figma cluster designs and be smooth (the first build's clusters were broken); an expanding bottom
+  sheet shows more, varied points with different logos; in the sheet and the point card, point
+  names, their details and the "View details" link go one type token up in ZEN's design system
+  (a Figma flaw the author spotted). A and B stay in the code until C is approved, then go.
+- **Copy:** three variants on the page (A "Where the app ends" in the .md, B, C in the switcher);
+  the author reviews copy after all visuals are final.
+- **Slot 02 tweaks (author):** "Nearest points" header one token up (H5 17/23); the selected
+  point's card gets more room (taller, roomier line gap); a little more gap between a row's name
+  and its parameters; the phone gets a 2 dp rim in ZEN's dark (#222, as the app's chips, clusters
+  and buttons), in both themes, a nod to ZEN.COM's outlined style, and its shadow is softer. The rim
+  is the author's call for this phone over a map, an exception to "shadows, not borders" in
+  visuals, not a new default.
+- **ZEN.COM phone screens, the default (author):** a 2 dp `#222` rim in both themes, a soft
+  shadow, rim concentric with the 50 dp screen corners; for every ZEN.COM visual with mobile
+  screens (Cash slots, ZENimator). Recipe and trap in `docs/VISUALS-PLAYBOOK.md` §2.
+- **Slot 02 approved (author, 2026-11-29):** direction C after the review round (clusters rebuilt
+  the way map apps draw them, 3.6 s zooms, filter-consistent sheet data, product-style details
+  sheet). Variants A and B deleted. Next: slot 01, then slot 03.
+
+## ZEN.COM Cash, restructure — 2026-11-29
+
+- **Slot 01 first build rejected (author):** variants A/B/C were one phone centred on the plate,
+  the same pattern as slot 02: too plain and poor for the opening visual, nothing that draws the
+  eye, and a weak use of a 16:9 desktop plate. For ZEN.COM visuals on desktop, look for several
+  screens side by side or several flows that mesh into each other, as the earlier case studies
+  showed many assets and flows. Not one centred phone per slot.
+- **New split of the three visuals (author):**
+  - **01 Cash Hub overview:** a fast tour of several cash flows: the hub and its actions, managing
+    cash (deposit, withdraw), Ria transfers (Figma `9776:138235`; Ria is not live yet, shown as
+    designed work only) and browsing points on the locator map; e.g. one screen walks the hub,
+    another next to it runs the Ria flow, and opening points on the locator map ties them together.
+  - **02 CashCard:** ZEN's own e-money voucher: the card designs prepared with the brand team
+    (`6541:36106`), the user flows for using a CashCard (`4883:80067`, `12387:76655`), product
+    work in `557:16950`. Copy is reworked to match later.
+  - **03 Euronet and the rest** (ATM screens and other strands), to be planned.
+- **Assets to use as animated vector pieces (author):** the collected CashCards (`12735:97375`),
+  states and transitions (`12387:76828`), Cash Hub graphics (`17119:68585`), the locator's
+  first-open illustration (`11964:149121`).
+- **Process:** Fable plans new, ambitious directions for all three slots (premium, creative), Opus
+  builds variants, the author picks live.
+- **The locator moves into 01 (author, confirmed):** it is no longer a standalone slot; its
+  approved pieces (OSM map, clusters, bottom sheet, phone rim) are reused inside 01.
+  `CashLocator.astro` stays until 01 is picked.
+- **Final order of the three visuals (author, 2026-11-29; replaces the split above):**
+  01 Cash Hub and the paths that grow from it (Ria, the locator with its map and points) ·
+  02 Euronet ATMs and their paths (the app and the machine) · 03 CashCard and everything around
+  it (card designs, user flows, ATM purchase, my.zen.com, Back Office). The story goes from the
+  app, out to the machine, to ZEN's own product built on that channel. 01 keeps the Euronet
+  deposit path out (it belongs to 02); 02 and 03 must not reuse the same kiosk screens or the
+  same composition. The copy's chapters follow this order.
+- **Answers on the rev 6 plan (author, 2026-11-29):**
+  - **Ria:** a domestic withdrawal (PLN, pickup at a Polish point such as Poczta Polska in
+    Gdańsk) is how it really works; build it that way. The country list may appear as a UI
+    detail if the visual has room for it.
+  - **CashCard top-up in the app, the checkout and the balance page:** not live; a well-received
+    design that may ship soon. Show as designed work; copy never claims they are live.
+  - **Buying a CashCard online:** don't feature Giftsy.com (it looks weak). Instead, a simple,
+    creative mock of a neutral white-label e-commerce shop showing a CashCard added to the cart
+    and bought; explore several variants. A neutral stand-in shop, not a real brand.
+  - **Euronet paths:** the only source is the FigJam board `YRtn5KFTUwQMUtnLCOSAH6`
+    ("[External] ZEN.COM - Euronet"). Slot 02 shows that the author designed the deposit and
+    withdrawal process for a ZEN.COM account at Euronet ATMs, without inventing screens the
+    board doesn't have.
+- **What CashCard is and what is live (author, 2026-11-29):** CashCard is ZEN.COM's own e-money
+  voucher system, and it works: people buy CashCards on Giftsy.com (and at Euronet ATMs and from
+  distributors) and pay with them in online shops that use ZEN.COM's payment gateway, which
+  accepts CashCard. Not live: the newer designs in Figma (the app top-up with a CashCard, the
+  redesigned checkout and the balance page), shown as designed work. Copy describes CashCard as a
+  live product and the newer screens as designed, not shipped.
+
+## ZEN.COM Cash slot 01 — 2026-11-30
+
+- **Direction 1B "Three screens, one city" picked** (author), with changes: no map on the plate;
+  the plate is the brand plate chosen for this project so far (the ZEN green tint, light and
+  dark, as in `CashHub.astro`); the centre phone keeps its own map. The hub home is the 4-tile
+  variant (Figma `16577:139622`, "Cash hub - new home | v2B": Deposit cash, Withdraw cash, Cash &
+  crypto, Find ATMs & cash points); copy never claims crypto as live. 1A and 1C go after 1B is
+  approved.
+- **Hatch fills at Figma fidelity (author):** the grey fills on tiles and sections are a fine
+  diagonal-line pattern in Figma; the simplified repeating gradient looked poor. Rebuild the
+  pattern from Figma's own values (pitch, stroke, angle, colour), crisp at every scale.
+- **Scroll fade on mobile screens (author, every project):** where scrollable content runs under
+  a bottom button container, a sheet or a container's edge, show a fade with a soft blur at that
+  edge, so it is clear there is more to scroll. A common mobile pattern; use it on every mobile
+  screen we present. Rule in `docs/VISUALS-PLAYBOOK.md` §2.
+- **1B tweaks (author, 2026-11-30):** the Ria confirmation's animated check gets one size step
+  up in ZEN's design system; the time-left bar's grey fill read as a placeholder, so a few fill
+  variants go behind the dev switch for the author to pick. The locator intro sheet keeps
+  Figma's three points (`11964:149039`), the fee line rewritten without a fee claim rather than
+  dropped. The World illustration's continents travel from the left edge into the centre and
+  settle there, so the globe reveals itself instead of ending half empty.
+- **1B picks (author, 2026-11-30):** time-left bar fill = ZEN dark `#222` (variant a); the
+  confirmation's check in the 164 dp ImageContainer (one size up from 128). The rest of 1B looks
+  right; next a fresh Fable review for polish, then slot 02.
+- **Review order (author, 2026-11-30):** per-slot Fable reviews stay focused on one visual
+  (actionable fixes); a site-wide Fable review of every visual and cover (consistency, level,
+  repeated patterns, order on the page) runs once Cash slots 01–03 are done, before ZENimator,
+  and again with ZENimator as part of the pre-launch gate.
+- **1B approved as the direction (author, 2026-11-30):** 1A and 1C and every slot 01 dev control
+  (variant, dim, bar, check, jump buttons) are removed; 8 % dim, dark bar and 164 dp check are
+  baked in. Next: Fable review 1 (`archive/zen-cash/reviews/slot01-b-review-1.md`) P1 and P2
+  applied; the fly-to keeps the cluster moment (the author's slot 02 craft) with a shorter stall,
+  not Fable's single arc. Then Fable's three optional ideas (A depth relay, B the right phone
+  resting on the confirmed order, C a soft focus light on the plate) as variants behind a new
+  switch for the author to compare.
+- **Slot 01 fx = A+B (author, 2026-11-30):** depth relay plus the right phone resting on the
+  confirmed order; the fx switch and the other options go. Changes: on desktop the focused
+  (scaled-up) phone sits in the vertical centre of the plate, equal space above and below. On
+  phone widths (4:5) keep one screen at a time with the travelling camera, following the other
+  projects' pattern: a slight zoom-out and refined camera moves so each screen's details read,
+  panning top to bottom only where a screen has content lower down (judged per screen).
+- **Slot 01 approved (author, 2026-11-30)**, with the 4:5 gap widened so neighbouring phones never
+  show beside the centred one. Learnings from slots 01–02 collected in
+  `docs/VISUALS-PLAYBOOK.md` §9 as the bar for every ZEN.COM visual.
+- **Slot 02 (Euronet), start (author, 2026-11-30):** the deposit shows Pending, then Completed, as
+  on the FigJam board. Keep §9's style and rules; agents are free to propose creative
+  improvements. Directions: `archive/zen-cash/directions/cash-directions.md` §3.2 (rev 29b).
+- **Slot 01, the right phone's resting state (author, 2026-12-01):** not the confirmed order (it
+  showed the outcome before the flow) and not the withdrawal methods list: the Ria form's empty
+  initial state (Figma `10386:67135`). When its turn comes, the form fills in a smooth, refined
+  sequence, as most fields already do, and the flow continues to the confirmation and "Locate";
+  at the seam the phone returns to the empty form while resting. Depth relay (A) stays.
+  Addition (author): R may stay on the confirmation to the end of the loop; at the loop's
+  restart a refined, subtle, visible transition swaps it back to the empty form (frame 0 stays
+  the empty form; the seam stays invisible).
+  Detail (author): the country is not tapped; the app reads the user's location when the
+  Withdraw flow opens, so "Poland" fills by itself as the form becomes active.
+
+## ZEN.COM Cash slot 02 — 2026-12-01
+
+- **2B "Cash in, cash out" picked (author, 2026-12-01)**; it needs refining before review. 2A and
+  2C go once the refinements are picked.
+- **ATM render quality:** the drawn kiosk must reach the level of Apple product mockups or
+  Dieter-Rams-inspired hardware renders (reference: dribbble.com/kevinandersson/collections/
+  13580-Dieter-Rams). The level of finish, not the style: materials, edges, light, small parts.
+- **Close-ups:** the zoom level is right, but the device in a close-up must sit in the centre of
+  the plate with equal space left and right. In a phone close-up, the ATM's edge should not sit
+  sharp at the side: blur it or treat it otherwise (variants planned by Fable).
+- **Scan gesture:** the tilt toward the ATM screen looks good but should be more refined, closer
+  to how a person really does it: a gentler angle, the phone carried toward the screen.
+  Variants welcome.
+- Process: Fable plans the variants, Opus builds them behind the dev switch, the author picks,
+  then the fresh Fable review of 2B.
+- **Line-art variant (author, 2026-12-01):** besides the refined 2B, build the same 2B flow and
+  content in ZEN.COM's own illustration language (author's references: `.paradev/attachments/
+  image_5.png`, `image_6.png`, `image_7.png` — monochrome line drawings, hatch fills, motion and
+  burst ticks, sparkles, one looping line between objects, white clay phones), applied to the
+  ATM, the banknotes and the scene. Fable judges how closely to follow it; Opus builds it as a
+  switchable variant after the refinement build.
+- **2B refine picks (author, 2026-12-01):** B1 (depth of field on the off-focus device), C2 (phone
+  carried to the screen), wide frame centred. Open: the tilted phone in C2 needs depth — a shadow
+  or another cue that it leans toward the ATM (variants).
+- **Kiosk anatomy follows the real machine:** the speaker grille, receipt slot and lens were
+  Fable's inventions, not parts of this Euronet kiosk. Remove them; the body follows the Euronet
+  photo mockup in Figma (`11563:110313`, export `archive/zen-cash/figma/euronet-atm/`): side
+  pillars, recessed screen under the Euronet sign, a shelf with the card reader (left) and the lit
+  note slot (right), a plain lower door.
+- **Line-art style liked (author, 2026-12-01):** the final pick is between the refined (render)
+  kiosk and the drawn (line) kiosk. Changes: in light theme the drawn kiosk gets a tint slightly
+  darker than its white screen, as it already has in dark (the screen with the author's design
+  stays the brightest surface); the render style uses the drawn banknotes too, so the two kiosks
+  compare with identical notes. Line plate stays green (paper plate dropped).
+- **Slot 02 controls trimmed (author, 2026-12-01):** 2A and 2C deleted; B1, C2 and the centred
+  wide frame baked in; jump buttons removed. The only dev switch left is Refined / Drawn. The
+  phone-tilt depth cue (d=1 cast shadow, d=2 shadow + body) stays reachable by URL only until the
+  author has seen it.
+- **Phone-tilt depth = d=2 (author, 2026-12-01):** cast shadow plus the phone's body (side edge
+  revealed as it turns, light falloff across the screen). Baked in; d=1 and the URL param go.
+- **Drawn vs Refined (author, 2026-12-01):** Drawn tempts, but the current version is overdrawn
+  (too many strokes); Refined has a classy minimalism. Fable studies ZEN.COM's official
+  illustrations (Figma ZenDS-Assets `EKDrUoGy0WzN34vhlXOIyl`, node `16:8`) and proposes a more
+  playful, sweet, pleasant way to show the ATM, as a new Drawn direction.
+- **Fixes (author, 2026-12-01):** the profile's Settings icon must match the original design; the
+  timer ring on "The deposit process has started" renders wrong (a wedge at the top) — match the
+  design; the wide note slot with the 50 · 50 · 100 fan returns (more pleasant than the narrow,
+  realistic slot).
+- **Tilt shadow in Drawn (author, 2026-12-01):** the hatched shadow is badly placed and fights the
+  frame's own soft shadow. Every style uses the frame's soft shadow language for the tilt, cast
+  gently onto the ATM; the side edge uses the #222 rim family, not a white outlined edge.
+- **Drawn = ZenDS D2, trimmed (author, 2026-12-01):** the Drawn style is rebuilt in the ZenDS
+  illustration grammar (`archive/zen-cash/directions/slot02-zends-variant.md`, direction D2):
+  slot "gulps" each note, a few sparkles on Completed and on notes-out, the 50 · 50 · 100 fan
+  settling with a soft overshoot. Not now: the green ribbon, Zenek, halo discs (see Open). The
+  switch stays Refined / Drawn; the author picks between them after this build.
+- **Screen fidelity fixes (author, 2026-12-01):** kiosk screen type weights (button labels read
+  too light) and the profile rows' icon alignment must match Figma exactly.
+- **Kiosk headings one weight step up (author, 2026-12-01):** after the type fix, the kiosk screen
+  titles go one weight token heavier; subtitles and buttons stay.
+- **Status box corners (author, 2026-12-01):** on the receipt sheet the Pending → Completed box
+  keeps all four corners rounded at every moment of the change, as in the app; radius and padding
+  per state from Figma.
+- **Slot 02 = Drawn (author, 2026-12-01):** the ZenDS Drawn style is picked. Refined and the style
+  switch are deleted. Next: a fresh Fable review of slot 02, and in parallel the build of slot 03
+  (CashCard). Open: kiosk buttons use Geist SemiBold as a stand-in for Figma's Inter (adding Inter
+  needs the author's OK).
+
+## ZEN.COM Cash slot 03 — 2026-12-02
+
+- **3A/3B/3C rejected (author, 2026-12-02).** Slot 03 becomes two paths, both opening the same
+  way: the CashCards with their denominations shown in a beautiful, playful, sleek way, like the
+  official landing (zen.com/gb/cashcard); the card symbols and pictures may animate, or only the
+  card picked for the transaction.
+  - **Path A (pay):** a laptop mock drawn in the ZenDS style (as slot 02's Drawn ATM); someone
+    buys something in a mocked e-commerce store and goes to ZEN's checkout (as on
+    zen.com/gb/business/payment-gateway), picks the bought CashCard and pays with it — the user's
+    happy path. Then, optionally, the balance checker (Figma `ivEDpO6y9Rpa4NQSP3uYb8` node
+    `4883:80067`), and if it fits, the merchant/distributor portal's CashCards view (same file,
+    node `15602:31397`). Back Office is dropped (not attractive visually or for animation).
+    Checkout screens: the newest views in Figma `IJBLQ7frDgNuS3bInBmcOj` (New Checkout · ZEN.COM
+    Pay 2.0), node `1:143`.
+  - **Path B (top up):** same opening; a laptop mock where someone buys the CashCard itself in an
+    example shop (Giftsy-like, neutral), then uses it to top up their account in the mobile app
+    (the new full top-up path), and finally checks the remaining balance in the self-checker.
+  - No other variants. Process as before: Fable plans, Opus builds both behind a dev switch.
+- **Opening, not the landing (author, 2026-12-02):** the landing's card presentation is only an
+  example; the opening should be more amusing, playful and charming than it, with bouncy, fluid,
+  app-quality motion, while the card art stays the real artwork.
+- **Slot 02 review picks (author, 2026-12-02):** bold ideas A (aim → lock), B (wide breath) and C
+  (display drawing answers the notes) are all kept and baked in; the switch goes. Fix in A: the
+  scanner viewfinder jumps; its push-in (and any resize) must be smooth and refined. Kiosk
+  step-back stays 0.06 W, but in phone close-ups the kiosk gets a subtle, natural depth-of-field
+  blur like the old Refined B1.
+- **Slot 03 picks, round 1 (author, 2026-12-02):** path A (pay) wins; opening O1 stays (O2 goes).
+  The author is considering a merge: after the e-commerce purchase, a quick top-up of the card's
+  remaining amount into the account in the mobile app (B's app path). Tails: portal and balance
+  both look good; judge again after these fixes. Fixes:
+  - Shop mock: a nicer, refined controller drawing, and the whole shop mock in the style of the
+    ZEN.COM DS illustrations (ZenDS), prettier and consistent.
+  - Checkout method list: the selected CashCard row has sharp corners and is scrolled so content
+    is cut; match Figma — proper radii, softness, legibility.
+  - The CashCard redemption in the checkout must follow the author's production design (Figma
+    `ivEDpO6y9Rpa4NQSP3uYb8` `1214:52301` and its sequence), not an invented flow; improvements
+    and extra details are welcome only if they make it nicer for the viewer.
+  - Portal: show it full width with the sidebar (Figma `16156:35750`) for full UI detail; row and
+    day-divider spacing as in Figma (the build's is too tight).
+- **Slot 03, round 2 feedback (author, 2026-12-02):**
+  - Ending merged: after the e-commerce purchase, the app top-up of the remainder, then the
+    balance in the portal, shown neatly. Brainstorm how to show that the portal is the
+    merchant/distributor's view while the earlier beats are the customer's — e.g. the Docplanner
+    Payments device of two people (illustration/avatar) to tell the paths apart.
+  - A creative, charming end for the CashCard itself once it is used up (after the top-up and the
+    portal's status change): it flies off, tears, anything that looks great; it closes the loop
+    with a smooth, refined, premium transition back to the start.
+  - All builder additions stay. The merchant tile logo in the checkout needs a better-quality
+    logo that fits the shop. E-mail stays `@zen.com`.
+  - Typing the CashCard code is too slow; faster.
+  - The ZEN.COM CASHCARD logo top-left on the CashCard payment screens slightly smaller, for
+    balance.
+  - Processing → Payment completed: the spinner's stroke is thicker than the check circle's; make
+    the two consistent and connect them in a better-animated, creative way.
+
+## ZEN.COM Cash slot 03 — 2026-12-03
+
+- **Round 3 (author):**
+  - Customer = ZenDS Person1 (the woman).
+  - CashCard payment screen: the Pay button carries the amount ("Pay 30.00 PLN"), a consistent UX
+    pattern.
+  - Distributor portal: a small, charming animation — e.g. the used CashCard's row expands into
+    its details, per the layout in Figma — beautifully, creatively and smoothly animated.
+  - Customer and merchant avatars (medallions): their entrances and exits more refined, creative,
+    sleek and smooth (variants welcome).
+  - The card's end (E2: green drains, card flies home) reads oddly: it doesn't say the card is
+    used up. Explore other endings — e.g. the card breaking up into confetti, folding into a paper
+    plane and flying off — playful, charming, creative, in the aesthetic and playfulness of the
+    ZenDS illustrations.
+- **Slot 03 on phones (author, 2026-12-03):** after the author approves the final desktop version,
+  4:5 keeps the whole layout and every act; it only frames closer, with careful camera work, the
+  same pattern as the Docplanner Payments desktop visuals at mobile widths. No separate
+  phone-only story; the 46 s length is left until then.
+- **Round 3b (author, 2026-12-03):** no shield icon on the CashCard payment screen's Pay button
+  (the shield stays only on the checkout method list, where it comes from); the app top-up beat
+  re-framed so the whole group (blurred laptop, card, phone, medallion) is centred on the plate;
+  when the used card's row expands in the portal, the list scrolls further so the details sit
+  near the vertical centre of the screen.
+- **Round 4 picks (author, 2026-12-03):** card end C1 (stamp + confetti), stamp kept; medallions A
+  (coin roll + pop-up), with smoother motion and no glitches; two desks and the customer's first
+  medallion stay. Losing variants and their switches go. Fixes:
+  - The picked CashCard hangs lifted a bit too long at the start; move on sooner.
+  - The portal row's lift (a raised rounded container with a shadow) is too obvious and plain;
+    something subtler and different (variants welcome).
+  - During the top-up the card beside the phone hops twice (on add and on success); keep only
+    one, nicely animated, at "Top-up successful".

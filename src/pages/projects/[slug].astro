@@ -17,6 +17,9 @@ import DocplannerSites from '../../components/DocplannerSites.astro';
 import DpPayArea from '../../components/DpPayArea.astro';
 import DpPayWallet from '../../components/DpPayWallet.astro';
 import DpPayLoop from '../../components/DpPayLoop.astro';
+import CashHub from '../../components/CashHub.astro';
+import CashEuronet from '../../components/CashEuronet.astro';
+import CashCard from '../../components/CashCard.astro';
 import { companies } from '../../data/site';
 import { visuals } from '../../data/visuals';
 import CopySwitcher from '../../dev/CopySwitcher.astro'; // dev-only copy variants
@@ -61,7 +64,7 @@ const real = visuals[project.id] ?? {};
       {slots.map((text, i) => (
         <section class="chapter">
           <div class="bleed">
-            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : real[i]?.type === 'se-web' ? <SchneiderWeb /> : real[i]?.type === 'se-brochure' ? <SchneiderBrochure /> : real[i]?.type === 'se-campaign' ? <SchneiderCampaign /> : real[i]?.type === 'dp-editor' ? <DocplannerEditor /> : real[i]?.type === 'dp-pages' ? <DocplannerPages /> : real[i]?.type === 'dp-sites' ? <DocplannerSites /> : real[i]?.type === 'pay-area' ? <DpPayArea /> : real[i]?.type === 'pay-wallet' ? <DpPayWallet /> : real[i]?.type === 'pay-loop' ? <DpPayLoop /> : (
+            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : real[i]?.type === 'se-web' ? <SchneiderWeb /> : real[i]?.type === 'se-brochure' ? <SchneiderBrochure /> : real[i]?.type === 'se-campaign' ? <SchneiderCampaign /> : real[i]?.type === 'dp-editor' ? <DocplannerEditor /> : real[i]?.type === 'dp-pages' ? <DocplannerPages /> : real[i]?.type === 'dp-sites' ? <DocplannerSites /> : real[i]?.type === 'pay-area' ? <DpPayArea /> : real[i]?.type === 'pay-wallet' ? <DpPayWallet /> : real[i]?.type === 'pay-loop' ? <DpPayLoop /> : real[i]?.type === 'cash-hub' ? <CashHub /> : real[i]?.type === 'cash-euronet' ? <CashEuronet /> : real[i]?.type === 'cash-card' ? <CashCard /> : (
             <figure class="visual">
               <span class="tile" aria-hidden="true"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
               <figcaption class="soft">Visual {i + 1} of 3 · coming soon</figcaption>

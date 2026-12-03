@@ -36,9 +36,17 @@ export type Visual =
   | { type: 'dp-sites' } // DocplannerSites.astro: careers, corporate and blog sites at desktop and mobile width
   | { type: 'pay-area' } // DpPayArea.astro: the doctors' Payments Area in the SaaS (overview, charge patient, request, rules)
   | { type: 'pay-wallet' } // DpPayWallet.astro: the patients' app (wallet, one-tap pay, transactions), unfolded
-  | { type: 'pay-loop' }; // DpPayLoop.astro: a doctor's request answered by the patient's phone, Pending to paid
+  | { type: 'pay-loop' } // DpPayLoop.astro: a doctor's request answered by the patient's phone, Pending to paid
+  | { type: 'cash-hub' } // CashHub.astro: the Cash Hub in the app, a deposit from the first tap to the balance
+  | { type: 'cash-euronet' } // CashEuronet.astro: a Euronet ATM and the app, a cardless deposit and withdrawal
+  | { type: 'cash-card' }; // CashCard.astro: the CashCards dealt as a spread, the 50 picked; it pays at a shop through ZEN's checkout and the CashCard checkout, then the distributor's row in my.zen.com
 
 export const visuals: Record<string, Record<number, Visual>> = {
+  cash: {
+    0: { type: 'cash-hub' },
+    1: { type: 'cash-euronet' },
+    2: { type: 'cash-card' },
+  },
   'docplanner-payments': {
     0: { type: 'pay-area' },
     1: { type: 'pay-wallet' },

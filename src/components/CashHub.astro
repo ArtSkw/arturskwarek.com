@@ -1,0 +1,1277 @@
+---
+// ZEN.COM Cash · slot 01, Cash Hub and the paths that grow from it: 1B "Three screens, one city" (plan: Fable 5.2,
+// archive/zen-cash/directions/cash-directions.md §3.1; picked by the author 2026-11-30; review 1 applied,
+// archive/zen-cash/reviews/slot01-b-review-1.md). Three phones in a row on the brand plate: the hub and its Paysafecash
+// deposit (L), the locator (C, CashLocator's map engine), the Ria withdrawal (R). Only one phone is awake; a tap that
+// would open the next screen wakes the neighbour instead. With the review's ideas A and B (author's pick, 2026-11-30): the
+// awake phone is the big one (depth relay). The right phone rests on the Ria form's empty state (author, 2026-12-01).
+// Screens rebuilt from Figma ivEDpO6y9Rpa4NQSP3uYb8: hub v2B 16577:139622 + its graphic 17119:68585, deposit methods
+// 13445:163116, Paysafecash barcode 8737:56405 (translated), Ria form 14978:87391 (empty
+// state 10386:67135), select pickup point 10451:61270, order confirmed 10949:67417 + status check family 12387:76828,
+// locator intro sheet 11964:149039 with the World illustration, the locator as approved in CashLocator.astro. Map: our
+// OpenStreetMap drawing (map/). Faux UI: aria-hidden + inert; the story is in the figcaption.
+import illuMap from '../assets/projects/cash/map/map-street.svg?url';
+import mapWide from '../assets/projects/cash/map/map-wide.svg?url';
+import META from '../assets/projects/cash/map/map-meta.json';
+import lPlanet from '../assets/projects/cash/hub/logo-planet.svg?url';
+import lEuronet from '../assets/projects/cash/hub/logo-euronet.svg?url';
+import lPsc from '../assets/projects/cash/hub/logo-paysafecash.svg?url';
+import lRia from '../assets/projects/cash/hub/logo-ria.svg?url';
+import pinApp from '../assets/projects/cash/icons/pin-app-default.svg?url';
+import pinAppSel from '../assets/projects/cash/icons/pin-app-selected.svg?url';
+import meDot from '../assets/projects/cash/icons/user-location.svg?url';
+import logoRiaL from '../assets/projects/cash/logos/ria.svg?url';
+import logoBied from '../assets/projects/cash/logos/biedronka.svg?url';
+import logoPscL from '../assets/projects/cash/logos/paysafecash.svg?url';
+
+const hubIcons = import.meta.glob('../assets/projects/cash/hub/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const locIcons = import.meta.glob('../assets/projects/cash/icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const I = (n: string) => hubIcons[`../assets/projects/cash/hub/${n}.svg`] ?? locIcons[`../assets/projects/cash/icons/${n}.svg`];
+
+// ---------------- data canon (§3.0, §3.0b): no fees, limits, partner terms or metrics on any screen ----------------
+// Money: a narrow no-break space for thousands, a dot for decimals, a no-break space before the currency.
+const NN = ' ', NB = ' ';
+// The Ria withdrawal (author, 2026-11-29: the domestic case, Poland and PLN, is how it works).
+const RIA = {
+  country: 'Poland', currency: 'PLN', typed: ['4', '40', '400'], amount: `400.00${NB}PLN`,
+  point: 'Poczta Polska, Lwowska 7, Gdańsk', order: '12508998921', pin: '8966 4393', left: '1d 12h 34m',
+  name: 'Artur Skwarek', phone: '+48 500 500 500', balance: `2${NN}260.00${NB}PLN`,
+};
+// Pickup points as designed (10451:61270), Gdańsk; the canon's Ria point replaces "Euronet, Lwowska 7".
+const PICKUP = ['Euronet, Kościuszki 10, Gdańsk', 'Euronet, Kościuszki 26, Gdańsk', 'Poczta Polska, Krakowska 42, Gdańsk', 'Poczta Polska, Wyzwolenia 28, Gdańsk', RIA.point, 'Poczta Polska, Starowiejska 12, Gdańsk', 'Euronet, Al. Jana Pawła II 23, Gdańsk'];
+const PICK = 4; // the row picked
+
+// The barcode: decorative bars (seeded, no start or stop pattern, so it scans to nothing) and the design's digits.
+const BARS = (() => {
+  let s = 20260714; const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const out: [number, number][] = []; let x = 2;
+  while (x < 170) { const w = [1, 1.6, 2.4, 3.4][Math.floor(r() * 4)]; if (x + w > 170) break; out.push([x, w]); x += w + [1.2, 1.8, 2.6][Math.floor(r() * 3)]; }
+  return out;
+})();
+
+// ---------------- the city (metres from the map's origin, x east, y south) ----------------
+// The customer stands at Lwowska × al. Hallera. Distances in the app's lists are measured from here.
+const U = { x: -10, y: -52 };
+// g: the cluster it gathers into at the first cluster level; cin: takes cash deposits; k: kind.
+const POINTS = [
+  { id: 'arkon', x: -305, y: -110, g: 'w', k: 'atm', cin: 1 },
+  { id: 'ria', x: -360, y: -70, g: 'w', k: 'ria', cin: 1 },
+  { id: 'bied', x: -150, y: -170, g: 'w', k: 'atm', cin: 0 },
+  { id: 'n1', x: -120, y: -300, g: 'w', k: 'atm', cin: 0 },
+  { id: 'n2', x: -60, y: 180, g: 'w', k: 'atm', cin: 1 },
+  { id: 'n3', x: -260, y: 250, g: 'w', k: 'atm', cin: 1 },
+  { id: 'n4', x: -490, y: 140, g: 'w', k: 'atm', cin: 1 },
+  { id: 'n5', x: -620, y: -260, g: 'w', k: 'atm', cin: 0 },
+  { id: 'psc', x: 110, y: 132, g: 'e', k: 'psc', cin: 1 },
+  { id: 'eu', x: 250, y: 150, g: 'e', k: 'atm', cin: 1 },
+  { id: 'ing', x: 400, y: 160, g: 'e', k: 'atm', cin: 0 },
+  { id: 'pko', x: 560, y: -200, g: 'e', k: 'atm', cin: 0 },
+  { id: 'mb', x: 330, y: -330, g: 'e', k: 'atm', cin: 1 },
+  { id: 'or', x: 100, y: 380, g: 'e', k: 'atm', cin: 1 },
+  { id: 'riaK', x: 480, y: 300, g: 'e', k: 'ria', cin: 1 },
+  { id: 'pe', x: 420, y: -520, g: 'e', k: 'atm', cin: 0 },
+];
+const SEL = ['psc', 'ria']; // points that get the selected (green) pin
+const cinOf = (g: string) => POINTS.filter((p) => p.g === g && p.cin);
+const GC = Object.fromEntries(['w', 'e'].map((g) => { const m = cinOf(g); return [g, { x: m.reduce((a, p) => a + p.x, 0) / m.length, y: m.reduce((a, p) => a + p.y, 0) / m.length, n: m.length }]; }));
+// The frame-0 pose of the app's map: the customer at (187.5, 430) of the screen, street zoom (1 dp = 1.4 m).
+const Z0 = 1 / 1.4, P0 = { ax: 187.5, ay: 430 };
+const LS = 0.9, LW = 0.5; // the map images' layout scales (dp per metre)
+const SE = META.street, WE = { x0: -9800, y0: -6700, x1: 9500, y1: 6500 };
+const lbls = META.streets.map((s) => ({ ...s, name: s.name === 'Aleja Generała Józefa Hallera' ? 'al. Gen. Józefa Hallera' : s.name }));
+type Q = { ax: number; ay: number };
+const loc0 = (m: { x: number; y: number }, P: Q = P0) => ({ x: P.ax + (m.x - U.x) * Z0, y: P.ay + (m.y - U.y) * Z0 });
+const em = (v: number) => `${v.toFixed(2)}em`;
+const restT = (m: { x: number; y: number }, extra = '', P: Q = P0) => { const v = loc0(m, P); return `transform:translate(${em(v.x)},${em(v.y)})${extra}`; };
+const restMap = (E: { x0: number; y0: number }, L: number, P: Q = P0) => { const v = loc0({ x: E.x0, y: E.y0 }, P); return `transform:translate(${em(v.x)},${em(v.y)}) scale(${(Z0 / L).toFixed(5)})`; };
+
+// ---------------- markup helpers (faux UI as strings: the same screens go into several phones) ----------------
+const K = (p: string, k: string) => `data-k="${p}-${k}"`;
+const ic = (n: string, cls = 'i24', extra = '') => `<span class="ic ${cls}" ${extra}>${I(n)}</span>`;
+const nav = (left: string, title: string, right?: string) => `<div class="nav"><span class="ic i24 nl">${I(left)}</span><p class="f-h5 nt">${title}</p>${right ? `<span class="ic i24 nr">${I(right)}</span>` : ''}</div>`;
+const dots = `<span class="ic i32 fd">${I('dots-32')}</span>`;
+const statusBar = `<div class="asb"><span class="sbt">${I('status-time')}</span><span class="sbi">${I('status-indicators')}</span></div><i class="home"></i>`;
+const flagPL = `<svg viewBox="0 0 24 24" class="flag"><circle cx="12" cy="12" r="11.5" fill="#fff" stroke="#e5e5e5"/><path d="M.5 12h23a11.5 11.5 0 0 1-23 0z" fill="#d80027"/></svg>`;
+const flag = flagPL;
+
+// A pie reveal: content drawn clockwise by two rotating half-plane masks (transform only). a = 0 hidden … 360 whole.
+const pie = (p: string, key: string, w: number, h: number, cx: number, cy: number, inner: string, rot0 = 0, a = 360, style = '') => {
+  const R = Math.ceil(Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy))) + 2;
+  const tr = Math.min(180, Math.max(0, a)), tl = Math.min(180, Math.max(0, a - 180));
+  const o = `transform-origin:${em(cx)} ${em(cy)}`;
+  const full = a >= 360;
+  return `<div class="pie" style="width:${em(w)};height:${em(h)};${o};transform:rotate(${rot0}deg);${style}">`
+    + `<div class="pc" ${K(p, `${key}-f`)} style="left:0;top:0;width:${em(w)};height:${em(h)};${o};transform:rotate(${-rot0}deg);opacity:${full ? 1 : 0}">${inner}</div>`
+    + `<div class="pq" style="left:${em(cx)};width:${em(w - cx)};height:${em(h)}"><div class="pr" ${K(p, `${key}-rb`)} style="left:${em(-R)};top:${em(cy - R)};width:${em(R)};height:${em(2 * R)};transform-origin:${em(R)} ${em(R)};transform:rotate(${tr}deg);opacity:${tr > 1 && !full ? 1 : 0}"><div class="pc" ${K(p, `${key}-rc`)} style="left:${em(R - cx)};top:${em(R - cy)};width:${em(w)};height:${em(h)};${o};transform:rotate(${-tr - rot0}deg)">${inner}</div></div></div>`
+    + `<div class="pq" style="left:0;width:${em(cx + 0.5)};height:${em(h)}"><div class="pr" ${K(p, `${key}-lb`)} style="left:${em(cx)};top:${em(cy - R)};width:${em(R)};height:${em(2 * R)};transform-origin:0 ${em(R)};transform:rotate(${tl}deg);opacity:${tl > 1 && !full ? 1 : 0}"><div class="pc" ${K(p, `${key}-lc`)} style="left:${em(-cx)};top:${em(R - cy)};width:${em(w)};height:${em(h)};${o};transform:rotate(${-tl - rot0}deg)">${inner}</div></div></div></div>`;
+};
+
+// ---- the Cash Hub graphic (17119:68585), one layer per moving part: hatch discs, ribbon (back, front), wallet, coin ----
+const HG_HATCH = `<path d="M34.3738 44.7295C47.8409 44.7295 58.7744 55.6625 58.7744 69.1302C58.7744 82.5982 47.8409 93.5312 34.3738 93.5312C20.9066 93.5312 9.97266 82.5982 9.97266 69.1302C9.97266 55.6625 20.9066 44.7295 34.3738 44.7295Z"/><path d="M77.383 12.0547C84.8059 12.0547 90.8325 18.0809 90.8325 25.5041C90.8325 32.927 84.8059 38.9531 77.383 38.9531C69.9602 38.9531 63.9336 32.927 63.9336 25.5041C63.9336 18.0809 69.9602 12.0547 77.383 12.0547Z"/><path d="M96.9299 54.2549C104.353 54.2549 110.38 60.2828 110.38 67.7061C110.38 75.1289 104.353 81.1551 96.9299 81.1551C89.5071 81.1551 83.4805 75.1289 83.4805 67.7061C83.4805 60.2828 89.5071 54.2549 96.9299 54.2549Z"/><path d="M98.0268 63.1958C106.601 66.5023 111.369 75.4939 103.952 88.8649C96.535 102.236 76.601 105.729 66.1004 107.556C77.7735 100.542 109.077 90.4473 98.0268 63.1958Z"/>`;
+const HG_BACK = `<path d="M84.3293 101.132C86.6606 101.933 89.1721 100.693 89.9391 98.3623C90.706 96.0319 89.4378 93.4934 87.1066 92.6926L85.7179 96.9122L84.3293 101.132ZM37.9198 103.929C39.3161 105.974 42.0842 106.517 44.1024 105.142C46.1206 103.767 46.6248 100.994 45.2284 98.9493L41.5741 101.439L37.9198 103.929ZM98.4837 101.348C97.2739 103.476 98.0241 106.208 100.159 107.451C102.295 108.694 105.006 107.977 106.216 105.849L102.35 103.599L98.4837 101.348ZM15.9345 68.6511C15.3554 71.0379 16.8193 73.4697 19.2042 74.0826C21.5891 74.6955 23.9918 73.2575 24.5709 70.8708L20.2527 69.761L15.9345 68.6511ZM108.642 73.4291C107.568 75.6304 108.487 78.3127 110.693 79.4201C112.9 80.5276 115.56 79.6408 116.634 77.4394L112.638 75.4342L108.642 73.4291ZM30.9405 32.0561C28.489 32.1381 26.5941 34.2012 26.7082 36.6641C26.8223 39.1269 28.9021 41.0569 31.3536 40.9748L31.1471 36.5154L30.9405 32.0561ZM85.7179 96.9122L87.1066 92.6926C74.8956 88.4978 65.5393 86.242 58.407 85.3779C51.3641 84.5246 46.0382 84.9699 42.2213 86.6717C38.0961 88.5109 35.9128 91.7684 35.5704 95.4363C35.262 98.7402 36.4871 101.831 37.9198 103.929L41.5741 101.439L45.2284 98.9493C44.6423 98.091 44.3552 97.0697 44.4191 96.385C44.449 96.0644 44.5226 95.4572 45.9171 94.8354C47.62 94.0761 51.0767 93.4641 57.4572 94.2371C63.7484 94.9993 72.4567 97.0533 84.3293 101.132L85.7179 96.9122ZM102.35 103.599L106.216 105.849C108.626 101.61 108.662 97.095 107.065 92.8702C105.535 88.8216 102.549 85.1015 98.9615 81.8039C91.769 75.1932 81.0522 69.2791 70.0148 64.9671C58.9628 60.6495 47.0889 57.7431 37.4014 57.4865C32.581 57.3588 27.9523 57.8754 24.1719 59.4779C20.2619 61.1354 17.0429 64.0825 15.9345 68.6511L20.2527 69.761L24.5709 70.8708C24.868 69.6463 25.6887 68.567 27.7197 67.706C29.8804 66.7901 33.0939 66.2961 37.2841 66.4071C45.6175 66.6279 56.4375 69.1955 66.8875 73.278C77.3523 77.3662 86.946 82.7784 93.0079 88.35C96.0473 91.1434 97.9251 93.7283 98.761 95.9399C99.5302 97.9752 99.4347 99.6754 98.4837 101.348L102.35 103.599ZM112.638 75.4342L116.634 77.4394C118.329 73.9648 118.264 70.3435 116.94 66.9792C115.677 63.772 113.322 60.8946 110.537 58.3617C104.966 53.2958 96.6203 48.6657 87.4718 44.7849C69.1888 37.0291 45.9586 31.5532 30.9405 32.0561L31.1471 36.5154L31.3536 40.9748C44.6389 40.53 66.5304 45.5429 84.1051 52.9982C92.8854 56.7229 100.152 60.8788 104.619 64.9402C106.852 66.971 108.121 68.7426 108.681 70.1648C109.179 71.4299 109.135 72.4184 108.642 73.4291L112.638 75.4342Z"/>`;
+const HG_FLAP = `<path d="M89.4248 49.8078C89.4244 48.7019 88.8104 47.6864 87.8304 47.1728C86.8509 46.6575 85.6667 46.7293 84.7563 47.3584C66.3455 60.0148 47.9338 66.0462 29.5212 66.2097C28.4508 66.2132 27.5851 67.0815 27.5851 68.1524C27.582 73.8138 27.582 90.3499 27.582 97.7593C27.582 99.8305 29.2491 101.517 31.3211 101.54C50.3022 101.631 69.2829 94.7082 88.264 80.1329C88.9956 79.5687 89.4239 78.6973 89.4239 77.7753C89.4248 73.0774 89.4248 58.1561 89.4248 49.8078Z" fill="#222" stroke="#222" stroke-width=".56"/>`;
+const HG_BODY = `<path d="M100.282 69.6113C100.282 68.6763 99.8399 67.7963 99.0901 67.239C98.3408 66.6804 97.3711 66.5095 96.476 66.7791C74.7708 73.1882 53.0648 72.9156 31.3588 66.7254C30.4671 66.4676 29.5052 66.645 28.7632 67.2022C28.0208 67.7612 27.5842 68.6361 27.5842 69.5646C27.582 77.0411 27.582 92.9615 27.582 98.6947C27.582 99.9663 28.3946 101.096 29.5996 101.499C52.4963 109.098 75.3921 109.328 98.2884 101.511C99.48 101.099 100.28 99.9763 100.28 98.7168C100.282 93.0117 100.282 77.1164 100.282 69.6113Z" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M100.284 79.373C92.4051 81.953 84.1446 83.6963 75.5346 84.6749C74.6234 84.7753 73.935 85.5463 73.935 86.4614C73.9346 88.0545 73.9346 90.4718 73.9346 92.0627C73.9346 92.4846 74.1085 92.8896 74.4157 93.1786C74.7229 93.468 75.1357 93.6186 75.5575 93.5935C84.2891 93.0548 92.5825 91.3921 100.284 88.2064V79.373Z" fill="#fff" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/><path d="M79.261 88C79.8784 88 80.3795 88.3916 80.3795 88.8731C80.3795 89.3568 79.8784 89.7484 79.261 89.7484C78.6436 89.7484 78.1426 89.3568 78.1426 88.8731C78.1426 88.3916 78.6436 88 79.261 88" fill="#222"/>`;
+const HG_COIN = `<path d="M58.7757 37.4453C66.3348 37.4453 72.4718 43.6372 72.4718 51.266C72.4718 58.8935 66.3348 65.0867 58.7757 65.0867C51.2166 65.0867 45.0801 58.8935 45.0801 51.266C45.0801 43.6372 51.2166 37.4453 58.7757 37.4453Z" fill="#fff" stroke="#222" stroke-width="1.5"/><g stroke="#222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M63.8236 56.399C61.0169 59.2312 56.4596 59.2312 53.6529 56.399C50.8462 53.5667 50.8462 48.9675 53.6529 46.1352C56.4596 43.3026 61.0169 43.3026 63.8236 46.1352"/><path d="M58.7379 51.2671H51.5479"/></g>`;
+const HG_TRAIL = `<g stroke="#222" stroke-width="1.5" stroke-linecap="round"><path d="M35.5293 29.5674C35.5293 29.5674 44.0507 30.4842 51.7348 39.4283"/><path d="M37.7139 37.4453C37.7139 37.4453 41.4348 37.8235 43.6587 40.2845"/></g>`;
+const HG_FRONT = `<path fill="#22E243" d="M45.3893 99.2034C44.132 97.0706 41.4042 96.3423 39.2966 97.5767C37.1889 98.8111 36.4995 101.541 37.7567 103.673L41.573 101.438L45.3893 99.2034ZM106.32 105.652C107.421 103.464 106.535 100.771 104.342 99.6369C102.149 98.5026 99.478 99.3565 98.3772 101.544L102.349 103.598L106.32 105.652ZM24.4939 71.144C25.2241 68.8012 23.9167 66.2826 21.5736 65.5184C19.2306 64.7543 16.7393 66.034 16.0091 68.3767L20.2515 69.7603L24.4939 71.144ZM116.882 76.8079C117.607 74.4634 116.294 71.9477 113.949 71.1887C111.605 70.4298 109.116 71.7152 108.391 74.0596L112.637 75.4337L116.882 76.8079ZM41.573 101.438L37.7567 103.673C39.1262 105.997 41.3815 107.675 43.6361 108.907C45.9652 110.18 48.7449 111.221 51.7146 112.064C57.6624 113.752 64.8858 114.79 71.9952 115.123C79.0951 115.456 86.3305 115.097 92.2835 113.856C95.2552 113.237 98.07 112.365 100.433 111.145C102.752 109.948 105.032 108.211 106.32 105.652L102.349 103.598L98.3772 101.544C98.2466 101.803 97.7566 102.439 96.2886 103.197C94.8656 103.931 92.878 104.594 90.3674 105.118C85.3559 106.162 78.9072 106.519 72.2926 106.209C65.6876 105.9 59.1659 104.937 54.0272 103.479C51.4535 102.748 49.3545 101.929 47.8056 101.082C46.1822 100.195 45.5602 99.4933 45.3893 99.2034L41.573 101.438ZM20.2515 69.7603L16.0091 68.3767C15.3726 70.4186 15.507 72.5058 16.3672 74.4215C17.1779 76.2268 18.517 77.6319 19.9171 78.7172C22.6657 80.8479 26.5564 82.4386 30.7754 83.6727C39.3438 86.1791 51.0385 87.7065 62.8007 88.2799C74.5925 88.8549 86.7813 88.4866 96.3997 87.0573C101.185 86.3462 105.542 85.3431 108.95 83.9566C110.655 83.2625 112.281 82.4098 113.632 81.3319C114.978 80.258 116.272 78.782 116.882 76.8079L112.637 75.4337L108.391 74.0596C108.468 73.8127 108.533 73.9296 108.048 74.3165C107.568 74.6994 106.759 75.1753 105.519 75.6799C103.035 76.6908 99.4542 77.5653 94.9854 78.2293C86.0959 79.5503 74.5134 79.9225 63.1149 79.3667C51.6868 78.8096 40.7723 77.3353 33.1571 75.1077C29.2843 73.9748 26.6895 72.7656 25.2897 71.6805C24.9666 71.43 24.7556 71.2224 24.6239 71.0688C24.4936 70.9169 24.4594 70.8394 24.461 70.8429C24.4665 70.8552 24.4917 70.9217 24.4978 71.0216C24.5038 71.1212 24.4857 71.1702 24.4939 71.144L20.2515 69.7603Z"/><path fill="#22E243" d="M23.1492 40.3815C25.6794 40.9167 29.9194 40.9503 32.447 40.9219C32.447 40.9219 35.5392 41.2316 35.551 35.98C35.5601 31.8875 31.7157 32.081 31.7157 32.081L29.6234 32.1307C28.9454 32.1572 28.4391 32.3727 28.0114 32.7754C27.5913 33.1439 27.2572 33.6724 26.9783 34.252C26.7178 34.7979 26.3454 35.2817 25.8684 35.6072C25.3913 35.9408 24.8022 36.1509 24.157 36.09C23.5128 36.0588 22.9262 36.1475 22.4366 36.3956C21.9475 36.6486 21.5542 37.0633 21.3584 37.6407C21.1625 38.2181 21.2462 38.8167 21.569 39.324C21.8879 39.8368 22.4485 40.2471 23.1492 40.3815Z"/><path fill="#22E243" d="M18.1593 35.3362C17.1277 35.0042 15.9986 35.5967 15.6375 36.6596C15.2763 37.7225 15.8198 38.8533 16.8514 39.1854C17.883 39.5175 19.0121 38.925 19.3733 37.8621C19.7344 36.7992 19.1909 35.6683 18.1593 35.3362Z"/>`;
+const svg = (w: number, h: number, body: string, attrs = '') => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" ${attrs}>${body}</svg>`;
+const hubGraphic = (p: string) => {
+  const s128 = (b: string, a = '') => svg(128, 128, b, a);
+  const rg = `<defs><radialGradient id="${p}-rg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(78.9841 47.2153) rotate(132.151) scale(67.1322 38.4444)"><stop stop-color="#22E243" stop-opacity=".5"/><stop offset=".305" stop-color="#22E243" stop-opacity=".64"/><stop offset=".97" stop-color="#22E243" stop-opacity=".98"/><stop offset="1" stop-color="#22E243"/></radialGradient></defs>`;
+  // The ribbon's reveal turns round the wallet's middle, starting at the antenna dots (upper left).
+  return `<div class="hg">`
+    + `<div class="lay" ${K(p, 'hgd')}>${s128(`<defs><pattern id="${p}-hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#161616" d="M3.525 0h.95l-4 4h-.95zM-.475 0h.95l-4 4h-.95zM7.525 0h.95l-4 4h-.95z"/></pattern></defs>` + HG_HATCH, `fill="url(#${p}-hatch)" fill-opacity=".15"`)}</div>`
+    + pie(p, 'hgb', 128, 128, 66, 74, s128(rg + HG_BACK.replace('/>', ` fill="url(#${p}-rg)"/>`)), -62)
+    + `<div class="lay" ${K(p, 'hgf')}>${s128(HG_FLAP)}</div>`
+    + `<div class="lay" ${K(p, 'hgt')}>${s128(HG_TRAIL)}</div>`
+    + `<div class="lay" ${K(p, 'hgc')}>${s128(HG_COIN)}</div>`
+    + `<div class="lay" ${K(p, 'hgw')}>${s128(HG_BODY)}</div>`
+    + pie(p, 'hgr', 128, 128, 66, 74, s128(HG_FRONT), -62)
+    + `</div>`;
+};
+
+// ---- the World illustration of the locator's intro sheet (I11964:149121;1413:29931), 164 dp ----
+const WS = 'stroke="#222" stroke-width="2.08" stroke-linecap="round" stroke-linejoin="round"';
+const W164 = (b: string) => svg(164, 164, b);
+const disc = (cx: number, cy: number, r: number, inner: string) => W164(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" ${WS}/><g ${WS}>${inner}</g>`);
+const WORLD_DISCS = [
+  { k: 'w-eur', c: [48.874, 47.938], svg: disc(48.874, 47.938, 16.79, '<path d="M56.0315 55.0647C52.098 58.9981 45.7113 58.9981 41.7782 55.0647C37.8448 51.1312 37.8448 44.7445 41.7782 40.8114C45.7113 36.878 52.098 36.878 56.0315 40.8114"/><path d="M47.4299 46.5914H38.918"/><path d="M47.4299 49.2853H38.918"/>'), top: 1 },
+  { k: 'w-usd', c: [134.397, 33.588], svg: disc(134.397, 33.588, 13.74, '<path d="M134.398 33.5886C132.725 33.5886 131.367 32.2309 131.367 30.5582C131.367 28.886 132.725 27.5283 134.398 27.5283C136.07 27.5283 137.427 28.886 137.427 30.5582"/><path d="M131.367 36.6178C131.367 38.2901 132.725 39.6477 134.398 39.6477C136.07 39.6477 137.427 38.2901 137.427 36.6178C137.427 34.9456 136.07 33.5879 134.398 33.5879"/><path d="M134.397 27.5278V25.8882"/><path d="M134.397 41.2884V39.6479"/>'), top: 0 },
+  { k: 'w-gbp', c: [29.966, 116.908], svg: disc(29.966, 116.908, 12.52, '<path d="M25.2305 123.055C25.2305 123.055 27.6579 116.095 28.9114 112.5C29.3488 111.246 30.5319 110.405 31.8606 110.405H32.0423C32.7478 110.405 33.4243 110.686 33.923 111.184C34.4216 111.683 34.702 112.359 34.702 113.065V113.065"/><path d="M25.2305 123.056C27.0538 121.037 29.0637 120.686 30.285 121.364C31.7313 122.168 31.8009 123.056 34.702 123.056"/><path d="M25.2305 115.847H29.966"/>'), top: 0 },
+  { k: 'w-jpy', c: [129.346, 101.62], svg: disc(129.346, 101.62, 13.74, '<path d="M124.297 94.2686L129.346 101.692L134.396 94.2686"/><path d="M129.346 101.693V108.972"/><path d="M124.297 101.693H134.396"/><path d="M124.297 103.975H134.396"/>'), top: 0 },
+];
+const GLOBE = { cx: 85.545, cy: 84.61, r: 41.08 };
+const CONTINENTS = `<path fill="#222" d="M95.2224 106.838C96.526 110.535 101.287 110.524 103.304 108.329C107.649 103.601 110.401 94.1539 111.131 86.2766C111.27 84.7841 113.026 83.8993 114.89 85.739C119.046 89.8398 121.323 91.9722 125.109 95.7005C127.094 90.2403 127.078 82.7536 125.125 73.5747C123.624 66.5203 118.556 59.7569 116.227 57.3017C114.52 58.6128 109.571 60.4791 106.415 59.378C102.846 58.132 97.4037 54.8516 94.0938 54.8516C90.7835 54.8516 87.6009 57.2301 87.6009 60.326C87.6009 63.4224 91.1044 62.9336 93.8747 62.9336C96.6449 62.9336 99.9043 63.0963 99.9043 65.2147C99.9043 67.3331 97.2967 68.148 93.8747 68.148C90.4526 68.148 80.2676 66.1767 78.3122 69.5252C76.3569 72.874 80.2728 75.8884 85.5639 75.8884C91.9193 75.8884 100.148 76.5402 100.148 78.9848C100.148 81.4289 88.4972 80.3699 85.2378 80.3699C81.9789 80.3699 78.2307 82.814 78.2307 85.7473C78.2307 88.6806 81.8679 91.0862 86.3016 91.0862C91.1446 91.0862 93.3684 101.58 95.2224 106.838"/><path fill="#222" d="M52.798 83.1492C55.5055 84.7395 67.6995 89.0945 69.1769 95.1754C70.0434 98.7426 66.2647 99.87 65.6618 102.812C64.7332 107.344 69.7348 111.588 67.7444 113.498C64.1077 116.989 52.1999 107.126 47.5972 100.362C45.0083 96.5569 44.4639 90.3551 44.4639 84.6094C44.4639 68.6482 55.0414 55.5537 59.2007 53.0961C68.7971 49.344 71.3936 61.6056 66.9038 69.1596C65.0347 72.3048 55.0791 75.1192 53.2291 76.4741C50.1563 78.725 50.8172 81.9855 52.798 83.1492"/>`;
+const world = (p: string) => {
+  const g = GLOBE, D2 = 2 * g.r, SP = 1.6 * D2; // the continents repeat 1.6 globes apart (open sea between)
+  const lay = (k: string, body: string) => `<div class="lay" ${K(p, k)}>${body}</div>`;
+  const discs = (top: number) => WORLD_DISCS.filter((d) => d.top === top).map((d) => `<div class="lay" ${K(p, `${d.k}-o`)} style="transform-origin:${em(g.cx)} ${em(g.cy)}"><div class="lay" ${K(p, d.k)} style="transform-origin:${em(d.c[0])} ${em(d.c[1])};transform:translate(${em(g.cx - d.c[0])},${em(g.cy - d.c[1])}) scale(0.6);opacity:0">${d.svg}</div></div>`).join('');
+  return `<div class="wd">`
+    + discs(0)
+    + lay('w-r1', W164(`<circle cx="8.613" cy="81.816" r="5.05" fill="#fff" ${WS}/>`))
+    + lay('w-r2', W164(`<circle cx="159.012" cy="72.16" r="5.05" fill="#fff" ${WS}/>`))
+    + `<div class="wglobe" style="left:${em(g.cx - g.r)};top:${em(g.cy - g.r)};width:${em(D2)};height:${em(D2)}"><div class="lay" ${K(p, 'w-land')}>`
+    + [0, -SP].map((dx) => `<div class="lay" style="transform:translateX(${em(dx)})">${svg(164, 164, CONTINENTS, `style="position:absolute;left:${em(-(g.cx - g.r))};top:${em(-(g.cy - g.r))};width:164em;height:164em"`)}</div>`).join('')
+    + `</div></div>`
+    + lay('w-gs', W164(`<circle cx="${g.cx}" cy="${g.cy}" r="${g.r}" ${WS}/>`))
+    + discs(1)
+    + `<i class="whatch"></i>`
+    + lay('w-arcs', W164(`<g ${WS}><path d="M36.1205 37.0249C36.1205 37.0249 23.0189 32.6198 16.1267 39.0368C9.23454 45.4538 20.6424 68.7455 35.8529 79.9155"/><path d="M121.811 28.0611C121.811 28.0611 102.14 15.7501 80.5117 19.845"/><path d="M38.8828 125.691C38.8828 125.691 56.0332 145.864 83.1271 144.675"/></g>`))
+    + `</div>`;
+};
+
+// ---- the status check (12387:76828 family), 232 dp: hatch ring, circle (drawn by a pie), check (swept by a window) ----
+const check = (p: string, drawn = false) => `<div class="chk" ${K(p, 'chk')}>`
+  + `<i class="cdisc" ${K(p, 'cring')} style="${drawn ? '' : 'opacity:0'}"><i class="hatch"></i></i>`
+  + `<span class="cf">${I('check-fill4')}</span>`
+  + pie(p, 'ccir', 159.66, 159.66, 79.83, 79.83, `<span class="cs6">${I('check-stroke6')}</span>`, 0, drawn ? 360 : 0, 'left:37.05em;top:37.05em')
+  + `<span class="cw" ${K(p, 'cw')} style="${drawn ? 'transform:none' : ''}"><span class="cwi" ${K(p, 'cwi')} style="${drawn ? 'transform:none' : ''}">${I('check-stroke8')}</span></span>`
+  + `</div>`;
+
+// ---------------- screens ----------------
+// The hub home, v2B (16577:139622): four tiles, 2 × 2: Deposit cash · Withdraw cash · Cash & crypto (as designed, with its
+// "New" pill) · Find ATMs & cash points (a map tile: our map at the app's zoom, Arkon Park under the pin).
+const ARK = POINTS[0], TPA = { x: 129, y: 43 };
+const tileMap = `width:${((SE.x1 - SE.x0) * Z0).toFixed(2)}em;left:${(TPA.x - (ARK.x - SE.x0) * Z0).toFixed(2)}em;top:${(TPA.y - (ARK.y - SE.y0) * Z0).toFixed(2)}em`;
+const tile = (p: string, k: string, cls: string, icon: string, t: string, sub: string, extra = '') => `<div class="tile ${cls}"><i class="hatch"></i><i class="prs" ${K(p, `pr-${k}`)}></i>${ic(icon, 'i40')}<div class="ttx"><p class="f-h6">${t}</p><p class="f-m12">${sub}</p></div>${extra}</div>`;
+const sHub = (p: string) => `<div class="scr s-hub" ${K(p, 's-hub')}>`
+  + nav('arrow-left', 'Cash') + hubGraphic(p)
+  + `<p class="f-xxl hl">Your cash. Your ZEN.</p><p class="f-s15 sec bal">Total balance: ${RIA.balance.replace(`${NB}PLN`, '')}${NB}<u>PLN</u></p>`
+  + tile(p, 'dep', 't-dep', 'icon-deposit', 'Deposit cash', 'Cash in, balance up. Instantly.')
+  + tile(p, 'wd', 't-wd', 'icon-withdraw', 'Withdraw cash', 'Cash in hand from any ATM in Poland.')
+  + tile(p, 'cry', 't-cry', 'icon-crypto', 'Cash &amp; crypto', 'Turn cash into crypto - or crypto into cash.', `<span class="badge"><b class="f-b12">New</b></span>`)
+  + `<div class="locw"><div class="locc"><img class="lmap" src="${illuMap}" alt="" style="${tileMap}" loading="eager" decoding="async" />`
+  + `<span class="lpin" style="left:${em(TPA.x - 16)};top:${em(TPA.y - 30)}">${I('geo-pin')}</span>`
+  + `<i class="lgrad"></i><span class="lcr">© OSM</span><i class="prs" ${K(p, 'pr-loc')}></i>`
+  + `<div class="ltx"><p class="f-h6">Find ATMs &amp; cash points</p><p class="f-m12">The nearest point, found in seconds.</p></div></div></div>`
+  + `<i class="dim" ${K(p, 'd-hub')}></i></div>`;
+
+const sMeth = (p: string) => `<div class="scr modal" ${K(p, 's-meth')}>`
+  + nav('cancel', 'Deposit methods', 'search') + `<p class="f-s15 sec mlab">Cash deposit at location</p>`
+  + [{ t: 'ATM Planet Cash', s: 'At any Planet Cash ATM', l: lPlanet, c: 'lp' }, { t: 'ATM Euronet', s: 'At any Euronet ATM', l: lEuronet, c: 'le' }, { t: 'Paysafecash', s: 'With a barcode, at a store', l: lPsc, c: 'ls' }, { t: 'Ria', s: 'At a Ria point', l: lRia, c: 'lr' }]
+    .map((m, i) => `<div class="mrow" style="top:${142 + i * 80}em"><i class="prs" ${K(p, `pr-m${i}`)}></i><span class="mlogo"><img class="${m.c}" src="${m.l}" alt="" loading="eager" decoding="async" /></span><div class="mtx"><p class="f-st17">${m.t}</p><p class="f-s15 sec">${m.s}</p></div>${ic('chev-big-right', 'i24 mch')}</div>`).join('')
+  + `<i class="dim" ${K(p, 'd-meth')}></i></div>`;
+
+const sBar = (p: string) => `<div class="scr" ${K(p, 's-bar')}>`
+  + nav('arrow-left', 'Paysafecash top-up') + `<p class="f-h6m sec blab">Top-up amount</p><p class="f-hero bamt">200.00${NB}PLN</p>`
+  + `<div class="bwin" ${K(p, 'bw')}><div class="bwi" ${K(p, 'bwi')}><svg viewBox="0 0 172 164" width="172" height="164">${BARS.map(([x, w]) => `<rect x="${x}" y="0" width="${w}" height="164" fill="#111"/>`).join('')}</svg></div></div>`
+  + `<p class="f-m14b bdig" ${K(p, 'bdig')}>912 000 581 891 789 347 213</p>`
+  + `<div class="tsug"><i class="hatch"></i><p class="f-h5 sh">How to pay?</p>${ic('chev-up-20', 'i20 sup')}<div class="fl sfl">`
+  + [`<div class="fr">${ic('promo-32', 'i32')}<div><p class="f-h6">Save the barcode</p><p class="f-p13">Choose an option to save the barcode.</p></div></div>`, dots,
+    `<div class="fr">${ic('geo-32', 'i32')}<div><p class="f-h6">Find a payment partner</p><p class="f-p13">Tap “Find a point on the map” to see the nearest partners.</p></div></div>`, dots,
+    `<div class="fr">${ic('scan-32', 'i32')}<div><p class="f-h6">Go, scan and pay</p><p class="f-p13">The cashier scans your barcode and you pay the amount.</p></div></div>`].join('')
+  + `</div></div><i class="sfade" style="top:589em"></i><div class="bbar bar"><i class="bline"></i><span class="btn"><i class="prs" ${K(p, 'pr-find')}></i><b class="f-h5">Find a point on the map</b></span><p class="tbtn">${ic('download-doc')}<b class="f-h5">Save barcode</b></p></div>`
+  + `<i class="dim" ${K(p, 'd-bar')}></i></div>`;
+
+// The Ria form (14978:87391, the empty state 10386:67135). Fixed: one country (Poland, as the pickup points), "How
+// should it be withdrawn?", no fee line (the note says fees depend on the plan), no exchange rate (one currency), the
+// canon's balance, the pickup point's name wraps to two lines.
+const tp = (top: number, fs: number) => `top:${(top / fs).toFixed(4)}em`;
+const amtLine = (p: string, k: string, states: string[], caret = false) => states.map((s, i) => `<p class="f-hero amx" ${K(p, `${k}${i}`)} style="${i ? 'opacity:0' : ''}">${i ? `<span>${s}</span>${caret ? `<i class="crt" ${K(p, `crt${i}`)} style="opacity:0"></i>` : ''}` : `<span class="ph0">0</span>`}${NB}${RIA.currency}${I('chev-down-28')}</p>`).join('');
+const sForm = (p: string) => `<div class="scr s-form" ${K(p, 's-form')}><div class="fsc" ${K(p, 'fsc')}>`
+  + `<p class="f-h5m sec fq" style="${tp(112, 17)}">Where would you like to withdraw?</p>`
+  + `<div class="ctry ctry0" ${K(p, 'ctry0')} style="top:151em"><span class="cav">${I('language-24')}</span><b class="f-h3">Select country</b>${ic('chev-down-28', 'i28')}<i class="shm"><i class="shb" ${K(p, 'shb')}></i></i></div>`
+  + `<div class="ctry" ${K(p, 'ctry1')} style="top:151em;opacity:0;transform:translateY(4em)">${flag}<b class="f-h3">${RIA.country}</b>${ic('chev-down-28', 'i28')}</div>`
+  + `<div class="cur" ${K(p, 'cur')} style="top:192em;opacity:0;transform:translateY(4em)"><span class="f-b12 sec">Currency:</span><span class="csel"><b class="f-st17">${RIA.currency}</b>${ic('caret-12', 'i12')}</span></div>`
+  + `<div class="fg" ${K(p, 'fgB')} style="transform:translateY(-23em)"><i class="sep" style="top:242em"></i>`
+  + `<p class="f-h5m sec fq" style="${tp(267, 17)}">How much would you like to withdraw?</p>`
+  + `<div class="amw" style="top:306em">${amtLine(p, 'a', ['0', ...RIA.typed], true)}</div>`
+  + `<p class="f-m14 sec fq" style="${tp(368, 14)}">Balance: ${RIA.balance}</p>`
+  + `<span class="arv" style="top:408em">${I('arrow-v')}</span>`
+  + `<p class="f-h5m sec fq" style="${tp(450, 17)}">Recipient receives</p>`
+  + `<div class="amw" style="top:489em">${amtLine(p, 'r', ['0', ...RIA.typed])}</div>`
+  + `<p class="note" ${K(p, 'note')} style="top:565em;opacity:0;transform:translateX(-50%) translateY(4em)"><i class="hatch"></i>${ic('info-16', 'i16')}<span class="f-b12">Fees depend on your plan</span></p></div>`
+  + `<div class="fg" ${K(p, 'fgC')} style="transform:translateY(-69em)"><i class="sep" style="top:619em"></i>`
+  + `<p class="f-h5m sec fq" style="${tp(644, 17)}">How should it be withdrawn?</p>`
+  + `<div class="mth0" ${K(p, 'mth0')} style="top:683em"><b class="f-h3">Select method</b>${ic('chev-down-28', 'i28')}<i class="prs" ${K(p, 'pr-mth')}></i></div>`
+  + `<div class="mth1" ${K(p, 'mth1')} style="top:683em;opacity:0"><span class="tmb"><i class="hatch"></i>${ic('geo2-24')}</span><div class="mtx2"><p class="f-h4">${RIA.point}</p><u class="f-b12">Change pickup point</u></div>${ic('cancel-filled-16', 'i16 mcx')}</div>`
+  + `<div class="who" ${K(p, 'who')} style="top:777em;opacity:0"><i class="sep" style="top:0"></i><p class="f-h5m sec fq" style="${tp(25, 17)}">Who will withdraw?</p>`
+  + `<i class="prs wprs" ${K(p, 'pr-who')}></i>`
+  + `<div class="wrw" ${K(p, 'who0')} style="top:64em">${ic('person-24')}<b class="f-h3">Select recipient</b>${ic('chev-down-28', 'i28')}</div>`
+  + `<div class="wrw" ${K(p, 'who1')} style="top:64em;opacity:0">${ic('person-24')}<b class="f-h3">Myself</b>${ic('chev-down-28', 'i28')}</div></div></div>`
+  + `</div>` + nav('arrow-left', 'Withdraw with Ria') + `<i class="tfade"></i><i class="sfade" ${K(p, 'ffade')} style="top:632em;opacity:0"></i>`
+  + `<div class="bbar fbar"><span class="btn off"><b class="f-h5">Confirm withdrawal</b></span><span class="btn on" ${K(p, 'cfon')} style="opacity:0"><i class="prs" ${K(p, 'pr-cf')}></i><b class="f-h5">Confirm withdrawal</b></span></div>`
+  + `<i class="dim" ${K(p, 'd-form')}></i></div>`;
+
+// Select pickup point (10451:61270): no row picked yet; the picked row turns grey with a dark thumbnail.
+const sList = (p: string) => `<div class="scr modal" ${K(p, 's-list')}>`
+  + nav('cancel', 'Select pickup point') + `<p class="f-h5 lsr">Search address or location</p>`
+  + PICKUP.map((t, i) => `<div class="prow" style="top:${128 + i * 80}em">${i === PICK ? `<i class="psel" ${K(p, 'psel')}></i>` : ''}<span class="tmb"><i class="hatch"></i>${ic('geo2-24')}${i === PICK ? `<span class="tmbd" ${K(p, 'pseld')}>${ic('geo2-24')}</span>` : ''}</span><p class="f-m14b">${t}</p>${ic('chev-right-24', 'i24 mch')}</div>`).join('')
+  + `<i class="sfade" style="top:752em;height:60em"></i><i class="dim" ${K(p, 'd-list')}></i></div>`;
+
+// Order confirmed (10949:67417): the PIN grouped as it is read out, no fee lines, one country, the point's name wraps.
+const tiles = (p: string, top: number, state: string) => `<div class="tl tst" style="top:${top}em"><i class="hatch"></i>${state}</div>`
+  + `<div class="tl tor" style="top:${top + 76}em"><i class="hatch"></i><p class="f-b12 sec lab">Order number</p><p class="f-h3m val">${RIA.order}${ic('copy-24')}</p><i class="dv"></i><p class="f-b12 sec lab" style="${tp(89, 12)}">PIN</p><p class="f-h3m val" style="${tp(104, 24)}">${RIA.pin}${ic('copy-24')}</p></div>`
+  + `<div class="tl tam" style="top:${top + 269}em"><i class="hatch"></i><p class="f-b12 sec lab">Amount</p><p class="f-h1m val">${RIA.amount}</p><i class="dv" style="top:89em"></i>`
+  + `<p class="f-b12 sec lab" style="${tp(102, 12)}">Recipient</p><p class="f-h3m val" style="${tp(117, 24)}">${RIA.name}</p><p class="f-m14 sec" style="${tp(150, 14)}">${RIA.phone}</p><i class="dv" style="top:178em"></i>`
+  + `<p class="f-b12 sec lab" style="${tp(191, 12)}">Destination country</p><p class="f-h3m val ctv" style="${tp(210, 24)}">${flag}${RIA.country}</p></div>`
+  + `<div class="tl tdl" style="top:${top + 544}em"><i class="hatch"></i><p class="f-b12 sec lab">Delivery method</p><span class="thw">${I('thumb-pin-40')}</span><p class="f-b12 dpt">${RIA.point}</p><span class="mbtn"><b class="f-m14b">Locate</b><i class="prs" ${K(p, 'pr-locate')}></i></span></div>`
+  + `<div class="tl tin" style="top:${top + 652}em">${ic('info-16', 'i16')}<p class="f-p13">To pick up the money in person, the recipient will need a PIN.</p>${ic('question-16', 'i16 q')}<u class="f-p13b">How to withdraw cash?</u></div>`;
+const stReady = `${ic('check-circle-20', 'i20')}<b class="f-h6">Ready for payout</b>`;
+const sConf = (p: string) => `<div class="scr modal" ${K(p, 's-conf')}><div class="csc" ${K(p, 'csc')}>`
+  + `<div class="chw">${check(p)}</div><p class="f-h4 ctt">Withdrawal order confirmed</p>`
+  + `<p class="f-s15 sec tlf">Time left for pickup</p><b class="f-h6 tlv">${RIA.left}</b><span class="pbar"><i class="hatch"></i><span class="pbw" ${K(p, 'pbw')}><span class="pbi" ${K(p, 'pbi')}></span></span></span>`
+  + tiles(p, 426, stReady)
+  + `</div><div class="nav"><span class="ic i24 nl">${I('cancel')}</span></div><i class="tfade"></i><i class="sfade" style="top:588em"></i>`
+  + `<div class="bbar cbar"><i class="bline"></i><span class="btn"><b class="f-h5">Share order details</b></span><u class="f-h5 lnk">Go back</u></div>`
+  + `<i class="dim" ${K(p, 'd-conf')}></i></div>`;
+
+// ---- the locator (CashLocator's approved app over our map; the intro sheet of 11964:149039) ----
+// Nearest points (the first row peeks): Biedronka's ATM takes no deposits; with Cash-in on it gives way to Paysafecash.
+const dist = (m: { x: number; y: number }) => `${Math.round(Math.hypot(m.x - U.x, m.y - U.y) / 10) * 10}${NB}m`;
+const P = Object.fromEntries(POINTS.map((p) => [p.id, p]));
+const ROW0 = [
+  { t: 'Biedronka, Kopalniana 12', s: 'ATM • Open 06:00–22:00', d: dist(P.bied), logo: logoBied, cls: 'bd' },
+  { t: 'Paysafecash, Kościuszki 15', s: 'Cash-in • Open 06:00–23:00', d: dist(P.psc), logo: logoPscL, cls: 'psc' },
+];
+const CARDS = [
+  { k: 'cpsc', t: 'Paysafecash, Kościuszki 15', s: `${dist(P.psc)} • Open 06:00–23:00`, logo: logoPscL, cls: 'psc' },
+  { k: 'cria', t: 'Poczta Polska, Lwowska 7', s: `${dist(P.ria)} • Open 08:00–20:00`, logo: logoRiaL, cls: 'ria' },
+];
+const CHIPS = ['Cash-in', 'ATM', 'Ria', 'Paysafecash', 'Cash-out', '24/7'];
+const sLoc = (p: string, Pq: Q = P0) => `<div class="scr s-loc" ${K(p, 's-loc')}>`
+  + `<div class="mapw" ${K(p, 'mapw')}><i class="pbase"></i>`
+  + `<img class="map" ${K(p, 'mw')} src="${mapWide}" alt="" style="width:${em((WE.x1 - WE.x0) * LW)};${restMap(WE, LW, Pq)};opacity:0" loading="lazy" decoding="async" />`
+  + `<img class="map" ${K(p, 'ms')} src="${illuMap}" alt="" style="width:${em((SE.x1 - SE.x0) * LS)};${restMap(SE, LS, Pq)}" loading="eager" decoding="async" />`
+  + lbls.map((s, i) => `<span class="lb" ${K(p, `lb${i}`)} data-x="${s.x}" data-y="${s.y}" data-a="${s.a}" style="${restT(s, ` rotate(${s.a}deg)`, Pq)}"><span>${s.name}</span></span>`).join('')
+  + POINTS.map((m) => `<span class="pt" ${K(p, `p-${m.id}`)} data-id="${m.id}" style="${restT(m, '', Pq)}"><img class="pa" ${K(p, `pa-${m.id}`)} src="${pinApp}" alt="" />${SEL.includes(m.id) ? `<img class="pas" ${K(p, `ps-${m.id}`)} src="${pinAppSel}" alt="" />` : ''}</span>`).join('')
+  + ['w', 'e'].map((g) => `<span class="gp" ${K(p, `g${g}`)} style="${restT(GC[g], '', Pq)};opacity:0"><i class="go" ${K(p, `go${g}`)}></i><i class="gi" ${K(p, `gi${g}`)}></i><span class="gn" ${K(p, `gn${g}`)}><b>${GC[g].n}</b></span></span>`).join('')
+  + `<span class="me" ${K(p, 'me')} style="${restT(U, '', Pq)}"><i class="meh" ${K(p, 'meh')}></i><img src="${meDot}" alt="" /></span></div>`
+  + `<span class="acr" ${K(p, 'acr')}>© OpenStreetMap contributors</span><i class="agrad"></i>`
+  + CARDS.map((c) => `<div class="aloc" ${K(p, c.k)}><span class="lg"><img class="${c.cls}" src="${c.logo}" alt="" /></span><span class="tx"><b>${c.t}</b><small>${c.s}</small><u>View details</u></span><span class="x">${I('close-small')}</span><i class="prs" ${K(p, `pr-${c.k}`)}></i></div>`).join('')
+  + `<div class="asheet" ${K(p, 'asheet')}><i class="hdl"></i><p class="st">Nearest points</p><div class="arow r0">`
+  + ROW0.map((r, i) => `<div class="rw" ${K(p, `row0${'ab'[i]}`)} style="${i ? 'opacity:0' : ''}"><span class="lg"><img class="${r.cls}" src="${r.logo}" alt="" /></span><span class="tx"><b>${r.t}</b><small>${r.s}</small></span><span class="dist">${r.d}</span></div>`).join('')
+  + `</div></div>`
+  + `<div class="achips">${CHIPS.map((c, i) => `<span class="ach">${c}${i === 0 || i === 2 ? `<span class="ach on" ${K(p, `ach${i}`)} style="opacity:0">${c}</span>` : ''}</span>`).join('')}</div>`
+  + `<div class="ahead"><span class="ax">${I('close')}</span><p class="at">Find your point</p><p class="as">Search address or location</p><div class="seg"><i class="hatch"></i><span class="on">Map</span><span>List</span></div></div>`
+  + `<i class="iscrim" ${K(p, 'iscrim')} style="opacity:0"></i>`
+  + `<div class="isheet" ${K(p, 'isheet')}><i class="hdl"></i><div class="wdw">${world(p)}</div>`
+  + `<p class="f-h5 itt">Find your nearest ATMs and cash points</p><p class="f-s15 sec ibd">Find a point to deposit or withdraw cash.</p><i class="idv"></i>`
+  + `<p class="ifl" style="top:358em"><span class="ic i32">${I('fl-pin')}</span><span class="f-s15p">Thousands of locations available.</span></p>`
+  + `<p class="ifl" style="top:406em"><span class="ic i32">${I('fl-receipt')}</span><span class="f-s15p">Fees depend on your plan.</span></p>`
+  + `<p class="ifl" style="top:454em"><span class="ic i32">${I('fl-clock')}</span><span class="f-s15p">Filter for 24/7 availability.</span></p>`
+  + `<span class="btn ibtn"><i class="prs" ${K(p, 'pr-start')}></i><b class="f-h5">Start searching</b></span></div>`
+  + `<i class="dim" ${K(p, 'd-loc')}></i></div>`;
+
+// ---------------- phones ----------------
+// A phone: 375 × 812 dp, 50 dp corners, the 2 dp #222 rim and the near shadow; the far shadow on its own layer (it fades
+// with the rest: the awake phone is the lifted one); a resting dim layer (8 %).
+// Placed by class: pl / pm / pr. Wide plates (16:9, and 3:2 from 58.75 to 75rem): centres at 20 / 50 / 80 % of the width
+// (±30cqw), all on the plate's vertical centre; 4:5: 620 dp between centres (the camera travels between them).
+const phone = (p: string, pos: 'pl' | 'pm' | 'pr', rest: boolean, screens: string) => `<i class="phs ${pos}${rest ? ' rest' : ''}" ${K(p, 'phs')}></i><div class="ph ${pos}${rest ? ' rest' : ''}" ${K(p, 'ph')}>`
+  + screens + statusBar + `<i class="rd" ${K(p, 'rd')}></i></div>`;
+const html = `<div class="stage" ${K('b', 'stage')}>`
+  + phone('bL', 'pl', false, sHub('bL') + sMeth('bL') + sBar('bL'))
+  + phone('bC', 'pm', true, sLoc('bC'))
+  + phone('bR', 'pr', true, sForm('bR') + sList('bR') + sConf('bR'))
+  + `<span class="tap" ${K('b', 'tap')}></span></div>`;
+const CITY = JSON.stringify({ U, Z0, P0, POINTS, GC, LS, LW, SE: { x0: SE.x0, y0: SE.y0 }, WE: { x0: WE.x0, y0: WE.y0 } });
+---
+
+<figure class="ch" data-ch data-city={CITY}>
+  <div class="plate">
+    <div class="scene" aria-hidden="true" inert set:html={html} />
+    <button class="toggle media-toggle" type="button" hidden aria-label="Pause animation">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <figcaption class="sr-only">
+    Three screens of the ZEN.COM app side by side. On the left, the Cash Hub: deposit cash, withdraw cash, cash and
+    crypto, and find ATMs and cash points. A deposit with Paysafecash
+    ends in a barcode to show at a store's till. In the middle, the cash point locator opens on a map of Gdańsk
+    Wrzeszcz (map data © OpenStreetMap contributors):
+    filtered to places that take deposits, a Paysafecash store is picked. On the right, a cash withdrawal with Ria,
+    designed for the app: 400 PLN, picked up in person at the post office on Lwowska 7, confirmed with an order number
+    and a PIN. Its Locate button takes the locator to that post office, and the map flies there.
+  </figcaption>
+</figure>
+
+<style is:global>
+  @font-face { font-family: 'Nunito'; src: url('../assets/projects/cash/fonts/nunito-latin.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Nunito'; src: url('../assets/projects/cash/fonts/nunito-latin-ext.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+
+  .ch { margin: 0; }
+  /* --u: px per design point at the frame-0 camera (the script sets it in px; this is the no-JS still's). */
+  .ch .plate {
+    --btn: 2.25rem; --btn-inset: 1rem; --dim: 0.08;
+    /* 16:9: the awake phone 0.86 × 1.08 = 92.9 % of the plate's height (built at that size, so its text is sharp);
+       resting ones 0.90 / 1.08 of it. Every phone on the plate's vertical centre. --hc: half the plate's height. */
+    --u: 0.0643411cqw; --hc: 28.125cqw; --rs: 0.8333;
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size; aspect-ratio: 16 / 9;
+    border-radius: calc(var(--btn) / 2 + var(--btn-inset));
+    /* ZEN green, lit from the top left; dark: a deep emerald that reads as green, not black. */
+    background: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%);
+  }
+  /* Dark: evenly lit (two weak lights, a narrow range) and still green, not black. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .ch .plate { background: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  }
+  :root[data-theme='dark'] .ch .plate { background: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  /* 58.75–75rem: a taller plate (3:2), so the three phones keep a readable size (review fault 8). */
+  @media (min-width: 58.7501rem) and (max-width: 75rem) {
+    .ch .plate { aspect-ratio: 3 / 2; --u: 0.0762562cqw; --hc: 33.3333cqw; }
+  }
+  /* 4:5 up to a plate of about 900 px: one phone at a time, at most 0.92 of the plate's width and at least 0.72 px per dp
+     (a little out from slot 02's 0.88: a screen reads in its context; 15 dp text ≥ 10.8 px), running off the foot, or
+     standing whole on a tall plate. The depth relay is a wide-plate idea: resting phones at 0.97 here. */
+  @media (max-width: 58.75rem) { .ch .plate { aspect-ratio: 4 / 5; --u: min(0.245333cqw, max(0.141626cqw, 0.72px)); --rs: 0.97; } }
+
+  .ch .scene { position: absolute; inset: 0; }
+  .ch .defs { position: absolute; width: 0; height: 0; }
+  /* The stage: dp space, the centre phone's top-left at its origin, the frame-0 camera (wide: the three phones centred;
+     4:5: on the left phone, its top 4 % under the plate's top when it runs off, centred when it fits). */
+  .ch .stage { position: absolute; left: 0; top: 0; width: 0; height: 0; font-size: var(--u); transform-origin: 0 0; transform: translate(calc(50cqw - 187.5 * var(--u)), calc(var(--hc) - 406 * var(--u))); }
+  @media (max-width: 58.75rem) { .ch .stage { transform: translate(calc(50cqw + 432.5 * var(--u)), max(4cqw, calc(62.5cqw - 406 * var(--u)))); } }
+  .ch .stage :is(img, svg) { display: block; max-width: none; }
+  .ch .stage p { margin: 0; }
+  .ch .stage * { box-sizing: content-box; }
+  .ch .ic, .ch .ic svg { display: block; }
+  .ch .i12 { width: 12em; height: 12em; } .ch .i16 { width: 16em; height: 16em; } .ch .i20 { width: 20em; height: 20em; } .ch .i24 { width: 24em; height: 24em; } .ch .i28 { width: 28em; height: 28em; } .ch .i32 { width: 32em; height: 32em; flex: none; } .ch .i40 { width: 40em; height: 40em; }
+  .ch .ic svg { width: 100%; height: 100%; }
+  .ch .lay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .ch .lay > svg { width: 100%; height: 100%; }
+
+  /* ZEN's type scale (Nunito; Figma variables). */
+  .ch .stage :is(p, b, u, small) { font-family: Nunito, sans-serif; color: #222; font-style: normal; }
+  .ch .f-xxl { font: 700 24em / 1.4167 Nunito, sans-serif; }
+  .ch .f-h1m { font: 500 36em / 1.2778 Nunito, sans-serif; }
+  .ch .f-h2 { font: 600 28em / 1.3571 Nunito, sans-serif; }
+  .ch .f-hero { font: 600 48em / 1.25 Nunito, sans-serif; }
+  .ch .f-h3 { font: 700 24em / 1.375 Nunito, sans-serif; }
+  .ch .f-h3m { font: 500 24em / 1.375 Nunito, sans-serif; }
+  .ch .f-h4 { font: 700 19em / 1.3684 Nunito, sans-serif; }
+  .ch .f-h5 { font: 700 17em / 1.3529 Nunito, sans-serif; }
+  .ch .f-h5m { font: 500 17em / 1.3529 Nunito, sans-serif; }
+  .ch .f-st17 { font: 700 17em / 1.3529 Nunito, sans-serif; }
+  .ch .f-p17 { font: 600 17em / 1.3529 Nunito, sans-serif; }
+  .ch .f-h6 { font: 700 15em / 1.3333 Nunito, sans-serif; }
+  .ch .f-h6m { font: 500 15em / 1.3333 Nunito, sans-serif; }
+  .ch .f-s15 { font: 600 15em / 1.2667 Nunito, sans-serif; }
+  .ch .f-s15p { font: 600 15em / 1.2667 Nunito, sans-serif; color: #222; }
+  .ch .f-m14 { font: 600 14em / 1.1429 Nunito, sans-serif; }
+  .ch .f-m14b { font: 700 14em / 1.1429 Nunito, sans-serif; }
+  .ch .f-p13 { font: 600 13em / 1.3077 Nunito, sans-serif; }
+  .ch .f-p13b { font: 700 13em / 1.3077 Nunito, sans-serif; }
+  .ch .f-b12 { font: 700 12em / 1.1667 Nunito, sans-serif; }
+  .ch .stage .sec { color: #727272; }
+  .ch .stage u { text-decoration: underline; text-underline-position: from-font; text-decoration-skip-ink: none; }
+
+  /* ---------- a phone: 375 × 812 dp, 50 dp corners, the 2 dp #222 rim (ZEN.COM default), the near shadow; the far
+     shadow on its own layer (.phs), 35 % of it while the phone rests ---------- */
+  .ch :is(.ph, .phs) { position: absolute; left: 0; top: 0; width: 375em; height: 812em; border-radius: 50em; transform-origin: 187.5em 406em;
+    --tx: 0px; --ty: 0px; --s: 1; transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
+  .ch .ph { overflow: hidden; background: #fff; isolation: isolate; box-shadow: 0 0 0 2em #222, 0 2em 8em rgb(30 26 16 / 0.06); }
+  .ch .phs { box-shadow: 0 24em 60em -12em rgb(30 26 16 / 0.16); }
+  .ch :is(.ph, .phs).pl { --tx: -30cqw; }
+  .ch :is(.ph, .phs).pr { --tx: 30cqw; }
+  .ch :is(.ph, .phs).rest { --s: var(--rs); }
+  .ch .phs.rest { opacity: 0.35; }
+  /* 4:5: phones 620 dp apart, so no part of a neighbour (rim or shadow) is on the plate while one is centred: half the
+     widest view (353 dp, a whole phone at 0.92 of the plate's height) + half a phone + the far shadow's reach (~60 dp) */
+  @media (max-width: 58.75rem) { .ch :is(.ph, .phs).pl { --tx: -620em; } .ch :is(.ph, .phs).pr { --tx: 620em; } }
+  .ch .rd { position: absolute; inset: 0; background: #000; z-index: 20; opacity: 0; }
+  .ch .ph.rest .rd { opacity: 0.08; }
+  .ch .scr { position: absolute; left: 0; top: 0; width: 375em; height: 812em; background: #fff; overflow: hidden; }
+  .ch .scr > *, .ch .fsc > *, .ch .csc > * { position: absolute; }
+  .ch .scr { opacity: 0; transform: translateX(375em); }
+  .ch .modal { box-shadow: 0 -10em 28em rgb(30 26 16 / 0.1); } /* (a white modal rising over a white screen has an edge) */
+  /* frame 0 and the poster: the hub, the map, and the right phone resting on the Ria form's empty state */
+  .ch .s-hub, .ch .s-loc, .ch .s-form { opacity: 1; transform: none; }
+  .ch .dim { inset: 0; width: 375em; height: 812em; background: #000; opacity: 0; z-index: 30; }
+  /* The hatch: Figma's PatternLight image fill (a 32 dp tile at 15 %), rebuilt as a vector tile: 45° lines rising to the
+     right, 4 dp apart along a row (2.83 dp across), 0.95 dp wide along a row (0.67 across), #161616; anchored top left. */
+  /* Scroll fades (author, 2026-11-30): where content scrolls under a button bar, a sticky header or the screen's edge, it
+     fades to the surface over a light blur, the blur masked so it fades in too. Fixed to the screen, not to the content. */
+  .ch .sfade, .ch .tfade { left: 0; width: 375em; height: 40em; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.7) 55%, #fff 100%);
+    -webkit-backdrop-filter: blur(calc(2.5 * var(--u))); backdrop-filter: blur(calc(2.5 * var(--u)));
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 65%); mask-image: linear-gradient(180deg, transparent 0%, #000 65%); }
+  .ch .tfade { top: 88em; height: 28em; transform: scaleY(-1); }
+  .ch .hatch { position: absolute; inset: 0; border-radius: inherit; opacity: 0.15; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M-0.475 0h.95l-32 32h-.95zM3.525 0h.95l-32 32h-.95zM7.525 0h.95l-32 32h-.95zM11.525 0h.95l-32 32h-.95zM15.525 0h.95l-32 32h-.95zM19.525 0h.95l-32 32h-.95zM23.525 0h.95l-32 32h-.95zM27.525 0h.95l-32 32h-.95zM31.525 0h.95l-32 32h-.95zM35.525 0h.95l-32 32h-.95zM39.525 0h.95l-32 32h-.95zM43.525 0h.95l-32 32h-.95zM47.525 0h.95l-32 32h-.95zM51.525 0h.95l-32 32h-.95zM55.525 0h.95l-32 32h-.95zM59.525 0h.95l-32 32h-.95zM63.525 0h.95l-32 32h-.95z'/%3E%3C/svg%3E") 0 0 / 32em 32em repeat; }
+  .ch .prs { position: absolute; inset: 0; border-radius: inherit; background: #222; opacity: 0; }
+  .ch .asb { position: absolute; left: 0; top: 0; width: 375em; height: 44em; z-index: 10; }
+  .ch .asb > * { position: absolute; }
+  .ch .sbt { left: 34.19em; top: 18.39em; width: 26.784em; height: 10.356em; }
+  .ch .sbi { left: 293.99em; top: 17em; width: 66.328em; height: 12em; }
+  .ch .sbt svg, .ch .sbi svg { width: 100%; height: 100%; }
+  .ch .home { position: absolute; left: 120.5em; top: 799em; width: 134em; height: 5em; border-radius: 3em; background: #000; z-index: 10; }
+
+  /* the nav bar (44 dp under the status bar) */
+  .ch .nav { left: 0; top: 0; width: 375em; height: 88em; background: #fff; }
+  .ch .nav > * { position: absolute; }
+  .ch .nl { left: 22em; top: 54em; }
+  .ch .nr { left: 331em; top: 54em; }
+  .ch .nt { left: 0; top: 54.5em; width: 375em; text-align: center; white-space: nowrap; font-size: 17em; width: 22.0588em; top: 3.2059em; }
+
+  /* hub (17135:78163) and its graphic */
+  .ch .hg { left: 123.5em; top: 88em; width: 128em; height: 128em; }
+  .ch .hg > * { position: absolute; }
+  .ch [data-k$='-hgd'] { transform-origin: 64em 64em; }
+  .ch [data-k$='-hgw'], .ch [data-k$='-hgf'] { transform-origin: 64em 106em; }
+  .ch .pie { position: absolute; left: 0; top: 0; }
+  .ch .pq, .ch .pr { position: absolute; top: 0; overflow: hidden; }
+  .ch .pc { position: absolute; }
+  .ch .pc > svg { width: 100%; height: 100%; }
+  .ch .hl { left: 0; top: 232em; width: 375em; text-align: center; width: 15.625em; top: 9.6667em; }
+  .ch .bal { left: 0; width: 25em; top: 18.8em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ch .bal u { font-weight: 700; }
+  .ch .tile { width: 163.5em; height: 162em; border-radius: 20em; }
+  .ch .tile > * { position: absolute; }
+  .ch .tile .i40 { left: 20em; top: 20em; }
+  .ch .ttx { left: 20em; top: 72em; width: 119.5em; display: flex; flex-direction: column; gap: 2em; }
+  .ch .ttx > * { position: relative; }
+  .ch .f-m12 { font: 600 12em / 1.1667 Nunito, sans-serif; }
+  .ch .t-dep { left: 20em; top: 333em; }
+  .ch .t-wd { left: 191.5em; top: 333em; }
+  .ch .t-cry { left: 20em; top: 503em; }
+  .ch .badge { left: 105.5em; top: 12em; height: 25em; padding: 0 10em; border-radius: 16em; background: #fff; box-shadow: inset 0 0 0 2em #222; display: grid; place-items: center; }
+  .ch .badge > b { position: relative; }
+  .ch .locw { left: 191.5em; top: 503em; width: 163.5em; height: 162em; }
+  .ch .locc { position: absolute; inset: 0; border-radius: 20em; overflow: hidden; background: #f3f2ef; }
+  .ch .locc::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1em #dfdfdf; z-index: 2; }
+  .ch .locc > * { position: absolute; }
+  .ch .lmap { height: auto; }
+  .ch .lpin { width: 32em; height: 32em; }
+  .ch .lpin svg { width: 100%; height: 100%; }
+  .ch .lgrad { left: 0; top: 29em; width: 163.5em; height: 129em; opacity: 0.8; background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.83) 50%, #fff 100%); }
+  .ch .lcr { left: 0.8696em; top: 0.8696em; padding: 0.2em 0.6em; border-radius: 0.6em; background: rgb(255 255 255 / 0.72); font: 600 11.5em / 1.4 Nunito, sans-serif; color: #5f5f5f; white-space: nowrap; }
+  .ch .ltx { left: 19.5em; top: 71em; width: 124em; display: flex; flex-direction: column; gap: 2em; }
+  .ch .ltx > * { position: relative; }
+
+  /* deposit methods (13445:163116) */
+  .ch .mlab { left: 1.3333em; top: 7.4667em; }
+  .ch .mrow { left: 0; width: 375em; height: 80em; }
+  .ch .mrow > * { position: absolute; }
+  .ch .mlogo { left: 20em; top: 10em; width: 60em; height: 60em; }
+  .ch .mlogo img { position: absolute; }
+  .ch .mlogo .lp { left: 0; top: 0; width: 60em; height: 60em; }
+  .ch .mlogo .le { left: 12em; top: 6em; width: 36em; height: 47em; }
+  .ch .mlogo .ls { left: 0; top: 9em; width: 60em; height: 42em; }
+  .ch .mlogo .lr { left: 5.24em; top: 11.18em; width: 49.52em; height: 32.87em; }
+  .ch .mtx { left: 96em; top: 18em; display: flex; flex-direction: column; gap: 2em; white-space: nowrap; }
+  .ch .mtx > * { position: relative; }
+  .ch .mch { left: 331em; top: 28em; }
+
+  /* the Paysafecash barcode (8737:56405) */
+  .ch .blab { left: 0; top: 8em; width: 25em; text-align: center; }
+  .ch .bamt { left: 0; top: 3em; width: 7.8125em; text-align: center; }
+  .ch .bwin { left: 101.5em; top: 216em; width: 172em; height: 164em; overflow: hidden; transform: translateX(-172em); }
+  .ch .bwi { width: 172em; height: 164em; transform: translateX(172em); }
+  .ch .bwi svg { width: 100%; height: 100%; }
+  .ch .bdig { left: 0; top: 27.7143em; width: 26.7857em; text-align: center; letter-spacing: 0.01em; opacity: 0; }
+  .ch .tsug { left: 20em; top: 436em; width: 335em; height: 330em; border-radius: 20em; }
+  .ch .tsug > * { position: absolute; }
+  .ch .sh { left: 1.1765em; top: 1.1765em; }
+  .ch .sup { left: 295em; top: 21.5em; }
+  .ch .sfl { left: 20em; top: 63em; width: 295em; }
+  .ch .fl { display: flex; flex-direction: column; }
+  .ch .fl .fr { display: flex; align-items: center; gap: 20em; }
+  .ch .fl .fr > div { display: flex; flex-direction: column; gap: 5em; }
+  .ch .bbar { left: 0; width: 375em; background: #fff; z-index: 2; }
+  .ch .bbar > * { position: absolute; }
+  .ch .bbar.bar { top: 629em; height: 183em; }
+  .ch .bline { left: 20em; top: 0; width: 335em; height: 1em; background: #dfdfdf; }
+  .ch .bbar .btn { left: 67.5em; top: 20em; }
+  .ch .tbtn { left: 0; top: 110em; width: 375em; display: flex; justify-content: center; align-items: center; gap: 12em; }
+  .ch .tbtn > * { position: relative; }
+  .ch .btn { width: 240em; height: 60em; border-radius: 32em; background: #fff; box-shadow: inset 0 0 0 2em #222; display: grid; place-items: center; overflow: hidden; }
+  .ch .btn > b { position: relative; white-space: nowrap; }
+  .ch .btn.off { box-shadow: inset 0 0 0 2em #b5b5b5; }
+  .ch .stage .btn.off b { color: #b5b5b5; }
+
+  /* the Ria form (14978:87391) */
+  .ch .fsc { left: 0; top: 0; width: 375em; height: 812em; }
+  .ch .fsc > .nav { position: absolute; }
+  .ch .fq { left: 0; width: 375em; text-align: center; }
+  .ch .f-h5m.fq { width: 22.0588em; }
+  .ch .f-m14.fq { width: 26.7857em; }
+  .ch .ctry, .ch .cur, .ch .mth0, .ch .wrw { left: 0; width: 375em; display: flex; justify-content: center; align-items: center; gap: 8em; }
+  .ch .ctry > *, .ch .cur > *, .ch .mth0 > *, .ch .wrw > *, .ch .csel > * { position: relative; }
+  .ch .flag { width: 24em; height: 24em; }
+  /* the empty state (10386:67135): the language icon in its 44 dp avatar container, no gap to the label, 8 dp to the
+     chevron; the rows under it sit higher until their lines open (fgB: the currency line, fgC: also the fee note) */
+  .ch .ctry0 { height: 44em; gap: 0; }
+  .ch .ctry0 > .i28 { margin-left: 8em; }
+  .ch .cav { width: 44em; height: 44em; display: grid; place-items: center; }
+  .ch .cav svg { width: 24em; height: 24em; }
+  /* the location resolving: a soft light band sweeps the row (transform only) */
+  .ch .ctry0 > .shm { position: absolute; inset: 0 52em; border-radius: 12em; overflow: hidden; }
+  .ch .shb { position: absolute; left: 0; top: 0; width: 96em; height: 100%; background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.92) 50%, rgb(255 255 255 / 0)); transform: translateX(-96em); }
+  .ch .fg { left: 0; top: 0; width: 375em; height: 0; }
+  .ch .fg > * { position: absolute; }
+  .ch .ctv .flag { display: inline-block; vertical-align: -0.12em; margin-right: 0.33em; width: 1em; height: 1em; }
+  .ch .csel { display: flex; align-items: center; gap: 8em; padding-bottom: 3em; box-shadow: inset 0 -1em 0 #222; }
+  .ch .sep { left: 0; width: 375em; height: 1em; background: #ebebeb; }
+  .ch .amw { left: 0; width: 375em; height: 60em; }
+  .ch .amx { position: absolute; left: 0; top: 0; width: 7.8125em; display: flex; justify-content: center; align-items: center; white-space: nowrap; }
+  .ch .amx > svg { width: 0.5833em; height: 0.5833em; margin-left: 0.05em; }
+  .ch .stage .amx .ph0 { color: #a3a3a3; }
+  .ch .arv { left: 87.5em; width: 200em; height: 20em; }
+  .ch .arv svg { width: 100%; height: 100%; }
+  .ch .note { left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8em; padding: 8em 12em; border-radius: 20em; white-space: nowrap; }
+  .ch .note > * { position: relative; }
+  .ch .note > .hatch { position: absolute; }
+  .ch .mth0 .prs { position: absolute; inset: -8em 60em; border-radius: 12em; }
+  .ch .mth1 { left: 30em; width: 315em; height: 70em; }
+  .ch .mth1 > * { position: absolute; }
+  .ch .tmb { left: 0; top: 0; width: 48em; height: 48em; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+  .ch .tmb > .ic { position: relative; }
+  .ch .mtx2 { left: 60em; top: 0; width: 211em; display: flex; flex-direction: column; gap: 4em; }
+  .ch .mtx2 > * { position: relative; }
+  .ch .mcx { left: 285em; top: 16em; }
+  .ch .who { left: 0; width: 375em; height: 130em; }
+  .ch .who > * { position: absolute; }
+  .ch .wrw { height: 44em; }
+  .ch .wprs { left: 50em; top: 58em; width: 275em; height: 56em; border-radius: 12em; }
+  .ch .fbar { top: 672em; height: 140em; }
+  .ch .fbar .btn { left: 67.5em; top: 20em; }
+
+  /* select pickup point (10451:61270) */
+  .ch .lsr { left: 0; top: 5.4118em; width: 22.0588em; text-align: center; color: #a3a3a3 !important; }
+  .ch .prow { left: 0; width: 375em; height: 80em; box-shadow: inset 0 1em 0 #ebebeb; }
+  .ch .prow > * { position: absolute; }
+  .ch .prow .tmb { left: 12em; top: 16em; }
+  .ch .prow > p { left: 4.8571em; top: 0; width: 18.5em; height: 5.7143em; display: flex; align-items: center; }
+  .ch .psel { inset: 0; background: #ebebeb; opacity: 0; }
+  .ch .tmbd { position: absolute; inset: 0; border-radius: 50%; background: #222; display: grid; place-items: center; opacity: 0; }
+  .ch .tmbd .ic { filter: invert(1); }
+
+  /* order confirmed (10949:67417) · details */
+  .ch .csc { left: 0; top: 0; width: 375em; height: 1200em; }
+  .ch .chw { left: 105.5em; top: 112em; width: 164em; height: 164em; }
+  /* The status illustration at the DS's next image size (✅ImageContainer 164 dp; the design's 128 dp, one step up). Figma
+     keeps its strokes at 1.39 dp at every size (strokes don't scale), so the scaled 232 dp drawing gets 1.39 / 0.7069. */
+  .ch .chw .chk { transform-origin: 0 0; scale: 0.7069; }
+  .ch .chw .chk :is(.cs6, .cwi) path { stroke-width: 1.97; }
+  .ch .ctt { left: 0; top: 15.3684em; width: 19.7368em; text-align: center; }
+  .ch .tlf { left: 2em; top: 23.3333em; }
+  .ch .tlv { left: auto; right: 2em; top: 23.3333em; }
+  .ch .pbar { left: 30em; top: 382em; width: 315em; height: 20em; border-radius: 20em; }
+  .ch .pbw { position: absolute; inset: 0; overflow: hidden; border-radius: 20em; opacity: 0; transform: translateX(-315em); } /* (empty at rest: frame 0 is the form) */
+  .ch .pbi { position: absolute; left: 0; top: 0; width: 273.9em; height: 20em; border-radius: 20em; background: #222; transform: translateX(315em); }
+  /* The time-left fill: ZEN dark (#222, the outlined style; author's pick over the design's grey and green). */
+  .ch .tl { left: 20em; width: 335em; border-radius: 20em; }
+  .ch .tl > * { position: absolute; }
+  .ch .tst { height: 60em; }
+  .ch .tst > .i20 { left: 20em; top: 20em; }
+  .ch .tst > b { left: 3.2em; top: 1.3333em; white-space: nowrap; }
+  .ch .tor { height: 177em; }
+  .ch .lab { left: 1.3333em; top: 1.3333em; }
+  .ch .val { left: 0.6667em; top: 1.2917em; display: flex; align-items: center; gap: 0.3333em; white-space: nowrap; }
+  .ch .val .ic { width: 1em; height: 1em; }
+  .ch .f-h1m.val { left: 0.4444em; top: 0.8611em; }
+  .ch .dv { left: 16em; top: 76em; width: 303em; height: 1em; background: #dfdfdf; }
+  .ch .tam { height: 259em; }
+  .ch .tam .f-m14 { left: 1.1429em; }
+  .ch .tdl { height: 92em; }
+  .ch .thw { left: 16em; top: 39em; width: 40em; height: 40em; }
+  .ch .thw svg { width: 100%; height: 100%; }
+  .ch .dpt { left: 5.3333em; top: 3.25em; width: 14.5em; line-height: 1.1667; }
+  .ch .mbtn { left: 249em; top: 43em; height: 32em; padding: 0 12em; border-radius: 16em; box-shadow: inset 0 0 0 2em #222; display: grid; place-items: center; overflow: hidden; background: #fff; }
+  .ch .mbtn > * { position: relative; }
+  .ch .mbtn .prs { position: absolute; }
+  .ch .tin { height: 97em; background: #f7f7f7; }
+  .ch .tin > .i16 { left: 16em; top: 16em; }
+  .ch .tin > .q { top: 64em; }
+  .ch .tin > p { left: 3.0769em; top: 1.2308em; width: 21.3em; }
+  .ch .tin > u { left: 3.0769em; top: 4.9231em; }
+  .ch .cbar { top: 628em; height: 184em; }
+  .ch .cbar .lnk { left: 0; top: 6.6em; width: 22.0588em; text-align: center; }
+
+  /* the status check (232 dp; scaled where the design is smaller) */
+  .ch .chk { position: relative; width: 232em; height: 232em; }
+  .ch .chk > * { position: absolute; }
+  .ch .cdisc { left: 1.74em; top: 1.74em; width: 230.24em; height: 230.24em; border-radius: 50%; overflow: hidden; transform-origin: 50% 50%; }
+  .ch .cf { left: 20.72em; top: 20.69em; width: 192.35em; height: 192.35em; }
+  .ch .cs6 { position: absolute; inset: 0; }
+  .ch .cw { left: 77.12em; top: 5.37em; width: 125.07em; height: 155.43em; overflow: hidden; transform: translateX(-125.07em); }
+  .ch .cwi { position: absolute; inset: 0; transform: translateX(125.07em); }
+  .ch .chk svg { width: 100%; height: 100%; }
+
+  /* ---------- the locator (CashLocator's app, approved 2026-11-29) ---------- */
+  .ch .s-loc { background: #f3f2ef; }
+  .ch .mapw { left: 0; top: 0; width: 375em; height: 812em; transform-origin: 187.5em 406em; }
+  .ch .mapw > * { position: absolute; left: 0; top: 0; }
+  .ch .pbase { left: -9000em; top: -9000em; width: 20000em; height: 20000em; background: #f3f2ef; }
+  .ch .map { transform-origin: 0 0; height: auto; user-select: none; }
+  .ch .lb { width: 0; height: 0; transform-origin: 0 0; }
+  .ch .lb > span { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; font: 700 12em/1 Nunito, sans-serif; color: #8d8a84; text-shadow: 0 0 0.25em #fff, 0 0 0.25em #fff, 0 0 0.25em #fff; }
+  .ch .gp, .ch .pt, .ch .me { width: 0; height: 0; }
+  .ch .gp > *, .ch .pt > *, .ch .me > * { position: absolute; }
+  .ch .go, .ch .gi { width: 60em; height: 60em; left: -30em; top: -30em; border-radius: 50%; background: #222; }
+  .ch .gi { width: 56em; height: 56em; left: -28em; top: -28em; background: #fff; }
+  .ch .gp > .gn { left: -30em; top: -30em; width: 60em; height: 60em; display: grid; place-items: center; }
+  .ch .gn > b { position: static; font: 700 17em/1.353 Nunito, sans-serif; color: #222; font-variant-numeric: tabular-nums; }
+  .ch .pa { width: 32em; height: 32em; left: -15.8em; top: -31.5em; transform-origin: 49.4% 98.4%; }
+  .ch .pas { width: 48em; height: 48em; left: -23.7em; top: -46.8em; opacity: 0; transform-origin: 49.4% 97.5%; }
+  .ch .me img { width: 43.33em; height: 43.33em; left: -21.67em; top: -20em; }
+  .ch .meh { left: -20em; top: -20em; width: 40em; height: 40em; border-radius: 50%; background: #6393f2; opacity: 0; } /* the customer's halo */
+  .ch .crt { display: inline-block; width: 0.03125em; height: 0.9em; margin-left: 0.04em; vertical-align: -0.08em; background: #222; } /* the typing caret, 1.5 dp (in em of the 48 dp line) */
+  .ch .acr { white-space: nowrap; padding: 0.2em 0.6em; border-radius: 0.6em; background: rgb(255 255 255 / 0.72); font: 600 11.5em/1.4 Nunito, sans-serif; color: #5f5f5f; transform: translate(1.3913em, 54.96em); }
+  .ch .ahead { left: 0; top: 0; width: 375em; height: 179em; background: #fff; }
+  .ch .ahead > * { position: absolute; }
+  .ch .ahead::after { content: ''; position: absolute; left: 0; top: 127em; width: 375em; height: 1em; background: #dfdfdf; }
+  .ch .ax { left: 22em; top: 54em; width: 24em; height: 24em; }
+  .ch .ax svg { width: 100%; height: 100%; }
+  .ch .at { left: 0; top: 3.2059em; width: 22.0588em; text-align: center; font: 700 17em/1.353 Nunito, sans-serif; }
+  .ch .stage .as { left: 0; top: 5.4706em; width: 22.0588em; text-align: center; font: 700 17em/1.353 Nunito, sans-serif; color: #a3a3a3; }
+  .ch .seg { left: 16em; top: 138em; width: 343em; height: 35em; border-radius: 32em; overflow: hidden; display: flex; }
+  .ch .seg > span { position: relative; flex: 1; display: grid; place-items: center; font: 700 15em/1.2667 Nunito, sans-serif; color: #222; }
+  .ch .seg > .on { background: #fff; border-radius: 2.1333em; box-shadow: inset 0 0 0 0.1333em #222; }
+  .ch .achips { left: 16em; top: 191em; display: flex; gap: 4em; }
+  .ch .ach { position: relative; height: 2.2667em; padding: 0 1em; border-radius: 1.1333em; background: #fff; box-shadow: inset 0 0 0 0.1333em #222; font: 700 15em/2.2667 Nunito, sans-serif; letter-spacing: 0.0133em; color: #222; white-space: nowrap; }
+  .ch .ach.on { position: absolute; left: 0; top: 0; font-size: 1em; background: #222; color: #fff; box-shadow: none; }
+  .ch .agrad { left: 0; top: 722em; width: 375em; height: 90em; opacity: 0.8; background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.83) 50%, #fff 100%); }
+  .ch .aloc { left: 33em; top: 0; width: 309em; height: 84em; border-radius: 22em; background: #fff; overflow: hidden; box-shadow: 1em 2em 8em rgb(34 34 34 / 0.16), 0 12em 32em rgb(34 34 34 / 0.16); transform: translateY(827em); opacity: 0; }
+  .ch .aloc > * { position: absolute; }
+  .ch .lg { width: 44em; height: 44em; border-radius: 50%; background: #fff; overflow: hidden; display: grid; place-items: center; }
+  .ch .lg img { position: static; width: 24em; height: 24em; object-fit: contain; }
+  .ch .lg img.ria { width: 25em; height: 16.6em; }
+  .ch .lg img.bd { width: 36em; height: 16.1em; }
+  .ch .lg img.psc { width: 24em; height: 16.8em; }
+  .ch .aloc .lg { left: 18em; top: 20em; box-shadow: 0 0 0 1em #f0f0f0; }
+  .ch .tx { display: flex; flex-direction: column; gap: 2em; }
+  .ch .tx > * { position: relative; }
+  .ch .tx b { font: 700 14em/1.1429 Nunito, sans-serif; color: #222; white-space: nowrap; }
+  .ch .stage .tx small { font: 700 12em/1.1667 Nunito, sans-serif; color: #727272; white-space: nowrap; }
+  .ch .tx u { font: 700 14em/1.1429 Nunito, sans-serif; color: #222; }
+  .ch .aloc .tx { left: 74em; top: 14em; gap: 4em; }
+  .ch .aloc .x { left: 271em; top: 34em; width: 16em; height: 16em; }
+  .ch .aloc .x svg { width: 100%; height: 100%; }
+  .ch .aloc .prs { inset: auto; left: 263em; top: 26em; width: 32em; height: 32em; border-radius: 50%; }
+  .ch .asheet { left: 0; top: 0; width: 375em; height: 640em; border-radius: 20em 20em 0 0; background: #fff; box-shadow: 1em 2em 8em rgb(34 34 34 / 0.16), 0 12em 32em rgb(34 34 34 / 0.16); transform: translateY(658em); }
+  .ch .asheet > * { position: absolute; }
+  .ch .hdl { left: 169em; top: 12em; width: 37em; height: 4em; border-radius: 2em; background: #a3a3a3; }
+  .ch .asheet .st { left: 1.1765em; top: 2.1765em; font: 700 17em/1.353 Nunito, sans-serif; }
+  .ch .arow { left: 20em; top: 72em; width: 335em; height: 68em; border-radius: 34em; background: #f7f7f7; overflow: hidden; }
+  .ch .rw { position: absolute; inset: 0; }
+  .ch .rw > * { position: absolute; }
+  .ch .arow .lg { left: 12em; top: 12em; }
+  .ch .arow .tx { left: 64em; top: 0; width: 196em; height: 68em; justify-content: center; gap: 4em; }
+  .ch .arow .dist { left: auto; right: 0.9412em; top: 1.3235em; font: 700 17em/1.353 Nunito, sans-serif; color: #222; }
+  .ch .iscrim { left: 0; top: 0; width: 375em; height: 812em; background: rgb(34 34 34 / 0.3); }
+  .ch .isheet { left: 0; top: 196em; width: 375em; height: 616em; border-radius: 20em 20em 0 0; background: #fff; box-shadow: 1em 2em 8em rgb(34 34 34 / 0.16), 0 12em 32em rgb(34 34 34 / 0.16); transform: translateY(640em); }
+  .ch .isheet > * { position: absolute; }
+  .ch .wdw { left: 105.5em; top: 40em; width: 164em; height: 164em; }
+  .ch .wd { position: absolute; inset: 0; }
+  .ch .wd > * { position: absolute; }
+  .ch .wglobe { border-radius: 50%; overflow: hidden; background: #fff; }
+  .ch .whatch { left: -0.05em; top: 23.83em; width: 26.27em; height: 26.27em; border-radius: 50%; overflow: hidden; opacity: 0.15; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M-0.475 0h.95l-32 32h-.95zM3.525 0h.95l-32 32h-.95zM7.525 0h.95l-32 32h-.95zM11.525 0h.95l-32 32h-.95zM15.525 0h.95l-32 32h-.95zM19.525 0h.95l-32 32h-.95zM23.525 0h.95l-32 32h-.95zM27.525 0h.95l-32 32h-.95zM31.525 0h.95l-32 32h-.95zM35.525 0h.95l-32 32h-.95zM39.525 0h.95l-32 32h-.95zM43.525 0h.95l-32 32h-.95zM47.525 0h.95l-32 32h-.95zM51.525 0h.95l-32 32h-.95zM55.525 0h.95l-32 32h-.95zM59.525 0h.95l-32 32h-.95zM63.525 0h.95l-32 32h-.95z'/%3E%3C/svg%3E") 0 0 / 32em 32em repeat; }
+  .ch .itt { left: 1.7647em; top: 13.8824em; width: 18.5294em; text-align: center; }
+  .ch .ibd { left: 2em; top: 19.8667em; width: 21em; text-align: center; }
+  .ch .idv { left: 30em; top: 337em; width: 315em; height: 1em; background: #ebebeb; }
+  .ch .ifl { left: 30em; width: 315em; height: 24em; display: flex; align-items: center; gap: 16em; }
+  .ch .ifl > .ic { width: 28em; height: 28em; margin: -2em 0; }
+  .ch .ifl > * { position: relative; }
+  .ch .ibtn { left: 67.5em; top: 506em; } /* (Figma: the button bar 8 dp under the list, its button 20 dp into it) */
+  .ch .ibtn .prs { position: absolute; }
+
+
+
+  /* the finger's touch (as slot 02) */
+  .ch .tap { position: absolute; left: 0; top: 0; width: 44em; height: 44em; margin: -22em 0 0 -22em; border-radius: 50%; background: rgb(34 34 34 / 0.16); box-shadow: inset 0 0 0 1em rgb(255 255 255 / 0.55), 0 2em 10em rgb(20 24 40 / 0.18); opacity: 0; z-index: 50; }
+
+  /* Pause/play — the same control as the other visuals. */
+  .ch .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 30;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .ch .toggle[hidden] { display: none; }
+  .ch .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .ch .plate:hover .toggle, .ch .toggle:focus-visible, .ch.is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .ch .toggle { opacity: 1; scale: 1; } }
+  .ch .toggle:active { scale: 0.96; }
+  .ch .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .ch .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .ch .i-play, .ch.is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .ch.is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+
+</style>
+
+<script>
+  import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, TRAVEL, ZOOM, LEAVE, LIN, scrollOver, type Ease } from '../scripts/cover-motion';
+
+  type KF = Keyframe;
+  type Add = (k: string, f: (t: number) => KF) => void;
+  type Cam = { x: number; y: number; s: number }; // the stage point at the plate's centre, px per dp
+  type XY = { x: number; y: number };
+  type Pose = { ax: number; ay: number; z: number }; // the customer U sits at (ax, ay) of the screen; z dp per metre
+  type Pt = { id: string; x: number; y: number; g: string; k: string; cin: number };
+  type Plan = { D: number; u: number; cam: (t: number) => Cam; tracks: (add: Add) => void };
+  type Ev = [number, 'push' | 'pop' | 'up' | 'down' | 'swap' | 'close', string, string];
+  const CLOSE_OUT = 560, CLOSE = 780; // the close: the modal out by 560 ms, the screen under it settled by 780 ms
+
+  const n4 = (v: number) => v.toFixed(4);
+  const n2 = (v: number) => v.toFixed(2);
+  const sm = (v: number) => { const x = clamp01(v); return x * x * (3 - 2 * x); };
+  const smr = (v: number, a: number, b: number) => sm((v - a) / (b - a));
+  const lerpCam = (a: Cam, b: Cam, k: number): Cam => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), s: a.s * Math.pow(b.s / a.s, k) });
+  // A pose over time: a start pose, then moves [t0, t1, pose, ease] (one after another).
+  const path = <P,>(p0: P, moves: [number, number, P, Ease][], lerp: (a: P, b: P, k: number) => P) => (t: number) => {
+    let cur = p0;
+    for (const [t0, t1, p, e] of moves) { if (t < t0) return cur; if (t < t1) return lerp(cur, p, e((t - t0) / (t1 - t0))); cur = p; }
+    return cur;
+  };
+  // In then out: 0 → 1 over [a, a + d1], back to 0 over [b, b + d2].
+  const io = (t: number, a: number, d1: number, b: number, d2: number, e1: Ease = SETTLE, e2: Ease = SETTLE) => seg(t, a, a + d1, e1) * (1 - seg(t, b, b + d2, e2));
+  // A press: the pressed shade down 60 ms, held, up.
+  const press = (t: number, at: number, k = 0.06) => k * (seg(t, at, at + 60, DISSOLVE) - seg(t, at + 140, at + 320, DISSOLVE));
+  // A damped spring 0 → 1 over k ∈ [0, 1] (ζ, ω in units of the move): position may overshoot, opacity never uses it.
+  const spring = (k: number, z = 0.8, w = 11) => {
+    if (k <= 0) return 0; if (k >= 1) return 1;
+    const x = k * w, wd = w * Math.sqrt(1 - z * z) / w;
+    return 1 - Math.exp(-z * x) * (Math.cos(wd * x) + (z / Math.sqrt(1 - z * z)) * Math.sin(wd * x));
+  };
+  const NAVE = bez(0.3, 0, 0.12, 1); // iOS's push: from rest at once, a long settle
+
+  // ---------------- the app's navigation: every screen's place, dim and visibility from events ----------------
+  // push: the new screen slides over from the right, the old moves 30 % and dims 8 %; pop: the mirror; up: a modal rises
+  // from the bottom over the screen under it (which dims 14 %, so the white modal has an edge); down: it leaves down; swap: a state change in place (never both on screen);
+  // close: a slower down for a resting phone, the screen under it coming forward (scale 0.97 → 1, its 14 % dim lifting).
+  const scrAt = (evs: Ev[], id: string, home: string, t: number) => {
+    let x = id === home ? 0 : 375, y = 0, dim = 0, o = id === home ? 1 : 0, s = 1;
+    for (const [at, k, a, b] of evs) {
+      if (t < at) break;
+      if (a !== id && b !== id) continue;
+      const e = t - at;
+      if (k === 'push') { const q = NAVE(clamp01(e / 420)); if (b === id) { x = 375 * (1 - q); y = 0; dim = 0; o = 1; } else { x = -112.5 * q; dim = 0.08 * q; o = q < 1 ? 1 : 0; } }
+      else if (k === 'pop') { const q = NAVE(clamp01(e / 380)); if (a === id) { x = 375 * q; dim = 0; o = q < 1 ? 1 : 0; } else { x = -112.5 * (1 - q); y = 0; dim = 0.08 * (1 - q); o = 1; } }
+      else if (k === 'up') { const q = SETTLE(clamp01(e / 420)); if (b === id) { x = 0; y = 812 * (1 - q); dim = 0; o = 1; } else { dim = 0.14 * q; o = q < 1 ? 1 : 0; } }
+      else if (k === 'down') { const q = LEAVE(clamp01(e / 320)); if (a === id) { y = 812 * q; o = q < 1 ? 1 : 0; } else { x = 0; y = 0; dim = 0.14 * (1 - q); o = 1; } }
+      else if (k === 'close') { if (a === id) { const q = LEAVE(clamp01(e / CLOSE_OUT)); y = 812 * q; o = q < 1 ? 1 : 0; } else { const q = SETTLE(clamp01((e - 80) / (CLOSE - 80))); x = 0; y = 0; s = 0.97 + 0.03 * q; dim = 0.14 * (1 - q); o = 1; } }
+      else if (a === id) o = 1 - seg(t, at, at + 180, DISSOLVE);
+      else { x = 0; y = 0; dim = 0; o = seg(t, at + 200, at + 420, DISSOLVE); }
+    }
+    return { x, y, dim, o, s };
+  };
+  const screens = (add: Add, p: string, ids: string[], home: string, evs: Ev[]) => {
+    for (const id of ids) {
+      add(`${p}-s-${id}`, (t) => { const s = scrAt(evs, id, home, t); return { transform: `tx(${n2(s.x)},${n2(s.y)}) scale(${n4(s.s)})`, opacity: s.o > 0.001 ? n4(s.o) : '0' }; });
+      add(`${p}-d-${id}`, (t) => { const s = scrAt(evs, id, home, t); return { opacity: n4(s.o > 0.001 ? s.dim : 0) }; });
+    }
+  };
+  // A phone at rest (dimmed 8 %, smaller) or awake: events [t, 1 = rest | 0 = wake]; rest dr ms, wake dw ms (SETTLE).
+  const restFn = (r0: number, evs: [number, number][], dr = 300, dw = 320) => (t: number) => {
+    let r = r0;
+    for (const [at, to] of evs) { if (t < at) break; r = mix(r, to, SETTLE(clamp01((t - at) / (to ? dr : dw)))); }
+    return r;
+  };
+  const DIM = 0.08; // a resting phone's dim (8 % reads as "behind", 12–16 % as disabled on the white screens)
+  // The phone and its far shadow (its own layer: the active phone is the lifted one, a resting one keeps 35 % of it).
+  const phoneT = (add: Add, p: string, o: XY, rest: (t: number) => number, RS: number) => {
+    const tf = (t: number) => ({ transform: `tx(${n2(o.x)},${n2(o.y)}) scale(${n4(1 - (1 - RS) * rest(t))})` });
+    add(`${p}-ph`, tf);
+    add(`${p}-phs`, (t) => ({ ...tf(t), opacity: n4(1 - 0.65 * rest(t)) }));
+    add(`${p}-rd`, (t) => ({ opacity: n4(DIM * rest(t)) }));
+  };
+  // A finger's touch (stage dp): a soft disc lands (150 ms), presses (the target is still), lifts.
+  const touch = (add: Add, key: string, taps: [number, number, number][]) => add(key, (t) => {
+    let p = taps[0]; for (const c of taps) if (t >= c[0] - 400) p = c;
+    if (!p) return { opacity: '0' };
+    const i = seg(t, p[0] - 220, p[0] - 70, SETTLE), o = seg(t, p[0] + 140, p[0] + 340, DISSOLVE);
+    const sc = (1.12 - 0.12 * i) * (1 - 0.1 * seg(t, p[0], p[0] + 60) + 0.1 * seg(t, p[0] + 120, p[0] + 240));
+    return { transform: `tx(${n2(p[1])},${n2(p[2])}) scale(${n4(sc)})`, opacity: n4(i * (1 - o)) };
+  });
+  const presses = (add: Add, list: [string, number, number?][]) => {
+    const by = new Map<string, [number, number][]>();
+    for (const [k, at, a] of list) by.set(k, [...(by.get(k) ?? []), [at, a ?? 0.06]]);
+    for (const [k, ats] of by) add(k, (t) => ({ opacity: n4(Math.max(0, ...ats.map(([at, a]) => press(t, at, a)))) }));
+  };
+  // A pie reveal (see the markup): a(t) in degrees, 0 hidden … 360 whole, drawn clockwise from rot0.
+  const pieT = (add: Add, p: string, key: string, rot0: number, a: (t: number) => number) => {
+    const r = (t: number) => Math.min(180, Math.max(0, a(t))), l = (t: number) => Math.min(180, Math.max(0, a(t) - 180));
+    // (whole: one static copy instead of the two halves, so no seam shows where they meet)
+    const whole = (t: number) => a(t) >= 359.95;
+    add(`${p}-${key}-f`, (t) => ({ opacity: whole(t) ? '1' : '0' }));
+    add(`${p}-${key}-rb`, (t) => ({ transform: `rotate(${n2(r(t))}deg)`, opacity: r(t) > 1 && !whole(t) ? '1' : '0' }));
+    add(`${p}-${key}-rc`, (t) => ({ transform: `rotate(${n2(-r(t) - rot0)}deg)` }));
+    add(`${p}-${key}-lb`, (t) => ({ transform: `rotate(${n2(l(t))}deg)`, opacity: l(t) > 1 && !whole(t) ? '1' : '0' }));
+    add(`${p}-${key}-lc`, (t) => ({ transform: `rotate(${n2(-l(t) - rot0)}deg)` }));
+  };
+
+  // ---------------- the vector pieces (§3.0b) ----------------
+  // The Cash Hub graphic. Frame 0 is the finished graphic (the poster). At t0 the coin is tossed up out of the wallet as
+  // the ribbon unwinds (300 ms), drops back in (420 ms, spring 0.8), the wallet squashes 3 % and recovers, the ribbon
+  // wraps round again by a turning mask (700 ms, 120 ms after the landing) and the hatch discs turn 12° (back over the
+  // rest of the loop). Ambient: the coin bobs 3 dp every ~3 s.
+  const hubGraphic = (add: Add, p: string, t0: number | null, D: number) => {
+    const P = D / Math.max(1, Math.round(D / 3000));
+    // (up 300 ms, decelerating; down 420 ms: falls, lands at ~260 ms and settles on a spring)
+    const up = (t: number) => (t0 === null ? 0 : seg(t, t0, t0 + 300, bez(0.2, 0.6, 0.35, 1)) * (1 - spring(clamp01((t - t0 - 300) / 420), 0.8, 6)));
+    const land = t0 === null ? -1e9 : t0 + 560;
+    add(`${p}-hgc`, (t) => ({ transform: `tx(0,${n2(-26 * up(t) + 3 * Math.sin((2 * Math.PI * t) / P))}) rotate(${n2(-10 * up(t))}deg)` }));
+    add(`${p}-hgt`, (t) => ({ transform: `tx(0,${n2(-26 * up(t) + 3 * Math.sin((2 * Math.PI * t) / P))})`, opacity: n4(1 - Math.min(1, 3 * up(t))) }));
+    const sq = (t: number) => 0.03 * (seg(t, land - 40, land + 60, DISSOLVE) - seg(t, land + 60, land + 360, SETTLE));
+    add(`${p}-hgw`, (t) => ({ transform: `scale(${n4(1 + sq(t) * 0.6)},${n4(1 - sq(t))})` }));
+    add(`${p}-hgf`, (t) => ({ transform: `scale(${n4(1 + sq(t) * 0.6)},${n4(1 - sq(t))})` }));
+    const a = (t: number) => (t0 === null ? 360 : 360 * (1 - seg(t, t0, t0 + 300, LEAVE)) + 360 * seg(t, land + 120, land + 820, CALM) * (t > t0 + 300 ? 1 : 0));
+    pieT(add, p, 'hgb', -62, a); pieT(add, p, 'hgr', -62, a);
+    add(`${p}-hgd`, (t) => ({ transform: `rotate(${n2(t0 === null ? 0 : 12 * seg(t, land + 120, land + 820, CALM) - 12 * seg(t, land + 820, D, LIN))}deg)` }));
+  };
+  // The World illustration. Entrance with the sheet: the discs leave the globe's centre along their orbits (scale
+  // 0.6 → 1, 280 ms, 60 ms apart). Then alive: the continents slide inside the globe (one pass per 8 s), each disc rides
+  // its orbit ±14° and stays upright, the rings drift 2 dp.
+  const DISCS = [['w-eur', 48.874, 47.938], ['w-usd', 134.397, 33.588], ['w-gbp', 29.966, 116.908], ['w-jpy', 129.346, 101.62]] as const;
+  const G = { x: 85.545, y: 84.61 };
+  const world = (add: Add, p: string, t0: number, off: number) => {
+    const live = (t: number) => (t < off ? 1 : 0); // (back to frame 0's pose once the sheet has gone)
+    DISCS.forEach(([k, cx, cy], i) => {
+      const e = (t: number) => SETTLE(clamp01((t - t0 - 120 - 60 * i) / 280)) * live(t);
+      const orb = (t: number) => 14 * Math.sin((2 * Math.PI * Math.max(0, t - t0)) / (5200 + 700 * i) + i * 1.7) * smr(t - t0, 300, 1400) * live(t);
+      add(`${p}-${k}-o`, (t) => ({ transform: `rotate(${n2(orb(t))}deg)` }));
+      add(`${p}-${k}`, (t) => { const v = e(t); return { transform: `tx(${n2((G.x - cx) * (1 - v))},${n2((G.y - cy) * (1 - v))}) rotate(${n2(-orb(t))}deg) scale(${n4(0.6 + 0.4 * v)})`, opacity: n4(Math.min(1, v * 3)) }; });
+    });
+    // (frame 0 and the poster: centred; at t0, while the sheet is still below the screen, they wait behind the left limb)
+    const land = (t: number) => (t < t0 || !live(t) ? 0 : -2 * 41.08 * (1 - SETTLE(clamp01((t - t0 - 150) / 1300))) + 3 * Math.sin((2 * Math.PI * Math.max(0, t - t0 - 1450)) / 6000) * smr(t - t0, 1450, 2600));
+    add(`${p}-w-land`, (t) => ({ transform: `tx(${n2(land(t))},0)` }));
+    const dt = (t: number) => Math.max(0, t - t0) * live(t);
+    add(`${p}-w-r1`, (t) => ({ transform: `tx(${n2(2 * Math.sin((2 * Math.PI * dt(t)) / 3100))},${n2(1.5 * Math.sin((2 * Math.PI * dt(t)) / 3700))})` }));
+    add(`${p}-w-r2`, (t) => ({ transform: `tx(${n2(-2 * Math.sin((2 * Math.PI * dt(t)) / 3400))},${n2(1.5 * Math.sin((2 * Math.PI * dt(t)) / 2900))})` }));
+  };
+  // The status check: the hatch ring comes in turning 20° (300 ms), the circle is drawn clockwise (360 ms), the check is
+  // swept with its tail last (480 ms), the group settles 2 % (spring 0.8). Whole before `pre` (frame 0 shows it drawn:
+  // the poster's order, or a hidden screen), cleared from `pre` while hidden, drawn from t0, cleared again from `off` (its
+  // screen gone: the loop ends as frame 0 begins).
+  const check = (add: Add, p: string, t0: number, pre: number, off = Infinity) => {
+    const w = (t: number, f: number) => (t < pre ? 1 : t >= off ? 0 : f);
+    add(`${p}-cring`, (t) => { const k = w(t, seg(t, t0, t0 + 300, SETTLE)); return { transform: `rotate(${n2(-20 * (1 - k))}deg)`, opacity: n4(k) }; });
+    pieT(add, p, 'ccir', 0, (t) => 360 * w(t, seg(t, t0 + 120, t0 + 480, CALM)));
+    const ck = (t: number) => w(t, seg(t, t0 + 440, t0 + 920, CALM));
+    add(`${p}-cw`, (t) => ({ transform: `tx(${n2(-125.07 * (1 - ck(t)))},0)` }));
+    add(`${p}-cwi`, (t) => ({ transform: `tx(${n2(125.07 * (1 - ck(t)))},0)` }));
+    add(`${p}-chk`, (t) => ({ transform: `scale(${n4(t < pre || t < t0 || t >= off ? 1 : 1 - 0.02 * (1 - spring(clamp01((t - t0 - 700) / 600))))})` }));
+  };
+
+  // ---------------- flows inside a phone ----------------
+  // The Paysafecash barcode draws left to right (a moving window, 600 ms), its number sets; hidden again after `off`.
+  const barcode = (add: Add, p: string, t0: number, off: number) => {
+    const bk = (t: number) => (t < off ? seg(t, t0, t0 + 600, LIN) : 0);
+    add(`${p}-bw`, (t) => ({ transform: `tx(${n2(-172 * (1 - bk(t)))},0)` }));
+    add(`${p}-bwi`, (t) => ({ transform: `tx(${n2(172 * (1 - bk(t)))},0)` }));
+    add(`${p}-bdig`, (t) => ({ opacity: n4(t < off ? seg(t, t0 + 420, t0 + 720, DISSOLVE) : 0) }));
+  };
+  // The Ria form, the pickup list and the confirmation, from one set of times. The form starts empty (10386:67135, frame 0)
+  // and fills one field at a time: the country (ctry), its currency line opening (cur), the amount typed (type), the fee
+  // note's line opening (note), the method, the recipient, Confirm.
+  // ck: the check's start; pre: until when the order shows drawn (0: never); formOff: the form resets to empty (hidden
+  // under the order); back: the order scrolls back to its top while it rests, or null.
+  type RiaT = { ctry: number; cur: number; note: number; type: number; s1: number; meth: number; row: number; down: number; who: number; s2: number; rec: number; conf: number; ck: number; s3: number; pre: number; formOff: number; back: number | null; confOff: number };
+  // Scroll rests (fault 1): each top fade (88–116) and bottom fade falls in a gap between blocks, no glyph inside it.
+  // S1 130: the cut on the divider under "Currency"; S2 296: "Recipient receives … Myself" whole, the cut in the gap
+  // above the arrow; S3 591: the cut in the gap between the Order/PIN card and Amount (Amount, Recipient, Delivery
+  // method with Locate and the info card whole).
+  const S1 = 130, S2 = 296, S3 = 591;
+  const ria = (add: Add, p: string, T: RiaT) => {
+    const on = (t: number) => (t < T.formOff ? 1 : 0);
+    // typing 150 ms a digit, a 1.5 dp caret after the last one (gone 300 ms after the last digit); the preview 90 ms behind
+    const DIG = (i: number) => T.type + 150 + 150 * i;
+    const typed = (t: number, d = 0) => (on(t) ? [0, 1, 2].filter((i) => t >= DIG(i) + d).length : 0);
+    for (let i = 0; i < 4; i++) {
+      add(`${p}-a${i}`, (t) => ({ opacity: typed(t) === i ? '1' : '0' }));
+      add(`${p}-r${i}`, (t) => ({ opacity: typed(t, 90) === i ? '1' : '0' }));
+      if (i) add(`${p}-crt${i}`, (t) => ({ opacity: typed(t) === i && t >= T.type && t < DIG(2) + 300 ? '1' : '0' }));
+    }
+    // Country, filled from the phone's location (no tap): the row quiets to 55 % as a soft light band sweeps it (380 ms,
+    // resolving), then "Select country" leaves (120 ms, −4 dp) and Poland sets in its place (+4 → 0, 220 ms).
+    const rs = (t: number) => seg(t, T.ctry, T.ctry + 150, DISSOLVE) * on(t);
+    const c0 = (t: number) => seg(t, T.ctry + 380, T.ctry + 500, DISSOLVE) * on(t), c1 = (t: number) => seg(t, T.ctry + 480, T.ctry + 700, DISSOLVE) * on(t);
+    add(`${p}-shb`, (t) => ({ transform: `tx(${n2(-96 + 367 * seg(t, T.ctry + 40, T.ctry + 420, CALM) * on(t))},0)` }));
+    add(`${p}-ctry0`, (t) => ({ transform: `tx(0,${n2(-4 * c0(t))})`, opacity: n4((1 - 0.45 * rs(t)) * (1 - c0(t))) }));
+    add(`${p}-ctry1`, (t) => ({ transform: `tx(0,${n2(4 * (1 - c1(t)))})`, opacity: n4(c1(t)) }));
+    // A line's room opens (the rows under it move down, 420 ms), then the line sets in it (+4 → 0, 240 ms): the currency
+    // under the country (23 dp), the fee note under the amounts (46 dp more for the rows below it).
+    const room = (t: number, at: number) => seg(t, at, at + 420, SETTLE) * on(t), line = (t: number, at: number) => seg(t, at + 220, at + 460, DISSOLVE) * on(t);
+    add(`${p}-fgB`, (t) => ({ transform: `tx(0,${n2(-23 * (1 - room(t, T.cur)))})` }));
+    add(`${p}-fgC`, (t) => ({ transform: `tx(0,${n2(-23 * (1 - room(t, T.cur)) - 46 * (1 - room(t, T.note)))})` }));
+    add(`${p}-cur`, (t) => ({ transform: `tx(0,${n2(4 * (1 - line(t, T.cur)))})`, opacity: n4(line(t, T.cur)) }));
+    add(`${p}-ffade`, (t) => ({ opacity: n4(room(t, T.note)) })); // (the bar's fade from when rows first run under it)
+    add(`${p}-note`, (t) => ({ transform: `translateX(-50%) tx(0,${n2(4 * (1 - line(t, T.note)))})`, opacity: n4(line(t, T.note)) }));
+    const sc1 = scrollOver(S1, 700, 300, 350), sc2 = scrollOver(S2 - S1, 800, 320, 380);
+    add(`${p}-fsc`, (t) => ({ transform: `tx(0,${n2(-on(t) * (sc1.at(t - T.s1) + sc2.at(t - T.s2)))})` }));
+    add(`${p}-mth0`, (t) => ({ opacity: t > T.row + 300 && on(t) ? '0' : '1' }));
+    add(`${p}-mth1`, (t) => ({ opacity: t > T.row + 300 && on(t) ? '1' : '0' }));
+    add(`${p}-who`, (t) => { const k = seg(t, T.who, T.who + 280, DISSOLVE) * on(t); return { transform: `tx(0,${n2(8 * (1 - k))})`, opacity: n4(k) }; });
+    const rk = (t: number) => seg(t, T.rec + 120, T.rec + 360, DISSOLVE) * on(t);
+    add(`${p}-who0`, (t) => ({ opacity: n4(1 - rk(t)) }));
+    add(`${p}-who1`, (t) => ({ opacity: n4(rk(t)) }));
+    add(`${p}-cfon`, (t) => ({ opacity: n4(seg(t, T.rec + 420, T.rec + 660, DISSOLVE) * on(t)) }));
+    add(`${p}-psel`, (t) => ({ opacity: n4(seg(t, T.row + 20, T.row + 140, DISSOLVE) * on(t)) }));
+    add(`${p}-pseld`, (t) => ({ opacity: n4(seg(t, T.row + 20, T.row + 140, DISSOLVE) * on(t)) }));
+    presses(add, [[`${p}-pr-mth`, T.meth], [`${p}-pr-who`, T.rec], [`${p}-pr-cf`, T.conf, 0.1]]);
+    // the order: the check, then the time-left bar (fault 7: 100 ms after the check, 550 ms), its scroll
+    check(add, p, T.ck, T.pre, T.confOff);
+    const BE = bez(0.3, 0, 0.2, 1);
+    const bk = (t: number) => (t < T.pre ? 1 : t >= T.confOff ? 0 : seg(t, T.ck + 1020, T.ck + 1570, BE));
+    add(`${p}-pbw`, (t) => ({ transform: `tx(${n2(-315 * (1 - bk(t)))},0)`, opacity: bk(t) > 0.001 ? '1' : '0' }));
+    add(`${p}-pbi`, (t) => ({ transform: `tx(${n2(315 * (1 - bk(t)))},0)` }));
+    const sc3 = scrollOver(S3, 1100, 450, 500);
+    add(`${p}-csc`, (t) => {
+      if (t < T.pre || t >= T.confOff) return { transform: 'tx(0,0.00)' };
+      const y = sc3.at(t - T.s3) * (T.back === null ? 1 : 1 - seg(t, T.back, T.back + 900, CALM));
+      return { transform: `tx(0,${n2(-y)})` };
+    });
+  };
+  // Where the taps of the Ria flow land (screen dp), in order: amount, method, the list's row, recipient, confirm.
+  const RIA_TAPS = { amt: [187.5, 336], meth: [187.5, 700 - S1], row: [187.5, 488], rec: [187.5, 863 - S2], conf: [187.5, 722], locate: [285, 426 + 544 + 59 - S3] };
+
+  // ---------------- the locator: CashLocator's map engine over our city ----------------
+  type CityCfg = { U: XY; Z0: number; P0: { ax: number; ay: number }; POINTS: Pt[]; GC: Record<string, XY & { n: number }>; LS: number; LW: number; SE: { x0: number; y0: number }; WE: { x0: number; y0: number } };
+  type CityOpt = {
+    pose: (t: number) => Pose; D: number;
+    filt: (t: number, pt: Pt, i: number) => number; // 1 = filtered out
+    sel: (t: number, id: string) => number;
+  };
+  const ZR = 4.8;
+  const city = (add: Add, p: string, C: CityCfg, o: CityOpt) => {
+    const memo = new Map<number, Pose>();
+    const pose = (t: number) => { let v = memo.get(t); if (!v) { v = o.pose(t); memo.set(t, v); } return v; };
+    const ZC = C.Z0 / ZR;
+    const loc = (m: XY, t: number) => { const q = pose(t); return { x: q.ax + (m.x - C.U.x) * q.z, y: q.ay + (m.y - C.U.y) * q.z }; };
+    const qz = (t: number) => Math.log(pose(t).z / ZC) / Math.log(ZR); // 0 the city, 1 the street
+    const img = (k: string, E: { x0: number; y0: number }, L: number, op: (q: number) => number) => add(k, (t) => { const v = loc({ x: E.x0, y: E.y0 }, t); return { transform: `tx(${n2(v.x)},${n2(v.y)}) scale(${(pose(t).z / L).toFixed(5)})`, opacity: n4(op(qz(t))) }; });
+    const sOn = (q: number) => smr(q, 0.6, 0.78), wOn = (q: number) => 1 - smr(q, 0.95, 1);
+    img(`${p}-ms`, C.SE, C.LS, sOn); img(`${p}-mw`, C.WE, C.LW, wOn);
+    document.querySelectorAll<HTMLElement>(`[data-k^="${p}-lb"]`).forEach((e) => {
+      const m = { x: +e.dataset.x!, y: +e.dataset.y! }, a = +e.dataset.a!;
+      add(e.dataset.k!, (t) => { const v = loc(m, t); return { transform: `tx(${n2(v.x)},${n2(v.y)}) rotate(${a}deg)`, opacity: n4(smr(qz(t), 0.75, 0.95)) }; });
+    });
+    add(`${p}-me`, (t) => { const v = loc(C.U, t); return { transform: `tx(${n2(v.x)},${n2(v.y)})` }; });
+    // the customer's halo: one pulse every ~2.4 s (scale 1 → 1.7, 0.35 → 0, ease-out), a divisor of the loop
+    const HP = o.D / Math.max(1, Math.round(o.D / 2400));
+    add(`${p}-meh`, (t) => { const x = (t % HP) / HP, k = bez(0.2, 0.6, 0.35, 1)(x); return { transform: `scale(${n4(1 + 0.7 * k)})`, opacity: n4(0.35 * Math.min(1, x / 0.06) * (1 - k)) }; }); // (fades in over the first 6 %: no pop where one pulse ends and the next begins)
+    // Clusters, drawn as map apps draw them (CashLocator): crossing the level, the children travel to the cluster's
+    // point at full size (420 ms, 40 ms apart, farthest first), then the disc with its count grows over them (0.6 → 1,
+    // 240 ms); the split is the mirror. Only points that pass the filter at that moment take part (the counts say so).
+    const QS: number[] = []; for (let t = 0; t <= o.D; t += 10) QS.push(qz(t));
+    const TRV = 420, STG = 40, OUT = 200, GROW = 240, PIN_OFF = 16, THR = 0.8;
+    const hand = (c0: XY, kids: XY[]) => {
+      const out: [number, number][] = []; let prev = QS[0] >= THR;
+      for (let i = 1; i < QS.length; i++) { const now = QS[i] >= THR; if (now !== prev) { out.push([i * 10, now ? 1 : -1]); prev = now; } }
+      const split0 = QS[0] >= THR, n = kids.length;
+      const order = kids.map((k, j) => [Math.hypot(k.x - c0.x, k.y - c0.y), j]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      const near = kids.map((_, j) => order.indexOf(j)), far = near.map((r) => n - 1 - r), ALL = STG * (n - 1) + TRV;
+      const ev = (t: number) => { let e: [number, number] | null = null; for (const x of out) { if (t < x[0]) break; e = x; } return e; };
+      return {
+        parent: (t: number) => {
+          const e = ev(t);
+          if (!e) return split0 ? { s: 1, o: 0 } : { s: 1, o: 1 };
+          if (e[1] > 0) { const x = (t - e[0]) / OUT; return x >= 1 ? { s: 1, o: 0 } : { s: 1 - 0.4 * SETTLE(x), o: 1 - DISSOLVE(x) }; }
+          const x = (t - e[0] - ALL + 120) / GROW; // (the disc grows over the last pin's arrival: no lone pin)
+          return x < 0 ? { s: 1, o: 0 } : { s: 0.6 + 0.4 * SETTLE(Math.min(1, x)), o: DISSOLVE(Math.min(1, x / 0.45)) };
+        },
+        kid: (t: number, j: number) => {
+          const e = ev(t);
+          if (!e) return split0 ? { k: 1, v: 1 } : { k: 0, v: 0 };
+          if (e[1] > 0) return { k: TRAVEL(clamp01((t - e[0] - OUT - STG * near[j]) / TRV)), v: 1 };
+          return { k: 1 - TRAVEL(clamp01((t - e[0] - STG * far[j]) / TRV)), v: t < e[0] + ALL + GROW ? 1 : 0 };
+        },
+      };
+    };
+    const pts = C.POINTS;
+    for (const g of ['w', 'e']) {
+      const kids = pts.filter((q) => q.g === g && q.cin), c0 = C.GC[g], h = hand(c0, kids);
+      add(`${p}-g${g}`, (t) => { const v = loc(c0, t); return { transform: `tx(${n2(v.x)},${n2(v.y)})`, opacity: n4(h.parent(t).o) }; });
+      add(`${p}-go${g}`, (t) => ({ transform: `scale(${n4(h.parent(t).s)})` }));
+      add(`${p}-gi${g}`, (t) => ({ transform: `scale(${n4((60 * h.parent(t).s - 4) / 56)})` }));
+      add(`${p}-gn${g}`, (t) => ({ transform: `scale(${n4(h.parent(t).s)})` }));
+      pts.filter((q) => q.g === g).forEach((q) => {
+        const i = pts.indexOf(q), j = kids.indexOf(q);
+        add(`${p}-p-${q.id}`, (t) => {
+          const c = j >= 0 ? h.kid(t, j) : { k: 1, v: 1 }, f = o.filt(t, q, i);
+          const m = { x: mix(c0.x, q.x, c.k), y: mix(c0.y, q.y, c.k) }, v = loc(m, t);
+          return { transform: `tx(${n2(v.x)},${n2(v.y + PIN_OFF * (1 - c.k))}) scale(${n4(1 - 0.4 * SETTLE(f))})`, opacity: n4(c.v * (1 - DISSOLVE(f))) };
+        });
+        if (document.querySelector(`[data-k="${p}-ps-${q.id}"]`)) { // the default pin gives way to the selected one at the same tip
+          add(`${p}-pa-${q.id}`, (t) => ({ transform: `scale(${n4(Math.max(0.001, 1 - smr(o.sel(t, q.id), 0, 0.45)))})` }));
+          add(`${p}-ps-${q.id}`, (t) => { const v = o.sel(t, q.id); return { transform: `scale(${n4(v > 0.001 ? 0.8 + 0.2 * v : 0.001)})`, opacity: v > 0.001 ? '1' : '0' }; });
+        }
+      });
+    }
+    return { loc, pose };
+  };
+  // The app's layer over the map: Cash-in and Ria chips, the nearest row, the peek sheet, the cards, the credit, the intro.
+  type LocUI = { ci: (t: number) => number; ria: (t: number) => number; row0: [number, number] | null; sheet: (t: number) => number; cards: Record<string, (t: number) => number>; intro: (t: number) => number };
+  const PEEK = 154;
+  const locUI = (add: Add, p: string, s: LocUI) => {
+    add(`${p}-ach0`, (t) => ({ opacity: n4(s.ci(t)) }));
+    add(`${p}-ach2`, (t) => ({ opacity: n4(s.ria(t)) }));
+    if (s.row0) { // [the filter's tap, back]: the old row leaves (120 ms, −6 dp), then the new one arrives (200 ms, +6 → 0)
+      const [a, b] = s.row0;
+      const out = (t: number, at: number) => seg(t, at, at + 120, DISSOLVE), inn = (t: number, at: number) => seg(t, at + 100, at + 300, DISSOLVE);
+      add(`${p}-row0a`, (t) => { const k = t < b ? out(t, a) : 1 - inn(t, b); return { transform: `tx(0,${n2(-6 * k)})`, opacity: n4(1 - k) }; });
+      add(`${p}-row0b`, (t) => { const k = t < b ? inn(t, a) : 1 - out(t, b); return { transform: `tx(0,${n2(6 * (1 - k))})`, opacity: n4(k) }; });
+    }
+    add(`${p}-asheet`, (t) => { const h = PEEK * s.sheet(t); return { transform: `tx(0,${n2(812 - h)})` }; });
+    const cardY = (t: number) => Math.min(...Object.values(s.cards).map((f) => 667 + 160 * (1 - f(t))));
+    for (const [k, f] of Object.entries(s.cards)) add(`${p}-${k}`, (t) => ({ transform: `tx(0,${n2(667 + 160 * (1 - f(t)))})`, opacity: f(t) > 0.001 ? '1' : '0' }));
+    add(`${p}-acr`, (t) => { const top = Math.min(812 - PEEK * s.sheet(t), cardY(t), 812 - 34); return { transform: `tx(16,${n2(top - 26)})` }; });
+    add(`${p}-iscrim`, (t) => ({ opacity: n4(s.intro(t)) }));
+    add(`${p}-isheet`, (t) => ({ transform: `tx(0,${n2(640 * (1 - s.intro(t)))})` }));
+  };
+
+  // ---------------- the camera ----------------
+  // The phones' scale: 16:9 a fraction of the plate's height; 4:5 0.92 of its width (≥ 0.88 px per dp), running off the
+  // foot, or whole on a tall plate. at(o, y): a camera on the phone at origin o aimed at y (clamped so no plate shows past
+  // its top or foot beyond 4 %); on a phone that fits, it shows it whole.
+  const geom = (W: number, H: number, nar: boolean, frac: number) => {
+    const s0 = nar ? Math.min((W * 0.92) / 375, Math.max((0.92 * H) / 812, 0.72)) : (frac * H) / 812;
+    const bleed = nar && 812 * s0 > 0.92 * H;
+    const m = 0.04 * W;
+    const at = (o: XY, y: number): Cam => {
+      const hh = H / 2 / s0;
+      if (!bleed) return { x: o.x + 187.5, y: o.y + 406, s: s0 };
+      return { x: o.x + 187.5, y: o.y + Math.min(Math.max(y, hh - m / s0), 812 - hh + m / s0), s: s0 };
+    };
+    return { s0, bleed, at };
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ch]')) {
+    const C = JSON.parse(root.dataset.city!) as CityCfg;
+    const plate = root.querySelector<HTMLElement>('.plate')!;
+    const btn = plate.querySelector<HTMLButtonElement>('.toggle')!;
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`);
+    const rm = matchMedia('(prefers-reduced-motion: reduce)');
+    let still = rm.matches;
+    root.classList.add('js');
+    let anims: Animation[] = [], inView = false, paused = false;
+    const sync = () => {
+      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      root.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    };
+    const PT = Object.fromEntries(C.POINTS.map((x) => [x.id, x]));
+    const U = C.U, Z0 = C.Z0, P0: Pose = { ...C.P0, z: Z0 };
+    // A pose that puts map point F at screen point L at zoom z.
+    const poseAt = (F: XY, L: XY, z = Z0): Pose => ({ ax: L.x - (F.x - U.x) * z, ay: L.y - (F.y - U.y) * z, z });
+    const lerpPose = (a: Pose, b: Pose, k: number): Pose => ({ ax: mix(a.ax, b.ax, k), ay: mix(a.ay, b.ay, k), z: a.z * Math.pow(b.z / a.z, k) });
+    // The ground's own life while nothing happens on it: 2 dp, one period per loop (seamless).
+    const drift = (P: Pose, t: number, D: number): Pose => ({ ...P, ax: P.ax + 2 * Math.sin((2 * Math.PI * t) / D), ay: P.ay + 1.2 * Math.sin((4 * Math.PI * t) / D) });
+    // A fly-to the way map apps do it: out to the first cluster level (q 0.62; the points gather into counts), across,
+    // back in. The stop at the top is 250 ms (it was 730 over an empty map).
+    const flyTo = (F1: XY, L1: XY, F2: XY, L2: XY, t0: number, dur: number) => (t: number): Pose => {
+      const k = clamp01((t - t0) / dur), qd = 0.38 * (seg(k, 0, 0.45, CALM) - seg(k, 0.55, 1, CALM)), kf = seg(k, 0.12, 0.88, CALM);
+      const z = Z0 * Math.pow(ZR, -qd), F = { x: mix(F1.x, F2.x, kf), y: mix(F1.y, F2.y, kf) }, L = { x: mix(L1.x, L2.x, kf), y: mix(L1.y, L2.y, kf) };
+      return poseAt(F, L, z);
+    };
+
+    let buildId = 0;
+    const slice = () => new Promise<void>((r) => setTimeout(r, 0));
+    const build = async () => {
+      const my = ++buildId;
+      const W = plate.clientWidth, H = plate.clientHeight, nar = H > W;
+      const plan = planB(W, H, nar);
+      const { D, u } = plan;
+      plate.style.setProperty('--u', `${u}px`);
+      const P = (v: number) => `${(v * u).toFixed(2)}px`;
+      const tracks: [HTMLElement, (t: number) => KF][] = [];
+      const add: Add = (k, f) => { const e = q(k); if (e) tracks.push([e, f]); };
+      const cmemo = new Map<number, Cam>();
+      const cam = (t: number) => { let c = cmemo.get(t); if (!c) { c = plan.cam(t); cmemo.set(t, c); } return c; };
+      add('b-stage', (t) => { const c = cam(t); return { transform: `translate(${(W / 2 - c.x * c.s).toFixed(2)}px, ${(H / 2 - c.y * c.s).toFixed(2)}px) scale(${n4(c.s / u)})` }; });
+      plan.tracks((k, f) => add(k, (t) => {
+        const kf = f(t) as Record<string, string>;
+        // (tracks give translations in dp as "tx(x,y)"; they become px here)
+        if (kf.transform) kf.transform = kf.transform.replace(/tx\(([-\d.e]+),([-\d.e]+)\)/g, (_m, a, b) => `translate(${P(+a)}, ${P(+b)})`);
+        return kf;
+      }));
+
+      // ---------------- keyframes (sampled at 60 fps; the last sample is D itself) ----------------
+      const STEP = 1000 / 60;
+      const ts = Array.from({ length: Math.ceil(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      const same = (a: KF, b: KF) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: KF[]) => fr.filter((x, i) => i === 0 || i === fr.length - 1 || !same(x, fr[i - 1]) || !same(x, fr[i + 1]));
+      const list: Animation[] = [];
+      let t0 = performance.now();
+      const setStill = (e: HTMLElement, k: KF) => { for (const [p, v] of Object.entries(k)) if (p !== 'offset') e.style.setProperty(p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(v)); };
+      for (const [e, fn] of tracks) {
+        if (still) { setStill(e, fn(0)); continue; }
+        const kf = thin(ts.map((t) => ({ offset: t / D, ...fn(t) })));
+        if (performance.now() - t0 > 10) { await slice(); t0 = performance.now(); if (my !== buildId) return; }
+        // Idle until the whole set is built: no element jumps to the new timeline ahead of the rest.
+        list.push(new Animation(new KeyframeEffect(e, kf, { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+      }
+      const keep = anims.length && anims[0].effect && anims[0].effect.getTiming().duration === D ? Number(anims[0].currentTime ?? 0) % D : 0;
+      anims.forEach((a) => a.cancel());
+      list.forEach((a) => (a.currentTime = keep));
+      anims = list;
+      root.classList.add('live');
+      sync();
+    };
+
+    // =====================================================================================================
+    // 1B · "Three screens, one city": L the hub and its deposit, C the locator, R the Ria withdrawal. Only one phone is
+    // awake; a tap that would open the next screen wakes the neighbour instead. Wide plates: the awake phone is the big
+    // one (built at that size: sharp), resting ones 0.90 / 1.08 of it; every phone on the plate's vertical centre. R rests
+    // on the Ria form's empty state (the poster's third screen); L's "Withdraw cash" wakes it there (the form is the
+    // withdrawal: the methods list between them is skipped) and it fills in, the country first, from the location. R keeps the confirmed order to the end; the
+    // loop's last move closes the order over the empty form, landing on frame 0.
+    // 4:5: one phone at a time, the camera travels between them (CALM 1.6 s) and, on a phone that runs off the plate,
+    // pans down a screen only where its content runs lower: the barcode's "How to pay?" and its "Find a point on the map",
+    // the Ria form's recipient and Confirm. The action waits for the camera.
+    // =====================================================================================================
+    function planB(W: number, H: number, nar: boolean): Plan {
+      const wide = !nar;
+      const g = geom(W, H, nar, 0.86 * 1.08), u = g.s0, B = nar && g.bleed;
+      const RS = wide ? 0.9 / 1.08 : 0.97, DR = wide ? 520 : 300, DW = wide ? 520 : 320, GAP = wide ? 160 : 100;
+      const OX = nar ? 620 : (0.3 * W) / u; // (4:5: no neighbour on the plate while one is centred; see the CSS)
+      const L = { x: -OX, y: 0 }, M = { x: 0, y: 0 }, R = { x: OX, y: 0 };
+      const hop = nar ? 1600 : 0, x = (v: number) => (B ? v : 0); // (4:5 hops: 1.6 s CALM keeps the peak under 1.1 H/s over 620 dp)
+      const T: Record<string, number> = {};
+      T.HG = 400; T.DEP = 1900; T.PSC = T.DEP + 900; T.BAR = T.PSC + 520;
+      if (!B) { T.BACK = T.PSC + 1800; T.LOC = T.BACK + 700; T.LREST = T.LOC + 100; }
+      else { // (down to "How to pay?" and "Find a point on the map", the barcode's own way to the map)
+        T.PAN1 = T.BAR + 900; T.FIND = T.PAN1 + 1300 + 900; T.LREST = T.FIND + 100;
+      }
+      T.CWAKE = T.LREST + GAP + hop; T.INTRO = T.CWAKE + 380; T.START = T.INTRO + 1550;
+      T.CI = T.START + 800; T.PIN = T.CI + 900; T.CREST = T.PIN + 1600;
+      if (wide) { // (C rests, L wakes 160 ms later; L rests, R wakes 160 ms later)
+        T.LWAKE = T.CREST + GAP; T.WD = T.LWAKE + 620; T.LREST2 = T.WD + 100; T.RWAKE = T.LREST2 + GAP;
+      } else T.RWAKE = T.CREST + 100 + hop;
+      if (B) T.LPOP = T.RWAKE + 600; // (L, off camera, back to the hub for the seam)
+      T.CTRY = T.RWAKE + 540; T.CUR = T.CTRY + 740; T.TYPE = T.CUR + 660; // (the country fills itself once R is awake)
+      T.NOTE = T.TYPE + 760; T.S1 = T.NOTE + 520; T.METH = T.S1 + 900;
+      T.ROW = T.METH + 1000; T.DOWN = T.ROW + 450; T.WHO = T.DOWN + 450; T.S2 = T.WHO + 300;
+      T.PAN2 = T.S2 + 850; T.REC = T.S2 + 1050 + x(1350); T.CONF = T.REC + 1050;
+      T.OK = T.CONF + 120; T.CK = B ? T.CONF + 1550 : T.OK + 380; // (at 390 the check waits for the camera)
+      T.S3 = T.CK + 1920; T.LOCATE = T.S3 + 1500;
+      T.RREST = T.LOCATE + 100; T.CWAKE2 = T.RREST + GAP + hop; T.COUT = T.CWAKE2 + 100; T.FLY = T.COUT + 280;
+      // the fly-to (2500 ms) keeps the cluster moment; the chip flips while the pins are still splitting, then the pin, then
+      // its card: one settled sequence after the landing
+      T.RIAF = T.FLY + 2300; T.RIAPIN = T.FLY + 2600;
+      T.SEAM = T.RIAPIN + 1500; T.X = T.SEAM + 250; T.HOME = T.X + 250; T.CREST2 = T.HOME + 1250; T.LWAKE2 = T.CREST2 + GAP + hop;
+      T.RCLOSE = T.LWAKE2 + DW - 60; // (L awake and still: R's order closes over the empty form, the loop's last move)
+      const D = T.RCLOSE + CLOSE;
+      // ---- the camera: wide locked off; 4:5 travels L → C → R → C → L (CALM 1.6 s, landing as the phone wakes) ----
+      const cam0: Cam = nar ? g.at(L, 0) : { x: 187.5, y: 406, s: u };
+      const C_AT = 480; // C's one framing: the intro sheet (globe to Start searching), then the chips, the pins and the card
+      const cam = nar ? path<Cam>(cam0, [
+        ...(B ? [[T.PAN1, T.PAN1 + 1300, g.at(L, 812), CALM]] as [number, number, Cam, Ease][] : []),
+        [T.LREST + 100, T.LREST + 100 + hop, g.at(M, C_AT), CALM],
+        [T.CREST + 100, T.CREST + 100 + hop, g.at(R, 0), CALM],
+        ...(B ? [[T.PAN2, T.PAN2 + 1300, g.at(R, 812), CALM], [T.CONF + 250, T.CONF + 1450, g.at(R, 0), CALM]] as [number, number, Cam, Ease][] : []),
+        [T.RREST + 100, T.RREST + 100 + hop, g.at(M, C_AT), CALM],
+        [T.CREST2 + 100, T.CREST2 + 100 + hop, cam0, CALM],
+      ], lerpCam) : () => cam0;
+      // ---- the city: frame 0 (the customer, street zoom) → a nudge toward the Paysafecash store → the fly-to the Ria
+      // point → home at the seam ----
+      const PSC = PT.psc, RIAP = PT.ria, LP = { x: 250, y: 520 }, LR = { x: 187.5, y: 520 };
+      const P1 = poseAt(PSC, LP), P2 = poseAt(RIAP, LR);
+      const fly = flyTo(PSC, LP, RIAP, LR, T.FLY, 2500);
+      const pose = (t: number) => {
+        let P: Pose = P0;
+        if (t >= T.PIN + 100) P = lerpPose(P0, P1, seg(t, T.PIN + 100, T.PIN + 1000, TRAVEL));
+        if (t >= T.FLY) P = fly(t);
+        if (t >= T.HOME) P = lerpPose(P2, P0, seg(t, T.HOME, T.HOME + 1200, CALM));
+        return drift(P, t, D);
+      };
+      const tracks = (add: Add) => {
+        // phones at rest and awake
+        const rf = (r0: number, ev: [number, number][]) => restFn(r0, ev, DR, DW);
+        const restL = rf(0, [[T.LREST, 1], ...(wide ? [[T.LWAKE, 0], [T.LREST2, 1]] as [number, number][] : []), [T.LWAKE2, 0]]);
+        const restC = rf(1, [[T.CWAKE, 0], [T.CREST, 1], [T.CWAKE2, 0], [T.CREST2, 1]]);
+        const restR = rf(1, [[T.RWAKE, 0], [T.RREST, 1]]);
+        phoneT(add, 'bL', L, restL, RS); phoneT(add, 'bC', M, restC, RS); phoneT(add, 'bR', R, restR, RS);
+        // L: the hub graphic, a Paysafecash deposit to the barcode; then back and the locator tile (or, on a 4:5 phone that
+        // runs off, down the barcode screen to "Find a point on the map"); wide: Withdraw cash.
+        hubGraphic(add, 'bL', T.HG, D);
+        screens(add, 'bL', ['hub', 'meth', 'bar'], 'hub', [[T.DEP + 60, 'up', 'hub', 'meth'], [T.PSC + 60, 'push', 'meth', 'bar'], [B ? T.LPOP : T.BACK + 60, 'pop', 'bar', 'hub']]);
+        barcode(add, 'bL', T.BAR, (B ? T.LPOP : T.BACK) + 500);
+        presses(add, [['bL-pr-dep', T.DEP], ['bL-pr-m2', T.PSC, 0.05], ...(B ? [['bL-pr-find', T.FIND, 0.08]] as [string, number, number][] : [['bL-pr-loc', T.LOC, 0.05]] as [string, number, number][]), ...(wide ? [['bL-pr-wd', T.WD]] as [string, number][] : [])]);
+        // C: the intro sheet, Cash-in, the Paysafecash store, then (from R's Locate) the fly-to the Ria point; home.
+        const filt = (t: number, pt: Pt, i: number) => Math.max(pt.cin ? 0 : io(t, T.CI + 60 + (i % 5) * 40, 280, T.X + 150 + (i % 5) * 40, 280), pt.k === 'ria' ? 0 : io(t, T.RIAF + (i % 5) * 40, 280, T.X + 150 + (i % 5) * 40, 280));
+        const sel = (t: number, id: string) => (id === 'psc' ? io(t, T.PIN, 280, T.COUT, 200) : id === 'ria' ? io(t, T.RIAPIN, 280, T.X + 60, 280) : 0);
+        city(add, 'bC', C, { pose, D, filt, sel });
+        locUI(add, 'bC', {
+          ci: (t) => io(t, T.CI, 200, T.RIAF, 200, DISSOLVE, DISSOLVE), ria: (t) => io(t, T.RIAF, 200, T.X + 150, 200, DISSOLVE, DISSOLVE),
+          row0: [T.CI, T.X + 200],
+          sheet: (t) => 1 - io(t, T.PIN + 60, 260, T.HOME + 700, 440, LEAVE, TRAVEL),
+          cards: { cpsc: (t) => io(t, T.PIN + 340, 440, T.COUT, 260, TRAVEL, LEAVE), cria: (t) => io(t, T.RIAPIN + 200, 440, T.X + 60, 260, TRAVEL, LEAVE) },
+          intro: (t) => io(t, T.INTRO, 420, T.START + 60, 260, SETTLE, LEAVE),
+        });
+        world(add, 'bC', T.INTRO, T.START + 400);
+        presses(add, [['bC-pr-start', T.START, 0.08], ['bC-pr-cria', T.X, 0.08]]);
+        // R: the empty form → Poland → 400 PLN → the pickup list → Myself → confirmed → Locate; at the seam the order
+        // scrolls back to its top while R rests, and at the loop's end it closes over the empty form.
+        screens(add, 'bR', ['form', 'list', 'conf'], 'form', [
+          [T.METH + 60, 'up', 'form', 'list'], [T.DOWN, 'down', 'list', 'form'], [T.OK, 'up', 'form', 'conf'], [T.RCLOSE, 'close', 'conf', 'form'],
+        ]);
+        ria(add, 'bR', {
+          ctry: T.CTRY, cur: T.CUR, note: T.NOTE, type: T.TYPE, s1: T.S1, meth: T.METH, row: T.ROW, down: T.DOWN, who: T.WHO, s2: T.S2, rec: T.REC, conf: T.CONF, ck: T.CK, s3: T.S3,
+          pre: 0, formOff: T.OK + 600, back: T.SEAM, confOff: T.RCLOSE + CLOSE_OUT + 20,
+        });
+        presses(add, [['bR-pr-locate', T.LOCATE, 0.1]]);
+        const at = (o: XY, xy: number[]): [number, number] => [o.x + xy[0], o.y + xy[1]];
+        const pscAt0 = { x: P0.ax + (PSC.x - U.x) * Z0, y: P0.ay + (PSC.y - U.y) * Z0 - 16 };
+        touch(add, 'b-tap', [
+          [T.DEP, ...at(L, [101.75, 414])], [T.PSC, ...at(L, [187.5, 342])],
+          ...(B ? [[T.FIND, ...at(L, [187.5, 679])]] as [number, number, number][] : [[T.BACK, ...at(L, [34, 66])], [T.LOC, ...at(L, [273.25, 584])]] as [number, number, number][]),
+          [T.START, ...at(M, [187.5, 732])], [T.CI, ...at(M, [58, 208])], [T.PIN, ...at(M, [pscAt0.x, pscAt0.y])],
+          ...(wide ? [[T.WD, ...at(L, [273.25, 414])]] as [number, number, number][] : []),
+          [T.TYPE, ...at(R, RIA_TAPS.amt)], [T.METH, ...at(R, RIA_TAPS.meth)], [T.ROW, ...at(R, RIA_TAPS.row)],
+          [T.REC, ...at(R, RIA_TAPS.rec)], [T.CONF, ...at(R, RIA_TAPS.conf)], [T.LOCATE, ...at(R, RIA_TAPS.locate)], [T.X, ...at(M, [312, 709])],
+        ]);
+      };
+      return { D, u, cam, tracks };
+    }
+
+    const control = () => { btn.hidden = still; plate.style.cursor = still ? '' : 'pointer'; };
+    control();
+    plate.addEventListener('click', () => { if (still) return; paused = !paused; sync(); });
+    rm.addEventListener('change', () => { still = rm.matches; control(); anims.forEach((a) => a.cancel()); anims = []; w = 0; go(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(plate);
+    let ready = false, w = 0, rt = 0;
+    const go = () => { if (ready && plate.clientWidth !== w) { w = plate.clientWidth; build(); } };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect(); root.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      document.fonts.ready.then(() => { ready = true; go(); });
+    }, { rootMargin: '100% 0px' });
+    near.observe(plate);
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(go, 150); }).observe(plate);
+  }
+</script>
