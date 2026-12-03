@@ -9,6 +9,7 @@ intro:
   - "As the team’s product designer, I got to design it almost from scratch, for doctors and patients, on web, iOS and Android."
 company: Docplanner
 sector: Healthcare
+descriptor: "End-⁠to-⁠end payments for doctors and patients, web and mobile"
 years: 2022–2025
 order: 3
 role: Product Designer

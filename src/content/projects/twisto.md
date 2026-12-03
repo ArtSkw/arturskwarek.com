@@ -8,6 +8,7 @@ intro:
   - "I joined the founding Polish team in 2018, six people in a small Warsaw office, and handled everything digital: design, development and marketing. Building trust was the job."
 company: Twisto
 sector: Finance
+descriptor: "Checkout, app, campaigns and brand in Poland"
 years: 2018–2019
 order: 5
 role: Jack-of-all-trades

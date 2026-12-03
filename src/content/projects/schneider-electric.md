@@ -7,6 +7,7 @@ intro:
   - I designed and coded websites and email templates, and designed the print and campaign materials around them.
 company: Schneider Electric
 sector: Energy management
+descriptor: "Web, brand and digital assets for APC campaigns"
 years: 2016–2018
 order: 6
 role: Marketing & Web Specialist

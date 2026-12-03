@@ -8,6 +8,7 @@ intro:
   - "I joined the Global Web team in 2020 as a Web Developer, focusing on front-end and technical implementation, with design work alongside it from the start."
 company: Docplanner
 sector: Healthcare
+descriptor: "Brand, landing and marketing pages and services"
 years: 2020–2022
 order: 4
 role: Web Developer

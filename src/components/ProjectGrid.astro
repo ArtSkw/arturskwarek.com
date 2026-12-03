@@ -2,8 +2,9 @@
 // Full-bleed project previews that break out of the text column. Click opens the case study
 // (a quiet page transition, see global.css; nothing morphs between the two pages).
 // Hover/focus (after Apple's Liquid Glass, "Regular" milky material): a glass mat flows in from
-// the side the pointer entered (6 px on top and sides) and the bottom becomes a 60 px bar — the
-// project on the left, its sector and years on the right. A specular lip on the window's rim
+// the side the pointer entered (6 px on top and sides) and the bottom becomes a 64 px bar — the
+// project's title with a plain description under it on the left, its years on the right (80 px
+// on cards up to 64rem, where the description wraps to two lines; author, 2026-12-03). A specular lip on the window's rim
 // follows the pointer; one pass of light crosses the bar; the text materialises (rises out of a
 // slight blur); the cover eases 3% closer and keeps playing. See-through glass: in the light
 // theme a light tint, in the dark a light dark tint over a dimmed backdrop (as Apple's dark glass);
@@ -39,8 +40,11 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
           </div>
           <span class="glass" aria-hidden="true"><span class="lip"></span><span class="sweep"></span></span>
           <div class="caption">
-            <Heading>{p.data.title}</Heading>
-            <span class="meta"><span class="sector">{p.data.sector}</span>{p.data.years && <span class="yrs">{p.data.years}</span>}</span>
+            <div class="what">
+              <Heading>{p.data.title}</Heading>
+              <p class="desc">{p.data.descriptor}</p>
+            </div>
+            {p.data.years && <span class="yrs">{p.data.years}</span>}
           </div>
         </a>
       </li>
@@ -80,7 +84,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     --g-title: rgb(0 0 0 / 0.88); --g-sector: rgb(0 0 0 / 0.78); --g-years: rgb(0 0 0 / 0.72);
     --g-lip: 0 1px 1px var(--glass-spec), 0 -1px 2px var(--glass-spec-soft), 0 3px 8px -2px color-mix(in srgb, var(--glass-spec) 45%, transparent);
     --g-glint: rgb(255 255 255 / 0.16); --g-sweep: rgb(255 255 255 / 0.2);
-    --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; --bar: 60px;
+    --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; --bar: 64px;
     /* The mat's edges animate here, on the card, so the glass and the caption (which rides the
        bar) inherit one and the same moving edge. */
     --out: cubic-bezier(0.3, 0, 0.2, 1);
@@ -163,7 +167,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     background: linear-gradient(105deg, transparent 36%, var(--g-sweep) 50%, transparent 64%) 100% 0 / 250% 100% no-repeat;
   }
 
-  /* ---- Caption: project left; sector over years right ---- */
+  /* ---- Caption: title over a plain description left; years right ---- */
   .caption {
     position: absolute; z-index: 2; inset: auto 0 0 0; height: var(--bar); padding: 0 20px;
     display: flex; justify-content: space-between; align-items: center; gap: 1rem;
@@ -171,13 +175,13 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     transform: translateY(calc(var(--bar) - var(--b)));
   }
   .caption > * { opacity: 0; transition: opacity 120ms linear; }
+  .what { display: grid; gap: 0.3125rem; min-width: 0; }
   .caption :is(h2, h3) {
-    margin: 0; font-size: var(--fs-6); line-height: 1; font-weight: var(--fw-medium); letter-spacing: -0.015em;
+    margin: 0; font-size: var(--fs-6); line-height: 1.1; font-weight: var(--fw-medium); letter-spacing: -0.015em;
     color: var(--g-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .meta { display: grid; justify-items: end; gap: 0.1875rem; flex: none; line-height: 1.15; }
-  .sector { font-size: var(--fs-2); color: var(--g-sector); white-space: nowrap; }
-  .yrs { font-size: var(--fs-1); color: var(--g-years); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .desc { margin: 0; font-size: var(--fs-2); line-height: 1.25; color: var(--g-sector); text-wrap: pretty; }
+  .yrs { flex: none; font-size: var(--fs-1); color: var(--g-years); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .preview:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
   /* ---- Hover (fine pointers) and keyboard focus ---- */
@@ -195,12 +199,12 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   }
   .preview:focus-visible { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--glass-shadow); }
   .preview:is(:hover, :focus-visible) .caption > * { opacity: 1; transition: opacity 200ms var(--ease-out) 90ms; }
-  .preview:is(:hover, :focus-visible) .caption > .meta { transition-delay: 130ms; }
+  .preview:is(:hover, :focus-visible) .caption > .yrs { transition-delay: 130ms; }
 
-  /* Narrow cards: a smaller title and bar. */
+  /* Narrower cards: the description wraps to two lines, so the bar grows. */
+  @media (max-width: 64rem) { .preview { --bar: 80px; } }
   @media (max-width: 40rem) {
     .grid { grid-template-columns: 1fr; }
-    .preview { --bar: 56px; }
     .caption { padding: 0 16px; }
   }
   /* Touch: no hover, so the bar is simply there (no mat). */

@@ -1385,3 +1385,26 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     something subtler and different (variants welcome).
   - During the top-up the card beside the phone hops twice (on add and on success); keep only
     one, nicely animated, at "Top-up successful".
+
+## ZENimator — 2026-12-03
+
+- **Project titles (author):** "ZEN.COM Cash" and "ZEN.COM ZENimator" (were "Cash" and
+  "ZENimator"), following "Docplanner Payments" / "Docplanner Websites": the home cards show no
+  company name, so the company leads the title. Slugs stay `/projects/cash` and
+  `/projects/zenimator`. The Cash title changed on this branch (`cash.md`, one line).
+- **Project titles and card descriptions (author, later the same day):** explored in
+  `docs/research/2026-12-03-project-titles.md` (rounds 1–2: Apple-style name + line, new names,
+  three case-header layouts). The author rejected the taglines ("they read as AI") and the new
+  names: **titles stay as they are**, case headers stay as they are, and the home cards get a
+  **plain description on hover**: what the project covered, concrete and general, no slogans,
+  claims or bragging (e.g. "Brand, landing and marketing pages", "Web, brand and digital assets
+  for APC campaigns"). Phones stay cover-only.
+- **Picked (author, same day):** the description sits **under the title** in the hover bar
+  (replaces the sector; years stay right; bar 64 px, 80 px on cards up to 64rem where it wraps).
+  **Case headers get no extra line.** Wording, now `descriptor` in each project's front matter:
+  ZENimator "Internal tool that turns images into export-ready animations"; Cash "Cash
+  products, from the app to e-commerce, ATMs and back office"; Docplanner Payments "End-to-end
+  payments for doctors and patients, web and mobile"; Docplanner Websites "Brand, landing and
+  marketing pages and services"; Twisto "Checkout, app, campaigns and brand in Poland";
+  Schneider Electric "Web, brand and digital assets for APC campaigns". The `sector` field is no
+  longer shown anywhere (kept in the data for now).

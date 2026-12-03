@@ -2,13 +2,14 @@
 # Copy draft, variant A "Where the app ends" (2026-11-28), not picked yet. Alternatives B and C in
 # src/dev/copy-variants.ts. Sources: the author's extraction and interview (private, scripts/interview/
 # answers/), public research (docs/research/2026-11-28-cash-public-research.md), DECISIONS "ZEN.COM Cash".
-title: Cash
+title: ZEN.COM Cash
 summary: "Designing cash for ZEN.COM, an app with no branches: Cash Hub in the app, an ATM and cash point locator, and the CashCard from Euronet ATMs to the tools behind it."
 intro:
   - "Most of what a banking app does happens on its screen. Cash doesn’t: to pay it in or take it out, a ZEN.COM customer has to leave the app for an ATM, a shop counter or a money transfer agent."
   - "I joined ZEN.COM’s Cash team in October 2025 as Senior Product Designer, one of four people, and designed every stop on that trip: the app, the screens at the machine, and the tools for the people who sell and run it."
 company: ZEN.COM
 sector: Finance
+descriptor: "Cash products, from the app to e-⁠commerce, ATMs and back office"
 years: 2025–2026
 order: 2
 role: Senior Product Designer

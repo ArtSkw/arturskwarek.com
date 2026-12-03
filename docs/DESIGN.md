@@ -11,7 +11,7 @@ Seven sizes plus a fluid reading size for case studies; "one step up" means the 
 | Token | Size | Use |
 |---|---|---|
 | `--fs-1` | 12 px · 0.75rem | Timestamp, tooltip, figure caption |
-| `--fs-2` | 13 px · 0.8125rem | Meta: preview caption (company · years), status line, small links |
+| `--fs-2` | 13 px · 0.8125rem | Meta: preview caption (description · years), status line, small links |
 | `--fs-3` | 14 px · 0.875rem | Secondary: card text, case-study facts and meta, footer last row |
 | `--fs-4` | 15 px · 0.9375rem | Body (default) |
 | `--fs-5` | 16 px · 1rem | Card titles, footer sentence |
