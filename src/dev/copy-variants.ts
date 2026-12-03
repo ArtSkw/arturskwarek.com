@@ -24,7 +24,7 @@ export const copyVariants: Record<string, CopyVariant[]> = {
   // Twisto: C+ picked 2026-11-28 and moved into the .md; variants deleted.
   // Docplanner Websites: C+ intro B picked 2026-11-28 and moved into the .md; variants deleted.
   // Docplanner Payments: C+ picked 2026-11-28 and moved into the .md; variants deleted.
-  // Next: ZENimator (same process: interview → variants here → pick).
+  // ZENimator: C picked 2026-12-03, revised to C+ and moved into the .md; variants deleted.
   // ZEN.COM Cash: "Now" (the .md) = A "Where the app ends"; B and C below. Directions by Fable
   // (archive/zen-cash/directions/cash-directions.md §2), facts in DECISIONS "ZEN.COM Cash".
   cash: [

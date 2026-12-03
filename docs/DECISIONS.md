@@ -1388,6 +1388,40 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
 
 ## ZENimator — 2026-12-03
 
+Sources: the public repo github.com/ArtSkw/zenimator-app (README, release notes, git history),
+interview round 1 (private, `scripts/interview/answers/zenimator.md`), the author's notes in chat;
+inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
+
+- **Copy: variant C "Taste as rules" picked** (over A "The queue" and B "Designed in code"),
+  revised to C+ with the author's notes and moved into `src/content/projects/zenimator.md`;
+  variants deleted. Intro: AI animation is easy, sign-off-quality motion is not; before
+  ZENimator motion went to a freelancer or an agency, or was made by hand by willing team members
+  as extra work between their projects, and one animation could take weeks (made by hand,
+  tested, fixed, queued for developers). Chapters: the agent that looks at its own frames · rules
+  from the team's feedback, then mechanical checks · refine, export packs, the team, the outcome.
+- **Shorter, value stated once (author, same day):** the intro says only what was wrong (motion
+  went outside or was made by hand between projects; weeks to reach the app) and that the author
+  designed, built and tested ZENimator alone and set it up as a standalone app the team tested.
+  The value (several takes on an animation or a screen transition in minutes; developers get a
+  ready file in their platform's format) appears once, at the end of chapter 3. ~380 words.
+- **Before / after (author):** a generation takes a few minutes, tuning a few more, so a designer
+  can hand developers a finished file in about ten minutes, instead of weeks.
+- **Credit (author):** the engine builds on Diffusion Studio's open-source text-to-lottie
+  framework (MIT); the harness, skills, taste and rules are the author's, built from the team's
+  feedback. Name Diffusion Studio; never claim the workbench was written from scratch.
+- **No "savings" framing (author):** never suggest the tool took work away from freelancers or
+  agencies; show the value for the in-house design team and the faster process and hand-off, in
+  the right format and technology for every platform and ZEN.COM product.
+- **Facts allowed on the page (author):** own initiative, started April 2026 (v1.0 had its own
+  pipeline); designed and built solo, in code, with Claude Code (no Figma file exists); the whole
+  design team, 14 people, tested it daily on their projects; users: product designers and
+  web / mobile developers; shipped: animations in the app's hubs (Transfer Hub, Cash Hub), splash
+  screens, onboarding animations for business customers in the web portal; also used to explore
+  screen transitions (transfers, onboarding states). Claude Code may be named; linking the repo
+  and the hosted app is OK (no link field in the template yet).
+- **Fact card:** Years 2026–now · Role "Builder (concept, design & development)" · Team "Me +
+  ZEN.COM Design Team", "14 people testing it daily" · Scope Product Concept, UX/UI Design,
+  Front-end Development, AI Agent Design, Motion Design, Developer Handoff, Team Onboarding.
 - **Project titles (author):** "ZEN.COM Cash" and "ZEN.COM ZENimator" (were "Cash" and
   "ZENimator"), following "Docplanner Payments" / "Docplanner Websites": the home cards show no
   company name, so the company leads the title. Slugs stay `/projects/cash` and
@@ -1408,3 +1442,15 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
   marketing pages and services"; Twisto "Checkout, app, campaigns and brand in Poland";
   Schneider Electric "Web, brand and digital assets for APC campaigns". The `sector` field is no
   longer shown anywhere (kept in the data for now).
+- **Scope "Team Onboarding" stays (author):** the author trained the design team in using the tool.
+- **Visuals plan (author, same day):** browser screen recordings of the live app (no Figma),
+  edited like the author's v1.2 text-slot demo (camera push-ins, blur transitions, cursor).
+  01: a prompt is typed and an SVG illustration exported from Figma is attached, the minutes of
+  generation are sped up, and it ends on the finished, living animation in the app's window.
+  02: customisation: parameters change in the right panel and the animation follows; a
+  different animation from 01. 03: an animation with text (like the onboarding ones): quick
+  localisation and text edits, maybe one parameter, then the export modal with its formats,
+  the export and the file ready. Never show the author's file system (the macOS save dialog,
+  folder and file names) or the localhost URL. Delivery: AV1 + H.264, muted, looped, poster,
+  loaded near the viewport (`docs/VISUALS-PLAYBOOK.md`). Draft brief (pre-plan):
+  `archive/zenimator/VISUALS-BRIEF.md`.
