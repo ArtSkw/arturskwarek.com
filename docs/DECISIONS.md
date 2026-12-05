@@ -1459,3 +1459,94 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
   status (no "not yet live"). This replaces the earlier rule for Ria in the copy only.
 - **Cash copy approved (author, 2026-12-03):** the Euronet withdrawal by phone number + push is
   live; `draft: true` removed (the page is indexed); the copy variants are deleted.
+
+## Side projects — 2026-12-03
+
+- **Side-project cards work like the work grid's previews** (author). The whole card is an animated
+  visual and links to the live project in a new tab. Hover/focus brings the same glass mat as
+  "At work" (flows in from the pointer's side, 6 px window, cover 3% closer), with a bar at the
+  bottom: the title, the description under it, and a round GitHub icon on the right that opens
+  the repo in a new tab (tooltip "View on GitHub"), centred vertically on the description under
+  the title, not on the whole caption (author). The bar is as tall as its text.
+- **Order:** Gustav's Forge and The Book of Magical Tales swapped (author): Dino Mazes ·
+  Gustav's Forge (right, top) · The Book of Magical Tales (left, bottom) · ZEN Design Team.
+  Built in `SideProjects.astro`; the glass styles mirror `ProjectGrid.astro`.
+- Touch: tablets show the bar always, the cover ending above it (as the work grid). Phones
+  (touch, ≤ 40rem) show the cover alone, no bar (author), and the GitHub link is a round icon
+  button in each card's top-right corner, in the plates' play/pause look (inverse of the theme).
+- Description text on the light glass at 86% black (≥ 4.5:1 measured over the darkest cover).
+- Covers are stills from the live projects for now, stand-ins until each project's trailer.
+- **Covers become cinematic trailers** (author): muted 20 s loops rendered from each project's own
+  scene with the UI hidden, not screen recordings. Each project gets a dev-only film mode (`?film`)
+  in its own repo, on a separate branch, never pushed, the live app unchanged. Files: AV1 (10-bit)
+  + H.264 fallback in MP4, poster = frame 0 (also the reduced-motion and no-JS still); fetched only
+  near the viewport, played only while on screen. Weight held near the site's heaviest clip
+  (AV1 ≈ 0.6–0.8 MB, H.264 ≈ 1.1 MB).
+- **Gustav's Forge trailer: direction C2 "Reforged", subtle** (author, over C1 strong heat and
+  A "The turn"): a slow camera along the sword under the forge light; four times a loop a heat line
+  runs along the blade and the sword changes type behind it (greatsword → viking → estoc → bastard
+  → greatsword), the old type dissolving into the new by each pixel's place along the sword, so a
+  guard fades as one piece. The heat stays on the blade (hilt damped), a thin core and a short
+  cooling trail. Background: the app's own forge plate, cross-faded at its loop wrap (the plate
+  itself jumps there). Author's fixes: the greatsword's guard and grip must arrive smoothly (done:
+  the line slows across the hilt and the dissolve follows each pixel's s); the estoc's blade base
+  looked cut into the guard (an app model issue: fixed in the app, Swords 71d2f8c, which also gives
+  the saddle estoc its écusson by default; its frames re-rendered).
+- **Forge trailer framing: the sword at 40° on screen, corner to corner** (author, over 54° and 46°):
+  the camera rolls so the tip points to the frame's top-right corner and the grip to its bottom-left,
+  using the frame's diagonal; in the greatsword's close-ups its pommel may leave by that corner.
+- **Forge trailer re-rendered at 60 fps** (author, 2026-12-05: "wyglądają bardzo dobrze"). The shots,
+  framing and grade are unchanged. Every card's trailer is now 60 fps, and next to the others the
+  30 fps cut looked less smooth. The 24 fps forge plate is resampled by time-weighted blending of
+  neighbouring frames, with no synthesised motion. The light at the wrap is blended over the last
+  1.5 s with a render at fire time t − D, as in The Book. Each codec has one keyframe, at frame 0,
+  to avoid keyframe pulses. AV1 1.19 MB, H.264 2.06 MB. The fire jump at 8.1 s is in the app's own
+  plate footage.
+- **The Book of Magical Tales trailer: direction D "Evening read"** (author, 2026-12-04, over C "The
+  endless book" orbit and A "Reading light" locked wide): it opens wide on the room (hearth, lantern,
+  shelves, candle), then the camera rises so the desk and the book hold most of the frame; the wall
+  is a decorative band after the opening, never about half the card (author). Close-ups look down
+  at about 45–55°, so a page reads flat, not oblique (author), and glide from a page's text (title,
+  drop cap) across the gutter onto its picture: the book as a whole, not the pictures alone
+  (author). The leaf turns from a high view over the spread. 24 s at 60 fps for smoothness
+  (author); AV1 CRF 62 ≈ 1.5 MB, H.264 ≈ 2.3 MB. The dark patch behind the desk in A was the
+  camera looking past the painted wall's left edge; framing fixes it, no app change.
+- **The Book's desk and props get a craft pass in the app first** (author): up close they read as a
+  game asset (soft, repeating wood, 512 px props). A separate agent refines them in the Storybook
+  repo (cozy medieval-fantasy, cinematic), then the trailer is re-rendered from the improved scene.
+- **ZEN Design Team trailer: direction B "Orbit"** (author, 2026-12-04, over A "Walkthrough"): the camera
+  orbits the diorama so the drawn hills slide in layers. Author's corrections: no tight close-ups (the
+  Zeneks and the garden read best as a group; push in only gently), more of the environment (hills,
+  water, birds, the plane, a fish, things on the lake) and the little house as a whole, and 2–3 of the
+  Zeneks' speech bubbles, in English for the film, translated with humour (e.g. Artur: "Have you tried
+  Zenimator yet?").
+  B2 approved (author: wider group shots, gulls over Fuji instead of the plane, lines: Artur "Have you
+  tried ZENimator yet?", Kamil "Wait, is that a Figma update?", Mateusz N "Nah, Claude did it better
+  for me."); then: the opening and the loop's end pulled further back to show the lake's surroundings,
+  the bubbles at least half their B2 size, and the dialogue earlier in the loop (author).
+  **B4 final** (author): frame 0 centres the house on its pier in a wide view of the lake, a slow
+  push (1–6 s) to the group, then the three lines (6–17 s), bubbles at half the B2 size, a pull back
+  over the water toward Fuji and a return to the centred opening. 24 s, 60 fps; AV1 1.0 MB, H.264 2.1 MB.
+- Losing variants deleted: The Book's C and A (D kept, its final render waits for the desk pass), ZEN's
+  A, B, B2 and B3. Cards with a trailer carry no still.
+- **Dino Mazes trailer: direction B "Mazu's quest"** (author, 2026-12-04): Mazu waves and asks for
+  the strawberry, the maze is revealed, the camera follows the golden line through it, then pulls
+  back for the strawberry, her joy and the paw prints. Picked over A (the whole maze, calm). Goal:
+  playful, joyful, very charming; the game should enchant.
+  - The desktop card is 1.79:1 (cover crop of the 4:3 film), so everything that matters sits in the
+    central 1.79 band; the 4:3 frame shows the painted jungle above and below (the game laid out as
+    on a wide screen, the backdrop as on a 4:3 one; nothing painted in).
+  - Assets, animations or effects that fall short up close get fixed in the game first (author), as
+    with The Book's desk; then the trailer is re-rendered.
+  - First take on the card (2026-12-04): 22 s, 60 fps; AV1 1.4 MB, H.264 2.1 MB. Every card now
+    has a trailer, so the still fallback and the dev variant switch are removed; a later change is
+    compared by swapping the files.
+  - Fresh review of that take: not ready. The camera holds one wide shot for 5 s near the end, the
+    wrap is a cross-dissolve with two ghosted friends, and the payoff is small. The re-render after
+    the game fixes gets new choreography: no still hold longer than about 1.5 s, the wrap hidden
+    inside a camera move, and gentle push-ins on the line, the treasure and the friend's joy.
+  - Author's feedback on that take (2026-12-04): the trailer shows the reward and keeps the UI for it.
+    The arc runs: maze solved → treasure into the painted chest → "New treasure!" → the collection,
+    with some treasures found and some hidden and the new one landing in its slot. The paw prints are
+    shorter. The game's English UI is used, since the site is in English. The game gets a polish pass
+    first, in a separate session run by the author.
