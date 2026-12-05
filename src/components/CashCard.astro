@@ -396,6 +396,9 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
     --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55); }
   @media (min-width: 58.7501rem) and (max-width: 75rem) { .cc .plate { aspect-ratio: 3 / 2; } }
   @media (max-width: 58.75rem) { .cc .plate { aspect-ratio: 4 / 5; --cw: 24cqw; } }
+  /* Tablet band (author, 2026-12-03): the 4:5 plate capped at 34rem and centred. The plate is the size container, so
+     every cqw / --u size follows the capped width. */
+  @media (min-width: 37.5rem) and (max-width: 58.75rem) { .cc .plate { max-width: 34rem; margin-inline: auto; } }
 
   .cc .scene { position: absolute; inset: 0; }
   .cc .scene :is(p, b, u, small, span, i) { font-style: normal; }
@@ -744,10 +747,37 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   .cc .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
   .cc .i-play, .cc.is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
   .cc.is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+  /* (after the base rules, so it wins at equal specificity) */
+  @media (max-width: 58.75rem) {
+    /* 4:5 (author, round 2): the laptop's and the monitor's pages lay out as one centred column (x 320 to 800 su), so the
+       close shots frame each page whole and centred with the screen filling the plate's height: the shop's product
+       stacks (its drawing over the title, price and button), the method list and the CashCard page narrow to 480 su, the
+       checkout's summary column goes (its Continue is never pressed at 4:5), the portal's list narrows to 480 su */
+    .cc .snav { position: absolute; left: 405em; margin-left: 0; }
+    .cc .scrumb { display: none; }
+    .cc .spb { left: 340em; top: 84em; flex-direction: column; align-items: flex-start; gap: 28em; }
+    .cc .simg { width: 440em; height: 240em; }
+    .cc .ctrl { width: 288em; height: 224em; }
+    .cc .ctrl .ln { stroke-width: calc(var(--ik) * 1.25px); }
+    .cc .scol { width: 440em; }
+    .cc .cl { left: 320em; width: 480em; }
+    .cc .cr { display: none; }
+    .cc .mline { width: 432em; }
+    .cc .mline > span:last-child { white-space: normal; }
+    .cc :is(.rdamt, .rdf, .rddiv, .rdrow, .rdnote, .rdlow, .rdft) { left: 320em; width: 480em; }
+    .cc .rdhd { left: 320em; width: 480em; }
+    .cc .rdhr > .rdchip:nth-child(2) { display: none; }
+    .cc .dtx { width: 480em; }
+    .cc .pct { left: 366em; width: 549em; }
+    /* the phone's 2 dp rim drawn over its screen (a screen layer's square corner never covers it) */
+    .cc .ph { box-shadow: 0 2em 8em rgb(30 26 16 / 0.06); }
+    .cc .phw::after { content: ''; position: absolute; inset: -2em; border-radius: 52em; border: 2em solid #222; pointer-events: none; }
+  }
 </style>
 
 <script>
   import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, ZOOM, type Ease } from '../scripts/cover-motion';
+  import { cashRibbon, type RibbonCurl } from '../scripts/cash-ribbon';
 
   type KF = Record<string, string>;
   type Cam = { x: number; y: number; s: number }; // the world point at the plate's centre, and the scale
@@ -814,16 +844,57 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
     let still = rm.matches;
     root.classList.add('js');
     let anims: Animation[] = [], inView = false, paused = false;
-    // (visibility measured at the moment of syncing, not only from the observer's last event; every track restarted on one
-    // clock, so no layer runs a frame ahead of another)
+    const rb = cashRibbon(plate);
+    // (visibility measured at the moment of syncing, not only from the observer's last event.) Every track restarted on
+    // one start time: setting currentTime during a pending play let the opacity-only tracks, which Chrome runs on the
+    // compositor, resolve their start a frame after the rest (the carets ran 16.7 ms ahead from load); one startTime
+    // for all, set after play(), puts every layer on the same clock at once.
     const visible = () => { const r = plate.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
     const sync = () => {
       const run = (inView || visible()) && !paused, ct = anims[0] ? Number(anims[0].currentTime ?? 0) : 0;
       anims.forEach((a) => (run ? a.play() : a.pause()));
-      if (run) anims.forEach((a) => (a.currentTime = ct));
+      if (run) { const st = Number(document.timeline.currentTime ?? 0) - ct; anims.forEach((a) => (a.startTime = st)); }
       root.classList.toggle('is-paused', paused);
       btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
     };
+    // ---------------- the green ribbon (src/scripts/cash-ribbon.ts): one large curl behind the device of the moment ----------------
+    // ROUND5.md §B, shapes ROUND5C.md: a stroke behind the laptop as its frame lands (fading as the push begins), behind the
+    // phone as the top-up opens, at the distributor's monitor a loop round its top right corner, fully behind it, and the
+    // finale: a large spiral centred behind the deck as it deals, across the seam. 4:5: the laptop as its frame lands
+    // (fading before the push) and the phone; no monitor curl (no free plate there); no finale for now (two rows of cards:
+    // it needs its own placement).
+    // (rule, author 2026-12-04: no curl begins drawing before its camera move has landed; where the scene moves over it
+    // soon after, the hold and the exit are short rather than the start early. The monitor's curl is timed here because
+    // the finale keeps 1.5 s after it: [on, hold, out] ms)
+    const RB_MON = [1200, 350, 900];
+    const ribbon = (T: Record<string, number>, mv: [number, number, Cam, Ease][], nar: boolean): RibbonCurl[] => {
+      const [lap, mon, ph] = ['lap', 'mon', 'phw'].map(q), sw = mv.find(([t0]) => t0 >= T.SW - 1 && t0 <= T.SW + 101);
+      if (!lap || !mon || !ph) return [];
+      const out: RibbonCurl[] = [];
+      if (nar) {
+        // (from the landing, 1.2 s before the push onto the product fills the plate: a quick draw, gone as the push ends)
+        if (mv[0]) out.push({ t0: mv[0][1], el: lap, shape: 'loop-wave', size: 0.96, on: 900, hold: 350, out: 600 });
+        out.push({ t0: T.RELAY + T.RELAYD, el: ph, shape: 'long-s', rot: 90, size: 1.2 }); // (upright it showed 12 %)
+        return out;
+      }
+      // the laptop's curl from its landing (as at 4:5); a quicker draw, a short hold and exit: gone at the push, so the
+      // rising laptop never slides over the drop
+      // (3:2: the laptop at rest fills more of the plate, so the curl turns to run down behind it and the card; the 16:9
+      // placement showed 28 % there)
+      const m32 = plate.clientWidth / plate.clientHeight < 1.6;
+      if (mv[0]) out.push({ t0: mv[0][1], el: lap, shape: 'loop-wave', plate: [m32 ? 0.55 : 0.42, 0.5], rot: m32 ? -60 : -8, size: m32 ? 1.3 : 1.2, on: 1300, hold: 350, out: 750 });
+      out.push({ t0: T.RELAY + 700, el: ph, shape: 'long-s', size: 1.15 });
+      const lid = mon.querySelector('.lid');
+      // (from the camera's landing on the monitor; a little smaller and quicker, so the finale can start as the burst ends)
+      if (sw && lid) out.push({ t0: sw[1], el: mon, pin: lid, shape: 'corner-loop', size: 0.9, on: RB_MON[0], hold: RB_MON[1], out: RB_MON[2] });
+      // the finale (author 2026-12-04): as the burst ends the portal act, a large spiral (the brush volute) winds in centred
+      // on the plate, behind the deck: drawn while the deck comes home and deals, it holds as the cards settle and leaves
+      // edge-on in the next cycle's first beats, well before the cards gather. It spans the seam; the engine leaves out
+      // the carried part on the very first play (no curl at t = 0 the first time)
+      out.push({ t0: T.FIN, el: lap, shape: 'volute-brush', plate: [0.5, 0.48], size: 1.15, on: 1500, hold: 650, out: 1100 });
+      return out;
+    };
+
     let buildId = 0;
     const slice = () => new Promise<void>((r) => setTimeout(r, 0));
     const build = async () => {
@@ -853,7 +924,8 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       const LB0 = (() => { const m = 0.875, cx = W + (f === 'm' ? 0.3 : 0.32) * W; return { x: cx - 560 * kL * m, y: H / 2 - 379 * kL * m, m }; })();
       // the phone: world px per dp, its centre
       const uP = nar ? (0.72 * W / 358) / sWork : f === 'm' ? 0.665 * H / 812 : 0.74 * W / 1280;
-      const PH0 = nar ? { x: LX + 1560 * kL, y: LY + 350 * kL } : { x: W + (f === 'm' ? 0.735 : 0.726) * W, y: H / 2 };
+      // (4:5: one floor below the laptop, under its column; the world is a loop: spread → laptop → phone → monitor → home)
+      const PH0 = nar ? { x: LX + 560 * kL, y: LY + 0.87 * W } : { x: W + (f === 'm' ? 0.735 : 0.726) * W, y: H / 2 };
       // the top-up's group (the resting laptop's base, the card, the phone, M2's ring) centred on the plate: equal outer
       // margins (author, 2026-12-03); the camera is cAW there (screen x = world x − W)
       const Dw = 0.2 * H, M2R = (116.6 / 256) * Dw;
@@ -862,38 +934,66 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       const LB: Lp = { ...LB0, x: LB0.x + dG }, PH = { x: PH0.x + dG, y: PH0.y };
       const rimPx = 2 * (nar ? 0.72 * W / 358 : uP); // the phone's 2 dp rim on screen: the ink weight of every drawn part
       const ik = rimPx / (kL * sWork);
-      // the distributor's monitor: one floor below the customer's desk (4:5: under the phone's column, the phone fully off
-      // the plate when the whole monitor is in the shot)
-      const MX = nar ? PH.x - 560 * kL : LX, MY = nar ? PH.y + 0.75 * W : LY + H;
+      // the distributor's monitor: one floor below the customer's desk (4:5: left of the phone and below the spread, its
+      // screen's centre at 0.8 W; its slab clear of the home shot, the phone clear of the portal's shots)
+      const MX = nar ? 0.8 * W - 560 * kL : LX, MY = nar ? 1.32 * W : LY + H;
+      // (the screens are laid out at Z × their resting size and scaled back down, so the close-ups' text and hairlines are
+      // laid out near the size they are seen at: at 390 a 12 su caption would otherwise be laid out at 2.7 px and its
+      // line boxes round by whole pixels before the camera's ×2.8)
+      const Z = nar ? sWork : 1.5, kS = kL * Z;
+      const lapE = q('lap')!; lapE.style.fontSize = `${kS}px`; lapE.style.setProperty('--ik', n4(ik));
+      const monE = q('mon')!; monE.style.fontSize = `${kS}px`; monE.style.setProperty('--ik', n4(ik));
+      const cenIn = (k: string, scrE: HTMLElement | null): XY => {
+        let el = q(k) as HTMLElement | null; if (!el || !scrE) return [560, 350];
+        const w = el.offsetWidth, h = el.offsetHeight; let x = 0, y = 0;
+        while (el && el !== scrE) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent as HTMLElement | null; }
+        return [(x + w / 2) / kS, (y + h / 2) / kS];
+      };
+      const cen = (k: string) => cenIn(k, q('lscr'));
+      const SCR = 173; // the method column scrolls until "Show all" sits 8 su above the window once the row unfolds
+
       // cameras
       const cO: Cam = { x: W / 2, y: H / 2, s: 1 };
       const cAW: Cam = { x: 1.5 * W, y: H / 2, s: 1 };
       const cEST: Cam = { x: LX + 560 * kL, y: LY + 379 * kL, s: 1 };
-      const cWk = (cx: number, s = sWork): Cam => ({ x: LX + cx * kL, y: LY + 350 * kL, s });
       const cAC: Cam = { x: LX + 560 * kL, y: LY + 374 * kL, s: f === 'm' ? 1.3 : 1.22 };
       // the CashCard page: one push onto the column (the code, the applied card, the balance chip all in the shot)
-      const cRD: Cam = nar ? { x: LX + 560 * kL, y: LY + 374 * kL, s: sAbs(0.56) } : { x: LX + 560 * kL, y: LY + 374 * kL, s: f === 'm' ? 1.33 : 1.42 };
-      // (4:5: 0.72 px per dp cannot show the whole phone on the plate: the frame keeps its working part)
-      const cPh: Cam = { x: PH.x, y: PH.y + 54 * uP, s: sWork };
+      const cRD: Cam = { x: LX + 560 * kL, y: LY + 374 * kL, s: f === 'm' ? 1.33 : 1.42 };
       // the monitor's shot: × 1.25, its slab 0.016 W from the plate's left edge, a band on the right for the medallion and
       // the card. 3:2: × 1.28 so the pill reads ≥ 8 px at 1100; the slab's right edge at 0.845 W (only its left outline
       // leaves the plate, the portal stays whole).
       const sM = f === 'm' ? 1.28 : 1.25;
       const cM: Cam = f === 'm' ? { x: MX + 1160 * kL - 0.345 * W / sM, y: MY + 350 * kL, s: sM } : { x: MX - 40 * kL + 0.484 * W / sM, y: MY + 350 * kL, s: sM };
-      const cMest: Cam = { x: MX + 560 * kL, y: MY + 425 * kL, s: 1 }; // 4:5: the whole monitor with its neck and foot
-      // 4:5 portal close-ups at 0.71 px per su (not 0.62: its 10.5 su pill label then reads 7.5 px, ≥ the 7.4 px gate)
-      const cMw = (cx: number): Cam => ({ x: MX + cx * kL, y: MY + 350 * kL, s: sAbs(0.71) });
-      // the opened record (the page scrolled 150 px: the row's top at 285 su, the last line at 656 su)
-      const cMwD: Cam = { x: MX + 535 * kL, y: MY + 455 * kL, s: sAbs(0.71) };
+      // ---- 4:5 shots (author, 2026-12-03: the same acts, framed closer, pushed in smoothly on the detail): px per su (or dp)
+      // as seen at 390; centres in screen su (laptop, monitor) or dp from the phone's centre ----
+      const cL = (x: number, y: number, px: number): Cam => ({ x: LX + x * kL, y: LY + y * kL, s: sAbs(px) });
+      const cMn = (x: number, y: number, px: number): Cam => ({ x: MX + x * kL, y: MY + y * kL, s: sAbs(px) });
+      // the laptop's and the monitor's close shots (author, round 2): the pages lay out as one centred column at 4:5 (x 320
+      // to 800 su, see the CSS), framed whole at 0.70 px per su (its edges ≥ 3 % W inside the plate), the page alone in
+      // frame: the browser bar (0 to 48 su) just above it, the screen's foot just below it, the camera's breath included
+      const cF: Cam = cL(560, 374, 0.7);
+      // the phone with its card and her medallion: the whole phone at 0.50 px per dp, a touch right of centre and 6 px
+      // high, so its rim and its soft shadow sit inside the plate (the card tucked under its left rim, the medallion out
+      // of its right rim)
+      const sPg = (sWork * 0.5) / 0.72, cPg: Cam = { x: PH.x - 0.005 * W / sPg, y: PH.y + (0.0134 * H) / sPg, s: sPg };
+      // the distributor's monitor: the slab's top edge ~75 px under the plate's top (the Company medallion rises there),
+      // the column centred, the sidebar and the header's chips outside the frame
+      const cPf: Cam = cMn(560, 212, 0.6);
+      // the pill's close-up: the column whole at 0.72 (its 10.5 su pill label ≥ 7.5 px), on the pill's row (between the
+      // browser bar and the screen's foot); the record: the column as the laptop's (cF) with the opened row and its six
+      // lines centred between the top band's fade (149 su) and the frame's foot (694 su)
+      const msE = q('mscr'), [, hpy] = cenIn('pt-hp', msE);
+      const cPill: Cam = cMn(560, Math.min(387, Math.max(361, hpy)), 0.72);
+      const cRec: Cam = cMn(560, 374, 0.7);
+      const SCR2N = (() => { const [, rc] = cenIn('pt-row', msE), XE = parseFloat(q('pt-xd')?.style.height || '364'), top = rc - 38 * 0.875, h = (76 + XE) * 0.875; return Math.max(0, (top + h / 2 - 421) / 0.875); })();
       const first = nar ? cEST : cAW;
 
       // ---------------- the story: beats ----------------
       const T: Record<string, number> = {};
       const mv: [number, number, Cam, Ease][] = [];
       const go = (t0: number, d: number, c: Cam, e: Ease = CALM) => { mv.push([t0, t0 + d, c, e]); return t0 + d; };
-      const camAt = (t: number) => { let c = cO; for (const [t0, t1, tg] of mv) { if (t >= t1) c = tg; else if (t >= t0) return tg; } return c; };
-      // 4:5 travels long distances: stretch a CALM move so its peak stays ≤ 1.1 plate heights a second
-      const dur = (from: Cam, to: Cam, min: number) => Math.max(min, Math.round(1000 * 1.7 * Math.hypot(from.x - to.x, from.y - to.y) * Math.max(from.s, to.s) / H / 1.1));
+      // 4:5 travels: brisk, one CALM arc, ~1.1 s for a plate height, never under 0.9 s or over 1.3 s (author, round 2)
+      const trv = (from: Cam, to: Cam) => Math.min(1300, Math.max(900, Math.round(750 + 330 * Math.hypot(from.x - to.x, from.y - to.y) * Math.max(from.s, to.s) / H)));
       // (round 4: the picked card's lifted dwell cut from 780 to 480 ms; everything after it 300 ms earlier)
       const OPEN = 4800;
       // ---- the card's end: its beats (slot03-ending.md R3.2, C1; ms; 16:9 / 3:2 from R, the stamp at R + 150; 4:5 at R):
@@ -911,69 +1011,105 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       // the next group's first character, a little slower than two keys. Typed = one key after the last (≈ 1.28 s).
       const KD = [0, 62, 71, 58, 142, 66, 60, 72, 151, 59, 68, 63, 138, 70, 61, 66];
       const KT = KD.map((_, i) => KD.slice(0, i + 1).reduce((a, b) => a + b, 0)), TYPE_D = KT[15] + 70;
-      go(3250, nar ? dur(cO, first, 1550) : 1550, first, CALM);
+      // the CashCard page's beats from the focus (both formats): the code typed, + Add, applied, the balance, Pay, processing
+      const payChain = (focus: number) => {
+        T.FOCUS = focus; T.TYPE = T.FOCUS + 300; T.TYPED = T.TYPE + TYPE_D;
+        // (BACK: the card, leaning toward the screen since the focus, sits back up once the gamer's "added" reaction is over)
+        T.ADD = T.TYPED + 300; T.APPLIED = T.ADD + 500; T.BACK = T.APPLIED + 350; T.BAL = T.APPLIED + 450;
+        T.PAYON2 = T.BAL + 400; T.PAY2 = T.PAYON2 + 500; T.PROC = T.PAY2 + 250;
+      };
+      // the top-up's beats from the field's focus (both formats)
+      const topChain = (focus2: number) => {
+        T.FOCUS2 = focus2; T.TYPE2 = T.FOCUS2 + 300; T.TYPED2 = T.TYPE2 + TYPE_D;
+        T.ADD2 = T.TYPED2 + 250; T.APPLIED2 = T.ADD2 + 450; T.BTN = T.APPLIED2 + 250;
+        T.TOP = T.BTN + 500; T.OK = T.TOP + 300; T.OKCHK = T.OK + 450;
+        // the card's one hop on "Top-up successful", the sparkles peaking at its apex (HOP2 + 330)
+        T.HOP2 = T.OK + 620; T.SPARK2 = T.HOP2 + 180;
+        // the perspective switch: from here on everything is the distributor's
+        T.SW = T.OK + 1610;
+      };
       T.OPEN = OPEN;
       // M1, the customer by her laptop (16:9 by the lid's left edge; 4:5 over its top edge, then the push; 3:2 has no room)
       const M1ON = nar || f === 'w';
-      // (16:9: M1 starts as the camera's last 150 ms settle, the pointer waits for her)
-      T.M1 = nar ? 4850 : 4650; T.M1X = 5950;
-      let t = OPEN;
-      // shop → method list (scroll, select, Pay) → the CashCard page (type, Add, applied, Pay) → processing → completed
-      // (4:5: after M1, one push straight onto the product's column)
-      if (nar) t = go(T.M1X + 400, 1100, cWk(808), ZOOM) + 400; else t = OPEN + (M1ON ? 700 : 400);
-      T.BUYP = t; T.BUY = t + 400; T.CO = T.BUY + 400;
-      if (!nar) T.M1X = T.BUY + 800; // (her exit is over before the push to the method list)
-      T.SCROLL = T.CO + 900;
-      t = nar ? go(T.SCROLL, 1300, cWk(324)) + 100 : go(T.SCROLL, 700, cAC, ZOOM) + 100;
-      T.ROW = t + 400;
-      if (nar) { T.PAYON = go(T.ROW + 460, 1300, cWk(868)) + 100; t = T.PAYON + 200; } else { T.PAYON = T.ROW + 300; t = T.ROW + 800; }
-      T.PAY = t + 400; T.CC = T.PAY + 300;
-      t = nar ? go(T.CC + 500, 1300, cRD) + 100 : go(T.CC + 400, 800, cRD, ZOOM) + 100;
-      T.FOCUS = t + 200; T.TYPE = T.FOCUS + 300; T.TYPED = T.TYPE + TYPE_D;
-      // (BACK: the card, leaning toward the screen since the focus, sits back up once the gamer's "added" reaction is over)
-      T.ADD = T.TYPED + 300; T.APPLIED = T.ADD + 500; T.BACK = T.APPLIED + 350; T.BAL = T.APPLIED + 450;
-      T.PAYON2 = T.BAL + 400; T.PAY2 = T.PAYON2 + 500; T.PROC = T.PAY2 + 250;
-      // (16:9 / 3:2: the ring → check plays in the close-up; the pull-back starts once the check's tail has landed, review 1
-      // P2-2. The payment's sparkles sit round the check and ride the pull-back.)
-      T.PB = T.PROC + (nar ? 0 : 2150);
-      if (!nar) go(T.PB, 1050, cAW, ZOOM);
-      T.SPARK = T.PROC + (nar ? 2300 : 2120);
-      // the card's hop of joy on "Payment completed" (the same hop as the top-up's; at rest 700 ms after it starts, before
-      // the camera moves). 16:9: in the close-up, its dip just before the ring closes, the lift-off as it closes (+90), the apex
-      // as the title lands, at rest ~120 ms before the pull-back. 3:2: the card is off the plate in the close-up, so it
-      // hops 150 ms after the pull-back has landed and the relay waits ~80 ms after its rest (+800 ms).
-      T.HOP1 = T.PROC + (f === 'm' ? 3350 : 1300);
-      // the customer's top-up: the laptop steps back under the haze and a little blur, the phone rises with Redeem CashCard
-      // open, her medallion comes out from under its right rim (4:5: one travel to the phone)
-      T.RELAY = T.PROC + (nar ? 2873 : f === 'm' ? 4200 : 3400);
-      t = nar ? go(T.RELAY, dur(camAt(T.RELAY), cPh, 1400), cPh) + 100 : T.RELAY + 960;
-      // M2 once the phone has landed; the field's focus ≥ 620 ms after it (the coin's roll is never shortened)
-      T.M2 = T.RELAY + (nar ? 700 : 860); // (16:9 / 3:2: the card crosses first, then the phone rises; review 1, P2-3)
-      T.FOCUS2 = nar ? t + 200 : T.M2 + 620; T.TYPE2 = T.FOCUS2 + 300; T.TYPED2 = T.TYPE2 + TYPE_D;
-      T.ADD2 = T.TYPED2 + 250; T.APPLIED2 = T.ADD2 + 450; T.BTN = T.APPLIED2 + 250;
-      T.TOP = T.BTN + 500; T.OK = T.TOP + 300; T.OKCHK = T.OK + 450;
-      // the card's one hop on "Top-up successful" (16:9 / 3:2), the sparkles peaking at its apex (HOP2 + 330)
-      T.HOP2 = T.OK + 620; T.SPARK2 = nar ? T.OK + 1210 : T.HOP2 + 180;
-      // the perspective switch: from here on everything is the distributor's
-      T.SW = T.OK + 1610;
-      let D: number;
+      let t: number, D: number;
       if (nar) {
-        // 4:5: one travel down to the whole monitor (M3 over its top edge, a hold, it sinks), one push onto the serial and
-        // its pill, the pill changes, a pan to the value, it rolls; then home first, and the card's end on the spread
-        // (each long travel starts with a pull-back to the whole device: one travel from × 2.8 would need 3.4 s and 6.9 s
-        // to stay ≤ 1.1 H/s; pull-back + travel take 2.5 s and 3.6 s)
-        const cPhW: Cam = { x: PH.x, y: PH.y, s: 1 };
-        const a = go(go(T.SW, 1100, cPhW, ZOOM), dur(cPhW, cMest, 1400), cMest, CALM);
-        T.HIDE = a + 50; T.M3 = a + 50; T.M3X = T.M3 + 1200;
-        t = go(T.M3X + 400, 1100, cMw(535), ZOOM);
-        T.PILL = t + 400; go(T.PILL + 400, 1300, cMw(836)); T.ROLL = T.PILL + 1800;
-        // our row opens (T.XP): one pan back and down onto the record, a hold to read it, then home
-        T.XP = T.ROLL + 380; go(T.ROLL + 300, dur(cMw(836), cMwD, 900), cMwD);
-        T.HOME0 = T.ROLL + 2700; T.HOMEEND = go(go(T.HOME0, 1100, cMest, ZOOM), dur(cMest, cO, 1600), cO, CALM);
-        T.R = T.HOMEEND; // the card's end starts once the spread is home
+        // 4:5 (author, 2026-12-03): one screen at a time, pushed in on the detail, brisk travels (one CALM arc, round 2), the
+        // action waiting for the camera. Dropped against 16:9: the method list's Continue → Pay press (the CashCard row's
+        // selection hands over to the CashCard page), the balance chip's roll (off the column), the whole-monitor shot.
+        t = go(3250, trv(cO, cEST), cEST, CALM);
+        // the laptop whole, her medallion over the lid (as the frame settles), the card in front of the base; then one push
+        // onto the shop's product (its drawing, title, price and button in one column)
+        T.M1 = t - 150; T.M1X = T.M1 + 1000; T.PUSH = T.M1X + 350;
+        t = go(T.PUSH, 1000, cF, ZOOM);
+        T.BUYP = t + 200; T.BUY = T.BUYP + 400; T.CO = T.BUY + 400;
+        // the checkout opens in the same frame, its method list centred: the list's own scroll is the one move to the
+        // CashCard row (the camera holds: no pan, no half-cut edge); a beat to read it, the row is selected
+        T.SCROLL = T.CO + 800;
+        T.ROW = T.SCROLL + 1600;
+        // the selected row (it unfolds, its redirect line arrives) hands over to the CashCard page in place, its column
+        // whole in the same frame (the code, + Add, the applied card's 50.00 PLN and Pay in one calm shot)
+        T.CC = T.ROW + 850; T.PAYON = T.CC; T.PAY = 1e9;
+        payChain(T.CC + 1300);
+        // processing: a push onto the ring while it spins (it closes once the frame rests), the check; then a pull-back
+        // to the column as the card comes in for its hop of joy; the payment's sparkles ride the pull-back
+        go(T.PROC + 450, 900, cL(560, 330, 0.8), ZOOM);
+        T.PB = T.PROC + 2150; go(T.PB, 1000, cF, ZOOM);
+        T.SPARK = T.PROC + 2120;
+        T.HOP1 = T.PB + 1050;
+        // the top-up: one travel down to the phone (the card rides along) once the hop has settled; her medallion as the
+        // frame lands, the field's focus ≥ 620 ms after it (the coin's roll is never shortened)
+        T.RELAY = T.HOP1 + 700;
+        T.RELAYD = trv(cF, cPg);
+        t = go(T.RELAY, T.RELAYD, cPg, CALM);
+        T.M2 = t - 150;
+        topChain(T.M2 + 620);
+        // the distributor's: one travel to the monitor (M3 over its slab as the frame lands, the card steps out); a push
+        // onto the column at the pill's row, the pill changes; then one move to the record: the value rolls, the row opens
+        t = go(T.SW, trv(cPg, cPf), cPf, CALM);
+        T.HIDE = t + 50; T.M3 = t - 150; T.M3X = T.M3 + 1100;
+        t = go(T.M3X + 400, 1000, cPill, ZOOM);
+        T.PILL = t + 300;
+        t = go(T.PILL + 700, 1000, cRec, ZOOM);
+        T.ROLL = t + 100; T.XP = T.ROLL + 380;
+        // the record opens and holds to be read (as long as round 1's push and hold), then home (the card rides home into
+        // the spread's centre); its end there
+        T.HOME0 = T.XP + 3700;
+        T.HOMED = trv(cRec, cO);
+        T.HOMEEND = go(T.HOME0, T.HOMED, cO, CALM);
+        T.R = T.HOMEEND;
         endTimes();
         T.DEAL = T.POP + 800;
       } else {
+        go(3250, 1550, first, CALM);
+        // (16:9: M1 starts as the camera's last 150 ms settle, the pointer waits for her)
+        T.M1 = 4650; T.M1X = 5950;
+        // shop → method list (scroll, select, Pay) → the CashCard page (type, Add, applied, Pay) → processing → completed
+        t = OPEN + (M1ON ? 700 : 400);
+        T.BUYP = t; T.BUY = t + 400; T.CO = T.BUY + 400;
+        T.M1X = T.BUY + 800; // (her exit is over before the push to the method list)
+        T.SCROLL = T.CO + 900;
+        t = go(T.SCROLL, 700, cAC, ZOOM) + 100;
+        T.ROW = t + 400;
+        T.PAYON = T.ROW + 300; t = T.ROW + 800;
+        T.PAY = t + 400; T.CC = T.PAY + 300;
+        t = go(T.CC + 400, 800, cRD, ZOOM) + 100;
+        payChain(t + 200);
+        // (the ring → check plays in the close-up; the pull-back starts once the check's tail has landed, review 1 P2-2.
+        // The payment's sparkles sit round the check and ride the pull-back.)
+        T.PB = T.PROC + 2150;
+        go(T.PB, 1050, cAW, ZOOM);
+        T.SPARK = T.PROC + 2120;
+        // the card's hop of joy on "Payment completed" (the same hop as the top-up's; at rest 700 ms after it starts, before
+        // the camera moves). 16:9: in the close-up, its dip just before the ring closes, the lift-off as it closes (+90), the apex
+        // as the title lands, at rest ~120 ms before the pull-back. 3:2: the card is off the plate in the close-up, so it
+        // hops 150 ms after the pull-back has landed and the relay waits ~80 ms after its rest (+800 ms).
+        T.HOP1 = T.PROC + (f === 'm' ? 3350 : 1300);
+        // the customer's top-up: the laptop steps back under the haze and a little blur, the phone rises with Redeem CashCard
+        // open, her medallion comes out from under its right rim
+        T.RELAY = T.PROC + (f === 'm' ? 4200 : 3400);
+        // M2 once the phone has landed; the field's focus ≥ 620 ms after it (the coin's roll is never shortened)
+        T.M2 = T.RELAY + 860; // (the card crosses first, then the phone rises; review 1, P2-3)
+        topChain(T.M2 + 620);
         go(T.SW + 100, 1400, cM, CALM);
         // (M3 starts as the camera's last 150 ms settle: the pill changes 900 ms after it)
         T.HIDE = T.SW + 1600; T.M3 = T.SW + 1350;
@@ -982,12 +1118,17 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         T.PILL = T.SW + 2250; T.ROLL = T.PILL + 420; T.XP = T.ROLL + 380; T.R = T.XP + 910;
         endTimes();
         // home in one 1.25 s CALM move; the deal starts 750 ms before the camera is home (as it did with the 1.7 s trip)
-        T.HOMEEND = go(T.CAM, 1250, cO, CALM); T.DEAL = T.CAM + 500;
+        T.HOMEEND = go(T.CAM, 1250, cO, CALM);
+        T.DEAL = T.CAM + 500;
+        // the ribbon's finale: as the burst ends (the camera has left with it 250 ms before), and ≥ 1.5 s after the
+        // monitor's curl (from the camera's landing on the monitor, T.SW + 1500)
+        T.FIN = Math.max(T.CAM + 250, T.SW + 1500 + RB_MON[0] + RB_MON[1] + RB_MON[2] + 1500);
       }
       // the deck deals the seven (60 ms apart, 460 ms each), a fresh 50 last; its neighbours' thunk on contact; the seam
       T.LAND = T.DEAL + 8 * 60 + 460; D = T.DEAL + 1200;
       T.MOFF = T.HOMEEND + 10; // the monitor is off the plate: it steps out and resets
       T.RESET = T.HIDE + 50; // the laptop and the phone go back to their first state
+      if (import.meta.env.DEV) (root as HTMLElement & { __cc?: unknown }).__cc = { T, D, mv, W, H };
 
       // ---------------- the camera ----------------
       const camPath = (t: number) => {
@@ -1008,28 +1149,27 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       add('cam1', stTf); add('cam2', stTf);
 
       // ---------------- the laptop and the monitor ----------------
-      // (the screens are laid out at Z × their resting size and scaled back down, so the close-ups' text and hairlines are
-      // laid out near the size they are seen at: at 390 a 12 su caption would otherwise be laid out at 2.7 px and its
-      // line boxes round by whole pixels before the camera's ×2.8)
-      const Z = nar ? sWork : 1.5, kS = kL * Z;
-      const lapE = q('lap')!; lapE.style.fontSize = `${kS}px`; lapE.style.setProperty('--ik', n4(ik));
-      const monE = q('mon')!; monE.style.fontSize = `${kS}px`; monE.style.setProperty('--ik', n4(ik));
       const relayK = (t: number) => (!nar ? seg(t, T.RELAY, T.RELAY + 600, CALM) : 0);
       const lp = (t: number): Lp => { const k = relayK(t); return k ? { x: mix(L0.x, LB.x, k), y: mix(L0.y, LB.y, k), m: mix(1, LB.m, k) } : L0; };
       const lapOn = (t: number) => (t > 3000 && t < T.HIDE ? 1 : 0);
       add('lap', (t) => { const l = lp(t), k = relayK(t); return { transform: `translate(${n2(l.x)}px,${n2(l.y)}px) scale(${n4(l.m / Z)})`, opacity: String(lapOn(t)), filter: k > 0.002 ? `blur(${n2(1.4 * Z * k * W / 1280)}px)` : 'none' }; });
-      add('haze', (t) => ({ opacity: n4(t < T.HIDE ? relayK(t) * (1 - seg(t, T.SW, T.SW + 500, CALM)) : 0) }));
+      // (the haze veils the laptop only: clipped to its box and its shadow's reach, so the plate, and the ribbon on it, never
+      // dim; round 2)
+      // (while it is invisible the clip holds its value at T.RELAY, so the idle stretches thin to a few keyframes instead of
+      // a non-composited clip-path that follows every camera move)
+      const hazeClip = (t: number) => {
+        const l = lp(t), c = cam(t), k = kL * l.m, mg = 0.03 * W, [x0, y0] = scr(l.x - 118 * k, l.y - 40 * k, c), [x1, y1] = scr(l.x + 1238 * k, l.y + 798 * k, c);
+        return `inset(${n2(y0 - mg)}px ${n2(W - x1 - mg)}px ${n2(H - y1 - mg)}px ${n2(x0 - mg)}px)`;
+      };
+      const hazeIdle = hazeClip(T.RELAY);
+      add('haze', (t) => {
+        const op = n4(t < T.HIDE ? relayK(t) * (1 - seg(t, T.SW, T.SW + 500, CALM)) : 0);
+        return { opacity: op, clipPath: Number(op) > 0 ? hazeClip(t) : hazeIdle };
+      });
       add('mon', () => ({ transform: `translate(${n2(MX)}px,${n2(MY)}px) scale(${n4(1 / Z)})` }));
       add('mon', (t) => ({ opacity: t >= T.SW && t < T.MOFF ? '1' : '0' }));
       // su on the screen → screen px at t; the centre of an element of a screen, in su (layout, untransformed)
       const lsu = (a: number, b: number) => (t: number): XY => { const l = lp(t); return scr(l.x + a * kL * l.m, l.y + b * kL * l.m, cam(t)); };
-      const cenIn = (k: string, scrE: HTMLElement | null): XY => {
-        let el = q(k) as HTMLElement | null; if (!el || !scrE) return [560, 350];
-        const w = el.offsetWidth, h = el.offsetHeight; let x = 0, y = 0;
-        while (el && el !== scrE) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent as HTMLElement | null; }
-        return [(x + w / 2) / kS, (y + h / 2) / kS];
-      };
-      const cen = (k: string) => cenIn(k, q('lscr'));
 
       // ---------------- the cards ----------------
       const AMB = (nar ? 0.0025 : 0.00117) * W;
@@ -1141,6 +1281,22 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         if (ks > 0) p = lerpP(p, cMs, ks);
         return p;
       };
+      // 4:5: the card as a screen-space companion too, in the shots that have room for it (the laptop whole, the completed
+      // payment, the phone with her medallion); it steps out of the plate's lower left for the close-ups and the portal,
+      // and rides home into the spread's centre for its end. Its whole "50" on the plate, clear of the pause button.
+      const cn = (x: number, y: number, a: number): Pose => ({ x: x * W, y: y * H, a, s: cwAt(0.18) });
+      const nL = cn(0.21, 0.83, -6), nOut = cn(-0.2, 0.98, -16), nD = cn(0.16, 0.825, -4), nP = cn(0.15, 0.66, -6);
+      const compN = (t: number): Pose => {
+        let p = lerpP(nL, nOut, seg(t, T.PUSH, T.PUSH + 1000, ZOOM));
+        p = lerpP(p, nD, CARRY(seg(t, T.PB + 100, T.PB + 950)));
+        const h1 = hopUp(t, T.HOP1, 1);
+        if (h1) { p = { ...p, y: p.y + h1.dy, a: p.a + h1.da, sy: h1.sy, sx: 1 + 0.6 * (1 - h1.sy) }; }
+        const kr = seg(t, T.RELAY, T.RELAY + 0.75 * T.RELAYD);
+        if (kr > 0) { p = lerpP(p, nP, CARRY(kr)); p.y -= 0.04 * H * Math.sin(Math.PI * Math.min(1, kr * 1.2)); }
+        const h2 = hopUp(t, T.HOP2, 1);
+        if (h2) { p = { ...p, y: p.y + h2.dy, a: p.a + h2.da, sy: h2.sy, sx: 1 + 0.6 * (1 - h2.sy) }; }
+        return lerpP(p, nOut, seg(t, T.SW, T.SW + 1100, CALM));
+      };
       // (quick, so it is on the right before the laptop slides in under it: the card is the foreground)
       const CARRY0 = 3250, CARRY1 = CARRY0 + 900;
 
@@ -1150,7 +1306,14 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       // screen-space companion (cMc), 4:5 it lies on the spread. ----
       const R = T.R;
       const cuts: number[] = []; // stepped changes: the sampler adds a keyframe 0.5 ms before each
-      const baseP = (t: number): Pose => (nar ? toScr(popWorld, cam(t)) : comp(t));
+      // (4:5: from the portal it comes home with the camera, landing in the spread's centre as the camera does: its target
+      // is that centre in the home shot, so it never takes on the camera's travel)
+      const camHome = (t: number): Cam => ({ ...cO, s: 1 + 0.006 * Math.sin((2 * Math.PI * t) / D) });
+      const baseP = (t: number): Pose => {
+        if (!nar) return comp(t);
+        const k = seg(t, T.HOMEEND - 0.875 * T.HOMED, T.HOMEEND);
+        return k >= 1 ? toScr(popWorld, cam(t)) : k > 0 ? lerpP(compN(t), toScr(popWorld, camHome(t)), CARRY(k)) : compN(t);
+      };
       // what stays with the desk (confetti, marks) leaves with the camera from T.CAM: the map from the screen at
       // T.CAM to the screen at t (4:5: the camera is home, identity)
       const cRef = cam(T.CAM);
@@ -1174,8 +1337,8 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       };
       const pickScreen = (t: number): Pose => {
         if (t < CARRY0) return toScr(pickWorld(t), cam(t));
-        if (!nar && t < CARRY1) {
-          const k = seg(t, CARRY0, CARRY1), p = lerpP(toScr(popWorld, cam(CARRY0)), comp(t), CARRY(k));
+        if (t < CARRY1) {
+          const k = seg(t, CARRY0, CARRY1), p = lerpP(toScr(popWorld, cam(CARRY0)), nar ? compN(t) : comp(t), CARRY(k));
           return { ...p, y: p.y - 0.05 * H * Math.sin(Math.PI * Math.min(1, k * 1.2)) };
         }
         if (t < R) return baseP(t);
@@ -1211,15 +1374,16 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       // swivels; the fresh 50 blinks once as it is dealt ----
       const W0 = 2450, blink1 = (t: number, c: number) => (t < c || t > c + 90 ? 1 : 1 - 0.9 * Math.sin((Math.PI * (t - c)) / 90));
       const nt = T.CONTACT; // he notices
-      // he reacts in one grammar in both flows (16:9 / 3:2; 4:5 the card waits off the shot). The code added: one blink
+      // he reacts in one grammar in both flows (4:5: only where he is in the shot, the top-up). The code added: one blink
       // (+80) and a 3° lean toward the screen (in 140 ms, held, back by +340), no hop. Success: the card's hop of joy, his
       // swivel kicking off with it (+130) and a pleased double blink at its apex (+300, +510). Eyes shut through the
       // gather before the pop.
       const leanTo = (t: number, t0: number, dir: number) => 3 * dir * (seg(t, t0, t0 + 140, SETTLE) - seg(t, t0 + 200, t0 + 340, CALM));
       const swA = (t: number) => wig(t, W0, 540, [-6, 4, -2]) + wig(t, nt + 40, 420, [-4, 2])
-        + (nar ? 0 : leanTo(t, T.APPLIED, -1) + leanTo(t, T.APPLIED2, 1) + wig(t, T.HOP1 + 130, 420, [-4, 2]) + wig(t, T.HOP2 + 130, 420, [-4, 2]));
+        + (nar ? leanTo(t, T.APPLIED2, 1) + wig(t, T.HOP1 + 130, 420, [-4, 2]) + wig(t, T.HOP2 + 130, 420, [-4, 2])
+          : leanTo(t, T.APPLIED, -1) + leanTo(t, T.APPLIED2, 1) + wig(t, T.HOP1 + 130, 420, [-4, 2]) + wig(t, T.HOP2 + 130, 420, [-4, 2]));
       const eyA = (t: number) => Math.min(blink(t, W0 + 120), blink1(t, nt + 20), blink1(t, T.DEAL + 770),
-        nar ? 1 : Math.min(blink1(t, T.APPLIED + 80), blink1(t, T.APPLIED2 + 80), blink(t, T.HOP1 + 300), blink(t, T.HOP2 + 300)),
+        nar ? 1 : blink1(t, T.APPLIED + 80), Math.min(blink1(t, T.APPLIED2 + 80), blink(t, T.HOP1 + 300), blink(t, T.HOP2 + 300)),
         t >= T.ANT && t < T.POP ? 1 - 0.9 * seg(t, T.ANT, T.ANT + 50, DISSOLVE) : 1);
       add('c50-sw', (t) => ({ transform: `rotate(${n2(swA(t))}deg)` }));
       add('c50-eyes', (t) => ({ transform: `scale(1, ${n4(eyA(t))})` }));
@@ -1342,11 +1506,8 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       }
       {
         const c = cam(T.SPARK), l = lp(T.SPARK);
-        if (nar) {
-          const a = (x: number, y: number) => scr(l.x + x * kL, l.y + y * kL, c), pts = [a(700, 120), a(752, 196), a(668, 96)];
-          pts.forEach(([x, y], j) => { place(3 + j, x, y); spark(3 + j, T.SPARK + 70 * j, T.SPARK + 850); });
-        } else {
-          // (16:9 / 3:2: round the drawn check's upper right, in the close-up, as its halo blooms; they ride the pull-back
+        {
+          // (every format: round the drawn check's upper right, in the close-up, as its halo blooms; they ride the pull-back
           // and are gone before the relay; review 1, P2-2 / P3-2. The check's centre: 560, 282 su; its halo r ≈ 69 su.)
           const k0 = c.s * l.m;
           [[1.03, -1.08], [1.35, -0.58], [0.67, -1.4]].forEach(([dx, dy], j) => {
@@ -1416,10 +1577,19 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         if (m.tree) add(`${m.k}-tree`, (t) => ({ transform: `rotate(${n2(on(t) ? wig(t, life - 40, 540, [-3, 2]) : 0)}deg)` }));
       };
       if (nar) {
-        // (4:5: risen from behind the device's top edge; hidden = the circle's top under that edge)
-        const d = 0.3 * W, c1: XY = [cEST.x, cEST.y - 0.322 * W], c3: XY = [cMest.x, cMest.y - 0.351 * W], R0 = (116.6 / 256) * d;
+        // (4:5: M1 and M3 rise from behind their device's top edge, opening from edge-on; hidden = the circle's top under
+        // that edge. M1 0.3 W over the whole laptop; M3 0.22 W over the slab in the portal's shot. M2 rolls out of the
+        // phone's right rim as in 16:9, 0.22 W, at the height of the success screen's check.)
+        const d = 0.3 * W, c1: XY = [cEST.x, cEST.y - 0.322 * W], R0 = (116.6 / 256) * d;
         medal({ k: 'm1', at: T.M1, out: T.M1X, c: c1, d, dir: [0, 1], hide: LY - 40 * kL - (c1[1] - R0) + 4, who: 'p', blinks: true, flip: true });
-        medal({ k: 'm3', at: T.M3, out: T.M3X, c: c3, d, dir: [0, 1], hide: MY - 40 * kL - (c3[1] - R0) + 4, who: 'c', tree: true, flip: true });
+        const d3 = (0.22 * W) / cPf.s, top3 = MY - 40 * kL, c3: XY = [cPf.x, top3 - 0.2 * d3];
+        medal({ k: 'm3', at: T.M3, out: T.M3X, c: c3, d: d3, dir: [0, 1], hide: top3 - (c3[1] - (116.6 / 256) * d3) + 4 / cPf.s, who: 'c', tree: true, flip: true });
+        const d2 = (0.22 * W) / cPg.s, phR = PH.x + 187.5 * uP, c2: XY = [phR - 0.17 * d2 + d2 / 2, PH.y - 76 * uP];
+        T.M2X = T.SW;
+        medal({ k: 'm2', at: T.M2, out: T.M2X, c: c2, d: d2, dir: [-1, 0], hide: 0.83 * d2 + 4 / cPg.s, who: 'p', blinks: true, tilt: T.APPLIED2 });
+        // the top-up's sparkles over M2 (inside the plate: above it, toward the phone)
+        const c = cam(T.SPARK2), [mx, my2] = scr(c2[0], c2[1], c), r = (d2 / 2) * c.s;
+        [[0.1, -1.3], [0.62, -1.1], [-0.38, -1.5]].forEach(([dx, dy], j) => { place(6 + j, mx + dx * r, my2 + dy * r); spark(6 + j, T.SPARK2 + 70 * j, T.SW - 200); });
       } else {
         // 16:9: 24 % tucked under the lid's left edge; M2 17 % under the phone's right rim; M3 17 % under the monitor's right
         // edge; hidden: 0.83 Ø + 4 px further under
@@ -1434,11 +1604,6 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         const c = cam(T.SPARK2), [mx, my2] = scr(phR - 0.17 * Dw + Dw / 2, PH.y, c), r = (Dw / 2) * c.s;
         // (they leave before M2 leaves at the switch)
         [[1.03, -1.08], [1.35, -0.58], [0.67, -1.4]].forEach(([dx, dy], j) => { place(6 + j, mx + dx * r, my2 + dy * r); spark(6 + j, T.SPARK2 + 70 * j, T.SW - 200); });
-      }
-      if (nar) {
-        const c = cam(T.SPARK2), [px, py] = scr(PH.x, PH.y, c), u = uP * c.s;
-        const pts: XY[] = [[px + 80 * u, py - 250 * u], [px + 128 * u, py - 196 * u], [px + 44 * u, py - 278 * u]];
-        pts.forEach(([x, y], j) => { place(6 + j, x, y); spark(6 + j, T.SPARK2 + 70 * j, T.SPARK2 + 850); });
       }
 
       // ---------------- the pointer (a touch dot) ----------------
@@ -1519,7 +1684,6 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       // ---- the method list: the column scrolls, the CashCard row is selected and unfolds, Continue → Pay ----
       const live = (t: number) => t < T.CC + 800;
       const sc = (t: number) => (live(t) ? seg(t, T.SCROLL, T.SCROLL + 600, CALM) : 0);
-      const SCR = 173; // the method column scrolls until "Show all" sits 8 su above the window once the row unfolds
       add('com-cl', (t) => ({ transform: `translateY(${n2(-SCR * kS * sc(t))}px)` }));
       add('com-fade', (t) => ({ opacity: n4(sc(t)) }));
       const unf = (t: number) => (live(t) ? seg(t, T.ROW + 160, T.ROW + 460, SETTLE) : 0);
@@ -1628,12 +1792,12 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         // rule draws down, the six lines rise 7 px one by one (50 ms apart). Nothing lifts (round 4); the row is marked by
         // focus (see the markup's note) ----
         // (16:9 / 3:2: the column scrolls so the opened row and its record sit centred between the browser bar and the
-        // screen's bottom edge, author 2026-12-03; 4:5 keeps its 150 px, its camera frames the record)
+        // screen's bottom edge, author 2026-12-03; 4:5 centres the opened record in its camera's frame, round 2)
         const X = T.XP, XE = parseFloat(q('pt-xd')?.style.height || '364');
         // (crop clean under the top band, review 1 P2-9: the row above ours keeps its content ≥ 8 px below the band's fade
         // (design px: band 88, fade to 115.4; a row's content starts 15 px in), "Today" rests under the band; the centring
         // gives way where they disagree)
-        const SCR2 = nar ? 150 : (() => {
+        const SCR2 = nar ? SCR2N : (() => {
           const ms = q('mscr'), [, rc] = cenIn('pt-row', ms), top = rc - 38 * 0.875, h = (76 + XE) * 0.875;
           const n0 = q('pt-n0'), d0 = q('pt-d0'), dp = (k: string, el: HTMLElement | null, sgn: number) => (cenIn(k, ms)[1] + (sgn * (el?.offsetHeight ?? 0)) / kS / 2 - 48) / 0.875;
           const cen0 = (top + h / 2 - (48 + 700) / 2) / 0.875, n0Max = dp('pt-n0', n0, -1) + 15 - 123.4, d0Min = dp('pt-d0', d0, 1) - 92;
@@ -1738,6 +1902,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
       const keep = anims.length && anims[0].effect && anims[0].effect.getTiming().duration === D ? Number(anims[0].currentTime ?? 0) % D : 0;
       anims.forEach((a) => a.cancel());
       list.forEach((a) => (a.currentTime = keep));
+      if (still) rb.clear(); else rb.build(list, keep, D, ribbon(T, mv, nar));
       anims = list;
       root.classList.add('live');
       sync();
