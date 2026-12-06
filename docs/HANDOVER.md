@@ -1,4 +1,4 @@
-# Handover — state of the work (2026-12-03)
+# Handover — state of the work (2026-12-05)
 
 For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md` (the ZEN.COM Cash
 sections 2026-11-28 → 2026-12-03 and the "Open" list at the top), `docs/VISUALS-PLAYBOOK.md`
@@ -19,17 +19,14 @@ done.
 
 | Piece | Status |
 |---|---|
-| Slot 01 `CashHub.astro` (hub, Ria, locator) | Approved |
-| Slot 02 `CashEuronet.astro` (Euronet ATM, ZenDS drawn kiosk) | Approved: review P1/P2 + bold A/B/C baked |
-| Slot 03 `CashCard.astro` (card spread → shop → checkout → app top-up → distributor portal → confetti) | Desktop (16:9, 3:2) done: review 1 P1/P2 applied, bold A + C, reaction grammar, faster return (16:9 loop 32.35 s) |
-| Slot 03 on phones (4:5) | To do after the author approves desktop: same acts, camera framed closer (Payments pattern); loop is 47 s now |
-| Cash home cover | Not started |
+| Slots 01–03 (`CashHub`, `CashEuronet`, `CashCard`) | Final (2026-12-05): all formats incl. 4:5, hub illustration entry, ZEN green ribbon (`src/scripts/cash-ribbon.ts`, DECISIONS "Ribbon round 5 approved") |
+| Cash home cover (`CashCover.astro`) | B "Up close": approved (round 5); shipped to main (2026-12-06: Fable fixes, main-thread windows, ribbon rAF only around curls); dev controls and the `/dev/` review page removed; DECISIONS "Cash cover B, final round" |
 | Copy (`src/content/projects/cash.md`, `draft: true`) | Rewrite to the new chapter order after the visuals; the author reviews copy last |
 
 ## Open items
 
 1. The site-wide review (`archive/site-review/site-review-1.md`): the author picks which findings to apply.
-2. ZEN polish pass after every project (DECISIONS "Open"): green ribbons in Cash 01–03, Zenek, halo discs.
+2. ZEN polish pass (DECISIONS "Open"): Zenek and halo discs (the Cash ribbons are done).
 3. Lighthouse home on mobile scores 82–93 (TBT 140–206 ms, LCP 2.8–4.3 s, noisy); the home page has no
    Cash changes, so this predates the branch — look at the covers' load work. `/projects/cash`:
    mobile 96, desktop 99, accessibility 100; SEO 63 only because the draft is `noindex`.

@@ -270,6 +270,9 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
     .ce .plate { aspect-ratio: 4 / 5; --u: min(0.245333cqw, max(0.141626cqw, 0.72px)); --sm: 0.0915565cqw; --mx: -14.1353cqw; --my: -7.4034cqw;
       --px: calc(54cqw + max(114.0896cqw + 40px, 50cqw + 187.5 * var(--u) + 40px) - 187.5 * var(--u)); --py: calc(62.5cqw - 406 * var(--u)); }
   }
+  /* Tablet band (author, 2026-12-03): the 4:5 plate capped at 34rem and centred. The plate is the size container, so
+     every cqw / --u size follows the capped width. */
+  @media (min-width: 37.5rem) and (max-width: 58.75rem) { .ce .plate { max-width: 34rem; margin-inline: auto; } }
 
   .ce .scene { position: absolute; inset: 0; }
   /* the haze: the plate's own light, strongest at the plate's left edge (over the kiosk while the phone is in close-up) */
@@ -609,6 +612,7 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
 
 <script>
   import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, TRAVEL, ZOOM, LEAVE, LIN, type Ease } from '../scripts/cover-motion';
+  import { cashRibbon, type RibbonCurl } from '../scripts/cash-ribbon';
 
   type KF = Keyframe;
   type Add = (k: string, f: (t: number) => KF) => void;
@@ -704,8 +708,15 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
     let still = rm.matches;
     root.classList.add('js');
     let anims: Animation[] = [], inView = false, paused = false;
+    const rb = cashRibbon(plate);
+    // (visibility measured at the moment of syncing, not only from the observer's last event; every track restarted on one
+    // clock, so no layer runs a frame ahead of another: as slot 03)
+    const visible = () => { const r = plate.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
     const sync = () => {
-      anims.forEach((a) => (inView && !paused ? a.play() : a.pause()));
+      const run = (inView || visible()) && !paused, ct = anims[0] ? Number(anims[0].currentTime ?? 0) : 0;
+      anims.forEach((a) => (run ? a.play() : a.pause()));
+      // (one startTime for all, set after play(): currentTime during a pending play let compositor tracks start a frame late)
+      if (run) { const st = Number(document.timeline.currentTime ?? 0) - ct; anims.forEach((a) => (a.startTime = st)); }
       root.classList.toggle('is-paused', paused);
       btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
     };
@@ -760,7 +771,7 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
     // ---------------- the story: one set of beats for every format (h: a hand-over's duration) ----------------
     const beats = (G: Geo) => {
       // (wide: 950 ms keeps the phone's hand-overs, its step right included, under ~4 H/s; review 1 P2.6)
-      const h = G.nar ? 1700 : 950;
+      const h = 950;
       const turn = !G.nar;
       const T: Record<string, number> = {};
       const F: [number, Tg, number, Ease?][] = [];
@@ -772,9 +783,9 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
         cur = tg;
         if (camSame) return at;
         // (a pan within the phone, top ↔ centre, is short: 900 ms)
-        // (4:5: a long hand-over stretches so its CALM peak stays ≤ 1.1 plate heights/s)
+        // (4:5: travel stays brisk, one CALM arc: ~1.1 s for a plate height, never over 1.3 s; author, 2026-12-03)
         const trv = Math.hypot(A.x - B.x, A.y - B.y) * A.s / G.H;
-        const d = G.nar ? (trv < 0.4 ? 900 : Math.max(h, Math.round(1530 * trv))) : h;
+        const d = G.nar ? (trv < 0.4 ? 900 : Math.min(1300, Math.max(900, Math.round(750 + 330 * trv)))) : h;
         F.push([at, tg, dd ?? d, ee]); return at + (dd ?? d);
       };
       // the scan (wide): the phone is carried to the screen and brought back with the camera's move to the phone (one
@@ -822,6 +833,39 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
       T.HOME = T.KDONE2 + 300; T.POP = T.HOME + 260;
       const D = Math.max(T.POP + 380, T.KAUTH + 400) + 500;
       return { T, F, D };
+    };
+
+    // ---------------- the green ribbon (src/scripts/cash-ribbon.ts): one large curl behind the device of the moment ----------------
+    // Only at the key moments, where an operation finishes, is confirmed or succeeds (author 2026-12-04: the in-process
+    // curls, the scan, the notes going in, the amount, pulled attention from the process): the deposit completed, the
+    // withdrawal confirmed, the notes out ("take the banknotes"). Each a different brush stroke (ROUND5C.md), behind the
+    // device of the moment; behind the kiosk it is placed on the plate (the kiosk fills the frame). 4:5: the phone frames
+    // only (behind the kiosk nothing would show).
+    // (rule, author 2026-12-04: no curl begins drawing before its camera move has landed; where the scene moves over it
+    // soon after, the draw, the hold and the exit are short rather than the start early)
+    const ribbon = (T: Record<string, number>, F: [number, Tg, number, Ease?][], nar: boolean): RibbonCurl[] => {
+      const ph = q('ph'), mc = q('mc'), mv = (tg: Tg, after: number) => F.find(([at, g]) => g === tg && at >= after);
+      if (!ph || !mc) return [];
+      const out: RibbonCurl[] = [];
+      // (at: the move's end + ms)
+      const put = (m: [number, Tg, number, Ease?] | undefined, ms: number, c: Omit<RibbonCurl, 't0'>) => { if (m) out.push({ t0: m[0] + m[2] + ms, ...c }); };
+      // (4:5, the visible-share gate ≥ 22 %: the trefoil stands upright in the phone's right margin: across the phone it
+      // showed ≤ 15 %)
+      if (nar) {
+        put(mv('T', T.DDONE), 0, { el: ph, shape: 'trefoil-brush', dx: 0.75 });
+        put(mv('T', T.WCK), 0, { el: ph, shape: 'c-scroll-brush', size: 0.96 });
+        return out;
+      }
+      // the deposit completed: the trefoil turned upright beside the phone
+      put(mv('T', T.DDONE), 0, { el: ph, shape: 'trefoil-brush', rot: 90, size: 1.6 });
+      // the withdrawal confirmed: once the camera has landed on the phone, the loop low left, the humps and the flick high
+      // right (a quicker draw: 1.5 s before the notes come out)
+      put(mv('T', T.WCK), 0, { el: ph, shape: 'spring-brush', rot: -24, size: 1.8, on: 1890, hold: 350 });
+      // the notes out: two folds in the left margin, the flick and its drop in the right one (a little left of centre:
+      // 0.5 showed 25 % of it). From the camera's landing on the kiosk; a quicker draw, a short hold and exit: gone as the
+      // camera leaves for the phone (the phone sliding over the drop and back out read as a blink)
+      put(mv('S', T.WNOTE), 0, { el: mc, shape: 'zigzag', plate: [0.46, 0.55], size: 1.35, on: 1440, hold: 350, out: 900 });
+      return out;
     };
 
     let buildId = 0;
@@ -1154,6 +1198,7 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
       const keep = anims.length && anims[0].effect && anims[0].effect.getTiming().duration === D ? Number(anims[0].currentTime ?? 0) % D : 0;
       anims.forEach((a) => a.cancel());
       list.forEach((a) => (a.currentTime = keep));
+      if (still) rb.clear(); else rb.build(list, keep, D, ribbon(T, F, G.nar));
       anims = list;
       root.classList.add('live');
       sync();

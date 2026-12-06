@@ -293,6 +293,12 @@ Author quotes are translated from Polish.
 - **Heavy builds in slices:** measuring layouts and generating keyframes yields to the browser
   every few steps (each slice well under 50 ms at Lighthouse's 4× CPU throttle), then all
   animations start together, paused at 0 and played in one call (mobile TBT 340 → 20–30 ms).
+- **Per-frame cost of a playing cover (Cash cover, 2026-12-06):** never animate `clip-path` (Chrome
+  re-rasters its mask on every frame of the loop, even while the clip holds still: the cover's whole
+  raster cost; cut with an opaque panel plus a composited corner cap instead). Transforms on SVG
+  elements, the outer `<svg>` included, never composite: put the track on an HTML box around the SVG.
+  A track that never changes is an inline style, not an animation. Measure the cost per frame in a
+  trace with the cover playing and paused (headless at 60 fps is stable enough), not by feel.
 - **Phones get their own composition**, not a magnified desktop one: one page at a time, each
   rising over the last; marks on one page; a tall plate never shows an empty frame (put the rest
   of the page under a short live top).

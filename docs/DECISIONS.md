@@ -1459,6 +1459,240 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
   status (no "not yet live"). This replaces the earlier rule for Ria in the copy only.
 - **Cash copy approved (author, 2026-12-03):** the Euronet withdrawal by phone number + push is
   live; `draft: true` removed (the page is indexed); the copy variants are deleted.
+- **Ribbon round 2 (author, 2026-12-03, live review):** much slower; 2–3× more often — at the
+  hand-overs between screens and views (each time the presentation moves from one screen or element
+  to the next, as in slot 01's phone hand-overs), appearing subtly somewhere or curling finely around
+  a corner or element. Not only behind: now and then it wraps around a device — around a phone frame,
+  or around one corner of a desktop frame — passing in front of it for a moment, as in the brand
+  assets (never over UI text).
+- **Ribbon round 3 (author, 2026-12-03):** it must not wander or slide along a path like an eel or
+  a snake. At each transition it appears as a quick curl (a swirl, "świderek"): somewhere in the
+  background, or curling around a screen's edge or corner, then it disappears; at the next
+  transition another one curls and vanishes. Decorative, a touch of magic, no travelling. Where it
+  wraps an edge, the in-front part is fully opaque and covers what it wraps, as in the marketing
+  assets.
+- **Ribbon curls (author, 2026-12-03, Fable's curl preview):** the curl shapes from the brand pieces
+  are good; placement decides. A curl hooked in front over a device's corner looks random and
+  ugly — no. Ornate curls go behind objects and suggest connections between them (kiosk ↔ phone,
+  laptop ↔ phone, desk ↔ desk), ends tucked behind, the loop in the gap. For now background only, no
+  in-front wraps, at each screen's transition; the author reviews that before anything else.
+- **Ribbon curls round 2 (author, 2026-12-04, live):** most current curls read as small lines
+  linking one screen to another — wrong. The right one is a large, beautifully wound curl in the
+  background behind a screen (slot 01, the big S behind the locator phone). Rule: big, decorative
+  curls like the marketing assets — they take the centre or a central part of the frame, sit
+  behind the main content and compose with it (framing the screen's key details), larger and
+  thicker than now; no small connectors between screens. Slower, more graceful draw-on and curl.
+  References: `.paradev/attachments/Screenshot_2026-12-04_at_00.14.03.png`, `00.14.13.png`,
+  `00.14.27.png`.
+- **Ribbon curls round 3 (author, 2026-12-04, live):** size and draw-on are right; now:
+  (1) more variety in curl shapes — every curl in a slot a different form, and each slot its own
+  family (slot 02's curls differ from slot 01's, and so on), drawn from the brand assets
+  (ZenDS-Assets `EKDrUoGy0WzN34vhlXOIyl` node `7737:2`, the curl library in
+  `archive/zen-cash/directions/ribbon-curls/`); (2) slot 02 needs more curls: the hand-overs ATM →
+  phone → ATM, including the opening deposit stretch, have none now; (3) slot 03: behind the
+  distributor monitor the curl is almost hidden — try letting it wrap one corner of the monitor so
+  part of it passes in front (opaque); if that looks weak, drop the curl there. The return to the
+  loop start gets its own decorative curl in a shape not used before; (4) every curl's exit is
+  refined: not only un-drawing — a beautifully animated fade-out (or similar) that reads premium.
+  The `?curl=1|2` switch is superseded by per-curl shapes. Screens:
+  `.paradev/attachments/Screenshot_2026-12-04_at_10.12.28.png` … `10.13.35.png`.
+- **Ribbon shapes, round 5 sheet (author, 2026-12-04):** most shapes are good (slot 01 `hook-s`,
+  `e-loop`, `tall-loop`; slot 02 `volute`, `c-scroll`, `trefoil`, `infinity`, `spring`, `zigzag`).
+  Rejected as unfinished and not attractive enough: `paraph`, `lasso`, `alpha-loop`, `wrap-sash`,
+  `wrap-beside` (the whole slot 03 set). Wanted instead: creative, more wound, spiral, decorative
+  forms. Screen: `.paradev/attachments/image_15.png`.
+- **Ribbon shape variety, clarified (author, 2026-12-04):** shapes may be similar across slots
+  (the same wound, spiral ribbon language); slots need no strictly separate families. The rule is
+  only that within one visual the same shape is not copied 4–5 times — each curl appears in its own,
+  distinctive way.
+- **Ribbon shapes must be brush strokes (author, 2026-12-04):** the round-5b slot 03 set
+  (`s-scroll`, `curl-loop`, `bow`, `rosette`, `corner-coil`, `shell`) is rejected: too regular,
+  ornamental and arranged — not ZEN. Brand ribbons are loose, custom, irregular brush strokes
+  (asymmetric loops, uneven radii, a gesture rather than a figure). Ends: on some ends the
+  irregular brush flick with a small dot beyond it, as in the assets; today every ribbon ends in a
+  smooth round cap, which is wrong. Source of truth: ZenDS-Assets `EKDrUoGy0WzN34vhlXOIyl` canvas
+  `7737:2` (brush nodes `7737:15201`, `15224`, `15233`, `15682`, `15995`, `16166`, `16567`,
+  `16568`, `16717`, `9708`; screenshots in `archive/zen-cash/research/brand-brushes/`) and the
+  author's screens `.paradev/attachments/image_16.png`, `Screenshot_2026-12-04_at_10.58.00.png` …
+  `10.59.42.png`.
+- **Ribbon brush shapes approved (author, 2026-12-04, round 5c sheets):** slot 03 `run-humps`
+  (loop return, behind the card spread), `loop-wave` (shop on the laptop), `long-s` (top-up
+  phone); distributor monitor `corner-loop`, fully behind (no in-front wrap); slots 01/02 all
+  `-brush` versions (`tall-loop-brush`, `volute-brush`, `c-scroll-brush`, `trefoil-brush`,
+  `infinity-brush`, `spring-brush`), `hook-s`, `e-loop` and `zigzag` keep their geometry with
+  new ends. Ends: one end the brush flick + dot (geometry of `7737:15995`), the other a fade; the
+  dot pops when the head arrives. Spec: `archive/zen-cash/directions/ribbon-curls/ROUND5C.md`.
+  Exit motion still to pick live (`?exit=1|2|3`).
+- **Ribbon live review, round 5c (author, 2026-12-04):** shapes and placements look good
+  everywhere. Fix: (1) most curls draw too fast and abruptly — they pull attention from the main
+  screens; the draw-on must be slower, gentler and subtler in motion, smoothness and easing curve,
+  never competing with the content; (2) a blink at the end of every exit, on every curl in every
+  slot, right after the fade — a bug; (3) the exit variants were only reachable by a URL parameter —
+  variants for the author always get a visible on-page dev switcher.
+- **Ribbon round 5c, picks (author, 2026-12-04):** exit 3 "Edge-on" (thins, fades, the dot goes
+  last); the slower, gentler tempo is approved. Slot 03 start (`loop-wave` at the laptop) is OK.
+  Missing: the last curl at the loop's return — when the CashCard is used up and turns into
+  confetti and the portal view flows back to the deck of cards (the loop start), a ribbon winds in
+  smoothly and beautifully and carries that creative transition. Fix: the flick tail of slot 02's
+  first curl (`volute-brush`, left end with the dot) breaks at a stiff angle — it must be smooth
+  and rounded. Screen: `.paradev/attachments/Screenshot_2026-12-04_at_13.07.48.png`.
+- **Cash Hub illustration entry (author, 2026-12-04):** the wallet + coin + ribbon illustration
+  above "Your cash. Your ZEN." in slot 01 shows the ribbon at first, then un-winds and winds again —
+  wrong. At the start the ribbon is not visible (the screen and the art are still loading); then
+  the wallet appears, the coin pops out and floats, and the ribbon winds decoratively around the
+  wallet and stays there. Fable writes the entry animation. Screen:
+  `.paradev/attachments/Screenshot_2026-12-04_at_12.06.28.png`.
+- **Round 5d sheets (author, 2026-12-04):** hub illustration entry — the four variants (A as
+  briefed, B staged build, C one gesture, D ink first) look good; the motion must be bouncy,
+  playful and joyful, very pleasant and finely crafted; build them behind an on-page dev switcher.
+  Slot 03 loop return `home-sweep` — rejected: too long, reads as a snake or eel again. Wanted: a
+  shorter curl taking less space, more centred, beautifully wound like a lively spiral, not a long
+  trailing, winding snake. Screen: `.paradev/attachments/image_17.png`.
+- **Slot 03 loop return, pick (author, 2026-12-04):** A `home-s` (the s-curl) from
+  `round5d-return-candidates.png` — short, centred above the arriving deck, spans the seam; timing
+  per `ROUND5D.md` §1 (start `T.CAM + 600`, `corner-loop` hold 350 ms). B and C dropped.
+- **Round 5d live picks and fixes (author, 2026-12-04):** (1) hub illustration entry: variant C
+  "one gesture"; the wallet and its parts appear sooner, so the blank space in Cash Hub shows as
+  briefly as possible; losing variants and the switcher go. (2) Slot 03 return `home-s`: it must
+  not sit behind the cards at the loop start — when the deck starts animating again it is gone.
+  It starts drawing right as the portal view ends and the used CashCard bursts into confetti; it
+  closes the process and fills that empty final beat (screen `.paradev/attachments/image_18.png`).
+  (3) Slot 02, first curl: after the QR scan on the ATM the camera returns to the phone and the
+  curl is already fully drawn — wrong. The phone screen arrives first; only then the curl draws
+  under it, smoothly.
+- **Ribbon frequency and the slot 03 finale (author, 2026-12-04, live):** slot 02 curls look
+  great but come too often and pull attention from the process — show them only at key moments,
+  when an operation finishes, is confirmed or succeeds (on the ATM or the phone); lower the count.
+  Slot 03 finale: the `home-s` curl is small, off to the right and reads as a random, unfinished
+  insert (`.paradev/attachments/image_19.png`). Wanted: centred, a bigger, richer spiral (like the
+  slot 01/02 curls), drawn and fading out in step with the deck of CashCards fanning out — not
+  "curl first, cards wait until it's gone". Not on the very first play in the browser; from the
+  second cycle on the curl and the deck interlock smoothly: sleek, smooth and refined.
+- **Ribbon round 5 approved, Cash visuals final (author, 2026-12-05, live):**
+  - **Slot 02 (desktop):** keeps three curls, all at success or confirmation moments:
+    - `trefoil-brush` when the deposit completes;
+    - `spring-brush` when the withdrawal is confirmed;
+    - `zigzag` when the ATM dispenses the notes.
+  - **Slot 02 (4:5):** two curls, `trefoil-brush` and `c-scroll-brush`.
+  - **Slot 03 finale:** a centred `volute-brush` (size 1.15) sits behind the deck.
+    - It starts 500 ms after the confetti burst and draws over 1.5 s while the deck returns and fans out.
+    - It spans the loop seam and leaves edge-on about 1.8 s into the next cycle.
+    - It is suppressed on the first play in the browser.
+    - The deck no longer waits for it; the loop is back to 32354 ms at 1440.
+    - `home-s` is removed.
+  - The slot 01–03 visuals are signed off as done; next is the Cash home cover card.
+- **Cash home cover uses the green ribbon (author, 2026-12-05):** the ZEN green ribbon is the
+  brand's distinctive pattern and should catch the eye on the cover card.
+  - **Moments:** show it only at key moments (an operation completing, confirmed or succeeding).
+  - **Space:** only where the card has enough free space around the content. Mobile-frame views
+    suit it best, since phones leave more room than desktop or ATM views.
+  - **Rules:** the same ribbon rules as in slots 01–03.
+- **Cash home cover: B "Up close" picked, with changes (author, 2026-12-06, live on `/dev/cash-cover/`):**
+  A and C are dropped. Changes to B (screens `.paradev/attachments/Screenshot_2026-12-06_at_01.17.48.png`, `…01.18.38.png`, `…01.18.51.png`):
+  1. **Opening:** the loop opens on a close-up of the hub's central illustration animation (today it plays only at the loop's end, so the loop starts badly). The camera then pulls out to show more of the phone frame.
+  2. **Deposit-method list:** pulled back further, so the whole phone frame reads (not cut at the top), at the scale phones show in the other covers.
+  3. **ATM flow:** the ribbon behind the "Completed" phone moves down; it is cut at the card's top edge today.
+  4. **CashCard deck:** centred vertically; the space below it is smaller than the space above today.
+  5. **Ending:** after the deck, a quick purchase with the CashCard on the laptop e-commerce view, for the card's whole amount. The CashCard then bursts into confetti and the loop returns to its start.
+  - Everything smooth, sleek, premium and refined.
+  - The laptop purchase replaces the phone top-up beat (author confirmed, 2026-12-06).
+  - **Built (2026-12-06, `CashCover.astro`, 23.3 s; A, C and the switcher's variant buttons deleted, jumps and
+    the ribbon toggle stay dev-only):** the art's entry from t 0 on a close-up (phone 1.3 W wide, 1.25 W on a phone
+    card; the poster without JS or with reduced motion keeps the finished art); one zoom out to the whole phone at
+    0.98 H (the DpPay/Twisto scale) for the hub and the method list; kiosk and "Completed" as before, curl 1 lowered
+    (`dy` 0.14 / 0.02); the deck at 0.44 H with a smaller rise (centred at rest, the popped 50 clear of the top);
+    the laptop comes in as the deck leaves (one pan): shop at 50.00 PLN → Buy now → the CashCard page (code typed,
+    Add, applied 50.00 PLN, Pay 50.00 PLN) → processing → "Payment completed" → the 50 bursts into slot 03's 20
+    pieces → the laptop is set down, the hub rises back into the close-up (seam 0 of 174 poses).
+  - **Deviations:** no method list in the purchase (straight from the shop to the CashCard page, for tempo); no
+    "remaining" line (the card is used up); no second ribbon curl (the laptop fills the card, no free plate; the
+    burst is the success flourish); a phone card frames the laptop closer, in the wide page layout (the card is
+    4:3, not 4:5).
+- **Cash cover B, round 2 (author, 2026-12-06, live):**
+  1. **Opening:** the close-up is too tight. Open on the hub phone frame at about 65–70 % of the card, cropped at the bottom.
+  2. **Hub screen:** then the phone is pulled back too far. Keep it closer.
+  3. **ATM "Completed" phone:** a little bigger and slightly lower; the ribbon behind it slightly higher.
+  4. **CashCard deck:** a little lower and a touch closer.
+  5. **Finale:**
+     - When the purchase completes, the desktop shop dissolves smoothly into a centred CashCard, closer up.
+     - The card turns into confetti while a chosen ribbon draws behind it, filling the card from the centre: smooth, beautiful, special.
+     - Then the loop returns to its start.
+  - **Built (2026-12-06, in review):** loop 24.6 s.
+    - Opening: the hub phone 0.67 of the card wide, centred, top at 0.06 H, cut at the foot (also the no-JS still).
+      At 1.6 s it eases back to 0.52 W (the tiles in view); as the methods rise (3.0 s), to the whole phone (0.98 H).
+    - ATM phone 10 % bigger and 0.03 H lower; its curl raised (desktop `dy` 0.14 → 0.09, phone card 0.02 → −0.02).
+    - Deck centre 0.44 → 0.48 H; cards 0.24 → 0.26 W (phone card 0.26 → 0.28 W, the fan tightened to 0.86 so its
+      outer cards never show as slivers).
+    - Finale (processing + 2.6 s, at 21.4 s): the laptop pushes in 6 % about the middle and fades out
+      (transform and opacity only) while the card glides to the centre, 0.34 W wide (0.36 W on a phone card); 0.45 s
+      later the finale's ribbon, `volute-brush` (new to the cover), starts drawing from the card's centre behind it
+      (size 1.15, drawn 1.4 s, held 0.45 s, out 0.9 s); the card bursts at 22.3 s; at 23.6 s the hub rises back into the opening
+      pose over the ribbon's edge-on exit, which ends 50 ms before the seam (frame 0 = frame D).
+- **Cash cover B, round 3 (author, 2026-12-06, live; "almost perfect"):** screens `.paradev/attachments/Screenshot_2026-12-06_at_15.58.50.png`, `…15.58.58.png`, `…15.59.21.png`, `…15.59.24.png`, `…16.00.15.png`.
+  1. **Hub:** the opening is great. After the first animation, pull back a bit more so all the tiles (the whole screen content) show.
+  2. **Deposit-method list:** bigger and closer. The white space under the list isn't worth showing.
+  3. **ATM deposit:** frame it a bit higher; the banknotes are cut at the card's bottom edge.
+  4. **ATM "Completed":** the phone a touch higher, and its ribbon 16–24 px higher.
+  5. **Finale:**
+     - The centred CashCard is a little bigger. Before it breaks up, the gamer mascot celebrates with a beautiful, creative animation like slot 03's: happy, jumping, blinking.
+     - It then bursts into confetti with the ribbon drawing visibly.
+     - The ribbon is a little bigger and 8 px higher.
+  - **Built (2026-12-06, in review):** loop 25.6 s.
+    - Hub: after the opening it eases back (1.6–2.5 s) until all four tiles show (to 680 dp, 0.93 H); the method list
+      (3.0–3.9 s) comes in close, to 490 dp (the white under it cut).
+    - ATM deposit: the tip goes 0.3 H (was 0.2 H) so the slot and the notes sit in the card; a phone card also steps back
+      to 0.8 as it tips (its slot was never in view).
+    - ATM "Completed": the phone 0.02 H higher; its curl about 22 px higher at the 1440 card (`dy` 0.065, phone card −0.037).
+    - Finale: the card centred at 0.38 W (0.37 W on a phone card). At 22.1 s the gamer celebrates: slot 03's hop of joy at
+      1.5 × the height, a wide swivel, a double blink at the apex, sparkles both sides (marks 3–5 added); everything back
+      at rest 150 ms before the burst (23.1 s). The volute (size 1.25, 8 px higher) starts drawing 250 ms before the
+      burst, so it draws in view through the confetti; the hub rises at 24.6 s, the ribbon gone 50 ms before the seam.
+    - Not done: the pad itself doesn't move (it is one fill under his hands' outlines; moved alone it detaches).
+  - **Last tweaks (author, 2026-12-06, `…16.59.15.png`), built:** the "Completed" curl another 24 px up at the 1440 card
+    (`dy` 0.019; phone card −0.075, scaled); the loop's end 0.6 s sooner (loop 25.0 s): the volute drawn in 1.2 s, held
+    0.35 s, out 0.6 s; the hub rises from 24.2 s (800 ms) over its exit; the ribbon gone 50 ms before the seam.
+    Addition: the "Completed" phone 16 px higher at the 1440 card (16/483 H, scaled); its curl, measured on the phone,
+    rises with it: 40 px over round 3 in all.
+- **Cash cover B, round 4 (author, 2026-12-06):** see `.paradev/attachments/Screenshot_2026-12-06_at_16.59.15.png`.
+  - The ribbon behind the ATM "Completed" phone moves another 24 px up.
+  - At the loop's end, the hand-over from the finale ribbon to the loop's start comes a little sooner.
+  - Also: the ATM "Completed" phone frame goes 16 px up, and its ribbon another 16 px (40 px in total versus round 3).
+- **Cash cover B, round 5, phone card (author, 2026-12-06):** the desktop width is approved as it is ("looks great"). Two fixes at the phone width; screens `.paradev/attachments/Screenshot_2026-12-06_at_17.07.48.png` and `…17.07.54.png`.
+  1. **ATM arrival:** pull back a little, so the buttons under the screen content show; or move the camera smoothly down at once. Either way, not so far that the empty machine below the screen and its details fills the card.
+  2. **ATM "Completed" phone:** centre it; today it sits near the left edge with the ribbon to its right. The ribbon sits behind it, large enough and also centred, so it animates beautifully as the process completes.
+  3. **Finale (all widths):** the gamer's pad moves in the celebration (author, 2026-12-06). The 50 card's art is split into layers, so the pad and the hands move together.
+  - **Built (2026-12-06, in review):** loop unchanged (25.0 s).
+    - Phone card, ATM: it arrives a step back (0.82 about the display's top), CANCEL / CONTINUE in view, then tips to the
+      slot as in round 3 (that framing unchanged).
+    - Phone card, "Completed": the phone centred; the curl is the desktop's `e-loop` (flip, 180°, size 1.3) centred behind
+      it, loops out on both sides, its drop top left on free plate; visible share 0.37–0.40 at 390, 0.30–0.33 at 360. It
+      starts 0.55 s after Completed (on 1.65 s, hold 0.35, out 0.45) and is gone before the phone leaves, so the phone never
+      uncovers it.
+    - Pad: the 50's pad, grips and left hand are one layer, its right hand another; each has a moving copy (same paint
+      order) shown only while the pad moves (22.1–22.95 s), the still layers hidden then. A transform track on the still
+      layers alone shifted their anti-aliasing, so the copies keep the still look pixel-identical (frame 0 and the deck,
+      1440 and 390: 0 px differ). The pad dips with the hop's crouch, rises and tilts up on the jump, shakes twice at the
+      apex, and is pulled in a little while the swivel leans him left (his hand stays inside the card's edge). The
+      swivel itself is unchanged.
+    - Desktop: keyframes identical to round 4 except the four new pad tracks (kfhash at 1440 and 1024).
+- **Cash home cover approved (author, 2026-12-06):** round 5 "looks great". Before the commit that closes ZEN.COM Cash: a Fable 5.2 quality and art review, an optimisation pass, a security check.
+- **Cash cover B, final round (2026-12-06, from the Fable review; in review):** the only visual changes are Fable's fixes; everything else
+  keeps its values (every `[data-k]` state, every 100 ms, old vs new build: identical but for two invisible ones).
+  - P1, phone card laptop beat: the laptop at 1.0 W (the whole screen, logo to EN), the 50 at (0.885 W, 0.78 H), 0.20 W
+    wide; measured at 390 and 360 the card covers none of "Buy now", "+ Add", the applied row or Pay (closest 4 px).
+  - P2: the finale curl starts 100 ms before the burst (was 250: it popped in as a dot), loop 25.2 s; its plate x 0.46
+    (was 0.5): the drop stays ≥ 3.8 % W clear of the hub phone's rim as the hub returns (1440, 1024, 390, 360); the
+    methods zoom 700 ms (was 900), so the list rests before the Euronet tap.
+  - P3: the desktop laptop 0.10 H down (was 0.07, no slivers); the kiosk's sharp → blurred swap a 200 ms dissolve; the
+    deck's zoom-out 950 ms (≤ 4 H/s).
+  - Main thread: a track the compositor can't run (an SVG element's, or a property other than transform / opacity) is
+    one short animation per window where it changes, idle between; a timer wraps all tracks every loop. The ribbon engine's
+    clock is its opacity track (the `visibility` track is gone) and its rAF runs only around a live curl. The slots use
+    the same engine, unchanged on screen. Cover alone, one loop: 390 at 4× CPU, TaskDuration 427 → 240 ms/s, RecalcStyle
+    132 → 53 (paused 39); 1440: 98 → 54, 30 → 11 (paused 37). What is left is the ribbon's drawing while a curl lives
+    and the windows themselves.
+- **ZEN.COM Cash closed (author, 2026-12-06):** the home cover ships after the Fable 5.2 review fixes (P1–P3), the main-thread pass and a clean security check. Next tasks move on from Cash.
+- **Cash dev controls removed (author, 2026-12-06):** the cover's jump and ribbon panel and the `/dev/cash-cover/` review page are gone. Cash needs no dev controls any more; the keyframes are unchanged (kfhash identical at 1440 and 390).
 
 ## Side projects — 2026-12-03
 

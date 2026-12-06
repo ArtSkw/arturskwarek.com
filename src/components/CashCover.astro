@@ -1,0 +1,1434 @@
+---
+// ZEN.COM Cash home-card cover (art direction: Fable 5.2, archive/zen-cash/directions/cover/COVER.md, 2026-12-05).
+// The project in its order, one customer through the whole loop: Cash Hub in the app → cash into a Euronet ATM without a
+// card (2 × 50 + 1 × 100 = 200 PLN, Pending → Completed) → a CashCard (the gamer's 50) picked and spent whole on a laptop
+// shop (Lumo Games, 50.00 PLN), after which the card, used up, bursts. Direction B "Up close" (the author's pick,
+// 2026-12-06): the drawn things fill the card; a whole phone at the other covers' scale where a screen is read.
+// Frame 0 (the poster, no JS, reduced motion) is the hub's illustration up close, finished; the loop opens on its entry
+// (slot 01's "one gesture") and comes back to the close-up for the seam. The green ribbon (src/scripts/cash-ribbon.ts)
+// once, on "Completed", one layer above the plate, under every device.
+// Sources, copied here (the slot visuals stay untouched; their classes keep their names under a family scope:
+// .cv-h = CashHub.astro, .cv-e = CashEuronet.astro, .cv-k = CashCard.astro; the cover's own classes carry cv-).
+// Data adapted for the cover's story (author, 2026-12-06): the controller costs the card's whole 50.00 PLN (slot 03:
+// 30.00), so the purchase skips the method list and the card keeps nothing.
+// Motion: docs/MOTION.md bands and curves (src/scripts/cover-motion.ts); WAAPI keyframes sampled at 60 fps, built in
+// slices, started together; paused off-screen; transform and opacity only (the hub art's strokes as slot 01's).
+import illuMap from '../assets/projects/cash/map/map-street.svg?url';
+import META from '../assets/projects/cash/map/map-meta.json';
+import lPlanet from '../assets/projects/cash/hub/logo-planet.svg?url';
+import lEuronet from '../assets/projects/cash/hub/logo-euronet.svg?url';
+import lPsc from '../assets/projects/cash/hub/logo-paysafecash.svg?url';
+import lRia from '../assets/projects/cash/hub/logo-ria.svg?url';
+import maskEuronet from '../assets/projects/cash/euronet/euronet-wordmark-mask.png';
+
+// =====================================================================================================================
+// CashHub.astro (slot 01): the hub, its art, deposit methods
+// =====================================================================================================================
+const HUB = (() => {
+const hubIcons = import.meta.glob('../assets/projects/cash/hub/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const locIcons = import.meta.glob('../assets/projects/cash/icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const I = (n: string) => hubIcons[`../assets/projects/cash/hub/${n}.svg`] ?? locIcons[`../assets/projects/cash/icons/${n}.svg`];
+const NN = ' ', NB = ' ';
+// The Ria withdrawal (author, 2026-11-29: the domestic case, Poland and PLN, is how it works).
+const RIA = {
+  country: 'Poland', currency: 'PLN', typed: ['4', '40', '400'], amount: `400.00${NB}PLN`,
+  point: 'Poczta Polska, Lwowska 7, Gdańsk', order: '12508998921', pin: '8966 4393', left: '1d 12h 34m',
+  name: 'Artur Skwarek', phone: '+48 500 500 500', balance: `2${NN}260.00${NB}PLN`,
+};
+// ---------------- the map tile (slot 01's city, metres from the map's origin; street zoom, 1 dp = 1.4 m) ----------------
+const Z0 = 1 / 1.4, SE = META.street;
+const em = (v: number) => `${v.toFixed(2)}em`;
+
+// ---------------- markup helpers (faux UI as strings: the same screens go into several phones) ----------------
+const K = (p: string, k: string) => `data-k="${p}-${k}"`;
+const ic = (n: string, cls = 'i24', extra = '') => `<span class="ic ${cls}" ${extra}>${I(n)}</span>`;
+const nav = (left: string, title: string, right?: string) => `<div class="nav"><span class="ic i24 nl">${I(left)}</span><p class="f-h5 nt">${title}</p>${right ? `<span class="ic i24 nr">${I(right)}</span>` : ''}</div>`;
+const statusBar = `<div class="asb"><span class="sbt">${I('status-time')}</span><span class="sbi">${I('status-indicators')}</span></div><i class="home"></i>`;
+// ---- the Cash Hub graphic (17119:68585), one layer per moving part: hatch discs, ribbon (back, front), wallet, coin ----
+const HG_HATCH = `<path d="M34.3738 44.7295C47.8409 44.7295 58.7744 55.6625 58.7744 69.1302C58.7744 82.5982 47.8409 93.5312 34.3738 93.5312C20.9066 93.5312 9.97266 82.5982 9.97266 69.1302C9.97266 55.6625 20.9066 44.7295 34.3738 44.7295Z"/><path d="M77.383 12.0547C84.8059 12.0547 90.8325 18.0809 90.8325 25.5041C90.8325 32.927 84.8059 38.9531 77.383 38.9531C69.9602 38.9531 63.9336 32.927 63.9336 25.5041C63.9336 18.0809 69.9602 12.0547 77.383 12.0547Z"/><path d="M96.9299 54.2549C104.353 54.2549 110.38 60.2828 110.38 67.7061C110.38 75.1289 104.353 81.1551 96.9299 81.1551C89.5071 81.1551 83.4805 75.1289 83.4805 67.7061C83.4805 60.2828 89.5071 54.2549 96.9299 54.2549Z"/><path d="M98.0268 63.1958C106.601 66.5023 111.369 75.4939 103.952 88.8649C96.535 102.236 76.601 105.729 66.1004 107.556C77.7735 100.542 109.077 90.4473 98.0268 63.1958Z"/>`;
+const HG_BACK = `<path d="M84.3293 101.132C86.6606 101.933 89.1721 100.693 89.9391 98.3623C90.706 96.0319 89.4378 93.4934 87.1066 92.6926L85.7179 96.9122L84.3293 101.132ZM37.9198 103.929C39.3161 105.974 42.0842 106.517 44.1024 105.142C46.1206 103.767 46.6248 100.994 45.2284 98.9493L41.5741 101.439L37.9198 103.929ZM98.4837 101.348C97.2739 103.476 98.0241 106.208 100.159 107.451C102.295 108.694 105.006 107.977 106.216 105.849L102.35 103.599L98.4837 101.348ZM15.9345 68.6511C15.3554 71.0379 16.8193 73.4697 19.2042 74.0826C21.5891 74.6955 23.9918 73.2575 24.5709 70.8708L20.2527 69.761L15.9345 68.6511ZM108.642 73.4291C107.568 75.6304 108.487 78.3127 110.693 79.4201C112.9 80.5276 115.56 79.6408 116.634 77.4394L112.638 75.4342L108.642 73.4291ZM30.9405 32.0561C28.489 32.1381 26.5941 34.2012 26.7082 36.6641C26.8223 39.1269 28.9021 41.0569 31.3536 40.9748L31.1471 36.5154L30.9405 32.0561ZM85.7179 96.9122L87.1066 92.6926C74.8956 88.4978 65.5393 86.242 58.407 85.3779C51.3641 84.5246 46.0382 84.9699 42.2213 86.6717C38.0961 88.5109 35.9128 91.7684 35.5704 95.4363C35.262 98.7402 36.4871 101.831 37.9198 103.929L41.5741 101.439L45.2284 98.9493C44.6423 98.091 44.3552 97.0697 44.4191 96.385C44.449 96.0644 44.5226 95.4572 45.9171 94.8354C47.62 94.0761 51.0767 93.4641 57.4572 94.2371C63.7484 94.9993 72.4567 97.0533 84.3293 101.132L85.7179 96.9122ZM102.35 103.599L106.216 105.849C108.626 101.61 108.662 97.095 107.065 92.8702C105.535 88.8216 102.549 85.1015 98.9615 81.8039C91.769 75.1932 81.0522 69.2791 70.0148 64.9671C58.9628 60.6495 47.0889 57.7431 37.4014 57.4865C32.581 57.3588 27.9523 57.8754 24.1719 59.4779C20.2619 61.1354 17.0429 64.0825 15.9345 68.6511L20.2527 69.761L24.5709 70.8708C24.868 69.6463 25.6887 68.567 27.7197 67.706C29.8804 66.7901 33.0939 66.2961 37.2841 66.4071C45.6175 66.6279 56.4375 69.1955 66.8875 73.278C77.3523 77.3662 86.946 82.7784 93.0079 88.35C96.0473 91.1434 97.9251 93.7283 98.761 95.9399C99.5302 97.9752 99.4347 99.6754 98.4837 101.348L102.35 103.599ZM112.638 75.4342L116.634 77.4394C118.329 73.9648 118.264 70.3435 116.94 66.9792C115.677 63.772 113.322 60.8946 110.537 58.3617C104.966 53.2958 96.6203 48.6657 87.4718 44.7849C69.1888 37.0291 45.9586 31.5532 30.9405 32.0561L31.1471 36.5154L31.3536 40.9748C44.6389 40.53 66.5304 45.5429 84.1051 52.9982C92.8854 56.7229 100.152 60.8788 104.619 64.9402C106.852 66.971 108.121 68.7426 108.681 70.1648C109.179 71.4299 109.135 72.4184 108.642 73.4291L112.638 75.4342Z"/>`;
+const HG_FLAP = `<path d="M89.4248 49.8078C89.4244 48.7019 88.8104 47.6864 87.8304 47.1728C86.8509 46.6575 85.6667 46.7293 84.7563 47.3584C66.3455 60.0148 47.9338 66.0462 29.5212 66.2097C28.4508 66.2132 27.5851 67.0815 27.5851 68.1524C27.582 73.8138 27.582 90.3499 27.582 97.7593C27.582 99.8305 29.2491 101.517 31.3211 101.54C50.3022 101.631 69.2829 94.7082 88.264 80.1329C88.9956 79.5687 89.4239 78.6973 89.4239 77.7753C89.4248 73.0774 89.4248 58.1561 89.4248 49.8078Z" fill="#222" stroke="#222" stroke-width=".56"/>`;
+const HG_BODY = `<path d="M100.282 69.6113C100.282 68.6763 99.8399 67.7963 99.0901 67.239C98.3408 66.6804 97.3711 66.5095 96.476 66.7791C74.7708 73.1882 53.0648 72.9156 31.3588 66.7254C30.4671 66.4676 29.5052 66.645 28.7632 67.2022C28.0208 67.7612 27.5842 68.6361 27.5842 69.5646C27.582 77.0411 27.582 92.9615 27.582 98.6947C27.582 99.9663 28.3946 101.096 29.5996 101.499C52.4963 109.098 75.3921 109.328 98.2884 101.511C99.48 101.099 100.28 99.9763 100.28 98.7168C100.282 93.0117 100.282 77.1164 100.282 69.6113Z" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M100.284 79.373C92.4051 81.953 84.1446 83.6963 75.5346 84.6749C74.6234 84.7753 73.935 85.5463 73.935 86.4614C73.9346 88.0545 73.9346 90.4718 73.9346 92.0627C73.9346 92.4846 74.1085 92.8896 74.4157 93.1786C74.7229 93.468 75.1357 93.6186 75.5575 93.5935C84.2891 93.0548 92.5825 91.3921 100.284 88.2064V79.373Z" fill="#fff" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/><path d="M79.261 88C79.8784 88 80.3795 88.3916 80.3795 88.8731C80.3795 89.3568 79.8784 89.7484 79.261 89.7484C78.6436 89.7484 78.1426 89.3568 78.1426 88.8731C78.1426 88.3916 78.6436 88 79.261 88" fill="#222"/>`;
+const HG_COIN = `<path d="M58.7757 37.4453C66.3348 37.4453 72.4718 43.6372 72.4718 51.266C72.4718 58.8935 66.3348 65.0867 58.7757 65.0867C51.2166 65.0867 45.0801 58.8935 45.0801 51.266C45.0801 43.6372 51.2166 37.4453 58.7757 37.4453Z" fill="#fff" stroke="#222" stroke-width="1.5"/><g stroke="#222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M63.8236 56.399C61.0169 59.2312 56.4596 59.2312 53.6529 56.399C50.8462 53.5667 50.8462 48.9675 53.6529 46.1352C56.4596 43.3026 61.0169 43.3026 63.8236 46.1352"/><path d="M58.7379 51.2671H51.5479"/></g>`;
+const HG_TRAIL = `<g stroke="#222" stroke-width="1.5" stroke-linecap="round"><path d="M35.5293 29.5674C35.5293 29.5674 44.0507 30.4842 51.7348 39.4283"/><path d="M37.7139 37.4453C37.7139 37.4453 41.4348 37.8235 43.6587 40.2845"/></g>`;
+const HG_FRONT = `<path fill="#22E243" d="M45.3893 99.2034C44.132 97.0706 41.4042 96.3423 39.2966 97.5767C37.1889 98.8111 36.4995 101.541 37.7567 103.673L41.573 101.438L45.3893 99.2034ZM106.32 105.652C107.421 103.464 106.535 100.771 104.342 99.6369C102.149 98.5026 99.478 99.3565 98.3772 101.544L102.349 103.598L106.32 105.652ZM24.4939 71.144C25.2241 68.8012 23.9167 66.2826 21.5736 65.5184C19.2306 64.7543 16.7393 66.034 16.0091 68.3767L20.2515 69.7603L24.4939 71.144ZM116.882 76.8079C117.607 74.4634 116.294 71.9477 113.949 71.1887C111.605 70.4298 109.116 71.7152 108.391 74.0596L112.637 75.4337L116.882 76.8079ZM41.573 101.438L37.7567 103.673C39.1262 105.997 41.3815 107.675 43.6361 108.907C45.9652 110.18 48.7449 111.221 51.7146 112.064C57.6624 113.752 64.8858 114.79 71.9952 115.123C79.0951 115.456 86.3305 115.097 92.2835 113.856C95.2552 113.237 98.07 112.365 100.433 111.145C102.752 109.948 105.032 108.211 106.32 105.652L102.349 103.598L98.3772 101.544C98.2466 101.803 97.7566 102.439 96.2886 103.197C94.8656 103.931 92.878 104.594 90.3674 105.118C85.3559 106.162 78.9072 106.519 72.2926 106.209C65.6876 105.9 59.1659 104.937 54.0272 103.479C51.4535 102.748 49.3545 101.929 47.8056 101.082C46.1822 100.195 45.5602 99.4933 45.3893 99.2034L41.573 101.438ZM20.2515 69.7603L16.0091 68.3767C15.3726 70.4186 15.507 72.5058 16.3672 74.4215C17.1779 76.2268 18.517 77.6319 19.9171 78.7172C22.6657 80.8479 26.5564 82.4386 30.7754 83.6727C39.3438 86.1791 51.0385 87.7065 62.8007 88.2799C74.5925 88.8549 86.7813 88.4866 96.3997 87.0573C101.185 86.3462 105.542 85.3431 108.95 83.9566C110.655 83.2625 112.281 82.4098 113.632 81.3319C114.978 80.258 116.272 78.782 116.882 76.8079L112.637 75.4337L108.391 74.0596C108.468 73.8127 108.533 73.9296 108.048 74.3165C107.568 74.6994 106.759 75.1753 105.519 75.6799C103.035 76.6908 99.4542 77.5653 94.9854 78.2293C86.0959 79.5503 74.5134 79.9225 63.1149 79.3667C51.6868 78.8096 40.7723 77.3353 33.1571 75.1077C29.2843 73.9748 26.6895 72.7656 25.2897 71.6805C24.9666 71.43 24.7556 71.2224 24.6239 71.0688C24.4936 70.9169 24.4594 70.8394 24.461 70.8429C24.4665 70.8552 24.4917 70.9217 24.4978 71.0216C24.5038 71.1212 24.4857 71.1702 24.4939 71.144L20.2515 69.7603Z"/><path fill="#22E243" d="M23.1492 40.3815C25.6794 40.9167 29.9194 40.9503 32.447 40.9219C32.447 40.9219 35.5392 41.2316 35.551 35.98C35.5601 31.8875 31.7157 32.081 31.7157 32.081L29.6234 32.1307C28.9454 32.1572 28.4391 32.3727 28.0114 32.7754C27.5913 33.1439 27.2572 33.6724 26.9783 34.252C26.7178 34.7979 26.3454 35.2817 25.8684 35.6072C25.3913 35.9408 24.8022 36.1509 24.157 36.09C23.5128 36.0588 22.9262 36.1475 22.4366 36.3956C21.9475 36.6486 21.5542 37.0633 21.3584 37.6407C21.1625 38.2181 21.2462 38.8167 21.569 39.324C21.8879 39.8368 22.4485 40.2471 23.1492 40.3815Z"/><path fill="#22E243" d="M18.1593 35.3362C17.1277 35.0042 15.9986 35.5967 15.6375 36.6596C15.2763 37.7225 15.8198 38.8533 16.8514 39.1854C17.883 39.5175 19.0121 38.925 19.3733 37.8621C19.7344 36.7992 19.1909 35.6683 18.1593 35.3362Z"/>`;
+const svg = (w: number, h: number, body: string, attrs = '') => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" ${attrs}>${body}</svg>`;
+// The art's ribbon as one helix of five pieces, alternately behind and in front of the wallet: the centre lines (recovered
+// from the outlines, ROUND5D.md §2.2; [piece, length in dp, path], tail → flick). Each piece reveals its outline through its
+// own mask (a shared one would let a neighbour show early): the centre line stroked 11.5 dp wide, dashed to the drawn length.
+const HG_CL: [string, number, string][] = [
+  ['S1', 57.9, 'M85.7 96.9L86 96.0L86.3 95.0L85.8 95.1L85.2 94.5L84.3 94.1L83.3 94.0L82.3 93.9L81.3 93.9L80.3 93.9L79.2 93.9L78.2 93.9L77.2 93.9L76.2 93.7L75.2 93.6L74.3 93.3L73.3 93.0L72.3 92.8L71.3 92.5L70.4 92.3L69.4 92.0L68.4 91.8L67.4 91.5L66.4 91.3L65.5 91.1L64.5 90.9L63.5 90.7L62.5 90.5L61.5 90.3L60.5 90.2L59.5 90.0L58.5 89.9L57.5 89.8L56.5 89.7L55.5 89.6L54.5 89.5L53.5 89.5L52.5 89.5L51.5 89.5L50.4 89.5L49.4 89.6L48.4 89.7L47.4 89.8L46.5 90.0L45.5 90.3L44.5 90.6L43.6 91.1L42.7 91.6L41.9 92.2L41.2 92.9L40.7 93.8L40.3 94.7L40.1 95.7L40.1 96.7L40.1 97.7L40.4 98.7L40.7 99.6L41.1 100.5L41.6 101.4'],
+  ['S2', 68.3, 'M41.6 101.4L40.7 102.0L39.8 102.5L40.4 102.7L40.5 103.5L41.2 104.2L42.1 104.8L43 105.1L44 105.4L45 105.6L46 105.8L47 106.0L48 106.3L49 106.5L49.9 106.8L50.9 107.1L51.9 107.4L52.8 107.7L53.8 108.0L54.8 108.3L55.8 108.5L56.8 108.7L57.8 108.9L58.7 109.1L59.7 109.3L60.7 109.5L61.7 109.6L62.7 109.8L63.7 109.9L64.8 110.0L65.8 110.2L66.8 110.3L67.8 110.3L68.8 110.4L69.8 110.5L70.8 110.6L71.8 110.6L72.8 110.7L73.8 110.7L74.8 110.7L75.9 110.8L76.9 110.8L77.9 110.8L78.9 110.7L79.9 110.7L80.9 110.7L81.9 110.6L83 110.6L84 110.5L85 110.4L86 110.3L87 110.2L88 110.0L89 109.9L90 109.7L91 109.5L92 109.3L93 109.1L93.9 108.8L94.9 108.5L95.9 108.2L96.8 107.8L97.7 107.4L98.6 107.0L99.5 106.4L100.3 105.8L101.1 105.2L101.8 104.4L102.3 103.6'],
+  ['S3', 109.0, 'M102.3 103.6L103.2 104.1L104.1 104.6L104 104.0L104.7 103.5L105 102.6L105.1 101.6L104.9 100.6L104.7 99.6L104.3 98.7L104 97.7L103.7 96.8L103.4 95.8L103 94.9L102.7 93.9L102.2 93.0L101.8 92.1L101.3 91.3L100.7 90.4L100.1 89.6L99.5 88.8L98.8 88.1L98.2 87.3L97.5 86.6L96.8 85.9L96.1 85.2L95.3 84.5L94.5 83.8L93.8 83.2L93 82.6L92.2 82.0L91.4 81.3L90.6 80.8L89.8 80.2L88.9 79.6L88.1 79.1L87.3 78.5L86.4 78.0L85.5 77.5L84.7 76.9L83.8 76.4L82.9 75.9L82.1 75.5L81.2 75.0L80.3 74.5L79.4 74.0L78.5 73.6L77.6 73.1L76.7 72.7L75.8 72.3L74.9 71.8L74 71.4L73 71.0L72.1 70.6L71.2 70.2L70.3 69.9L69.3 69.5L68.4 69.1L67.5 68.8L66.5 68.4L65.6 68.0L64.6 67.7L63.7 67.4L62.7 67.1L61.8 66.7L60.8 66.4L59.9 66.1L58.9 65.8L57.9 65.5L57 65.3L56 65.0L55 64.8L54.1 64.5L53.1 64.3L52.1 64.0L51.1 63.8L50.1 63.6L49.2 63.4L48.2 63.2L47.2 63.0L46.2 62.9L45.2 62.7L44.2 62.5L43.2 62.4L42.2 62.3L41.2 62.2L40.2 62.1L39.2 62.0L38.2 62.0L37.2 62.0L36.2 62.0L35.2 62.0L34.2 62.0L33.2 62.1L32.2 62.2L31.2 62.3L30.2 62.4L29.2 62.6L28.2 62.9L27.3 63.2L26.3 63.5L25.4 63.9L24.5 64.4L23.7 64.9L22.9 65.5L22.2 66.3L21.6 67.0L21 67.9L20.6 68.8L20.2 69.8'],
+  ['S4', 103.8, 'M20.2 69.8L19.3 69.5L18.3 69.1L18.5 69.7L18.2 70.5L18.3 71.5L18.7 72.4L19.4 73.1L20.1 73.8L20.9 74.3L21.8 74.9L22.7 75.4L23.5 75.9L24.4 76.4L25.3 76.8L26.2 77.3L27.1 77.7L28.1 78.0L29 78.4L29.9 78.7L30.9 79.0L31.9 79.3L32.8 79.6L33.8 79.9L34.8 80.1L35.7 80.4L36.7 80.6L37.7 80.8L38.7 81.0L39.7 81.2L40.6 81.4L41.6 81.6L42.6 81.7L43.6 81.9L44.6 82.0L45.6 82.2L46.6 82.3L47.6 82.5L48.6 82.6L49.6 82.7L50.6 82.8L51.6 82.9L52.6 83.0L53.6 83.1L54.6 83.2L55.6 83.3L56.6 83.4L57.6 83.5L58.6 83.6L59.6 83.6L60.6 83.7L61.6 83.7L62.6 83.8L63.6 83.8L64.6 83.9L65.6 83.9L66.6 84.0L67.6 84.0L68.6 84.0L69.6 84.0L70.6 84.0L71.6 84.1L72.6 84.1L73.6 84.1L74.6 84.1L75.6 84.1L76.6 84.0L77.6 84.0L78.6 84.0L79.6 84.0L80.6 83.9L81.6 83.9L82.7 83.8L83.7 83.8L84.7 83.7L85.7 83.7L86.7 83.6L87.7 83.5L88.7 83.5L89.7 83.4L90.7 83.3L91.7 83.2L92.7 83.0L93.6 82.9L94.6 82.8L95.6 82.6L96.6 82.5L97.6 82.3L98.6 82.1L99.6 82.0L100.6 81.8L101.5 81.5L102.5 81.3L103.5 81.0L104.5 80.8L105.4 80.5L106.4 80.1L107.3 79.7L108.2 79.3L109.1 78.8L110 78.3L110.8 77.7L111.5 77.1L112.1 76.3L112.6 75.4'],
+  ['S5', 101.1, 'M112.6 75.4L113.5 75.9L114.4 76.3L114.3 75.8L115 75.2L115.2 74.3L115.1 73.3L114.8 72.3L114.4 71.4L113.9 70.5L113.5 69.6L113 68.7L112.5 67.8L112 67.0L111.4 66.1L110.9 65.3L110.2 64.5L109.6 63.7L108.9 63.0L108.2 62.3L107.5 61.6L106.7 60.9L105.9 60.3L105.1 59.6L104.3 59.0L103.5 58.4L102.7 57.9L101.9 57.3L101 56.7L100.2 56.2L99.3 55.7L98.4 55.2L97.6 54.7L96.7 54.2L95.8 53.7L94.9 53.2L94 52.8L93.1 52.3L92.2 51.8L91.3 51.4L90.4 51.0L89.5 50.5L88.6 50.1L87.7 49.7L86.7 49.3L85.8 48.9L84.9 48.5L84 48.1L83 47.8L82.1 47.4L81.2 47.0L80.2 46.7L79.3 46.3L78.3 46.0L77.4 45.6L76.4 45.3L75.5 45.0L74.5 44.6L73.6 44.3L72.6 44.0L71.7 43.7L70.7 43.4L69.7 43.1L68.8 42.8L67.8 42.5L66.8 42.2L65.9 41.9L64.9 41.7L63.9 41.4L63 41.1L62 40.9L61 40.6L60 40.4L59 40.1L58.1 39.9L57.1 39.7L56.1 39.5L55.1 39.2L54.1 39.0L53.1 38.8L52.1 38.6L51.2 38.5L50.2 38.3L49.2 38.1L48.2 37.9L47.2 37.8L46.2 37.6L45.2 37.5L44.2 37.3L43.2 37.2L42.2 37.1L41.2 37.0L40.2 36.9L39.2 36.8L38.2 36.7L37.2 36.6L36.2 36.6L35.2 36.5L34.2 36.5L33.2 36.5L32.1 36.5L31.1 36.5'],
+];
+const [HG_BAND, HG_HEAD, HG_DOT] = [...HG_FRONT.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+const HG_DISCS = [...HG_HATCH.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+const HG_DISC_C = [[34.37, 69.13], [77.38, 25.5], [96.93, 67.7], [90, 88]];
+const hubGraphic = (p: string) => {
+  const s128 = (b: string, a = '') => svg(128, 128, b, a);
+  const rg = `<radialGradient id="${p}-rg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(78.9841 47.2153) rotate(132.151) scale(67.1322 38.4444)"><stop stop-color="#22E243" stop-opacity=".5"/><stop offset=".305" stop-color="#22E243" stop-opacity=".64"/><stop offset=".97" stop-color="#22E243" stop-opacity=".98"/><stop offset="1" stop-color="#22E243"/></radialGradient>`;
+  const masks = HG_CL.map(([k, , d]) => `<mask id="${p}-m${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path class="hgm" ${K(p, `hgm-${k}`)} d="${d}" fill="none" stroke="#fff" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/></mask>`).join('');
+  const piece = (side: 'b' | 'f') => HG_CL.filter((_c, i) => (i % 2 === 0) === (side === 'b'))
+    .map(([k]) => `<g mask="url(#${p}-m${k})">${side === 'b' ? `<path d="${HG_BACK.match(/ d="([^"]+)"/)![1]}" fill="url(#${p}-rg)"/>` : `<path d="${HG_BAND}" fill="#22E243"/>`}</g>`).join('');
+  // Frame 0 has no illustration: the wrapper is hidden by the CSS until the script runs (no-JS and reduced motion show it
+  // finished); every part's resting markup is the finished art. Back to front: hatch discs, the ribbon's back pieces, the
+  // wallet (one opacity on flap, trail, coin, body: the flap shows through the body if they fade apart), the front pieces,
+  // the flick's head and its drop.
+  return `<div class="hg" ${K(p, 'hg')}>`
+    + `<div class="lay" ${K(p, 'hgd')}>${s128(`<defs><pattern id="${p}-hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#161616" d="M3.525 0h.95l-4 4h-.95zM-.475 0h.95l-4 4h-.95zM7.525 0h.95l-4 4h-.95z"/></pattern></defs>`
+      // (the fill on a group: on the <svg> it was a second fill attribute after fill="none", and the discs never showed)
+      + `<g fill="url(#${p}-hatch)" fill-opacity=".15">${HG_DISCS.map((d, i) => `<path ${K(p, `hgd${i}`)} d="${d}" style="transform-origin:${HG_DISC_C[i][0]}px ${HG_DISC_C[i][1]}px"/>`).join('')}</g>`)}</div>`
+    + `<div class="lay">${s128(`<defs>${rg}${masks}</defs>` + piece('b'))}</div>`
+    + `<div class="lay" ${K(p, 'hgW')}>`
+    + `<div class="lay" ${K(p, 'hgf')}>${s128(HG_FLAP)}</div>`
+    + `<div class="lay" ${K(p, 'hgt')}>${s128(HG_TRAIL)}</div>`
+    + `<div class="lay" ${K(p, 'hgc')}>${s128(HG_COIN)}</div>`
+    + `<div class="lay" ${K(p, 'hgw')}>${s128(HG_BODY)}</div>`
+    + `</div>`
+    + `<div class="lay">${s128(piece('f')
+      + `<path ${K(p, 'hgh')} d="${HG_HEAD}" fill="#22E243" style="transform-origin:31.15px 36.52px"/>`
+      + `<path ${K(p, 'hgdot')} d="${HG_DOT}" fill="#22E243" style="transform-origin:17.5px 37.26px"/>`)}</div>`
+    + `</div>`;
+};
+
+// ---------------- screens ----------------
+// The hub home, v2B (16577:139622): four tiles, 2 × 2: Deposit cash · Withdraw cash · Cash & crypto (as designed, with its
+// "New" pill) · Find ATMs & cash points (a map tile: our map at the app's zoom, Arkon Park under the pin).
+const ARK = { x: -305, y: -110 }, TPA = { x: 129, y: 43 };
+const tileMap = `width:${((SE.x1 - SE.x0) * Z0).toFixed(2)}em;left:${(TPA.x - (ARK.x - SE.x0) * Z0).toFixed(2)}em;top:${(TPA.y - (ARK.y - SE.y0) * Z0).toFixed(2)}em`;
+const tile = (p: string, k: string, cls: string, icon: string, t: string, sub: string, extra = '') => `<div class="tile ${cls}"><i class="hatch"></i><i class="prs" ${K(p, `pr-${k}`)}></i>${ic(icon, 'i40')}<div class="ttx"><p class="f-h6">${t}</p><p class="f-m12">${sub}</p></div>${extra}</div>`;
+const sHub = (p: string) => `<div class="scr s-hub" ${K(p, 's-hub')}>`
+  + nav('arrow-left', 'Cash') + hubGraphic(p)
+  + `<p class="f-xxl hl">Your cash. Your ZEN.</p><p class="f-s15 sec bal">Total balance: ${RIA.balance.replace(`${NB}PLN`, '')}${NB}<u>PLN</u></p>`
+  + tile(p, 'dep', 't-dep', 'icon-deposit', 'Deposit cash', 'Cash in, balance up. Instantly.')
+  + tile(p, 'wd', 't-wd', 'icon-withdraw', 'Withdraw cash', 'Cash in hand from any ATM in Poland.')
+  + tile(p, 'cry', 't-cry', 'icon-crypto', 'Cash &amp; crypto', 'Turn cash into crypto - or crypto into cash.', `<span class="badge"><b class="f-b12">New</b></span>`)
+  // (lazy: the map and the logos are off frame 0; the script loads them eagerly one screen ahead of the card)
+  + `<div class="locw"><div class="locc"><img class="lmap" src="${illuMap}" alt="" style="${tileMap}" loading="lazy" decoding="async" />`
+  + `<span class="lpin" style="left:${em(TPA.x - 16)};top:${em(TPA.y - 30)}">${I('geo-pin')}</span>`
+  + `<i class="lgrad"></i><span class="lcr">© OSM</span><i class="prs" ${K(p, 'pr-loc')}></i>`
+  + `<div class="ltx"><p class="f-h6">Find ATMs &amp; cash points</p><p class="f-m12">The nearest point, found in seconds.</p></div></div></div>`
+  + `<i class="dim" ${K(p, 'd-hub')}></i></div>`;
+
+const sMeth = (p: string) => `<div class="scr modal" ${K(p, 's-meth')}>`
+  + nav('cancel', 'Deposit methods', 'search') + `<p class="f-s15 sec mlab">Cash deposit at location</p>`
+  + [{ t: 'ATM Planet Cash', s: 'At any Planet Cash ATM', l: lPlanet, c: 'lp' }, { t: 'ATM Euronet', s: 'At any Euronet ATM', l: lEuronet, c: 'le' }, { t: 'Paysafecash', s: 'With a barcode, at a store', l: lPsc, c: 'ls' }, { t: 'Ria', s: 'At a Ria point', l: lRia, c: 'lr' }]
+    .map((m, i) => `<div class="mrow" style="top:${142 + i * 80}em"><i class="prs" ${K(p, `pr-m${i}`)}></i><span class="mlogo"><img class="${m.c}" src="${m.l}" alt="" loading="lazy" decoding="async" /></span><div class="mtx"><p class="f-st17">${m.t}</p><p class="f-s15 sec">${m.s}</p></div>${ic('chev-big-right', 'i24 mch')}</div>`).join('')
+  + `<i class="dim" ${K(p, 'd-meth')}></i></div>`;
+  const tap = (p: string) => `<span class="cv-tap" ${K(p, 'tap')}></span>`;
+  return { sHub, sMeth, statusBar, tap };
+})();
+
+// =====================================================================================================================
+// CashEuronet.astro (slot 02): the kiosk, the notes, the scanner, the deposit's details
+// =====================================================================================================================
+const EU = (() => {
+const eu = import.meta.glob('../assets/projects/cash/euronet/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const hub = import.meta.glob('../assets/projects/cash/hub/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const E = (n: string) => eu[`../assets/projects/cash/euronet/${n}.svg`];
+const I = (n: string) => hub[`../assets/projects/cash/hub/${n}.svg`];
+const NB = ' ';
+const C = {
+  name: 'Artur Skwarek', ini: 'AS', amount: `200.00${NB}PLN`, out: `−200.00${NB}PLN`, kAmount: `200${NB}PLN`,
+  device: 'Krakowska 42, Gdańsk (PL)', addr: 'Krakowska 42, Gdańsk', depAt: '09:39, Today', wdAt: '09:41, Today',
+  iban: 'LT74 3130 0101 0115 2893', phone: ['+48' + NB, '5', '0', '0', ' 5', '0', '0', ' 5', '0', '0'],
+};
+
+// ---------------- helpers ----------------
+const em = (v: number) => `${+v.toFixed(3)}em`;
+const ic = (svg: string, cls: string) => `<span class="ic ${cls}">${svg}</span>`;
+const hatch = `<i class="hatch"></i>`;
+
+const kHead = `<div class="khd"><span class="kzen">${E('zen-logo')}</span><i class="keu euw"></i></div>`;
+type Btn = [string, 'l' | 'r', 1 | 2, boolean?, string?];
+const kBtns = (id: string, bs: Btn[]) => bs.map(([t, c, r, dark, key]) => `<span class="kb ${c} r${r}${dark ? ' dk' : ''}">${key ? `<i class="kpr" data-k="kp-${id}-${key}"></i>` : ''}<b>${t}</b></span>`).join('');
+const kScr = (id: string, body: string, bs: Btn[], extra = '') => `<div class="ks${id === 'auth' ? ' k0' : ''}" data-k="k-${id}">${kHead}<div class="kc">${body}</div>${kBtns(id, bs)}${extra}</div>`;
+const kText = (t: string, sub = '') => `<div class="ktx"><p class="kt">${t}</p>${sub ? `<p class="ksub">${sub}</p>` : ''}</div>`;
+// The kiosk's banknote drawing, its front note in its own group (.kcf: it answers the slot's gulps)
+const kCash = (p: string) => { const s = E('kiosk-cash'), i = s.indexOf('<path d="M81.1968'), j = s.lastIndexOf('</g>\n</g>');
+  return `<span class="kimg">${s.slice(0, i)}<g class="kcf" data-k="kcf-${p}">${s.slice(i, j)}</g>${s.slice(j)}</span>`; };
+const LGL: Record<string, [string, number]> = { '0': ['<rect x="2" y="2" width="42" height="98" rx="21"/>', 46], '1': ['<path d="M2 20L20 2V100"/>', 22], '5': ['<path d="M42 2H6V42H22a22 22 0 0 1 22 22v14a22 22 0 0 1-22 22H2"/>', 46] };
+const lNum = (s: string, h: number) => {
+  let x = 0, o = '';
+  for (const c of s) { o += `<g transform="translate(${x},0)">${LGL[c][0]}</g>`; x += LGL[c][1] + 16; }
+  const k = h / 102;
+  return { w: (x - 16) * k, svg: `<g class="lnum" transform="scale(${+k.toFixed(5)})" style="stroke-width:calc(var(--ik) / ${+k.toFixed(5)})">${o}</g>` };
+};
+// The banknotes, drawn the ZenDS way (archive/zen-cash/directions/slot02-zends-variant.md §5): an S-waved sheet
+// (50 PLN 440 × 220 ku, 100 PLN 456 × 228), the value once in the left column, one black disc. Long edge first
+// into the wide slot, fanned so the left columns read 50 · 50 · 100.
+const NXL = [-110, -10, 90], NRL = [-5, -1, 4], NWL = [440, 440, 456];
+const lNote = (i: number, v: string) => {
+  const w = NWL[i], h = w / 2, a = 11, f = (x: number) => +x.toFixed(2);
+  const p = `M3 ${3 + a}C${f(0.26 * w)} ${f(3 - 1.1 * a)} ${f(0.74 * w)} ${f(3 + 3.1 * a)} ${w - 3} ${3 + a}V${h - 3 - a}C${f(0.74 * w)} ${f(h - 3 + 1.1 * a)} ${f(0.26 * w)} ${f(h - 3 - 3.1 * a)} 3 ${h - 3 - a}Z`;
+  const n = lNum(v, 0.24 * h);
+  return `<div class="bnote" data-k="n${i}" style="width:${w}em;height:${h}em;left:${460 - w / 2}em;transform:translate(${NXL[i]}em,1100em) rotate(${NRL[i]}deg)">`
+    + `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path class="lwo" d="${p}"/>`
+    + `<circle class="lk" cx="${f(0.62 * w)}" cy="${h / 2 + 3}" r="${f((v === '100' ? 0.2 : 0.17) * h)}"/>`
+    + `<g transform="translate(24,${f(0.56 * h)})">${n.svg}</g></svg></div>`;
+};
+
+// The machine: one group in ku (its font-size is px per ku), drawn to Euronet's photo mockup (Figma 11563:110313,
+// archive/zen-cash/figma/euronet-atm/), frontal and flat, in ZenDS's grammar: one even ink weight (--ik ku = the
+// phone's 2 dp rim on screen), each part outlined once; flat tones, no hatch, no seams, no side face. The drawing
+// (.lb): the body's paper, the two pillars one tone lighter (no seam line; their outer tops follow the body's corners),
+// the body's outline (open at the foot: it runs off the plate), the white shelf. Then the HTML parts: Euronet's sign;
+// black only for the openings and the bezel: the card reader (a pill, its lamp a green disc under its own ink ring,
+// .cap2) and the note slot (a pill, the lip that lights green); the display in its bezel, the notes (clipped at the
+// slot's lip, long edge first) and the notes-out sparkles. One body: the viewfinder's copy (live = false) has no
+// animated keys.
+const L_SHELL = 'M0 2600V115A115 115 0 0 1 115 0H1285A115 115 0 0 1 1400 115V2600';
+const lBody = `<svg class="lb" viewBox="-4 -4 1408 2608" aria-hidden="true"><path class="lp" d="${L_SHELL}Z"/>`
+  + `<path class="lpl" d="M0 2600V115A115 115 0 0 1 115 0H117V2600Z"/><path class="lpl" d="M1283 0H1285A115 115 0 0 1 1400 115V2600H1283Z"/>`
+  + `<path class="lo" d="${L_SHELL}"/><rect class="lsf" x="132" y="1442" width="1136" height="64" rx="32"/></svg>`;
+const bodyParts = (live: boolean) => `<div class="body">${lBody}<i class="sign euw"></i>`
+  + `<i class="cslot"><i class="cap2"${live ? ' data-k="cap2"' : ''}></i><i class="led"${live ? ' data-k="led"' : ''}></i></i>`
+  + `<i class="nslot"${live ? ' data-k="nslot"' : ''}></i><i class="nlip"${live ? ' data-k="nlip"' : ''}></i><i class="nlg"${live ? ' data-k="nlg"' : ''}></i></div>`;
+  // the cover's kiosk: "Place the banknotes" (the blurred copy has it too, without the notes)
+  const kioskCv = kScr('place', kCash('place') + kText('Place the banknotes in the deposit machine', 'Remember that the banknotes cannot be damaged or creased.'), [['Cancel', 'l', 2], ['Continue', 'r', 2, true]]).replace('class="ks"', 'class="ks k0"');
+  const machineCv = `<div class="mc">` + bodyParts(true) + `<i class="bezel"></i><div class="disp">${kioskCv}</div>`
+    + `<div class="nclip">${lNote(0, '50')}${lNote(1, '50')}${lNote(2, '100')}</div></div>`;
+  const machineStill = `<div class="mc">` + bodyParts(false) + `<i class="bezel"></i><div class="disp">${kioskCv.replace(/ data-k="[^"]*"/g, '')}</div></div>`;
+// ---------------- the phone (375 × 812 dp; the app's type scale, Nunito) ----------------
+const DASH = `<svg viewBox="0 0 375 10" width="375" height="10"><circle cx="0" cy="5" r="5" fill="#222"/><circle cx="375" cy="5" r="5" fill="#222"/><path d="M13 4.5H363" stroke="#dfdfdf" stroke-dasharray="4 4"/></svg>`;
+const histBg = (p: string, amt: string, sign: string) => `<div class="hist"><p class="tab on f-h5">History</p><p class="tab f-s17 sec">Statistics</p><i class="tabl"></i>`
+  + `<p class="today f-p13 sec"><span>Today</span></p><p class="hrow"><i class="hdisc">${sign}</i><b class="f-h5">${amt}</b></p></div><i class="ovl" data-k="${p}-ovl"></i>`;
+const acts = `<span class="act" style="left:98em"><i class="adisc">${hatch}${ic(E('icon-docs'), 'i32')}</i><b class="f-h6">Statement</b></span><span class="act" style="left:210em"><i class="adisc">${hatch}${ic(E('icon-zencare'), 'i32')}</i><b class="f-h6">Get Help</b></span>`;
+const kv = (top: number, k: string, v: string) => `<p class="kv f-s15" style="top:${em(top / 15)}"><span class="sec">${k}</span><span>${v}</span></p>`;
+const disc = (plus: boolean) => `<svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="24" fill="#222"/><path d="${plus ? 'M24 14v20M14 24h20' : 'M16 24h16'}" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+const chkFill = `<svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6.67" fill="#222" stroke="#222" stroke-width="1.5"/><path d="M4 8.19L6.88 11L12 6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+const sheetTop = (p: string, amt: string, plus: boolean, sub: string) => `<div class="sht" data-k="${p}-sht"><span class="hdl">${E('handle')}</span><span class="tdisc">${disc(plus)}</span><p class="f-hero tamt">${amt}</p><p class="f-h5 teu">EURONET</p><p class="f-h4 sec tsub">${sub}</p>`;
+const sDdet = `<div class="scr s-det" data-k="s-ddet">${histBg('dd', `+ ${C.amount}`, '+')}${sheetTop('dd', C.amount, true, 'Cardless ATM deposit')}`
+  + `<div class="tst" data-k="dt-st">${hatch}<span class="tsl" data-k="dt-pl">${ic(E('icon-clock-16'), 'i16')}<b class="f-h6">Pending</b></span><span class="tsl" data-k="dt-cl" style="opacity:0">${ic(chkFill, 'i16')}<b class="f-h6">Completed</b></span>`
+  + `<p class="f-p13 sec tsx" data-k="dt-tx">Your ATM deposit is being processed. Funds aren’t available yet.</p></div>`
+  + `<div class="low" data-k="dt-low"><i class="tcap"></i><span class="dsh">${DASH}</span><p class="f-s15 sec tin" data-k="dt-in" style="opacity:0">Incoming</p>`
+  + `<div class="blk" data-k="dt-blk"><p class="f-s15 sec ttm">${C.depAt}</p>${acts}<span class="dsh" style="top:214em">${DASH}</span>${kv(241.5, 'IBAN', C.iban)}${kv(264.5, 'Amount', C.amount)}</div></div><i class="sfade" style="top:614em"></i></div>`
+  + `<i class="dim" data-k="d-ddet"></i></div>`;
+  return { machineCv, machineStill, sDdet, mask: maskEuronet.src };
+})();
+
+// =====================================================================================================================
+// CashCard.astro (slot 03): the cards, the gamer's 50, the top-up in the app
+// =====================================================================================================================
+const CARD = (() => {
+const ccA = import.meta.glob('../assets/projects/cash/cashcard/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const uiA = import.meta.glob('../assets/projects/cash/cashcard/ui/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const hubA = import.meta.glob('../assets/projects/cash/hub/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const A = (n: string) => ccA[`../assets/projects/cash/cashcard/${n}.svg`];
+const U = (n: string) => uiA[`../assets/projects/cash/cashcard/ui/${n}.svg`];
+const I = (n: string) => hubA[`../assets/projects/cash/hub/${n}.svg`];
+const NB = ' ';
+const pln = (v: string) => `${v}${NB}PLN`;
+const EMAIL = 'anna.nowak@mail.example'; // (neutral, the customer is Person1; author, 2026-12-03)
+const MERCH = 'Lumo Games';
+const CODE = 'K9F2 L8M5 W1Q4 P7Z0';
+const em = (v: number) => `${+v.toFixed(3)}em`;
+const K = (k: string) => `data-k="${k}"`;
+// Nunito text at a design size (em = the surface's design px: su on the laptop, dp on the phone)
+const t = (s: number, w: number, lh: number, c = '#222', extra = '') => `font:${w} ${s}em/${+(lh / s).toFixed(4)} Nunito,sans-serif;color:${c};${extra}`;
+// the shop's type: the site's Geist (a different site from ZEN's Nunito pages)
+const gs = (s: number, w: number, lh: number, c = '#222', extra = '') => `font:${w} ${s}em/${+(lh / s).toFixed(4)} var(--font-geist,'Helvetica Neue'),system-ui,sans-serif;color:${c};${extra}`;
+const ic = (svg: string, w: number, h = w, extra = '') => `<span class="ic" style="width:${em(w)};height:${em(h)};${extra}">${svg}</span>`;
+const hatch = `<i class="hatch"></i>`;
+// A code typed one keystroke at a time (groups of four, the space comes with the next group's first character); each
+// character carries the caret at its right, c0 the caret before the first one
+const typed = (p: string, code: string, cls = '', st = '') => `<span class="ty ${cls}" style="${st}"><i class="crt c0" ${K(`${p}c`)} style="opacity:0"></i>${[...code].map((c, i) => `<span ${K(`${p}${i}`)} style="opacity:0">${c === ' ' ? NB : c}<i class="crt" ${K(`${p}c${i}`)} style="opacity:0"></i></span>`).join('')}</span>`;
+// A digit that rolls (a strip of cells: blank, 0–9)
+const roll = (k: string, from: string) => `<span class="rl"><span class="rls" ${K(k)} style="transform:translateY(${em(-1.25 * (from === '' ? 0 : +from + 1))})">${['', ...'0123456789'].map((d) => `<b>${d || NB}</b>`).join('')}</span></span>`;
+const press = (k: string, cls = '') => `<i class="prs ${cls}" ${K(k)}></i>`;
+// ZenDS marks: an outlined four-point star with concave sides, a small solid one, an open dot
+const star = (R: number) => `M0 ${-R}A${R} ${R} 0 0 0 ${R} 0A${R} ${R} 0 0 0 0 ${R}A${R} ${R} 0 0 0 ${-R} 0A${R} ${R} 0 0 0 0 ${-R}Z`;
+const dot = (r: number) => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+// (the 50: its pad, grips and left hand, and its right hand (`sw2`, the top layer), each followed by a moving copy in the
+// same paint order (`padm`, `sw2m`): hidden at rest, shown in place of the still layers only while the pad moves, so the
+// still look is never touched (a transform track on the still layers alone shifts their anti-aliasing); the copies take
+// the same transforms, so the pad never comes off his hands)
+const dupe = (g: string, r: string) => `${g}<g data-r="${r}m">${g.replace(/^<g data-r="\w+">|<\/g>$/g, '').replace(/ data-r="\w+"/g, '')}</g>`;
+const rig = (svg: string, v: string) => svg.replace(/<path data-r="grnw"[^>]*\/>/, '')
+  .replace(/(<path data-r="grn"[\s\S]*?<circle cx="25\.0375"[^>]*\/>)/, (m) => dupe(`<g data-r="pad">${m}</g>`, 'pad'))
+  .replace(/<g data-r="sw2">[\s\S]*?<\/g>/, (m) => dupe(m, 'sw2'))
+  .replace(/^<svg /, `<svg id="cc-c${v}" `).replace(/data-r="(\w+)"/g, (_m, r) => `data-k="c${v}-${r}"`);
+  // the cover's deck: five of the eight values (the 50 in the middle); the 50 rigged as in the slot, without its stamp
+  const DECK = ['20', '30', '50', '100', '200'];
+  const cardsCv = DECK.map((v, i) => `<div class="kd" ${K(`cd${i}`)} style="z-index:${v === '50' ? 30 : 20 - Math.abs(i - 2) * 2 - (i > 2 ? 1 : 0)}"><i class="ksh" ${K(`cs${i}`)}></i>${v === '50' ? `<i class="kgs" ${K('cg50')}></i>` : ''}`
+    + `<div class="kf${v === '50' ? ' kfp' : ''}">${v === '50' ? rig(A(`card${v}`), v) : A(`card${v}`).replace(/ data-r="\w+"/g, '')}</div></div>`);
+  // ---- slot 03's laptop (1120 × 700 su: a 48 su bar and a 652 su page). Adapted for the cover (author, 2026-12-06): the
+  // controller costs the card's whole 50.00 PLN, so the purchase goes from the shop straight to the CashCard page (no
+  // method list), the card pays it all (no "remaining" line), then processing → completed (one ring, as the slot) ----
+  const chevL = `<svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="#9a9a9a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const chevR = `<svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" stroke="#9a9a9a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const URLS: [string, string][] = [['shop', 'lumogames.example/controller'], ['cc', 'zen.com/checkout/cashcard']];
+  const bar = `<div class="bbar">${ic(chevL, 16, 16, 'left:16em;top:16em;position:absolute')}${ic(chevR, 16, 16, 'left:40em;top:16em;position:absolute')}`
+    + `<div class="burl">${URLS.map(([k, u], i) => `<span ${K(`url-${k}`)} style="${i ? 'opacity:0' : ''}">${u}</span>`).join('')}</div><i class="bprog" ${K('prog')}></i></div>`;
+  const lumoMark = (s: number) => `<svg viewBox="0 0 28 28" style="width:${em(s)};height:${em(s)}"><rect x="1" y="4.5" width="26" height="19" rx="9.5" fill="#222"/>`
+    + `<path d="M8.5 9.4h2.2v3.5h3.5v2.2h-3.5v3.5H8.5v-3.5H5v-2.2h3.5z" fill="#fff" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/><circle cx="19.9" cy="14" r="3.6" fill="#22e243"/></svg>`;
+  const ctrl = `<svg class="ctrl" viewBox="0 0 360 280"><defs><pattern id="cc-ht" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.1" height="4" fill="#161616"/></pattern>`
+    + `<linearGradient id="cc-rb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22e243" stop-opacity=".3"/><stop offset=".5" stop-color="#22e243"/></linearGradient></defs>`
+    + `<ellipse cx="180" cy="262" rx="128" ry="11" fill="url(#cc-ht)" opacity=".22"/>`
+    + `<path d="M30 216C6 150 92 52 226 45c58-3 100 16 118 50" stroke="url(#cc-rb)" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="351" cy="116" r="5.5" fill="#22e243"/>`
+    + `<rect class="ln" x="90" y="58" width="78" height="28" rx="12" fill="#fff"/><rect class="ln" x="192" y="58" width="78" height="28" rx="12" fill="#fff"/>`
+    + `<path class="ln" d="M180 72H252C288 72 306 92 314 128L332 202C338 228 322 246 300 246C284 246 274 238 266 224L250 196C244 186 236 182 226 182H134C124 182 116 186 110 196L94 224C86 238 76 246 60 246C38 246 22 228 28 202L46 128C54 92 72 72 108 72Z" fill="#fff"/>`
+    + `<path d="M102 109a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v11h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-11v11a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3v-11h-11a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h11z" fill="#222"/>`
+    + [[252, 107], [271, 126], [252, 145], [233, 126]].map(([x, y]) => `<circle class="ln" cx="${x}" cy="${y}" r="8.5" fill="#fff"/>`).join('')
+    + [146, 214].map((x) => `<circle class="ln" cx="${x}" cy="156" r="18" fill="#fff"/><circle cx="${x}" cy="156" r="10" fill="#222"/>`).join('')
+    + `<circle cx="180" cy="98" r="3.5" fill="#22e243"/>`
+    + `<path class="ln" transform="translate(326 30)" d="${star(13)}" fill="#fff"/><path transform="translate(36 64)" d="${star(6)}" fill="#222"/><circle class="ln" cx="62" cy="30" r="4" fill="none"/></svg>`;
+  const cartG = `<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="#222"/><circle cx="17" cy="19.5" r="1.4" fill="#222"/></svg>`;
+  const srchG = `<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="#222" stroke-width="1.8" fill="none"/><path d="M15.5 15.5L20 20" stroke="#222" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  const shop = `<div class="wp shop" ${K('wp-shop')}>`
+    + `<div class="shd">${lumoMark(28)}<b style="${gs(19, 600, 24, '#222', 'letter-spacing:-0.01em')}">${MERCH}</b>`
+    + `<span class="snav">${['Consoles', 'Games', 'Accessories', 'Deals'].map((n) => `<span style="${gs(14, n === 'Accessories' ? 600 : 500, 20, n === 'Accessories' ? '#222' : '#6b6b6b')}">${n}</span>`).join('')}</span>`
+    + `<span class="sics">${ic(srchG, 22)}${ic(cartG, 22)}</span></div>`
+    + `<p class="scrumb"><span style="${gs(13, 500, 16, '#8a8a8a')}">Accessories&#8202;/&#8202;Controllers</span></p>`
+    + `<div class="spb"><span class="simg">${ctrl}</span><div class="scol">`
+    + `<p style="${gs(12, 600, 16, '#8a8a8a', 'text-transform:uppercase;letter-spacing:0.08em')}">Controllers</p>`
+    + `<p style="${gs(30, 600, 36, '#222', 'letter-spacing:-0.02em;margin-top:0.2667em')}">Wireless controller</p>`
+    + `<p style="${gs(15, 400, 22, '#666', 'margin-top:0.8em')}">Soft-touch grip, quiet buttons and a battery that lasts the whole weekend.</p>`
+    + `<p style="${gs(24, 600, 30, '#222', 'margin-top:0.8333em')}">${pln('50.00')}</p>`
+    + `<p class="sstk" style="${gs(13, 500, 16, '#666')}"><i></i>In stock, ships today</p>`
+    + `<span class="sbtn" ${K('sa-btn')}>${press('sa-prs', 'w')}<b style="${gs(16, 600, 20, '#fff')}">Buy now</b><i class="sdots" ${K('sa-ld')}><i></i><i></i><i></i></i></span>`
+    + `</div></div></div>`;
+  const chip = (label: string, value: string, extra = '') => `<span class="rdchip"${extra}>${hatch}<span><span style="${t(11, 500, 14)}display:block">${label}</span><b style="${t(14, 700, 16)}display:block">${value}</b></span></span>`;
+  const rdHead = `<div class="rdhd">${ic(U('bal-logo'), 180, 21.27)}<span class="rdhr">${chip('Your e-mail', EMAIL)}`
+    + chip('Balance', `<span class="rdbv"><span class="rdbd" ${K('rd-bd')}>${roll('rd-bal', '')}</span><span class="rdbr" ${K('rd-br')}>0.00${NB}PLN</span></span>`, ' style="min-width:92em"')
+    + `<span class="en rden"><b style="${t(16, 700, 20)}">EN</b>${ic(U('caret16'), 16)}<i></i></span></span></div>`;
+  const rdAmt = `<div class="rdamt" ${K('rd-amt')}><p style="${t(12, 500, 16)}">Amount to pay</p><p style="${t(42, 700, 48)}">${pln('50.00')}</p><p><span style="${t(16, 500, 24)}">to </span><b style="${t(17, 700, 23)}">${MERCH}</b></p></div>`;
+  const rdField = `<div class="rdf" ${K('rd-fld')}><i class="rdfb" ${K('rd-fb')} style="opacity:0"></i>`
+    + `<p class="rdph" ${K('rd-ph')}><span style="${t(18, 700, 24, '#a3a3a3')}">Enter 16-character PIN</span></p><span class="rdty">${typed('rty', CODE, '', t(18, 700, 24))}</span>`
+    + `<span class="rdadd" ${K('rd-add')} style="opacity:0">${press('rd-add-prs', 'w')}<span class="rdal" ${K('rd-al')}>${ic(U('plus16'), 16)}<b style="${t(14, 700, 16, '#fff')}">Add</b></span>`
+    + `<span class="rdsp" ${K('rd-sp')} style="opacity:0">${ic(U('spinner').replace(/#222222/g, '#fff'), 16)}</span></span></div>`;
+  const rdApplied = `<p class="rddiv" ${K('rd-div')} style="opacity:0"><span><b style="${t(9, 700, 12, '#727272')}">APPLIED CARDS</b></span></p>`
+    + `<div class="rdrow" ${K('rd-row')} style="opacity:0"><span style="${t(18, 700, 24, '#727272')}">${CODE}</span><span style="${t(18, 700, 24)}margin-left:auto">${pln('50.00')}</span>${ic(U('clear20'), 20)}</div>`;
+  const rdLow = `<div class="rdlow" ${K('rd-low')}><p class="rdterm"><span style="${t(11, 500, 14, '#727272')}">By clicking “Pay” button you accept </span><u style="${t(14, 700, 16, '#727272')}">Terms &amp; Conditions</u><span style="${t(11, 500, 14, '#727272')}"> and </span><u style="${t(14, 700, 16, '#727272')}">Privacy Policy</u></p>`
+    + `<span class="rdpay" ${K('rd-payw')}><i class="rdpo"></i><span class="rdpn" ${K('rd-pay')} style="opacity:0">${press('rd-pay-prs', 'w')}</span><span class="cbx"><b style="${t(18, 700, 24, '#fff')}">Pay ${pln('50.00')}</b></span></span></div>`;
+  const rdFoot = `<div class="rdft">${ic(I('info-16'), 16)}<p style="${t(11, 500, 14, '#727272')}">Your card PIN is only used here for payment. Never share it over the phone, email, or messaging apps - ZEN.COM will never ask for it.</p></div>`;
+  const coRedeem = `<div class="wp rd" ${K('wp-rd')} style="opacity:0">${rdHead}${rdAmt}${rdField}${rdApplied}${rdLow}${rdFoot}</div>`;
+  // processing → completed as one page with one ring (slot 03, slot03-ending.md §3): the tick's own circle, a 270° arc with
+  // a ball on its head; it closes, its ball signs the check, then the hatched halo blooms (232-unit tick space)
+  const RC = 116.88, RR = 79.13;
+  const ringArc = (() => { const a = `A${RR} ${RR} 0 0 1`; let d = `M${RC + RR} ${RC}`; for (let i = 0; i < 3; i++) d += `${a} ${RC - RR} ${RC}${a} ${RC + RR} ${RC}`; return d; })();
+  const stIll = `<span class="chk" ${K('st-ill')}><i class="cdisc" ${K('st-halo')}>${hatch}</i><span class="cf">${I('check-fill4')}</span>`
+    + `<svg class="rsv" viewBox="0 0 232 232"><path class="rln" ${K('st-arc')} d="${ringArc}" pathLength="1080" style="stroke-dasharray:270 1080;stroke-dashoffset:-196.7"/>`
+    + `<path class="rln" ${K('st-chk')} d="M77.82 93.65L115.09 160.11L201.5 6.07" pathLength="1" style="stroke-dasharray:0 2;opacity:0"/>`
+    + `<circle class="rball" ${K('st-ball')} r="${+(2.9 / 0.60345).toFixed(3)}" style="transform:translate(${+(RC + RR * Math.cos((106.7 * Math.PI) / 180)).toFixed(3)}px,${+(RC + RR * Math.sin((106.7 * Math.PI) / 180)).toFixed(3)}px)"/></svg></span>`;
+  const coStatus = `<div class="wp" ${K('wp-st')} style="opacity:0"><div class="stg" style="top:164em"><span class="dchk">${stIll}</span>`
+    + `<p class="stx" style="margin-top:32em"><span ${K('st-t1')} style="${t(18, 700, 22)}opacity:0">Payment completed</span><span ${K('st-t0')} style="${t(18, 700, 22)}">Your payment is being processed now</span></p>`
+    + `<div class="stx dtx"><p ${K('st-s1')} style="opacity:0"><span style="${t(14, 400, 19)}">Your payment to <b style="font-weight:700">${MERCH}</b> has been processed successfully. Check <b style="font-weight:700">${EMAIL}</b> for your receipt.</span></p>`
+    + `<p ${K('st-s0')} style="align-self:start"><span style="${t(14, 500, 18)}">This might take a few seconds. Do not close this window.</span></p></div>`
+    + `<span class="dbk" ${K('st-bk')} style="opacity:0"><b style="${t(18, 700, 24, '#fff')}">Back to store</b></span></div></div>`;
+  const laptop = `<div class="lap"><i class="lid"></i><i class="bez"></i><i class="base"></i><i class="notch"></i>`
+    + `<div class="scr" ${K('lscr')}>${bar}<div class="pg">${shop}${coRedeem}${coStatus}</div><span class="cv-tap" ${K('tapL')}></span></div></div>`;
+  const marks = `<i class="cv-mk" ${K('mk0')}><svg viewBox="-30 -30 60 60" aria-hidden="true"><path class="mk so" d="${star(13)}"/></svg></i><i class="cv-mk" ${K('mk1')}><svg viewBox="-30 -30 60 60" aria-hidden="true"><path class="mk ss" d="${star(6)}"/></svg></i><i class="cv-mk" ${K('mk2')}><svg viewBox="-30 -30 60 60" aria-hidden="true"><path class="mk sd" d="${dot(4)}"/></svg></i>`;
+  const marks2 = marks.replace(/mk([0-2])/g, (_m, d) => `mk${+d + 3}`);
+  return { cards: cardsCv, laptop, marks: marks + marks2 };
+})();
+
+// =====================================================================================================================
+// The scenes: each direction's objects in card space (placed by the script; the resting CSS is frame 0)
+// =====================================================================================================================
+const phone = (k: string, scope: string, screens: string, extra = '') => `<div class="cv-o cv-ph" data-k="${k}">${extra}<div class="cv-scr">`
+  + `<div class="${scope}">${screens}</div><div class="cv-h">${HUB.statusBar}</div></div></div>`;
+const kiosk = (k: string) => `<div class="cv-o cv-ki" data-k="${k}"><div class="cv-e">${EU.machineCv}</div></div>`;
+const kioskB = (k: string) => `<div class="cv-o cv-ki cv-kb" data-k="${k}"><div class="cv-e">${EU.machineStill}</div></div>`;
+const deck = `<div class="cv-k cv-deck">${CARD.cards.join('')}</div>`;
+const marks = `<div class="cv-k cv-mks">${CARD.marks}</div>`;
+// Back to front: the kiosk and its blurred copy, the haze, the ribbon's layer (above the plate and the hazed kiosk, under
+// every device and card), the laptop, the hub's phone, the deposit's phone, the deck, the sparkles. The slots' fixed svg
+// ids become the cover's own (the slot may share a page with it).
+const laptop = `<div class="cv-o cv-k cv-lap" data-k="lap">${CARD.laptop}</div>`;
+const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"></i><div class="cv-rbh" data-k="rbh"></div>` + laptop
+  + phone('pH', 'cv-h', HUB.sHub('h') + HUB.sMeth('h') + HUB.tap('h')) + phone('pD', 'cv-e', EU.sDdet) + deck + marks)
+  .replace(/id="cc-/g, 'id="cv-').replace(/#cc-/g, '#cv-');
+---
+
+<div class="cvc" data-cv aria-hidden="true" inert style={`--euw:url(${EU.mask})`} set:html={html} />
+
+<style is:global>
+  @font-face { font-family: 'Nunito'; src: url('../assets/projects/cash/fonts/nunito-latin.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Nunito'; src: url('../assets/projects/cash/fonts/nunito-latin-ext.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+  /* ---------- CashHub.astro (under .cv-h) ---------- */
+  .cvc .cv-h :is(img, svg) { display: block; max-width: none; }
+  .cvc .cv-h p { margin: 0; }
+  .cvc .cv-h * { box-sizing: content-box; }
+  .cvc .cv-h .ic, .cvc .cv-h .ic svg { display: block; }
+  .cvc .cv-h .i24 { width: 24em; height: 24em; }
+  .cvc .cv-h .i40 { width: 40em; height: 40em; }
+  .cvc .cv-h .ic svg { width: 100%; height: 100%; }
+  .cvc .cv-h .lay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .cvc .cv-h .lay > svg { width: 100%; height: 100%; }
+  .cvc .cv-h :is(p, b, u, small) { font-family: Nunito, sans-serif; color: #222; font-style: normal; }
+  .cvc .cv-h .f-xxl { font: 700 24em / 1.4167 Nunito, sans-serif; }
+  .cvc .cv-h .f-h5 { font: 700 17em / 1.3529 Nunito, sans-serif; }
+  .cvc .cv-h .f-st17 { font: 700 17em / 1.3529 Nunito, sans-serif; }
+  .cvc .cv-h .f-h6 { font: 700 15em / 1.3333 Nunito, sans-serif; }
+  .cvc .cv-h .f-s15 { font: 600 15em / 1.2667 Nunito, sans-serif; }
+  .cvc .cv-h .f-b12 { font: 700 12em / 1.1667 Nunito, sans-serif; }
+  .cvc .cv-h .sec { color: #727272; }
+  .cvc .cv-h u { text-decoration: underline; text-underline-position: from-font; text-decoration-skip-ink: none; }
+  .cvc .cv-h .scr { position: absolute; left: 0; top: 0; width: 375em; height: 812em; background: #fff; overflow: hidden; }
+  .cvc .cv-h .scr > * { position: absolute; }
+  .cvc .cv-h .scr { opacity: 0; transform: translateX(375em); }
+  .cvc .cv-h .modal { box-shadow: 0 -10em 28em rgb(30 26 16 / 0.1); }
+  .cvc .cv-h .s-hub { opacity: 1; transform: none; }
+  .cvc .cv-h .dim { inset: 0; width: 375em; height: 812em; background: #000; opacity: 0; z-index: 30; }
+  .cvc .cv-h .hatch { position: absolute; inset: 0; border-radius: inherit; opacity: 0.15; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M-0.475 0h.95l-32 32h-.95zM3.525 0h.95l-32 32h-.95zM7.525 0h.95l-32 32h-.95zM11.525 0h.95l-32 32h-.95zM15.525 0h.95l-32 32h-.95zM19.525 0h.95l-32 32h-.95zM23.525 0h.95l-32 32h-.95zM27.525 0h.95l-32 32h-.95zM31.525 0h.95l-32 32h-.95zM35.525 0h.95l-32 32h-.95zM39.525 0h.95l-32 32h-.95zM43.525 0h.95l-32 32h-.95zM47.525 0h.95l-32 32h-.95zM51.525 0h.95l-32 32h-.95zM55.525 0h.95l-32 32h-.95zM59.525 0h.95l-32 32h-.95zM63.525 0h.95l-32 32h-.95z'/%3E%3C/svg%3E") 0 0 / 32em 32em repeat; }
+  .cvc .cv-h .prs { position: absolute; inset: 0; border-radius: inherit; background: #222; opacity: 0; }
+  .cvc .cv-h .asb { position: absolute; left: 0; top: 0; width: 375em; height: 44em; z-index: 10; }
+  .cvc .cv-h .asb > * { position: absolute; }
+  .cvc .cv-h .sbt { left: 34.19em; top: 18.39em; width: 26.784em; height: 10.356em; }
+  .cvc .cv-h .sbi { left: 293.99em; top: 17em; width: 66.328em; height: 12em; }
+  .cvc .cv-h .sbt svg, .cvc .cv-h .sbi svg { width: 100%; height: 100%; }
+  .cvc .cv-h .home { position: absolute; left: 120.5em; top: 799em; width: 134em; height: 5em; border-radius: 3em; background: #000; z-index: 10; }
+  .cvc .cv-h .nav { left: 0; top: 0; width: 375em; height: 88em; background: #fff; }
+  .cvc .cv-h .nav > * { position: absolute; }
+  .cvc .cv-h .nl { left: 22em; top: 54em; }
+  .cvc .cv-h .nr { left: 331em; top: 54em; }
+  .cvc .cv-h .nt { left: 0; top: 54.5em; width: 375em; text-align: center; white-space: nowrap; font-size: 17em; width: 22.0588em; top: 3.2059em; }
+  .cvc .cv-h .hg { left: 123.5em; top: 88em; width: 128em; height: 128em; }
+  .cvc .cv-h .hg > * { position: absolute; }
+  .cvc .cv-h [data-k$='-hgd'] { transform-origin: 64em 64em; }
+  .cvc .cv-h [data-k$='-hgw'], .cvc .cv-h [data-k$='-hgf'] { transform-origin: 64em 106em; }
+  .cvc .cv-h [data-k$='-hgc'] { transform-origin: 58.78em 51.27em; }
+  .cvc .cv-h .hl { left: 0; top: 232em; width: 375em; text-align: center; width: 15.625em; top: 9.6667em; }
+  .cvc .cv-h .bal { left: 0; width: 25em; top: 18.8em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cvc .cv-h .bal u { font-weight: 700; }
+  .cvc .cv-h .tile { width: 163.5em; height: 162em; border-radius: 20em; }
+  .cvc .cv-h .tile > * { position: absolute; }
+  .cvc .cv-h .tile .i40 { left: 20em; top: 20em; }
+  .cvc .cv-h .ttx { left: 20em; top: 72em; width: 119.5em; display: flex; flex-direction: column; gap: 2em; }
+  .cvc .cv-h .ttx > * { position: relative; }
+  .cvc .cv-h .f-m12 { font: 600 12em / 1.1667 Nunito, sans-serif; }
+  .cvc .cv-h .t-dep { left: 20em; top: 333em; }
+  .cvc .cv-h .t-wd { left: 191.5em; top: 333em; }
+  .cvc .cv-h .t-cry { left: 20em; top: 503em; }
+  .cvc .cv-h .badge { left: 105.5em; top: 12em; height: 25em; padding: 0 10em; border-radius: 16em; background: #fff; box-shadow: inset 0 0 0 2em #222; display: grid; place-items: center; }
+  .cvc .cv-h .badge > b { position: relative; }
+  .cvc .cv-h .locw { left: 191.5em; top: 503em; width: 163.5em; height: 162em; }
+  .cvc .cv-h .locc { position: absolute; inset: 0; border-radius: 20em; overflow: hidden; background: #f3f2ef; }
+  .cvc .cv-h .locc::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1em #dfdfdf; z-index: 2; }
+  .cvc .cv-h .locc > * { position: absolute; }
+  .cvc .cv-h .lmap { height: auto; }
+  .cvc .cv-h .lpin { width: 32em; height: 32em; }
+  .cvc .cv-h .lpin svg { width: 100%; height: 100%; }
+  .cvc .cv-h .lgrad { left: 0; top: 29em; width: 163.5em; height: 129em; opacity: 0.8; background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.83) 50%, #fff 100%); }
+  .cvc .cv-h .lcr { left: 0.8696em; top: 0.8696em; padding: 0.2em 0.6em; border-radius: 0.6em; background: rgb(255 255 255 / 0.72); font: 600 11.5em / 1.4 Nunito, sans-serif; color: #5f5f5f; white-space: nowrap; }
+  .cvc .cv-h .ltx { left: 19.5em; top: 71em; width: 124em; display: flex; flex-direction: column; gap: 2em; }
+  .cvc .cv-h .ltx > * { position: relative; }
+  .cvc .cv-h .mlab { left: 1.3333em; top: 7.4667em; }
+  .cvc .cv-h .mrow { left: 0; width: 375em; height: 80em; }
+  .cvc .cv-h .mrow > * { position: absolute; }
+  .cvc .cv-h .mlogo { left: 20em; top: 10em; width: 60em; height: 60em; }
+  .cvc .cv-h .mlogo img { position: absolute; }
+  .cvc .cv-h .mlogo .lp { left: 0; top: 0; width: 60em; height: 60em; }
+  .cvc .cv-h .mlogo .le { left: 12em; top: 6em; width: 36em; height: 47em; }
+  .cvc .cv-h .mlogo .ls { left: 0; top: 9em; width: 60em; height: 42em; }
+  .cvc .cv-h .mlogo .lr { left: 5.24em; top: 11.18em; width: 49.52em; height: 32.87em; }
+  .cvc .cv-h .mtx { left: 96em; top: 18em; display: flex; flex-direction: column; gap: 2em; white-space: nowrap; }
+  .cvc .cv-h .mtx > * { position: relative; }
+  .cvc .cv-h .mch { left: 331em; top: 28em; }
+  /* ---------- CashEuronet.astro (under .cv-e) ---------- */
+  .cvc .cv-e :is(img, svg) { display: block; max-width: none; }
+  .cvc .cv-e p { margin: 0; }
+  .cvc .cv-e * { box-sizing: content-box; }
+  .cvc .cv-e .ic, .cvc .cv-e .ic svg { display: block; }
+  .cvc .cv-e .ic svg { width: 100%; height: 100%; }
+  .cvc .cv-e .i16 { width: 16em; height: 16em; }
+  .cvc .cv-e .i32 { width: 32em; height: 32em; }
+  .cvc .cv-e .mc { position: absolute; left: 0; top: 0; width: 1400em; height: 2600em; font-size: var(--sm); transform: translate(var(--mx), var(--my)); transform-origin: 700.5em 763.5em; }
+  .cvc .cv-e .mc > *, .cvc .cv-e .body > * { position: absolute; display: block; }
+  .cvc .cv-e .body { inset: 0; }
+  .cvc .cv-e :is(.lo, .lwo) { stroke: var(--ink); stroke-width: var(--ik); stroke-linecap: round; stroke-linejoin: round; }
+  .cvc .cv-e .lo { fill: none; }
+  .cvc .cv-e .lwo { fill: #fff; }
+  .cvc .cv-e .lk { fill: var(--ink); }
+  .cvc .cv-e .lnum { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+  .cvc .cv-e .lb { left: -4em; top: -4em; width: 1408em; height: 2608em; }
+  .cvc .cv-e .lb .lp { fill: var(--paper); }
+  .cvc .cv-e .lb .lpl { fill: var(--pillar); }
+  .cvc .cv-e .lb .lsf { fill: var(--shelf); stroke: var(--ink); stroke-width: var(--ik); }
+  .cvc .cv-e .euw { -webkit-mask: var(--euw) 0 0 / 100% 100% no-repeat; mask: var(--euw) 0 0 / 100% 100% no-repeat;
+    background: linear-gradient(#00b7b0, #00b7b0) 4% 48.2% / 8.17% 14.9% no-repeat, #243f90; }
+  .cvc .cv-e .sign { left: 450em; top: 118em; width: 500em; height: 89.53em; }
+  .cvc .cv-e .cslot { left: 204em; top: 1348em; width: 150em; height: 40em; border-radius: 20em; background: #222; }
+  .cvc .cv-e .cslot > * { position: absolute; display: block; }
+  .cvc .cv-e .cap2 { left: 173em; top: 11em; width: 18em; height: 18em; border-radius: 50%; z-index: 1;
+    box-shadow: 0 0 0 calc(var(--ik) * 0.5em) #222, inset 0 0 0 calc(var(--ik) * 0.5em) #222; }
+  .cvc .cv-e .led { left: 173em; top: 11em; width: 18em; height: 18em; border-radius: 50%; opacity: 0.25; background: #22e243; }
+  .cvc .cv-e .nslot { left: 520em; top: 1344em; width: 680em; height: 62em; border-radius: 20em; background: #222; transform-origin: 50% 0; }
+  .cvc .cv-e :is(.nlip, .nlg) { left: 534em; top: 1388em; width: 652em; height: 10em; border-radius: 5em; }
+  .cvc .cv-e .nlip { background: #fff; }
+  .cvc .cv-e .nlg { background: #22e243; opacity: 0; }
+  .cvc .cv-e .bezel { left: 180em; top: 285em; width: 1041em; height: 977em; border-radius: 52em; background: #222; }
+  .cvc .cv-e .disp { left: 209em; top: 314em; width: 983em; height: 899em; border-radius: 19em; background: #fff; overflow: hidden; isolation: isolate; }
+  .cvc .cv-e .nclip { left: 400em; top: 1406em; width: 920em; height: 2000em; overflow: hidden; }
+  .cvc .cv-e .bnote { position: absolute; top: 0; transform-origin: 50% 0; opacity: 0; }
+  .cvc .cv-e .bnote svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+  .cvc .cv-e .ks { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .cvc .cv-e .ks.k0 { opacity: 1; }
+  .cvc .cv-e .ks > * { position: absolute; }
+  .cvc .cv-e .khd { left: 40em; top: 40em; width: 903em; height: 53.25em; }
+  .cvc .cv-e .kzen { position: absolute; left: 0; top: 0; width: 234em; height: 53.25em; }
+  .cvc .cv-e .kzen svg { width: 100%; height: 100%; }
+  .cvc .cv-e .keu { position: absolute; right: 0; top: 10em; width: 188.8em; height: 33.8em; }
+  .cvc .cv-e .kc { left: 40em; top: 133em; width: 903em; height: 587em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10em; }
+  .cvc .cv-e .kc > * { position: relative; flex: none; }
+  .cvc .cv-e .kimg { display: block; width: 250em; height: 250em; }
+  .cvc .cv-e .kimg > svg { width: 100%; height: 100%; }
+  .cvc .cv-e .kimg :is(path, circle) { stroke-width: 2.6; }
+  .cvc .cv-e .kcf { transform-box: fill-box; transform-origin: 50% 50%; }
+  .cvc .cv-e .ktx { display: flex; flex-direction: column; align-items: center; gap: 8em; text-align: center; }
+  .cvc .cv-e .kt { font: 700 38em / 1.3684 Nunito, sans-serif; color: #222; width: 15.79em; text-align: center; }
+  .cvc .cv-e .ksub { font: 600 34em / 1.26 Nunito, sans-serif; color: #727272; max-width: 19.7em; }
+  .cvc .cv-e .kb { width: 453.5em; height: 99em; border-radius: 100em; background: #fff; box-shadow: inset 0 0 0 3em #222; display: grid; place-items: center; overflow: hidden; }
+  .cvc .cv-e .kb.l { left: 26em; }
+  .cvc .cv-e .kb.r { left: 503.5em; }
+  .cvc .cv-e .kb.r2 { top: 760em; }
+  .cvc .cv-e .kb.dk { background: #222; }
+  .cvc .cv-e .kb > b { position: relative; font: 600 30em / 1 Inter, var(--font-geist, 'Helvetica Neue'), Arial, sans-serif; letter-spacing: 0; text-transform: uppercase; color: #222; white-space: nowrap; }
+  .cvc .cv-e .kb.dk > b { color: #fff; }
+  .cvc .cv-e .hatch { position: absolute; inset: 0; border-radius: inherit; opacity: 0.15; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M-0.475 0h.95l-32 32h-.95zM3.525 0h.95l-32 32h-.95zM7.525 0h.95l-32 32h-.95zM11.525 0h.95l-32 32h-.95zM15.525 0h.95l-32 32h-.95zM19.525 0h.95l-32 32h-.95zM23.525 0h.95l-32 32h-.95zM27.525 0h.95l-32 32h-.95zM31.525 0h.95l-32 32h-.95zM35.525 0h.95l-32 32h-.95zM39.525 0h.95l-32 32h-.95zM43.525 0h.95l-32 32h-.95zM47.525 0h.95l-32 32h-.95zM51.525 0h.95l-32 32h-.95zM55.525 0h.95l-32 32h-.95zM59.525 0h.95l-32 32h-.95zM63.525 0h.95l-32 32h-.95z'/%3E%3C/svg%3E") 0 0 / 32em 32em repeat; }
+  .cvc .cv-e .scr { position: absolute; left: 0; top: 0; width: 375em; height: 812em; background: #fff; overflow: hidden; opacity: 0; transform: translateX(375em); }
+  .cvc .cv-e .scr > * { position: absolute; }
+  .cvc .cv-e .dim { inset: 0; background: #000; opacity: 0; z-index: 30; }
+  .cvc .cv-e :is(p, b, u, small) { font-family: Nunito, sans-serif; color: #222; font-style: normal; }
+  .cvc .cv-e .f-hero { font: 600 48em / 1.25 Nunito, sans-serif; }
+  .cvc .cv-e .f-h4 { font: 700 19em / 1.3684 Nunito, sans-serif; }
+  .cvc .cv-e .f-h5 { font: 700 17em / 1.3529 Nunito, sans-serif; }
+  .cvc .cv-e .f-s17 { font: 600 17em / 1.3529 Nunito, sans-serif; }
+  .cvc .cv-e .f-h6 { font: 700 15em / 1.3333 Nunito, sans-serif; }
+  .cvc .cv-e .f-s15 { font: 600 15em / 1.2667 Nunito, sans-serif; }
+  .cvc .cv-e .f-p13 { font: 600 13em / 1.3077 Nunito, sans-serif; }
+  .cvc .cv-e .sec { color: #727272; }
+  .cvc .cv-e .hist { left: 0; top: 0; width: 375em; height: 812em; }
+  .cvc .cv-e .hist > * { position: absolute; }
+  .cvc .cv-e .tab { top: 54em; width: 187.5em; text-align: center; }
+  .cvc .cv-e .tab.on { left: 0; }
+  .cvc .cv-e .tab:not(.on) { left: 187.5em; }
+  .cvc .cv-e .f-h5.tab { width: 11.0294em; top: 3.1765em; }
+  .cvc .cv-e .f-s17.tab { width: 11.0294em; top: 3.1765em; left: 11.0294em; }
+  .cvc .cv-e .tabl { left: 0; top: 81em; width: 375em; height: 1em; background: #ebebeb; box-shadow: inset 187.5em 0 0 #222; }
+  .cvc .cv-e .today { left: 0; top: 6.3846em; width: 28.846em; text-align: center; background: linear-gradient(#dfdfdf, #dfdfdf) 0 50% / 100% 1px no-repeat; }
+  .cvc .cv-e .today > span { background: #fff; padding: 0 0.6em; color: #727272; }
+  .cvc .cv-e .hrow { left: 0; top: 126em; width: 375em; display: flex; justify-content: center; align-items: center; gap: 8em; }
+  .cvc .cv-e .hrow > * { position: relative; }
+  .cvc .cv-e .hdisc { width: 24em; height: 24em; border-radius: 50%; background: #222; color: #fff; font: 700 16em/1.5 Nunito, sans-serif; font-style: normal; text-align: center; width: 1.5em; height: 1.5em; }
+  .cvc .cv-e .ovl { left: 0; top: 0; width: 375em; height: 812em; background: rgb(34 34 34 / 0.2); opacity: 0; }
+  .cvc .cv-e .sht { left: 0; top: 158em; width: 375em; height: 700em; border-radius: 6em 6em 0 0; background: #fff; box-shadow: 0 -2em 12em rgb(34 34 34 / 0.12); transform: translateY(654em); }
+  .cvc .cv-e .sht > * { position: absolute; }
+  .cvc .cv-e .hdl { left: 167.5em; top: 8em; width: 40em; height: 14em; }
+  .cvc .cv-e .hdl svg, .cvc .cv-e .tdisc svg { width: 100%; height: 100%; }
+  .cvc .cv-e .tdisc { left: 163.5em; top: 48em; width: 48em; height: 48em; }
+  .cvc .cv-e .tamt { left: 0; top: 2.3958em; width: 7.8125em; text-align: center; white-space: nowrap; }
+  .cvc .cv-e .teu { left: 0; top: 12.2059em; width: 22.0588em; text-align: center; }
+  .cvc .cv-e .tsub { left: 0; top: 12.3158em; width: 19.7368em; text-align: center; }
+  .cvc .cv-e .tst { left: 20em; top: 280em; width: 335em; height: 100em; border-radius: 20em; clip-path: inset(0 0 0 0 round 20em); }
+  .cvc .cv-e .tst > * { position: absolute; }
+  .cvc .cv-e .tsl { left: 20em; top: 22em; display: flex; align-items: center; gap: 8em; }
+  .cvc .cv-e .tsl > * { position: relative; }
+  .cvc .cv-e .tsx { left: 1.5385em; top: 3.6923em; width: 22.6923em; }
+  .cvc .cv-e .low { left: 0; top: 380em; width: 375em; height: 600em; background: #fff; }
+  .cvc .cv-e .low > * { position: absolute; }
+  /* the status strip's rounded lower corners at the panel's top edge (white outside the arcs, as the strip's own clip) */
+  .cvc .cv-e .tcap { left: 20em; top: -20em; width: 335em; height: 20em; overflow: hidden; pointer-events: none; }
+  .cvc .cv-e .tcap::before { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 40em; border-radius: 20em; box-shadow: 0 0 0 30em #fff; }
+  .cvc .cv-e .dsh { left: 0; top: 19em; width: 375em; height: 10em; }
+  .cvc .cv-e .dsh svg { width: 100%; height: 100%; }
+  .cvc .cv-e .tin { left: 0; top: 3.2333em; width: 25em; text-align: center; }
+  .cvc .cv-e .blk { left: 0; top: 0; width: 375em; height: 400em; }
+  .cvc .cv-e .blk > * { position: absolute; }
+  .cvc .cv-e .ttm { left: 0; top: 3.2333em; width: 25em; text-align: center; }
+  .cvc .cv-e .act { top: 88em; width: 60em; height: 100em; display: flex; flex-direction: column; align-items: center; gap: 9em; white-space: nowrap; }
+  .cvc .cv-e .act > * { position: relative; }
+  .cvc .cv-e .adisc { display: grid; place-items: center; width: 60em; height: 60em; border-radius: 50%; overflow: hidden; flex: none; }
+  .cvc .cv-e .adisc > .ic { position: relative; }
+  .cvc .cv-e .kv { left: 1.3333em; width: 22.3333em; display: flex; justify-content: space-between; white-space: nowrap; }
+  .cvc .cv-e .sfade { left: 0; width: 375em; height: 40em; z-index: 5; pointer-events: none;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.7) 55%, #fff 100%);
+    -webkit-backdrop-filter: blur(calc(2.5 * var(--u))); backdrop-filter: blur(calc(2.5 * var(--u)));
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 65%); mask-image: linear-gradient(180deg, transparent 0%, #000 65%); }
+  /* ---------- CashCard.astro (under .cv-k): the cards, the laptop and its pages (em = card units; su on the laptop) ---------- */
+  .cvc .cv-k :is(p, b, u, small, span, i) { font-style: normal; }
+  .cvc .cv-k p { margin: 0; }
+  .cvc .cv-k * { box-sizing: border-box; }
+  .cvc .cv-k :is(svg, img) { display: block; max-width: none; }
+  .cvc .cv-k .ic { display: block; flex: none; }
+  .cvc .cv-k .ic svg { width: 100%; height: 100%; }
+  .cvc .cv-k .hatch { position: absolute; inset: 0; border-radius: inherit; opacity: 0.15; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M-0.475 0h.95l-32 32h-.95zM3.525 0h.95l-32 32h-.95zM7.525 0h.95l-32 32h-.95zM11.525 0h.95l-32 32h-.95zM15.525 0h.95l-32 32h-.95zM19.525 0h.95l-32 32h-.95zM23.525 0h.95l-32 32h-.95zM27.525 0h.95l-32 32h-.95zM31.525 0h.95l-32 32h-.95zM35.525 0h.95l-32 32h-.95zM39.525 0h.95l-32 32h-.95zM43.525 0h.95l-32 32h-.95zM47.525 0h.95l-32 32h-.95zM51.525 0h.95l-32 32h-.95zM55.525 0h.95l-32 32h-.95zM59.525 0h.95l-32 32h-.95zM63.525 0h.95l-32 32h-.95z'/%3E%3C/svg%3E") 0 0 / 32em 32em repeat; }
+  .cvc .cv-k .prs { position: absolute; inset: 0; border-radius: inherit; background: #222; opacity: 0; pointer-events: none; }
+  .cvc .cv-k .prs.w { background: #fff; }
+  .cvc .cv-k u { text-decoration: underline; text-underline-position: from-font; text-decoration-skip-ink: none; }
+  .cvc .cv-k .kd { position: absolute; left: 0; top: 0; width: 200em; height: 307.692em; margin: -153.846em 0 0 -100em; font-size: calc(var(--cw) / 200); }
+  .cvc .cv-k .kf { position: absolute; inset: 0; border-radius: 15.385em; overflow: hidden; background: #fff; box-shadow: var(--ksh); }
+  .cvc .cv-k .ksh { position: absolute; inset: 0; border-radius: 15.385em; box-shadow: var(--ksh2); opacity: 0; }
+  .cvc .cv-k .kf > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cvc .cv-k .kf [data-k$='-sw'] { transform-box: view-box; transform-origin: 100px 262px; }
+  .cvc .cv-k .kf [data-k$='-eyes'] { transform-box: fill-box; transform-origin: 50% 50%; }
+  .cvc .cv-k .kf [data-k$='-padm'], .cvc .cv-k .kf [data-k$='-sw2m'] { transform-box: view-box; transform-origin: 0 0; visibility: hidden; }
+  .cvc .cv-k .kfp { box-shadow: none; }
+  .cvc .cv-k .kgs { position: absolute; inset: 0; border-radius: 15.385em; box-shadow: var(--ksh); }
+  /* the burst: 20 pieces of the card's own artwork (made by the script), each the card's box cut by a polygon */
+  .cvc .cv-cf { position: absolute; inset: 0; z-index: 85; pointer-events: none; }
+  .cvc .cv-k .pc { position: absolute; left: 0; top: 0; width: 200em; height: 307.692em; margin: -153.846em 0 0 -100em; opacity: 0; }
+  .cvc .cv-k .pcf { position: absolute; inset: 0; border-radius: 15.385em; overflow: hidden; background: #fff; }
+  .cvc .cv-k .pcf svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* typing, rolling digits */
+  .cvc .cv-k .ty { display: inline-flex; align-items: center; white-space: pre; }
+  .cvc .cv-k .ty > span { position: relative; }
+  .cvc .cv-k .crt { position: absolute; right: -0.11em; top: 0.08em; width: 0.07em; height: 1.05em; background: #222; }
+  .cvc .cv-k .crt.c0 { position: relative; right: auto; top: auto; display: inline-block; margin-right: -0.07em; }
+  .cvc .cv-k .rl { display: inline-block; height: 1.25em; overflow: hidden; line-height: 1.25; vertical-align: top; }
+  .cvc .cv-k .rls { display: flex; flex-direction: column; }
+  .cvc .cv-k .rls > b { display: block; height: 1.25em; font: inherit; color: inherit; text-align: right; }
+  /* the laptop (ZenDS: frontal, flat, one ink weight; em = su, 1 CSS px of the 1120 × 700 screen): two outlines (lid,
+     base), two black shapes (bezel, notch), one paper tone; --ik the phone's 2 dp rim, in su */
+  .cvc .cv-lap { width: 1120em; height: 700em; }
+  .cvc .cv-k .lap { position: absolute; left: 0; top: 0; width: 1120em; height: 700em; --ik: 2.2; }
+  .cvc .cv-k .lap > i { position: absolute; display: block; }
+  .cvc .cv-k .lid { left: -40em; top: -40em; width: 1200em; height: 780em; border-radius: 36em; background: var(--paper); box-shadow: inset 0 0 0 calc(var(--ik) * 1em) var(--ink); }
+  .cvc .cv-k .bez { left: -14em; top: -14em; width: 1148em; height: 728em; border-radius: 22em; background: #222; }
+  .cvc .cv-k .base { left: -118em; top: 752em; width: 1356em; height: 46em; border-radius: 8em 8em 26em 26em; background: var(--paper); box-shadow: inset 0 0 0 calc(var(--ik) * 1em) var(--ink); }
+  .cvc .cv-k .notch { left: 470em; top: 752em; width: 180em; height: 13em; border-radius: 0 0 8em 8em; background: #222; }
+  .cvc .cv-k .scr { position: absolute; left: 0; top: 0; width: 1120em; height: 700em; border-radius: 9em; background: #fff; overflow: hidden; isolation: isolate; }
+  .cvc .cv-k .bbar { position: absolute; left: 0; top: 0; width: 1120em; height: 48em; background: #f3f3f1; z-index: 3; }
+  .cvc .cv-k .burl { position: absolute; left: 350em; top: 10em; width: 420em; height: 28em; border-radius: 14em; background: #fff; }
+  .cvc .cv-k .burl > span { position: absolute; inset: 0; display: grid; place-items: center; font: 400 13em/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #6b6b6b; white-space: nowrap; }
+  .cvc .cv-k .bprog { position: absolute; left: 0; top: 46em; width: 1120em; height: 2em; background: #222; transform: scaleX(0); transform-origin: 0 0; opacity: 0; }
+  .cvc .cv-k .pg { position: absolute; left: 0; top: 48em; width: 1120em; height: 652em; overflow: hidden; }
+  .cvc .cv-k .wp { position: absolute; inset: 0; background: #fff; overflow: hidden; }
+  .cvc .cv-k .wp > * { position: absolute; }
+  /* the shop: ZenDS illustration language, Geist type, no colour but the green */
+  .cvc .cv-k .shd { left: 0; top: 0; width: 1120em; height: 64em; display: flex; align-items: center; gap: 12em; padding: 0 48em; box-shadow: inset 0 -1em 0 #ececea; }
+  .cvc .cv-k .ctrl .ln { stroke: #222; stroke-width: calc(var(--ik) * 1px); stroke-linejoin: round; }
+  .cvc .cv-k .shd > svg { flex: none; }
+  .cvc .cv-k .snav { display: flex; gap: 28em; margin-left: 40em; }
+  .cvc .cv-k .sics { margin-left: auto; display: flex; gap: 20em; }
+  .cvc .cv-k .scrumb { left: 132em; top: 136em; }
+  .cvc .cv-k .spb { left: 132em; top: 168em; display: flex; gap: 56em; align-items: center; }
+  .cvc .cv-k .simg { position: relative; display: grid; place-items: center; width: 440em; height: 360em; border-radius: 24em; background: #f5f5f4; flex: none; }
+  .cvc .cv-k .ctrl { width: 360em; height: 280em; }
+  .cvc .cv-k .scol { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 360em; }
+  .cvc .cv-k .sstk { display: flex; align-items: center; gap: 0.4615em; margin-top: 0.6154em; }
+  .cvc .cv-k .sstk > i { display: block; width: 0.6154em; height: 0.6154em; border-radius: 50%; background: #22e243; }
+  .cvc .cv-k .sbtn { position: relative; display: grid; place-items: center; width: 220em; height: 52em; border-radius: 26em; background: #222; overflow: hidden; margin-top: 24em; }
+  .cvc .cv-k .sbtn > b { position: relative; }
+  .cvc .cv-k .sdots { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6em; background: #222; opacity: 0; }
+  .cvc .cv-k .sdots i { display: block; width: 7em; height: 7em; border-radius: 50%; background: #fff; }
+  /* the CashCard checkout (1214:52301 family; the 616 su column at x 252) */
+  .cvc .cv-k .en { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 4em; }
+  .cvc .cv-k .en > i { position: absolute; left: 0; bottom: -2em; height: 1em; background: #222; width: 100%; }
+  .cvc .cv-k .cbx { position: relative; display: flex; align-items: center; gap: 8em; white-space: nowrap; }
+  .cvc .cv-k .rdhd { left: 48em; top: 32em; width: 1024em; height: 54em; display: flex; justify-content: space-between; align-items: center; }
+  .cvc .cv-k .rdhr { display: flex; align-items: center; gap: 8em; }
+  .cvc .cv-k .rdchip { position: relative; display: block; padding: 12em; border-radius: 10em; overflow: hidden; white-space: nowrap; }
+  .cvc .cv-k .rdchip > span { position: relative; display: block; }
+  .cvc .cv-k .rden { position: relative; margin-left: 16em; }
+  .cvc .cv-k .rden > i { width: calc(100% - 20em); }
+  .cvc .cv-k .rdbv { display: flex; }
+  .cvc .cv-k .rdbd { display: block; overflow: hidden; }
+  .cvc .cv-k .rdbd .rl { display: block; }
+  .cvc .cv-k .rdamt { left: 252em; top: 176em; width: 616em; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+  .cvc .cv-k .rdf { left: 252em; top: 304em; width: 616em; height: 56em; border-radius: 100em; background: #fff; box-shadow: inset 0 0 0 1em #dfdfdf; }
+  .cvc .cv-k .rdf > * { position: absolute; }
+  .cvc .cv-k .rdfb { inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1em #222; }
+  .cvc .cv-k .rdph, .cvc .cv-k .rdty { left: 30em; top: 16em; white-space: nowrap; }
+  .cvc .cv-k .rdadd { right: 12em; top: 12em; height: 32em; display: flex; align-items: center; justify-content: center; padding: 0 12em; border-radius: 16em; background: #222; overflow: hidden; }
+  .cvc .cv-k .rdadd > .prs { position: absolute; }
+  .cvc .cv-k .rdal { position: relative; display: flex; align-items: center; gap: 4em; }
+  .cvc .cv-k .rdsp { position: absolute; left: 50%; top: 8em; margin-left: -8em; }
+  .cvc .cv-k .rddiv { left: 252em; top: 272em; width: 616em; height: 12em; display: grid; place-items: center; background: repeating-linear-gradient(90deg, #b5b5b5 0 1.5em, transparent 1.5em 3em) 0 5.5em / 100% 1em no-repeat; }
+  .cvc .cv-k .rddiv > span { background: #fff; padding: 0 8em; }
+  .cvc .cv-k .rdrow { left: 252em; top: 308em; width: 616em; height: 56em; display: flex; align-items: center; gap: 12em; padding: 0 16em; border-radius: 10em; background: #f7f7f7; border: 1em dashed #b5b5b5; white-space: nowrap; }
+  .cvc .cv-k .rdlow { left: 252em; top: 388em; width: 616em; display: flex; flex-direction: column; align-items: center; gap: 16em; }
+  .cvc .cv-k .rdterm { white-space: nowrap; height: 16em; line-height: 16em; }
+  .cvc .cv-k .rdpay { position: relative; display: grid; place-items: center; width: 272em; height: 56em; }
+  .cvc .cv-k .rdpay > * { grid-area: 1 / 1; }
+  .cvc .cv-k .rdpo, .cvc .cv-k .rdpn { position: absolute; inset: 0 -2em; border-radius: 28em; background: #ccc; }
+  .cvc .cv-k .rdpn { background: #222; box-shadow: 1em 2em 4em rgb(0 0 0 / 0.2); overflow: hidden; }
+  .cvc .cv-k .rdpay > .cbx { position: relative; }
+  .cvc .cv-k .rdft { left: 252em; top: 580em; width: 616em; display: flex; flex-direction: column; align-items: center; gap: 4em; text-align: center; }
+  /* the status page: the two states' texts share one place (grid cells), the ring is one stroked SVG in tick units */
+  .cvc .cv-k .stg { left: 0; width: 1120em; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .cvc .cv-k .dchk { display: block; width: 140em; height: 140em; }
+  .cvc .cv-k .dchk .chk { transform-origin: 0 0; scale: 0.60345; }
+  .cvc .cv-k .dtx { width: 616em; margin-top: 12em; }
+  .cvc .cv-k .stx { display: grid; justify-items: center; align-items: start; }
+  .cvc .cv-k .stx > * { grid-area: 1 / 1; white-space: nowrap; }
+  .cvc .cv-k .stx.dtx > * { white-space: normal; }
+  .cvc .cv-k .rsv { left: 0; top: 0; width: 232em; height: 232em; overflow: visible; }
+  .cvc .cv-k .rln { fill: none; stroke: #222; stroke-width: 3.3143; stroke-linecap: round; stroke-linejoin: round; }
+  .cvc .cv-k .rball { fill: #222; }
+  .cvc .cv-k .dbk { position: relative; display: grid; place-items: center; width: 272em; height: 56em; border-radius: 28em; background: #222; box-shadow: 1em 2em 4em rgb(0 0 0 / 0.2); overflow: hidden; margin-top: 24em; }
+  .cvc .cv-k .dbk > b { position: relative; }
+  .cvc .cv-k .chk { position: relative; display: block; width: 232em; height: 232em; }
+  .cvc .cv-k .chk > * { position: absolute; }
+  .cvc .cv-k .cdisc { left: 1.74em; top: 1.74em; width: 230.24em; height: 230.24em; border-radius: 50%; overflow: hidden; opacity: 0; transform: rotate(-20deg); }
+  .cvc .cv-k .cf { left: 20.72em; top: 20.69em; width: 192.35em; height: 192.35em; }
+  .cvc .cv-k .chk svg { width: 100%; height: 100%; }
+  .cvc .cv-k .mk { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; stroke: var(--ink-plate); stroke-linejoin: round; }
+  .cvc .cv-k .mk.so { fill: var(--spk-fill); }
+  .cvc .cv-k .mk.ss { fill: var(--ink-plate); }
+  .cvc .cv-k .mk.sd { fill: none; }
+
+  /* ---------- the cover: the slots' green plate (light / dark), a size container (cqw, cqh) ---------- */
+  .cvc {
+    position: absolute; inset: 0; overflow: hidden; isolation: isolate; container-type: size;
+    --cv-plate: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%);
+    --ink: #222; --ik: 3.6; --paper: #ecede9; --pillar: #f7f7f4; --shelf: #fff; --ink-plate: #222; --spk-fill: #fff; --veil: rgb(20 38 26 / 0.08);
+    --ksh: 0 1px 2px rgb(30 26 16 / 0.08), 0 14px 30px -10px rgb(30 26 16 / 0.22); --ksh2: 0 30px 46px -14px rgb(30 26 16 / 0.3);
+    background: var(--cv-plate);
+  }
+  :root[data-theme='dark'] .cvc {
+    --cv-plate: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
+    --paper: #dfe3dc; --pillar: #eaede7; --shelf: #f4f5f1; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1);
+    --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .cvc {
+      --cv-plate: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
+      --paper: #dfe3dc; --pillar: #eaede7; --shelf: #f4f5f1; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1);
+      --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55);
+    }
+  }
+  /* Touch: the caption bar is always there, so the cover ends above it; phones (touch, ≤ 40rem): no bar (ProjectGrid). */
+  @media (hover: none) { .cvc { bottom: var(--bar); } }
+  @media (hover: none) and (max-width: 40rem) { .cvc { bottom: 0; } }
+
+  .cvc :is(img, svg) { display: block; max-width: none; }
+  .cvc p { margin: 0; }
+  .cvc .cv-rbh { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
+  /* every object: placed by its top left in card px, its font-size = px per design unit (dp, ku); hidden unless frame 0 shows it */
+  .cvc .cv-o { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; font-size: 1px; }
+  /* a ZEN.COM phone: 375 × 812 dp, 50 dp corners, the 2 dp #222 rim, the playbook's soft shadow */
+  .cvc .cv-ph { z-index: 40; width: 375em; height: 812em; border-radius: 50em; box-shadow: 0 2em 8em rgb(30 26 16 / 0.06), 0 24em 60em -12em rgb(30 26 16 / 0.16); }
+  .cvc .cv-scr { position: absolute; inset: 0; border-radius: 50em; overflow: hidden; background: #fff; isolation: isolate; box-shadow: 0 0 0 2em #222; }
+  .cvc .cv-scr > div { position: static; }
+  .cvc .cv-tap { position: absolute; left: 0; top: 0; width: 44em; height: 44em; margin: -22em 0 0 -22em; border-radius: 50%; background: rgb(34 34 34 / 0.16); box-shadow: inset 0 0 0 1em rgb(255 255 255 / 0.55), 0 2em 10em rgb(20 24 40 / 0.18); opacity: 0; z-index: 50; }
+  /* the kiosk (em = ku): slot 02's machine, its own font-size and place given here */
+  .cvc .cv-ki { width: 1400em; height: 2600em; --sm: 1em; --mx: 0px; --my: 0px; }
+  .cvc .cv-kb .mc { filter: blur(var(--kblur, 12em)); }
+  .cvc .cv-haze { position: absolute; inset: 0; background: var(--cv-plate); opacity: 0; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 22%, transparent 46%); mask-image: linear-gradient(90deg, #000 0%, #000 22%, transparent 46%); }
+  /* the deck: slot 03's cards (centred on their place), hidden at rest */
+  .cvc .cv-deck .kd { opacity: 0; font-size: 1px; transform-origin: 50% 50%; }
+  /* sparkles: ZenDS's outlined star, solid star, open dot; placed by the script, hidden at rest */
+  .cvc .cv-mks { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
+  .cvc .cv-mk { display: block; position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px; overflow: visible; opacity: 0; }
+  .cvc .cv-mk > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .cvc .cv-mks .mk { transform: none; opacity: 1; stroke-width: 2.2; }
+  /* the slots' resting states that differ here: the hub's art is finished (the poster without JS, reduced motion); with
+     the loop to come it waits empty, as the loop's frame 0 (its entry opens the loop); the deposit's sheet is up */
+  .cvc .cv-h .hg { opacity: 1; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .cvc .cv-h .hg { opacity: 0; } }
+  .cvc .cv-e .sht { transform: none; }
+  .cvc .cv-e .ovl { opacity: 1; }
+  .cvc .cv-e .s-det { opacity: 1; transform: none; }
+
+  /* ---------- frame 0 (no JS, reduced motion; the script sets the same in px) ---------- */
+  /* the hub's phone 0.67 of the card wide, centred, its top 0.06 H down, cut at the foot */
+  .cvc [data-k='pH'] { opacity: 1; font-size: 0.178667cqw; transform: translate(round(16.5cqw, 1px), round(6cqh, 1px)); }
+</style>
+
+<script>
+  import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, TRAVEL, ZOOM, LEAVE, type Ease } from '../scripts/cover-motion';
+  import { cashRibbon, type RibbonCurl } from '../scripts/cash-ribbon';
+
+  type KF = Keyframe;
+  type Add = (k: string, f: (t: number) => KF) => void;
+  // A pose in card px: top left (a card: its centre), px per design unit (dp, ku, card unit), opacity, turn (deg)
+  type Po = { x: number; y: number; s: number; o: number; r?: number };
+  type Plan = { D: number; T: Record<string, number>; build: (k: Kit) => RibbonCurl[] };
+  type Kit = {
+    W: number; H: number; n: boolean; add: Add; q: (k: string) => HTMLElement | null;
+    obj: (k: string, f: (t: number) => Po, rc?: [number, number]) => void; card: (k: string, f: (t: number) => Po & { sx?: number; sy?: number }) => void;
+    follow: (f: (t: number) => { x: number; y: number }) => void; rb: boolean; still: boolean; root: HTMLElement;
+  };
+
+  const n4 = (v: number) => v.toFixed(4);
+  const n2 = (v: number) => v.toFixed(2);
+  const px = (v: number) => `${v.toFixed(2)}px`;
+  const sm = (v: number) => { const x = clamp01(v); return x * x * (3 - 2 * x); };
+  let LOOP = 1; // (the hub art's clock wraps the seam: the coin keeps bobbing through frame 0)
+  const spring = (k: number, z = 0.8, w = 11) => {
+    if (k <= 0) return 0; if (k >= 1) return 1;
+    const x = k * w, wd = w * Math.sqrt(1 - z * z) / w;
+    return 1 - Math.exp(-z * x) * (Math.cos(wd * x) + (z / Math.sqrt(1 - z * z)) * Math.sin(wd * x));
+  };
+
+  // ---------------- the vector pieces (§3.0b) ----------------
+  // The Cash Hub graphic's entry (ROUND5D.md §2, variant C "one gesture", the author's pick 2026-12-04). The loop opens on
+  // the empty art slot and the wallet is there at once: it pops up on a spring (with its stretch and squash, the flap a
+  // beat behind), the hatch discs with it; the ribbon, the finishing flourish, is drawn once tail to flick along its own
+  // centre line and stays, and its flick throws the coin out of the pocket (a squash-and-stretch pop, then it floats). At
+  // `off` the whole graphic fades (500 ms) and every part goes back, unseen, to its pose before the entry: the loop's last
+  // frame is frame 0. t0 null: the finished art (reduced motion).
+  const OUTE = bez(0.22, 1, 0.36, 1), DOTE = SETTLE; // (arrivals without a spring; the flick's drop as the plate ribbons')
+  const SINE = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(x));
+  // A bouncy arrival 0 → 1 from a over d ms (z 0.52: about 15 % over, one small dip back, settled by ~75 % of d), and its
+  // speed normalised to the spring's fastest point (1 = fastest; negative on the way back from the overshoot).
+  const pop = (t: number, a: number, d: number, z = 0.52) => spring(clamp01((t - a) / d), z, 12);
+  const vel = (t: number, a: number, d: number, z = 0.52) => ((pop(t + 8, a, d, z) - pop(t - 8, a, d, z)) / 16) * (d / 6.43);
+  const hubGraphic = (add: Add, q: (k: string) => Element | null, p: string, t0: number | null, off: number) => {
+    const still = t0 === null;
+    const len = ['S1', 'S2', 'S3', 'S4', 'S5'].map((k) => (q(`${p}-hgm-${k}`) as unknown as SVGGeometryElement | null)?.getTotalLength() ?? 0);
+    const Lt = len.reduce((a, b) => a + b, 0), from = len.map((_l, i) => len.slice(0, i).reduce((a, b) => a + b, 0));
+    // τ: ms from the entry; −1 (before it) once the faded graphic has reset; the finished pose when still
+    // (live from t0 to `off`, wrapping the seam when t0 > off)
+    const md = (x: number) => ((x % LOOP) + LOOP) % LOOP;
+    const tau = (t: number) => (still ? 1e6 : md(t - (t0 as number)) < md(off - (t0 as number)) ? md(t - (t0 as number)) : -1);
+    // the coin's float after `a`: 3 dp, one period 3 s, up first, the amplitude eased in over 900 ms
+    const float = (x: number, a: number) => (still ? 0 : -3 * Math.sin((2 * Math.PI * Math.max(0, x - a)) / 3000) * sm((x - a) / 900));
+    // the coin pops out of the pocket from `a`: it waits 36 dp down behind the body (hidden), rises on a spring, stretched
+    // while it is fast, squashed as it drops back from the overshoot; its tilt wobbles out; then it floats
+    const coin = (x: number, a: number, rot: number) => {
+      const st = 0.14 * vel(x, a, 760);
+      return { ty: 36 * (1 - pop(x, a, 760)) + float(x, a + 620), rot: rot * (1 - pop(x, a, 900, 0.42)), s: 0.9 + 0.1 * pop(x, a, 520, 0.6), sx: 1 - 0.7 * st, sy: 1 + st, o: x >= a ? 1 : 0 };
+    };
+    // the wallet rises on a spring (ty0 dp, scale s0 → 1, from its bottom edge), stretched on the way up, squashed as it settles
+    const wallet = (x: number, a: number, d: number, ty0: number, s0: number) => {
+      const k = pop(x, a, d, 0.5), st = 0.05 * vel(x, a, d, 0.5), s = mix(s0, 1, k);
+      return { ty: ty0 * (1 - k), sx: s * (1 - 0.6 * st), sy: s * (1 + st) };
+    };
+    // the ribbon: p = the drawn share of the centre line; the flick's head pops in (the flourish), then its drop
+    const RA = 220, RD = 1300;
+    const pose = (x: number) => ({
+      disc: { s: mix(0.8, 1, pop(x, 40, 560, 0.6)), o: seg(x, 0, 200) }, rot: mix(-8, 0, seg(x, 100, 1500, OUTE)), w: seg(x, 0, 140),
+      body: wallet(x, 0, 600, 6, 0.9), flap: wallet(x - 50, 0, 600, 6, 0.9),
+      // (the coin leaves as the flick's head passes the upper left, 80 % into the draw)
+      coin: coin(x, RA + 0.8 * RD, -16), trail: { o: seg(x, RA + RD, RA + RD + 200), k: seg(x, RA + RD, RA + RD + 280, OUTE) },
+      p: SINE((x - RA) / RD), head: pop(x, RA + 0.845 * RD, 480, 0.5), dot: seg(x, RA + RD - 150, RA + RD + 270, DOTE),
+    });
+    const memo = new Map<number, ReturnType<typeof pose>>();
+    const P = (t: number) => { let r = memo.get(t); if (!r) { r = pose(tau(t)); memo.set(t, r); } return r; };
+    add(`${p}-hg`, () => ({ opacity: '1' }));
+    [0, 1, 2, 3].forEach((i) => add(`${p}-hgd${i}`, (t) => { const d = P(t).disc; return { transform: `scale(${n4(d.s)})`, opacity: n4(d.o) }; }));
+    add(`${p}-hgd`, (t) => ({ transform: `rotate(${n2(P(t).rot)}deg)` }));
+    ['S1', 'S2', 'S3', 'S4', 'S5'].forEach((k, i) => add(`${p}-hgm-${k}`, (t) => {
+      const vis = Math.min(len[i], Math.max(0, P(t).p * Lt - from[i]));
+      // (a zero dash with a round cap paints a dot: hidden below 0.05 dp)
+      return { strokeDasharray: `${n2(vis)} 1000`, strokeOpacity: vis < 0.05 ? '0' : '1' };
+    }));
+    add(`${p}-hgh`, (t) => ({ transform: `scale(${n4(P(t).head)})` }));
+    add(`${p}-hgdot`, (t) => ({ transform: `scale(${n4(P(t).dot)})` }));
+    add(`${p}-hgW`, (t) => ({ opacity: n4(P(t).w) }));
+    add(`${p}-hgf`, (t) => { const f = P(t).flap; return { transform: `tx(0,${n2(f.ty)}) scale(${n4(f.sx)},${n4(f.sy)})` }; });
+    add(`${p}-hgw`, (t) => { const b = P(t).body; return { transform: `tx(0,${n2(b.ty)}) scale(${n4(b.sx)},${n4(b.sy)})` }; });
+    add(`${p}-hgc`, (t) => { const c = P(t).coin; return { transform: `tx(0,${n2(c.ty)}) rotate(${n2(c.rot)}deg) scale(${n4(c.s * c.sx)},${n4(c.s * c.sy)})`, opacity: c.o ? '1' : '0' }; });
+    add(`${p}-hgt`, (t) => { const { trail: r, coin: c } = P(t); return { transform: `tx(${n2(4 * (1 - r.k))},${n2(c.ty + 3 * (1 - r.k))})`, opacity: n4(r.o) }; });
+  };
+
+  // ---------------- shared motion pieces ----------------
+  const NAVE = bez(0.3, 0, 0.12, 1);
+  const io = (t: number, a: number, d1: number, b: number, d2: number, e1: Ease = SETTLE, e2: Ease = SETTLE) => seg(t, a, a + d1, e1) * (1 - seg(t, b, b + d2, e2));
+  const press = (t: number, at: number, k = 0.06) => k * (seg(t, at, at + 60, DISSOLVE) - seg(t, at + 140, at + 320, DISSOLVE));
+  // a pose scaled by z about a card point (cx, cy): a camera push or pull on everything in a shot
+  const zp = (p: Po, z: number, cx: number, cy: number): Po => ({ ...p, x: cx + (p.x - cx) * z, y: cy + (p.y - cy) * z, s: p.s * z });
+  const mv = (p: Po, dx: number, dy = 0): Po => ({ ...p, x: p.x + dx, y: p.y + dy });
+  // one pose to another as one zoom about their fixed point (every point on a straight line), scale in log space
+  const zoomTo = (a: Po, b: Po, k: number): Po => {
+    const s = a.s * Math.pow(b.s / a.s, k);
+    if (Math.abs(b.s - a.s) < 1e-6 * a.s) return { ...a, x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), s, o: mix(a.o, b.o, k), r: mix(a.r ?? 0, b.r ?? 0, k) };
+    const fx = (a.x - b.x) / (b.s - a.s), fy = (a.y - b.y) / (b.s - a.s);
+    return { x: a.x + (a.s - s) * fx, y: a.y + (a.s - s) * fy, s, o: mix(a.o, b.o, k), r: mix(a.r ?? 0, b.r ?? 0, k) };
+  };
+  // A pose over time: p0, then moves [t0, t1, pose, ease] one after another (each a zoom about its fixed point)
+  const path = (p0: Po, moves: [number, number, Po, Ease][]) => (t: number): Po => {
+    let cur = p0;
+    for (const [a, b, p, e] of moves) { if (t < a) return cur; if (t < b) return zoomTo(cur, p, e((t - a) / (b - a))); cur = p; }
+    return cur;
+  };
+  const hide = (p: Po): Po => ({ ...p, o: 0 });
+  // lifted in from under the card's foot (ms d, SETTLE), set down under it (LEAVE): the bottom-up vocabulary of the covers
+  const liftY = (t: number, a: number, d: number, H: number, y: number) => (H - y + 40) * (1 - SETTLE(seg(t, a, a + d)));
+  const dropY = (t: number, a: number, d: number, H: number, y: number) => (H - y + 40) * LEAVE(seg(t, a, a + d));
+  // a finger's touch on a screen (dp): lands, presses (the target is still), lifts
+  const touch = (add: Add, k: string, taps: [number, number, number][]) => add(k, (t) => {
+    let p: [number, number, number] | null = null; for (const c of taps) if (t >= c[0] - 400) p = c;
+    if (!p || t > p[0] + 400) return { opacity: '0', transform: `translate(${n2(taps[0][1])}em, ${n2(taps[0][2])}em) scale(1)` };
+    const i = seg(t, p[0] - 220, p[0] - 70, SETTLE), o = seg(t, p[0] + 140, p[0] + 340, DISSOLVE);
+    const sc = (1.12 - 0.12 * i) * (1 - 0.1 * seg(t, p[0], p[0] + 60) + 0.1 * seg(t, p[0] + 120, p[0] + 240));
+    return { transform: `translate(${n2(p[1])}em, ${n2(p[2])}em) scale(${n4(sc)})`, opacity: n4(i * (1 - o)) };
+  });
+  // screens of one phone: [t, kind, from, to]; push (iOS: from the right, the old one 30 % left), up (a modal from the
+  // foot, the one under it dims 14 %), cut (in place, unseen: the phone is away)
+  type Ev = [number, 'push' | 'up' | 'cut' | 'fade', string, string];
+  const scr = (evs: Ev[], id: string, home: string, t: number) => {
+    let x = 0, y = 0, dim = 0, o = id === home ? 1 : 0;
+    for (const [at, k, a, b] of evs) {
+      if (t < at) break;
+      if (a !== id && b !== id) continue;
+      const e = t - at;
+      if (k === 'cut') { x = 0; y = 0; dim = 0; o = b === id ? 1 : 0; }
+      else if (k === 'fade') { const q = seg(e, 0, 280, DISSOLVE); x = 0; y = 0; dim = 0; o = b === id ? q : 1 - q; }
+      else if (k === 'push') { const q = NAVE(clamp01(e / 420)); if (b === id) { x = 375 * (1 - q); o = 1; dim = 0; } else { x = -112.5 * q; dim = 0.08 * q; o = q < 1 ? 1 : 0; } }
+      else { const q = SETTLE(clamp01(e / 420)); if (b === id) { x = 0; y = 812 * (1 - q); o = 1; dim = 0; } else { dim = 0.14 * q; o = 1; } }
+    }
+    return { x, y, dim, o };
+  };
+  const screens = (add: Add, evs: Ev[], list: [string, string | null][], home: string) => {
+    for (const [id, dimK] of list) {
+      add(id, (t) => { const s = scr(evs, id, home, t); return { transform: `translate(${n2(s.x)}em, ${n2(s.y)}em)`, opacity: s.o > 0.001 ? n4(s.o) : '0' }; });
+      if (dimK) add(dimK, (t) => { const s = scr(evs, id, home, t); return { opacity: n4(s.o > 0.001 ? s.dim : 0) }; });
+    }
+  };
+  // the kiosk: the slot's lip lights green, the notes go in (slot 02's tracks: each rises, hangs whole under the lip, is drawn in; the slot gulps)
+  const NXL = [-110, -10, 90], NRL = [-5, -1, 4], NWL = [440, 440, 456], NGAP = 260, NRISE = 560, NHANG = 120, NDRAW = 300, NIN = NRISE + NHANG + NDRAW;
+  const DRAW = bez(0.55, 0, 0.9, 0.6), OPEN = bez(0, 0, 0.2, 1);
+  const kiosk = (add: Add, T: { light: number; n1: number; reset: number }) => {
+    const live = (t: number) => t < T.reset;
+    const lip = (t: number) => ({ opacity: n4(live(t) ? io(t, T.light, 300, T.n1 + 2 * NGAP + NIN + 300, 500, DISSOLVE, CALM) : 0) });
+    add('nlg', lip);
+    const gulpAt: number[] = [];
+    [0, 1, 2].forEach((i) => {
+      const s1 = T.n1 + NGAP * i, nh = NWL[i] / 2;
+      const pos = (t: number) => {
+        if (!live(t) || t < s1) return { y: 1100, r: NRL[i] };
+        const a = SETTLE(clamp01((t - s1) / NRISE)), b = DRAW(clamp01((t - s1 - NRISE - NHANG) / NDRAW));
+        return { y: mix(1100, 18, a) + (-(nh + 20) - 18) * b, r: NRL[i] * (1 - a) };
+      };
+      add(`n${i}`, (t) => { const p = pos(t); return { transform: `translate(${NXL[i]}em, ${n2(p.y)}em) rotate(${n2(p.r)}deg)`, opacity: live(t) && t >= s1 - 120 && t < s1 + NIN + 100 ? '1' : '0' }; });
+      let tg = s1; while (tg < s1 + NIN + 200 && pos(tg).y > 0) tg += 4; gulpAt.push(tg);
+    });
+    const bump = (t: number, c: number) => seg(t, c, c + 110, OPEN) * (1 - seg(t, c + 110, c + 350, SETTLE));
+    const gulp = (t: number) => Math.max(0, ...gulpAt.map((c) => bump(t, c)));
+    add('nslot', (t) => ({ transform: `scale(1, ${n4(1 + 0.24 * gulp(t))})` }));
+    add('nlip', (t) => ({ transform: `translate(0em, ${n2(10 * gulp(t))}em)` }));
+    add('kcf-place', (t) => { const k = gulp(t); return { transform: `translate(0px, ${n2(-8 * k)}px) rotate(${n2(-3 * k)}deg)` }; });
+  };
+  // the card slot's lamp breathes (ambient: nothing on the plate is still for long)
+  const lamp = (add: Add, D: number) => { const LP = D / Math.max(1, Math.round(D / 2200)); add('led', (t) => ({ opacity: n4(0.25 + 0.55 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / LP))) })); };
+  // Pending → Completed in place (slot 02): the note goes, the card's lower half is covered as the part below rises 40 dp,
+  // then the label changes and "Incoming" arrives; back to Pending while the phone is away
+  const pending = (add: Add, done: number, live: (t: number) => boolean) => {
+    const p1 = (t: number) => (live(t) ? seg(t, done, done + 180, DISSOLVE) : 0), p2 = (t: number) => (live(t) ? seg(t, done + 140, done + 560, SETTLE) : 0), p3 = (t: number) => (live(t) ? seg(t, done + 520, done + 800, DISSOLVE) : 0);
+    add('dt-tx', (t) => ({ opacity: n4(1 - p1(t)) }));
+    add('dt-low', (t) => ({ transform: `translate(0em, ${n2(-40 * p2(t))}em)` }));
+    // (the strip's cut: .low covers it as it rises, and its rounded corners ride on .low (.tcap). An animated clip-path
+    // re-rastered its layer on every frame of the loop, even while still)
+    add('dt-blk', (t) => ({ transform: `translate(0em, ${n2(20 * p2(t))}em)` }));
+    add('dt-pl', (t) => ({ opacity: n4(1 - Math.min(1, p3(t) * 2)) }));
+    add('dt-cl', (t) => ({ opacity: n4(clamp01(p3(t) * 2 - 1)) }));
+    add('dt-in', (t) => ({ opacity: n4(p3(t)) }));
+  };
+  // the hub's tap targets (dp): Deposit cash, the Euronet row
+  const TAP = { dep: [101.75, 414] as [number, number], eu: [187.5, 262] as [number, number] };
+
+  // ---------------- the deck (slot 03's cards and their grammar) ----------------
+  const keys = (k: number, p1: number, v1: number, p2: number, v2: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k < p1 ? v1 * SETTLE(k / p1) : k < p2 ? v1 + (v2 - v1) * CALM((k - p1) / (p2 - p1)) : v2 + (1 - v2) * CALM((k - p2) / (1 - p2)));
+  const POP = (k: number) => keys(k, 0.55, 1.08, 0.78, 0.985);
+  const hop = (k: number) => (k <= 0 || k >= 1 ? 0 : k < 0.38 ? SETTLE(k / 0.38) : k < 0.72 ? 1 - 1.05 * CALM((k - 0.38) / 0.34) : -0.05 * (1 - CALM((k - 0.72) / 0.28)));
+  const wig = (t: number, t0: number, d: number, pts: number[]) => { const k = (t - t0) / d; if (k <= 0 || k >= 1) return 0; const all = [0, ...pts, 0], x = k * (all.length - 1), i = Math.floor(x); return mix(all[i], all[i + 1], CALM(x - i)); };
+  const blink = (t: number, t0: number) => { const b = (c: number) => (t < c || t > c + 90 ? 0 : Math.sin((Math.PI * (t - c)) / 90)); return 1 - 0.9 * Math.max(b(t0), b(t0 + 210)); };
+  // the hop of joy (slot 03): a dip, a springy hop (0.03 H, leaning 5° toward the phone), one soft settle; 930 ms
+  const RISE_E = bez(0.3, 0, 0.2, 1);
+  const joy = (t: number, t0: number, H: number) => {
+    const x = t - t0; if (x <= 0 || x >= 930) return { dy: 0, da: 0, sy: 1 };
+    if (x < 330) { const c = Math.sin(Math.PI * clamp01(x / 200)) ** 2, e = RISE_E(clamp01((x - 90) / 240)); return { dy: 0.005 * H * c - 0.03 * H * e, da: -1.5 * c + 5 * e, sy: 1 - 0.025 * c + 0.02 * e * (1 - e) * 4 }; }
+    const u = (x - 330) / 600, k = u >= 1 ? 1 : 1 - Math.exp(-4.2 * u) * Math.cos(2 * Math.PI * u * 1.4) * (1 - sm((u - 0.75) / 0.25));
+    const dy = -0.03 * H * (1 - k); return { dy, da: 5 * (1 - k), sy: 1 - (5.7 * Math.max(0, dy)) / H };
+  };
+  // the gamer wakes on the pop (swivel, a blink), blinks twice at his hop of joy; eyes shut until he is picked. The
+  // finale (cel): his celebration, every move back at rest 150 ms before the burst: a wide swivel with the hop, the pad
+  // in rhythm with it (pressed in the dip, raised and tilted up on the rise, two shakes at the apex), a double blink
+  const gamer = (add: Add, wake: number, hopAt: number, reset: number, cel: number) => {
+    const sw = (t: number) => (t < reset ? wig(t, wake, 540, [-6, 4, -2]) + wig(t, hopAt + 130, 420, [-4, 2]) + wig(t, cel + 60, 700, [-9, 7, -5, 2]) : 0);
+    // (the pad about its centre, 57 / 170 card units; its right hand by the swivel's pivot, 100 / 262, then the same)
+    const pad = (t: number) => {
+      const x = t - cel; if (t >= reset || x <= 0 || x >= 860) return ''; // (at rest: no transform, the still look untouched)
+      const dip = Math.sin(Math.PI * clamp01(x / 200)) ** 2, up = RISE_E(clamp01((x - 90) / 240)) * (1 - CALM(clamp01((x - 560) / 280)));
+      // (pulled in toward him while the swivel leans him left, so his left hand stays inside the card's edge)
+      const ty = 2.5 * dip - 7 * up, a = -4 * dip + 8 * up + wig(t, cel + 330, 380, [-7, 6, -3]), tx = 1.5 * Math.max(0, -sw(t));
+      return `translate(${n2(tx + 57 * (1 - Math.cos((a * Math.PI) / 180)) + 170 * Math.sin((a * Math.PI) / 180))}px, ${n2(ty + 170 * (1 - Math.cos((a * Math.PI) / 180)) - 57 * Math.sin((a * Math.PI) / 180))}px) rotate(${n2(a)}deg)`;
+    };
+    add('c50-sw', (t) => ({ transform: `rotate(${n2(sw(t))}deg)` }));
+    // (the still layers hidden and the moving copies shown only while the pad moves: a stepped visibility, no transform)
+    const mv2 = (t: number) => pad(t) !== '';
+    add('c50-pad', (t) => ({ visibility: mv2(t) ? 'hidden' : 'visible' }));
+    add('c50-sw2', (t) => ({ visibility: mv2(t) ? 'hidden' : 'visible' }));
+    add('c50-padm', (t) => ({ visibility: mv2(t) ? 'visible' : 'hidden', transform: pad(t) || 'none' }));
+    add('c50-sw2m', (t) => { const r = sw(t), a = (r * Math.PI) / 180, pd = pad(t); return { visibility: pd ? 'visible' : 'hidden', transform: !pd ? 'none' : `translate(${n2(100 * (1 - Math.cos(a)) + 262 * Math.sin(a))}px, ${n2(262 * (1 - Math.cos(a)) - 100 * Math.sin(a))}px) rotate(${n2(r)}deg) ${pd}` }; });
+    add('c50-eyes', (t) => ({ transform: `scale(1, ${n4(t < reset ? Math.min(blink(t, wake + 120), blink(t, hopAt + 300), blink(t, cel + 300)) : 1)})` }));
+  };
+  // three sparkles (outlined star, solid star, open dot) burst from a point near a card (card px), scale in and turn
+  // (several bursts on the same marks: each [at, out, c, r, mirrored]; marks 3–5 are the left-hand set)
+  type Spark = [number, number, { x: number; y: number }, number, boolean?];
+  const sparks = (k: Kit, bursts: Spark[], set = 0) => {
+    const SP = [[0.9, -0.55, 1.15], [1.25, 0.15, 0.55], [0.55, -1.05, 0.5]];
+    SP.forEach(([dx0, dy, sz], j) => k.add(`mk${j + 3 * set}`, (t) => {
+      const b = bursts.find(([at, out]) => t >= at && t < out) ?? bursts[0], [at, out, c, r, mir] = b, dx = mir ? -dx0 : dx0;
+      const a = at + 70 * j, v = seg(t, a, a + 360, SETTLE), o = (t >= a && t < out ? 1 : 0) * (1 - seg(t, out - 200, out, DISSOLVE));
+      const s = (r / 30) * sz * (0.4 + 0.6 * v);
+      return { transform: `translate(${px(c.x + r * dx * (0.6 + 0.4 * v))}, ${px(c.y + r * dy * (0.6 + 0.4 * v))}) rotate(${n2((mir ? -1 : 1) * (24 * (1 - v) + (j === 0 ? -8 * seg(t, a + 400, out, CALM) : 0)))}deg) scale(${n4(s)})`, opacity: n4(o) };
+    }));
+  };
+
+  // ---------------- slot 03's laptop and burst ----------------
+  const EIN = bez(0.5, 0, 0.9, 0.6), UP = bez(0.2, 0.9, 0.3, 1), INOUT = bez(0.45, 0, 0.55, 1);
+  type XY = [number, number];
+  // seeded random (mulberry32, as the slot)
+  const rng = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  // the card's mesh (slot 03): 3 × 5 quads, inner corners jittered ± 22 % of a cell (seed 50), every third quad halved: 20 pieces
+  const PIECES: XY[][] = (() => {
+    const r = rng(50), C = 3, Rw = 5, J = 0.22, V: XY[] = [];
+    for (let j = 0; j <= Rw; j++) for (let i = 0; i <= C; i++) {
+      const ex = i === 0 || i === C, ey = j === 0 || j === Rw;
+      V.push([(i + (ex ? 0 : (r() * 2 - 1) * J)) / C, (j + (ey ? 0 : (r() * 2 - 1) * J)) / Rw]);
+    }
+    const P: XY[][] = [];
+    for (let j = 0; j < Rw; j++) for (let i = 0; i < C; i++) {
+      const a = V[j * (C + 1) + i], b = V[j * (C + 1) + i + 1], c = V[(j + 1) * (C + 1) + i + 1], d = V[(j + 1) * (C + 1) + i];
+      if ((j * C + i) % 3 === 1) P.push([a, b, c], [a, c, d]); else P.push([a, b, c, d]);
+    }
+    return P;
+  })();
+  // the code's 16 keystrokes (slot 03's hand at 0.7 × its tempo: the cover is quicker), ms after the first
+  const KT = [0, 62, 71, 58, 142, 66, 60, 72, 151, 59, 68, 63, 138, 70, 61, 66].map((d) => 0.7 * d).reduce<number[]>((a, d) => [...a, (a[a.length - 1] ?? 0) + d], []);
+  const CODE = 'K9F2 L8M5 W1Q4 P7Z0';
+
+  // =====================================================================================================================
+  // The loop ("Up close", the author's pick 2026-12-06): the drawn things fill the card; the phones at the other covers'
+  // scale whenever a whole screen is read
+  // =====================================================================================================================
+  // (round 6, Fable's review: a phone card's laptop and its 50, measured so no control acted on is under the card; the
+  // finale's curl a little left, its drop clear of the hub phone's rim as the hub returns)
+  const KLN = 1.0, C50N = [0.885, 0.78, 0.2], FINX = 0.46, FINY = 0.503;
+  const makePlan = (W: number, H: number, n: boolean): Plan => {
+    const T: Record<string, number> = {};
+    // 1 the hub: the art's entry from t 0 (close), the pull out to the whole phone, Deposit cash, the methods, Euronet
+    T.pull = 1600; T.dep = 2850; T.meth = 3000; T.eu = 4000; T.go = 4250; T.atm = T.go + 850;
+    // 2 the kiosk: the notes go in; the deposit's phone, Pending → Completed, curl 1
+    T.light = T.atm + 150; T.n1 = T.atm + 450; T.tip = T.atm + 300; T.leave = T.n1 + 2 * NGAP + NIN + 400;
+    T.lift = T.leave + 100; T.landD = T.lift + 800; T.done = T.landD + 50; T.c1 = T.done + 850;
+    // 3 the deck: the wave, the 50 picked
+    T.go2 = T.c1 + 1500 + 450 + 300; T.deck = T.go2 + 850;
+    T.prs = T.deck + 1050; T.pop = T.prs + 100; T.wake = T.pop + 300; T.spk = T.pop + 400; T.pb = T.pop + 800;
+    // 4 the laptop: the shop (the controller at the card's 50.00 PLN), Buy now, the CashCard page (the code typed, Add,
+    // applied, Pay 50.00 PLN), processing → completed
+    T.buy = T.pb + 1000; T.cc = T.buy + 400; T.focus = T.cc + 600; T.type = T.focus + 200; T.typed = T.type + KT[15] + 50;
+    T.add = T.typed + 200; T.applied = T.add + 400; T.bal = T.applied + 100; T.payon = T.applied + 300; T.pay = T.applied + 600;
+    // 5 the finale: the laptop dissolves into the card, centred and closer; the gamer celebrates (a big hop of joy, his
+    // swivel, a double blink, sparkles both sides); the card, used up, bursts as the finale's ribbon draws
+    // from its centre; the hub rises back into the opening as the ribbon leaves (before the seam)
+    T.proc = T.pay + 200; T.fin = T.proc + 2600; T.cel = T.fin + 700; T.burst = T.cel + 1000; T.rbn = T.burst - 100;
+    // (the finale's curl: drawn 1200 ms, held 350, out 600: it ends 50 ms before the seam; the hub rises over its exit,
+    // 800 ms)
+    T.rise = T.rbn + 1200 + 350 - 150;
+    const D = T.rbn + 1200 + 350 + 600 + 50; T.seam = T.rise;
+    return { D, T, build: (k) => {
+      const { add, obj, card } = k, m = (n ? 0.04 : 0.05) * W, go = 1.3 * H;
+      // ---- act 1, the hub: frame 0 the phone 0.67 of the card wide, its top in, cut at the foot (the CSS still), the
+      // art's entry from t 0; back until every tile shows (the screen's content, to 680 dp); as the methods rise, in
+      // close on the list (to 490 dp: the white under it is cut); the taps; out left ----
+      const s0 = (0.67 * W) / 375, P0: Po = { x: Math.round((W - 375 * s0) / 2), y: Math.round(0.06 * H), s: s0, o: 1 };
+      const s1 = (0.93 * H) / 680, P1: Po = { x: (W - 375 * s1) / 2, y: 0.04 * H, s: s1, o: 1 };
+      const s2 = (0.96 * H) / 490, P2: Po = { x: (W - 375 * s2) / 2, y: 0.04 * H, s: s2, o: 1 };
+      const hubAt = path(P0, [[T.pull, T.pull + 900, P1, ZOOM], [T.meth, T.meth + 700, P2, CALM], [T.go, T.go + 850, mv(P2, -go), TRAVEL]]);
+      obj('pH', (t) => {
+        if (t >= T.rise) return mv(P0, 0, liftY(t, T.rise, D - T.rise, H, P0.y));
+        return t >= T.go + 850 ? hide(hubAt(t)) : hubAt(t);
+      });
+      const h = 'h';
+      screens(add, [[T.meth, 'up', 's-hub', 's-meth'], [T.go + 1000, 'cut', 's-meth', 's-hub']].map(([a, b, c, d]) => [a, b, `${h}-${c}`, `${h}-${d}`]) as Ev[], [[`${h}-s-hub`, `${h}-d-hub`], [`${h}-s-meth`, `${h}-d-meth`]], `${h}-s-hub`);
+      add(`${h}-pr-dep`, (t) => ({ opacity: n4(press(t, T.dep, 0.08)) }));
+      add(`${h}-pr-m1`, (t) => ({ opacity: n4(press(t, T.eu, 0.06)) }));
+      touch(add, `${h}-tap`, [[T.dep, ...TAP.dep], [T.eu, ...TAP.eu]]);
+      hubGraphic(add, k.q, h, k.still ? null : 0, T.go + 900);
+      // ---- act 2, the kiosk close: its display and slot fill the card; the notes go in, the camera tips down to the slot ----
+      const uk = ((n ? 0.92 : 0.62) * W) / 983, K1: Po = { x: (W - 983 * uk) / 2 - 209 * uk, y: (n ? 0.03 : 0.06) * H - 314 * uk, s: uk, o: 1 };
+      // (round 3: framed higher, the notes in; a phone card also steps back a little so the slot and notes fit under the display)
+      const K2 = n ? mv(zp(K1, 0.8, W / 2, 0), 0, -0.5 * H) : mv(K1, 0, -0.3 * H);
+      // (round 5, a phone card: it arrives a step back, about the display's top, so CANCEL / CONTINUE are in)
+      const K1a = n ? zp(K1, 0.82, W / 2, 0.03 * H) : K1;
+      // the kiosk steps back, left, under the plate's haze (a desktop card); a phone card: out of the card
+      const ukr = uk * (n ? 0.5 : 0.52), Kr: Po = n ? { x: -1400 * ukr - 0.1 * W, y: 0.1 * H - 314 * ukr, s: ukr, o: 1 } : { x: 0.2 * W - 1192 * ukr, y: H / 2 - 763 * ukr, s: ukr, o: 1 };
+      const kioAt = path(mv(K1a, Math.max(go, W - K1a.x + 2)), [[T.go, T.go + 850, K1a, TRAVEL], [T.tip, T.tip + 2000, K2, CALM], [T.leave, T.leave + 800, Kr, TRAVEL], [T.go2, T.go2 + 850, mv(Kr, -go), TRAVEL]]);
+      const kVis = (t: number) => t >= T.go && t < T.go2 + 850;
+      obj('kio', (t) => ({ ...kioAt(t), o: kVis(t) && t < T.leave + 600 ? (n ? 1 : 1 - seg(t, T.leave + 400, T.leave + 600, DISSOLVE)) : 0 }));
+      obj('kib', (t) => ({ ...kioAt(t), o: kVis(t) && !n ? seg(t, T.leave + 200, T.leave + 600, CALM) : 0 }));
+      add('haze', (t) => ({ opacity: n4(n ? 0 : 0.55 * seg(t, T.leave + 100, T.leave + 800, CALM) * (1 - seg(t, T.go2, T.go2 + 600, CALM))), transform: `translateX(${px(-go * TRAVEL(seg(t, T.go2, T.go2 + 850)))})` }));
+      kiosk(add, { light: T.light, n1: T.n1, reset: T.go2 + 900 });
+      lamp(add, D);
+      // ---- act 2b: the deposit's phone lifted in on the right; Pending → Completed; curl 1 ----
+      // (round 2: 10 % bigger and lower; round 3: a touch back up, 0.01 H under round 1; round 4: 16 px higher at the
+      // 1440 card; its curl, measured on it, rises with it: 40 px over round 3 with its own 24)
+      const ud = (1.1 * (n ? Math.max(150, 0.42 * W) : Math.max(0.34 * W, (375 * (1.04 * H - m)) / 812))) / 375;
+      const PD: Po = { x: (n ? 0.5 : 0.64) * W - 187.5 * ud, y: m + 0.01 * H - (16 / 483) * H, s: ud, o: 1 }; // (round 4: 16 px up at the 1440 card, scaled)
+      const pdX = (t: number) => -go * TRAVEL(seg(t, T.go2, T.go2 + 850));
+      obj('pD', (t) => (t < T.lift || t > T.go2 + 850 ? hide(PD) : mv(PD, pdX(t), liftY(t, T.lift, 800, H, PD.y))));
+      pending(add, T.done, (t) => t < T.go2 + 900);
+
+      // ---- act 3, inside the deck: the wave, the 50 tapped, it pops and the gamer wakes (the fan centred on the card) ----
+      const cw = (n ? 0.28 : 0.26) * W, cu = cw / 200, DCX = W / 2, DCY = 0.48 * H, RISE = (n ? 0.04 : 0.05) * H;
+      const rest = [0, 1, 2, 3, 4].map((i) => { const d = i - 2; return { x: DCX + d * cw * (n ? 0.86 : 0.92), y: DCY + d * d * 0.03 * H, a: d * 4 }; });
+      const push = (t: number) => 1 + 0.04 * seg(t, T.deck, T.pb, CALM);
+      const zout = (t: number) => ZOOM(seg(t, T.pb, T.pb + 950));
+      // (each card starts its entry off the card: the fan is wider than the card, so its left cards come a little farther)
+      const deckIn = (t: number, i = 2) => Math.max(go, W + 0.75 * cw - rest[i].x) * (1 - TRAVEL(seg(t, T.go2, T.go2 + 850)));
+      const wv = (i: number, t: number) => hop(clamp01((t - T.deck - 300 - 130 * i) / 380));
+      const pressSq = (t: number) => (t < T.prs ? 0 : t < T.prs + 50 ? SETTLE((t - T.prs) / 50) : t < T.prs + 150 ? 1 - CALM((t - T.prs - 50) / 100) : 0);
+      for (let i = 0; i < 5; i++) {
+        if (i === 2) continue;
+        card(`cd${i}`, (t) => {
+          // (a phone card: the fan is wider than the card; its outer cards, off the card at rest, are never drawn)
+          if (t < T.go2 || t > T.pb + 1000 || (n && Math.abs(rest[i].x - W / 2) - 0.55 * cw > W / 2)) return { x: rest[i].x, y: rest[i].y, s: cu, o: 0, r: rest[i].a };
+          const w = wv(i, t), p0 = { x: rest[i].x + deckIn(t, i), y: rest[i].y - 0.06 * H * w, s: cu * (1 + 0.04 * Math.max(0, w)), o: 1, r: rest[i].a - 3 * Math.max(0, w) };
+          const z = push(t) * mix(1, 0.62, zout(t)), p = zp(p0, z, DCX, DCY);
+          return { ...p, x: p.x - 1.15 * W * zout(t), r: p0.r };
+        });
+      }
+      // ---- act 4, the laptop: it comes in from the right as the deck leaves left (one camera pan), framed close: the
+      // screen about a card wide, the lid's top edge in, the base under the card's foot (a phone card: closer, the screen
+      // a card high, its sides off) ----
+      const kL = ((n ? KLN : 0.96) * W) / 1120, LP: Po = { x: n ? W / 2 - 560 * kL : -0.02 * W, y: n ? 0 : 0.1 * H, s: kL, o: 1 };
+      const lapIn = (t: number) => Math.max(go, W - LP.x + 2) * (1 - TRAVEL(seg(t, T.pb, T.pb + 850)));
+      // the finale: the card glides to the middle, closer (0.38 W wide, upright), as the laptop pushes in 6 % about it and
+      // dissolves (opacity and transform only)
+      const CF: Po & { a: number } = { x: W / 2, y: 0.51 * H, s: ((n ? 0.37 : 0.38) * W) / 200, o: 1, a: -3 };
+      const fz = (t: number) => CALM(seg(t, T.fin, T.fin + 850));
+      obj('lap', (t) => (t < T.pb || t > T.fin + 700 ? hide(LP) : { ...zp(mv(LP, lapIn(t)), 1 + 0.06 * fz(t), CF.x, CF.y), o: 1 - seg(t, T.fin + 50, T.fin + 650, DISSOLVE) }));
+      // the 50 rests on the screen's lower right corner, in front of the laptop, leaning to it (where every page is empty)
+      const C50: Po & { a: number } = n ? { x: C50N[0] * W, y: C50N[1] * H, s: (C50N[2] * W) / 200, o: 1, a: -6 } : { x: 0.885 * W, y: 0.75 * H, s: (0.19 * W) / 200, o: 1, a: -6 };
+      const c50 = (t: number): Po & { sx?: number; sy?: number } => {
+        const r = rest[2];
+        if (t < T.pop) { const w = wv(2, t), ps = pressSq(t); const p = { x: r.x + deckIn(t), y: r.y - 0.06 * H * w, s: cu * (1 + 0.04 * Math.max(0, w)), o: 1, r: r.a - 3 * Math.max(0, w) - 2 * seg(t, T.prs - 160, T.prs, CALM) }; return { ...zp(p, push(t), DCX, DCY), r: p.r, sx: 1 + 0.02 * ps, sy: 1 - 0.04 * ps }; }
+        const kp = POP(seg(t, T.pop, T.pop + 620)), up = { x: r.x, y: r.y - RISE, s: cu * 1.16, o: 1, r: -5 };
+        const a = { x: mix(r.x, up.x, kp), y: mix(r.y, up.y, kp), s: mix(cu, up.s, kp), o: 1, r: mix(r.a - 2, up.r, kp) };
+        let p: Po & { sx?: number; sy?: number } = { ...zp(a, push(t), DCX, DCY), r: a.r };
+        // to its corner as the camera pans (one move, SETTLE); a hop of joy when its code is applied; a breath in, then the burst
+        const ks = SETTLE(seg(t, T.pb, T.pb + 850));
+        if (ks > 0) p = { x: mix(p.x, C50.x, ks), y: mix(p.y, C50.y, ks), s: p.s * Math.pow(C50.s / p.s, ks), o: 1, r: mix(p.r ?? 0, C50.a, ks) };
+        const kf = SETTLE(seg(t, T.fin, T.fin + 850));
+        if (kf > 0) p = { x: mix(p.x, CF.x, kf), y: mix(p.y, CF.y, kf), s: p.s * Math.pow(CF.s / p.s, kf), o: 1, r: mix(p.r ?? 0, CF.a, kf) };
+        // (the finale's hop of joy: the same grammar, 1.5 × as high, leaning the other way)
+        const j = joy(t, T.applied + 150, H), j2 = joy(t, T.cel, 1.5 * H), sq = 1 - 0.07 * EIN(seg(t, T.burst - 140, T.burst)), sy = j.sy * j2.sy;
+        return { ...p, y: p.y + j.dy + j2.dy, s: p.s * sq, r: (p.r ?? 0) - j.da + j2.da, sy, sx: 1 + 0.6 * (1 - sy) };
+      };
+      card('cd2', (t) => (t < T.go2 || t >= T.burst ? { x: rest[2].x, y: rest[2].y, s: cu, o: 0, r: rest[2].a } : c50(t)));
+      gamer(add, T.wake, T.applied + 150, T.burst, T.cel);
+      add('cg50', () => ({ opacity: '1' }));
+      // the pick's sparkles, top right of the popped card
+      const popC = zp({ x: rest[2].x, y: rest[2].y - RISE, s: 1, o: 1 }, 1.03, DCX, DCY);
+      // and the finale's, both sides of the centred card at the hop's apex (gone as it bursts)
+      const fw = CF.s * 200;
+      sparks(k, [[T.spk, T.pb + 200, { x: popC.x + cw * 0.5, y: popC.y - cw * 0.55 }, cw * 0.28], [T.cel + 220, T.burst, { x: CF.x + fw * 0.52, y: CF.y - fw * 0.6 }, fw * 0.26]]);
+      sparks(k, [[T.cel + 300, T.burst, { x: CF.x - fw * 0.52, y: CF.y - fw * 0.2 }, fw * 0.22, true]], 1);
+
+      // ---- the laptop's pages: a quiet web change (URL, progress line, dissolve); every track back at rest unseen ----
+      const lv = (t: number) => t < T.fin + 700;
+      const on = (t: number, a: number, b = 1e9, d1 = 240, d2 = 200) => seg(t, a, a + d1, DISSOLVE) * (1 - seg(t, b, b + d2, DISSOLVE));
+      const presses = (key: string, at: number, a = 0.18) => add(key, (t) => ({ opacity: n4(a * (seg(t, at, at + 60, DISSOLVE) - seg(t, at + 140, at + 320, DISSOLVE))) }));
+      add('wp-shop', (t) => ({ opacity: n4(lv(t) ? 1 - seg(t, T.cc + 400, T.cc + 540, DISSOLVE) : 1) }));
+      add('wp-rd', (t) => ({ opacity: n4(lv(t) ? seg(t, T.cc + 500, T.cc + 780, DISSOLVE) * (1 - seg(t, T.proc, T.proc + 160, DISSOLVE)) : 0) }));
+      add('wp-st', (t) => ({ opacity: n4(lv(t) ? seg(t, T.proc + 140, T.proc + 420, DISSOLVE) : 0) }));
+      add('url-shop', (t) => ({ opacity: n4(lv(t) ? 1 - seg(t, T.cc + 100, T.cc + 200, DISSOLVE) : 1) }));
+      add('url-cc', (t) => ({ opacity: n4(lv(t) ? seg(t, T.cc + 100, T.cc + 200, DISSOLVE) : 0) }));
+      add('prog', (t) => (t >= T.cc && t < T.cc + 600 ? { transform: `scaleX(${n4(seg(t, T.cc, T.cc + 420, CALM))})`, opacity: n4(1 - seg(t, T.cc + 420, T.cc + 580, DISSOLVE)) } : { transform: 'scaleX(0)', opacity: '0' }));
+      // the shop: Buy now pressed, its dots
+      presses('sa-prs', T.buy, 0.22);
+      add('sa-ld', (t) => ({ opacity: n4(lv(t) ? on(t, T.buy + 100, T.cc + 600, 160) : 0) }));
+      // the CashCard page: focus, the code typed, + Add, its loading, the card applied, the balance, Pay
+      add('rd-fb', (t) => ({ opacity: n4(lv(t) ? on(t, T.focus, T.applied, 200, 160) : 0) }));
+      add('rd-ph', (t) => ({ opacity: lv(t) && t >= T.type ? '0' : '1' }));
+      {
+        const off = T.applied + 200, cOff = T.typed + 150;
+        const key = (c: number): number => (CODE[c] === ' ' ? key(c + 1) : c - Math.floor(c / 5)); // the keystroke that shows char c
+        const cnt = (t: number) => (t < T.type || t >= off ? 0 : KT.filter((x) => x <= t - T.type).length);
+        [...CODE].forEach((_, c) => {
+          add(`rty${c}`, (t) => ({ opacity: cnt(t) > key(c) ? '1' : '0' }));
+          add(`rtyc${c}`, (t) => { const nn = cnt(t); return { opacity: t < cOff && nn > 0 && key(c) === nn - 1 && CODE[c] !== ' ' && (c + 1 >= CODE.length || CODE[c + 1] === ' ' || key(c + 1) > nn - 1) ? '1' : '0' }; });
+        });
+      }
+      add('rtyc', (t) => ({ opacity: lv(t) && t >= T.focus && t < T.type ? '1' : '0' }));
+      add('rd-add', (t) => { const x = lv(t) ? seg(t, T.typed, T.typed + 220, SETTLE) : 0; return { opacity: n4(Math.min(1, x * 1.6)), transform: `scale(${n4(0.85 + 0.15 * x)})` }; });
+      presses('rd-add-prs', T.add, 0.22);
+      add('rd-al', (t) => ({ opacity: n4(lv(t) ? 1 - seg(t, T.add + 80, T.add + 200, DISSOLVE) : 1) }));
+      add('rd-sp', (t) => { const live = lv(t) && t >= T.add && t < T.applied + 300; return { opacity: n4(live ? seg(t, T.add + 120, T.add + 240, DISSOLVE) : 0), transform: `rotate(${n2(live ? ((t - T.add) / 800) * 360 : 0)}deg)` }; });
+      // the applied block: the field steps aside for the row (out, then in), the amount rises 32 su, the divider arrives,
+      // the terms and Pay make room
+      const ap = (t: number) => (lv(t) ? seg(t, T.applied, T.applied + 420, SETTLE) : 0);
+      add('rd-fld', (t) => ({ opacity: n4(lv(t) ? 1 - seg(t, T.applied, T.applied + 160, DISSOLVE) : 1) }));
+      add('rd-row', (t) => ({ opacity: n4(lv(t) ? seg(t, T.applied + 140, T.applied + 420, DISSOLVE) : 0), transform: `translateY(${n2(-4 * (1 - ap(t)))}em)` }));
+      add('rd-amt', (t) => ({ transform: `translateY(${n2(-32 * ap(t))}em)` }));
+      add('rd-low', (t) => ({ transform: `translateY(${n2(32 * ap(t))}em)` }));
+      add('rd-div', (t) => ({ opacity: n4(lv(t) ? seg(t, T.applied + 200, T.applied + 440, DISSOLVE) : 0), transform: `translateY(${n2(-16 * (1 - ap(t)))}em)` }));
+      // the header's balance: 0.00 → 50.00 PLN, the 5 rolls in and the rest makes room (digit width in 14 su Nunito)
+      {
+        const ctx = document.createElement('canvas').getContext('2d')!; ctx.font = '700 14px Nunito';
+        const dw = Math.max(...[...'0123456789'].map((d) => ctx.measureText(d).width)) / 14;
+        const bd = k.q('rd-bd'); if (bd) bd.style.width = `${n4(dw)}em`;
+        const kb = (t: number) => (lv(t) ? seg(t, T.bal, T.bal + 360, CALM) : 0);
+        add('rd-bal', (t) => ({ transform: `translateY(${n2(-1.25 * 6 * kb(t))}em)` }));
+        add('rd-br', (t) => ({ transform: `translateX(${n4(-dw * (1 - kb(t)))}em)` }));
+      }
+      add('rd-pay', (t) => ({ opacity: n4(lv(t) ? seg(t, T.payon, T.payon + 240, DISSOLVE) : 0) }));
+      presses('rd-pay-prs', T.pay, 0.2);
+      // processing → completed: one ring (slot 03's tracks, from T.proc)
+      {
+        const P = T.proc, live2 = (t: number) => t >= P && t < T.fin + 700;
+        const RCX = 116.88, RRR = 79.13, rad = Math.PI / 180;
+        const onRing = (deg: number): XY => [RCX + RRR * Math.cos(deg * rad), RCX + RRR * Math.sin(deg * rad)];
+        const arcAt = (t: number) => {
+          const x = live2(t) ? t - P : 0;
+          if (x < 900) return { tail: 196.7 + 0.4 * x, head: 466.7 + 0.4 * x };
+          const y = x - 900, ky = Math.min(1, y / 200), kh = Math.min(520, y);
+          return { tail: 556.7 + 14 * (1 - Math.pow(1 - ky, 5.71)), head: 826.7 + 0.4 * kh - (0.4 * kh * kh) / 1040 };
+        };
+        add('st-arc', (t) => { const a = arcAt(t); return { strokeDasharray: `${n2(Math.min(360, a.head - a.tail))} 1080`, strokeDashoffset: n2(-a.tail) }; });
+        const Pp = onRing(570.7), S: XY = [77.82, 93.65], V: XY = [115.09, 160.11], Tt: XY = [201.5, 6.07];
+        const mid: XY = [(Pp[0] + S[0]) / 2, (Pp[1] + S[1]) / 2], pl = Math.hypot(S[0] - Pp[0], S[1] - Pp[1]);
+        const nrm: XY = [(S[1] - Pp[1]) / pl, -(S[0] - Pp[0]) / pl], hq: XY = [mid[0] + nrm[0] * 19.9, mid[1] + nrm[1] * 19.9];
+        const quad = (a: XY, c: XY, b: XY, x: number): XY => [(1 - x) * (1 - x) * a[0] + 2 * (1 - x) * x * c[0] + x * x * b[0], (1 - x) * (1 - x) * a[1] + 2 * (1 - x) * x * c[1] + x * x * b[1]];
+        const lSV = Math.hypot(V[0] - S[0], V[1] - S[1]), lVT = Math.hypot(Tt[0] - V[0], Tt[1] - V[1]), fV = lSV / (lSV + lVT);
+        const ball = (t: number): { p: XY; sx: number; sy: number; f: number; o: number } => {
+          const x = live2(t) ? t - P : 0;
+          if (x < 1420) return { p: onRing(arcAt(t).head), sx: 1, sy: 1, f: 0, o: 1 };
+          if (x < 1600) return { p: quad(Pp, hq, S, INOUT((x - 1420) / 180)), sx: 1, sy: 1, f: 0, o: 1 };
+          const sq = x < 1660 ? Math.sin((Math.PI * (x - 1600)) / 60) : 0;
+          if (x < 1760) { const q2 = ((x - 1600) / 160) ** 2; return { p: [mix(S[0], V[0], q2), mix(S[1], V[1], q2)], sx: 1 + 0.15 * sq, sy: 1 - 0.15 * sq, f: fV * q2, o: 1 }; }
+          if (x < 2060) { const q2 = UP((x - 1760) / 300); return { p: [mix(V[0], Tt[0], q2), mix(V[1], Tt[1], q2)], sx: 1, sy: 1, f: fV + (1 - fV) * q2, o: 1 }; }
+          const q2 = seg(x, 2060, 2200, SETTLE); return { p: Tt, sx: 1 - 0.655 * q2, sy: 1 - 0.655 * q2, f: 1, o: x < 2200 ? 1 : 0 };
+        };
+        add('st-ball', (t) => { const b = ball(t); return { transform: `translate(${n2(b.p[0])}px,${n2(b.p[1])}px) scale(${n4(b.sx)},${n4(b.sy)})`, opacity: String(b.o) }; });
+        add('st-chk', (t) => { const b = ball(t); return { strokeDasharray: `${n4(b.f)} 2`, opacity: b.f > 0.002 ? '1' : '0' }; });
+        add('st-ill', (t) => {
+          const x = live2(t) ? t - P : 0, s = (1 + 0.03 * Math.sin(Math.PI * seg(x, 1420, 1580))) * (1 - 0.02 * Math.sin(Math.PI * seg(x, 1960, 2460)));
+          return { transform: `translate(${RCX}em,${RCX}em) scale(${n4(s)}) translate(${-RCX}em,${-RCX}em)` };
+        });
+        add('st-halo', (t) => { const x = live2(t) ? seg(t, P + 2100, P + 2400, SETTLE) : 0; return { transform: `rotate(${n2(-20 * (1 - x))}deg)`, opacity: n4(x) }; });
+        add('st-t0', (t) => ({ opacity: n4(live2(t) ? 1 - seg(t, P + 1420, P + 1540, DISSOLVE) : 1) }));
+        add('st-s0', (t) => ({ opacity: n4(live2(t) ? 1 - seg(t, P + 1420, P + 1540, DISSOLVE) : 1) }));
+        add('st-t1', (t) => ({ opacity: n4(live2(t) ? seg(t, P + 1540, P + 1700, DISSOLVE) : 0) }));
+        add('st-s1', (t) => ({ opacity: n4(live2(t) ? seg(t, P + 2150, P + 2390, DISSOLVE) : 0) }));
+        add('st-bk', (t) => ({ opacity: n4(live2(t) ? seg(t, P + 2150, P + 2390, DISSOLVE) : 0) }));
+      }
+      // the touch dot on the screen (su, measured from the page's layout): Buy now, + Add, Pay (right of its label)
+      {
+        const scr = k.q('lscr'), at = (key: string, fx = 0): [number, number] => {
+          const e = k.q(key); if (!scr || !e) return [0, 0];
+          const s = scr.getBoundingClientRect(), r = e.getBoundingClientRect(), u = s.width / 1120;
+          return [(r.left + r.width * (0.5 + fx) - s.left) / u, (r.top + r.height / 2 - s.top) / u];
+        };
+        const b = at('sa-btn', 0.3), a = at('rd-add'), p = at('rd-payw', 0.3);
+        touch(add, 'tapL', [[T.buy, b[0], b[1]], [T.add, a[0], a[1]], [T.pay, p[0], p[1] + 32]]);
+      }
+
+      // ---- the burst (slot 03's C1): twenty pieces of the card's own artwork (its svg by <use>), each the card's box cut
+      // by one polygon of the mesh; at the burst they show in exactly its pose, then fly (seeded: radial 0.20–0.46 W/s ×
+      // 0.6, 0.40 W/s lift, gravity 2.4 H/s², x-drag, decaying spin, a paper tumble that never goes edge-on), shrink, and
+      // are gone by burst + 1.1 s. Only transform and a stepped opacity animate ----
+      k.root.querySelector('.cv-cf')?.remove();
+      if (!k.still) {
+        const P = c50(T.burst - 1), s0 = P.s / 0.93, F = s0, ar = ((P.r ?? 0) * Math.PI) / 180, co = Math.cos(ar), si = Math.sin(ar);
+        const box = document.createElement('div'); box.className = 'cv-cf'; k.root.querySelector('.cv-deck')!.appendChild(box);
+        const r7 = rng(7);
+        PIECES.forEach((poly, j) => {
+          const u0 = poly.reduce((s, v) => s + v[0], 0) / poly.length, v0 = poly.reduce((s, v) => s + v[1], 0) / poly.length;
+          const lx = (u0 - 0.5) * 200, ly = (v0 - 0.5) * 307.692, qx = P.x + (lx * co - ly * si) * P.s, qy = P.y + (lx * si + ly * co) * P.s;
+          const dl = Math.hypot(qx - P.x, qy - P.y) || 1, ux = (qx - P.x) / dl, uy = (qy - P.y) / dl;
+          const sp = (0.2 + 0.26 * r7()) * W, om = (r7() < 0.5 ? -1 : 1) * (200 + 420 * r7()), fq = 1.4 + 1.8 * r7(), ph = r7() * Math.PI, life = 0.9 + 0.2 * r7();
+          const at = (tau: number): XY => { const vx = ux * sp * 0.6, vy = uy * sp - 0.4 * W; return [qx + (vx * (1 - Math.exp(-1.6 * tau))) / 1.6, qy + vy * tau + 0.5 * 2.4 * H * tau * tau]; };
+          const el = document.createElement('div'); el.className = 'pc'; el.dataset.k = `pc${j}`; el.style.fontSize = `${F.toFixed(4)}px`;
+          // (each polygon grown 0.9 card units round its centre: the pieces overlap by a hair, no seam on the swap frame)
+          el.style.clipPath = `polygon(${poly.map(([a, b]) => { const dx = (a - u0) * 200, dy = (b - v0) * 307.692, l = Math.hypot(dx, dy) || 1, g = 1 + 0.9 / l; return `${n2((u0 + (dx * g) / 200) * 100)}% ${n2((v0 + (dy * g) / 307.692) * 100)}%`; }).join(',')})`;
+          el.innerHTML = '<div class="pcf"><svg viewBox="0 0 200 308"><use href="#cv-c50" width="200" height="308"/></svg></div>';
+          box.appendChild(el);
+          const reach = 0.5 * Math.hypot(200, 307.692) * s0;
+          const pose = (t: number) => {
+            const tau = (t - T.burst) / 1000;
+            const sc = tau < 0.06 ? 0.93 + 0.07 * SETTLE(tau / 0.06) : 1 - 0.3 * Math.min(1, (tau - 0.06) / 0.84);
+            const end = sc * (1 - EIN(clamp01((tau - (life - 0.16)) / 0.16)));
+            const [x, y] = at(tau), fy = Math.max(0.35, Math.abs(Math.cos(Math.PI * fq * tau + ph * Math.min(1, tau / 0.12))));
+            // (the cut lines open first: 60 ms of a 6 % push out from the card's centre)
+            const push6 = 0.06 * SETTLE(clamp01(tau / 0.06)), X = x + (qx - P.x) * push6, Y = y + (qy - P.y) * push6;
+            const rot = (P.r ?? 0) + (om * (1 - Math.exp(-1.2 * tau))) / 1.2;
+            return { X, Y, S: s0 * end, fy, rot, gone: tau >= life || Y - reach > H };
+          };
+          let goneAt = T.burst + life * 1000;
+          for (let x = T.burst; x < goneAt; x += 1000 / 60) if (pose(x).gone) { goneAt = x; break; }
+          add(`pc${j}`, (t) => {
+            // (hidden by a stepped opacity, in its first pose before and its last after: never a scale of 0)
+            const live = t >= T.burst && t < goneAt, p = pose(t < T.burst ? T.burst : live ? t : goneAt - 1);
+            return { transform: `translate(${px(p.X)}, ${px(p.Y)}) rotate(${n2(p.rot)}deg) scale(${n4(p.S / F)}, ${n4((p.S / F) * p.fy)}) translate(${px(-lx * F)}, ${px(-ly * F)})`, opacity: live ? '1' : '0' };
+          });
+        });
+      }
+
+      // the ribbon rides the deposit phone's travel out (curl 1's exit)
+      k.follow((t) => ({ x: t > T.c1 && t < T.c1 + 3000 ? pdX(t) : 0, y: 0 }));
+      if (!k.rb) return [];
+      const q = k.q;
+      // two curls: the deposit's success, and the finale's, the loop's climax: the big volute (unused before in the
+      // cover) centred on the card, drawn from the middle behind the bursting card, leaving edge-on as the hub rises
+      // over it (ends before the seam)
+      const fin: RibbonCurl = { t0: T.rbn, el: q('cd2')!, shape: 'volute-brush', plate: [FINX, FINY], size: 1.25, on: 1200, hold: 350, out: 600 };
+      return n ? [
+        // (round 5: the desktop's e-loop, centred behind the centred phone, its loops out on both sides, its drop top left)
+        // (it starts with the Completed state and is gone before the phone leaves: the phone never uncovers it)
+        { t0: T.done + 550, el: q('pD')!, shape: 'e-loop', flip: true, rot: 180, size: 1.3, dx: 0, dy: 0, on: 1650, hold: 350, out: 450, measureAt: T.done + 560 }, fin,
+      ] : [
+        { t0: T.c1, el: q('pD')!, shape: 'e-loop', flip: true, rot: 180, size: 1.2, dx: -0.35, dy: 0.019, measureAt: T.c1 + 10 }, fin,
+      ];
+    } };
+  };
+
+  const STEP = 1000 / 60;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-cv]')) {
+    const rm = matchMedia('(prefers-reduced-motion: reduce)');
+    let still = rm.matches, anims: Animation[] = [], inView = false, ready = false, w = 0, h = 0, rt = 0, gen = 0;
+    const rb = cashRibbon(root.querySelector<HTMLElement>('.cv-rbh')!);
+    let playing = false, held = false;
+    // The loop plays while the card is in view. Only a change does something, and coming back into view resumes only a
+    // loop this code paused (one paused by anything else, e.g. a QA seek, stays as it is).
+    // (a forced sync, after a rebuild, also measures the card now: the observer's last event can be stale, e.g. after
+    // reduced motion is turned off mid-visit)
+    const onScreen = () => { const r = root.getBoundingClientRect(); return r.bottom > 0.15 * r.height && r.top < innerHeight - 0.15 * r.height && r.width > 0; };
+    const sync = (force = false) => {
+      if (force && !inView && onScreen()) inView = true;
+      if (!force && inView === playing) return;
+      playing = inView;
+      if (!inView) { held = force || anims.some((a) => a.playState === 'running'); anims.forEach((a) => a.pause()); return; }
+      if (!force && !held) return;
+      held = false;
+      const ct = anims[0] ? Number(anims[0].currentTime ?? 0) : 0;
+      anims.forEach((a) => a.play());
+      const st = Number(document.timeline.currentTime ?? 0) - ct; anims.forEach((a) => (a.startTime = st));
+      wrap();
+    };
+    let plan: Plan | null = null;
+    // The wrap: at each loop's end every track goes back by D, together (the windowed tracks play once per cycle; the
+    // loop-long ones look the same either way). A timer, 250 ms at most apart while playing (a rate or a seek changed in
+    // between is picked up soon), exact at the end; 1 s while paused.
+    const CT = Object.getOwnPropertyDescriptor(Animation.prototype, 'currentTime')!;
+    let wt = 0;
+    const wrap = () => {
+      clearTimeout(wt);
+      const m = anims[0], D = LOOP; if (!m) return;
+      const ct = Number(m.currentTime ?? 0), r = m.playbackRate;
+      if (m.playState !== 'running' || r <= 0) { wt = window.setTimeout(wrap, 1000); return; }
+      if (ct >= D) anims.forEach((a) => (a.currentTime = ct));
+      wt = window.setTimeout(wrap, Math.min(250, (D - (ct % D)) / r + 1));
+    };
+
+    const build = async () => {
+      const my = ++gen, sc = root;
+      const W = root.clientWidth, H = root.clientHeight;
+      if (!W || !H) return;
+      const n = W < 450;
+      plan = makePlan(W, H, n);
+      const { D } = plan; LOOP = D;
+      const q = (k: string) => sc.querySelector<HTMLElement>(`[data-k="${k}"]`);
+      const jobs: [HTMLElement, (t: number) => KF][] = [];
+      // (tracks may give translations in design units as "tx(x,y)" (slot 01's art); they become em here)
+      const add: Add = (k, f) => { const e = q(k); if (e) jobs.push([e, (t) => { const kf = f(t) as Record<string, string>; if (kf.transform?.includes('tx(')) kf.transform = kf.transform.replace(/tx\(([-\d.e]+),([-\d.e]+)\)/g, 'translate($1em, $2em)'); return kf; }]); };
+      const ts = Array.from({ length: Math.ceil(D / STEP) + 1 }, (_, i) => Math.min(D, i * STEP));
+      const sizeOf = (f: (t: number) => Po) => { let F = 0; for (let t = 0; t <= D; t += 50) { const p = f(t); if (p.o > 0) F = Math.max(F, p.s); } return F || f(0).s; };
+      const memo = <T,>(f: (t: number) => T) => { const c = new Map<number, T>(); return (t: number) => { let v = c.get(t); if (v === undefined) { v = f(t); c.set(t, v); } return v; }; };
+      const obj = (k: string, f0: (t: number) => Po, rc?: [number, number]) => {
+        const el = q(k); if (!el) return;
+        const f = memo(f0), F = sizeOf(f);
+        el.style.fontSize = `${F.toFixed(4)}px`;
+        // (the blurred copy: its blur in its own units, ~0.005 W on screen at rest)
+        if (k === 'kib') el.style.setProperty('--kblur', `${((0.006 * W) / (f(plan!.T.done ?? 0).s || F)).toFixed(1)}em`);
+        add(k, (t) => { const p = f(t), r = rc ? ` translate(${rc[0]}em, ${rc[1]}em) rotate(${n2(p.r ?? 0)}deg) translate(${-rc[0]}em, ${-rc[1]}em)` : '';
+          return { transform: `translate(${px(p.x)}, ${px(p.y)}) scale(${n4(p.s / F)})${r}`, opacity: p.o > 0.001 ? n4(p.o) : '0' }; });
+      };
+      const card = (k: string, f0: (t: number) => Po & { sx?: number; sy?: number }) => {
+        const el = q(k); if (!el) return;
+        const f = memo(f0), F = sizeOf(f);
+        el.style.fontSize = `${F.toFixed(4)}px`;
+        add(k, (t) => { const p = f(t); return { transform: `translate(${px(p.x)}, ${px(p.y)}) rotate(${n2(p.r ?? 0)}deg) scale(${n4((p.s / F) * (p.sx ?? 1))}, ${n4((p.s / F) * (p.sy ?? 1))})`, opacity: p.o > 0.001 ? n4(p.o) : '0' }; });
+        // its lifted shadow while it is up (a separate layer: opacity only)
+        const shK = k.replace('cd', 'cs');
+        if (k === 'cd2') add(shK, (t) => ({ opacity: n4(f(t).o > 0.001 && f(t).s > F * 0.9 ? 0.6 : 0) }));
+      };
+      let followF: ((t: number) => { x: number; y: number }) | null = null;
+      const kit: Kit = { W, H, n, add, q, obj, card, follow: (f) => { followF = f; }, rb: true, still, root };
+      // (the cover's tempo, round 5c: drawn on 1500 ms, held 450, the edge-on exit 1000)
+      const curls = plan.build(kit).map((c) => ({ on: 1500, hold: 450, out: 1000, ...c }));
+      if (followF) { const ff = followF as (t: number) => { x: number; y: number }; add('rbh', (t) => { const d = ff(t); return { transform: `translate(${px(d.x)}, ${px(d.y)})` }; }); }
+      if (import.meta.env.DEV) (root as HTMLElement & { qaT?: object }).qaT = { ...plan.T, D };
+      if (still) {
+        anims.forEach((a) => a.cancel()); anims = [];
+        rb.clear();
+        for (const [el, f] of jobs) for (const [p, v] of Object.entries(f(0))) (el.style as any)[p] = v;
+        return;
+      }
+      const same = (a: KF, b: KF) => { for (const k in a) if (k !== 'offset' && a[k] !== b[k]) return false; return true; };
+      const thin = (fr: KF[]) => fr.filter((x, i) => i === 0 || i === fr.length - 1 || !same(x, fr[i - 1]) || !same(x, fr[i + 1]));
+      const pause = () => new Promise((r) => setTimeout(r));
+      const frames: KF[][] = [], full: (KF[] | null)[] = [];
+      // (a track the compositor can't run, on an SVG element or of another property than transform / opacity, runs on the
+      // main thread every frame it is active: it becomes one short animation per window where it changes, see below)
+      const comp = (el: Element, kf: KF) => !(el instanceof SVGElement) && Object.keys(kf).every((k) => k === 'offset' || k === 'transform' || k === 'opacity');
+      for (let i = 0; i < jobs.length; i++) {
+        const fr = ts.map((t) => ({ offset: t / D, ...jobs[i][1](t) })) as KF[];
+        // (a hidden sample next to a visible one takes its pose: an object is never seen gliding to or from its hiding place)
+        const vis = (k: number) => k >= 0 && k < fr.length && fr[k].opacity !== '0';
+        if (fr[0].transform !== undefined && fr[0].opacity !== undefined) for (let k = 0; k < fr.length; k++) {
+          if (vis(k)) continue;
+          if (vis(k + 1)) fr[k] = { ...fr[k], transform: fr[k + 1].transform };
+          else if (vis(k - 1)) fr[k] = { ...fr[k], transform: fr[k - 1].transform };
+        }
+        frames.push(thin(fr)); full.push(comp(jobs[i][0], fr[0]) ? null : fr);
+        if (i % 10 === 9) { await pause(); if (my !== gen) return; }
+      }
+      const next: Animation[] = [];
+      // The windows of a main-thread track: runs of change, gaps under WIN_GAP merged, each from its last still sample to
+      // its last changing one, with the same keyframes the loop-long track had there (so the same values). Each is an
+      // animation of its own, delayed to its start and holding its end (fill forwards): before its start and after its
+      // end it is not active, so it costs nothing; before the first window the inline frame 0 shows. Its end delay runs to
+      // D, and the loop is wrapped every D (below), so it repeats each cycle.
+      const WIN_GAP = 300;
+      const windows = (fr: KF[]) => {
+        const out: [number, number, KF[]][] = [];
+        for (let i = 1; i < fr.length; i++) {
+          if (same(fr[i], fr[i - 1])) continue;
+          let e = i, k = i + 1;
+          while (k < fr.length) { if (!same(fr[k], fr[k - 1])) e = k; else if (ts[k] - ts[e] >= WIN_GAP) break; k++; }
+          const a = ts[i - 1], b = ts[e], len = b - a;
+          out.push([a, b, thin(fr.slice(i - 1, e + 1).map((x, j) => ({ ...x, offset: j === 0 ? 0 : i - 1 + j === e ? 1 : (ts[i - 1 + j] - a) / len })))]);
+          i = e;
+        }
+        return out;
+      };
+      for (let i = 0; i < jobs.length; i++) {
+        if (frames[i].length === 2 && same(frames[i][0], frames[i][1])) continue; // (constant: the inline frame 0 holds it)
+        const fr = full[i];
+        if (!fr) next.push(new Animation(new KeyframeEffect(jobs[i][0], frames[i], { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        else {
+          // (persist: at the loop's end they are all finished, and the browser would drop a window its later one covers)
+          for (const [a, b, kf] of windows(fr)) { const an = new Animation(new KeyframeEffect(jobs[i][0], kf, { delay: a, duration: b - a, endDelay: D - b, fill: 'forwards' }), document.timeline); an.persist(); next.push(an); }
+        }
+        if (i % 24 === 23) { await pause(); if (my !== gen) return; }
+      }
+      anims.forEach((a) => a.cancel());
+      // (the resting styles = frame 0, so a cancelled loop shows the same still)
+      for (const [el, f] of jobs) for (const [p, v] of Object.entries(f(0))) (el.style as any)[p] = v;
+      next.forEach((a) => (a.currentTime = 0));
+      rb.build(next, 0, D, curls);
+      // (every track's time is loop time, 0 ≤ t < D: a seek past D lands in its cycle, as the loop-long tracks would show)
+      for (const a of next) Object.defineProperty(a, 'currentTime', { configurable: true, get() { return CT.get!.call(this); }, set(v: number | null) { CT.set!.call(this, v == null ? v : ((Number(v) % D) + D) % D); } });
+      anims = next;
+      anims.forEach((a) => (a.currentTime = 0));
+      wrap();
+      sync(true);
+    };
+
+    const go = (force = false) => {
+      if (!ready || (!force && root.clientWidth === w && root.clientHeight === h)) return;
+      w = root.clientWidth; h = root.clientHeight; build();
+    };
+    if (import.meta.env.DEV) (root as HTMLElement & { __cvRebuild?: () => void }).__cvRebuild = () => go(true);
+    rm.addEventListener('change', () => { still = rm.matches; go(true); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe(root);
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect(); if (!still) root.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      (document.fonts?.ready ?? Promise.resolve()).then(() => { ready = true; go(true); });
+    }, { rootMargin: '100% 0px' });
+    near.observe(root);
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(() => go(), 150); }).observe(root);
+  }
+</script>
