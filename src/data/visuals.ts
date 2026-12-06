@@ -12,6 +12,8 @@ import zmTextPoster from '../assets/projects/zenimator/demo-text.poster.jpg';
 import zmParamsAv1 from '../assets/projects/zenimator/demo-params.av1.mp4';
 import zmParamsH264 from '../assets/projects/zenimator/demo-params.h264.mp4';
 import zmParamsPoster from '../assets/projects/zenimator/demo-params.poster.jpg';
+import camV02 from './cameras/zenimator-v02.json';
+import camV03 from './cameras/zenimator-v03.json';
 
 // Plate hues from the Twisto brand book: purple #4E0F89, light purple #795CD3,
 // green #2ECD5C. VideoPair mixes them into the page colour, per theme.
@@ -37,7 +39,11 @@ export interface ScreenItem {
   width: number; // intrinsic video size
   height: number;
   label: string; // accessible description of what plays
+  // Phones (≤ 37.4375rem): the same video fills a 4:5 frame and a virtual camera frames it, keyed
+  // in source pixels (crop centre cx/cy, crop width w; height = w × 1.25), eased between keys.
+  phone?: { keys: CameraKey[] }; // src/data/cameras/<slug>-v0N.json
 }
+export interface CameraKey { t: number; cx: number; cy: number; w: number }
 export type Visual =
   | { type: 'video-pair'; label: string; items: [MotionItem, MotionItem] }
   | { type: 'screen-video'; item: ScreenItem } // ScreenVideo.astro: one screen recording of the live app
@@ -69,6 +75,7 @@ export const visuals: Record<string, Record<number, Visual>> = {
         ],
         poster: zmParamsPoster.src, width: 1696, height: 1056,
         label: 'Screen recording of ZENimator: another project, an animation of Zenek dancing, is opened from the list; its layers, such as the ground shadow and the body, are selected and tuned in the right panel (shadow spread, jump height, dance lean, scale and intensity) while the animation keeps playing.',
+        phone: { keys: camV02.keys },
       },
     },
     // The author's v1.2 demo: text slots and localisation, then export (the macOS save dialog
@@ -82,6 +89,7 @@ export const visuals: Record<string, Record<number, Visual>> = {
         ],
         poster: zmTextPoster.src, width: 1884, height: 1078,
         label: 'Screen recording of ZENimator: the speech bubble’s text in an astronaut animation is changed from English to Spanish and Polish and the bubble resizes to fit; then the export window offers formats for web, mobile, video and developers, and the animation is saved as an HTML file.',
+        phone: { keys: camV03.keys },
       },
     },
   },

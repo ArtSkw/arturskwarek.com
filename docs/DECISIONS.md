@@ -1474,3 +1474,13 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   clean frame, warped per frame to follow the camera zoom and its motion blur. Loop: a 0.6 s
   dissolve from the last frame into the first (both full view, so it reads as a project switch).
   AV1 3.1 MB, H.264 3.6 MB, 27.7 s, 1696 × 1056, 60 fps.
+- **Slots 02 and 03 on phones (author, 2026-12-06): the same files, only framed.** Up to 37.4375rem
+  the video fills a 4:5 frame (no plate) and a virtual camera pans and zooms over it, synced to
+  the playing frame (`requestVideoFrameCallback`), so the UI reads and every interaction is in
+  view; source, length and loop stay as recorded (no phone re-encode). Camera keys per recording
+  in `src/data/cameras/` (Fable 5.2 storyboards; author picked the "shots" direction for both:
+  a hold on each action). Slot 02 also moves to the animation in the centre right after Shadow
+  spread changes (holds 10.6–11.75 s), as the desktop recording does, then to the Body click.
+  Travel is smoothstep with a mid-move pull-back so the pan stays near the playbook's limit (measured peak 1.4 frame heights/s: the recorded action times
+  and the video's height cap it); slot 03 cuts with the recording's hard cut at 16.75 s. Without
+  JS: a centred cover crop.

@@ -10,16 +10,21 @@
 // window's edge) is cropped off in the encode, so no edge of the frame shows a line. The loop is
 // a "match" dissolve (author, 2026-12-03): over the last 0.7 s the exported page's astronaut glides
 // onto its place in the app and the app fades in around it, so the seam reads as one shot.
+// Phones (≤ 37.4375rem, author 2026-12-06): the same file, framed, never re-edited. The video fills a
+// 4:5 frame with no plate and a virtual camera (item.phone.keys) pans and zooms over it, synced to
+// the playing frame, so the UI stays readable and every interaction is in view. Without JS the
+// frame shows a centred cover crop.
 import type { ScreenItem } from '../data/visuals';
 interface Props { item: ScreenItem }
 const { item } = Astro.props;
+const phone = item.phone;
 ---
 
-<figure class="sv" data-screen-video>
-  <div class="frame">
+<figure class="sv" data-screen-video data-camera={phone ? JSON.stringify(phone.keys) : undefined} data-w={item.width} data-h={item.height}>
+  <div class:list={['frame', { 'has-cam': phone }]}>
     <video
       class="media"
-      style={`aspect-ratio: ${item.width} / ${item.height}`}
+      style={`--ar: ${item.width} / ${item.height}`}
       muted loop playsinline controls preload="none"
       poster={item.poster}
       width={item.width} height={item.height}
@@ -42,12 +47,23 @@ const { item } = Astro.props;
     position: relative; overflow: hidden; display: grid; place-items: center;
     padding: var(--pad); border-radius: calc(var(--radius) + var(--pad) * 0.5);
   }
-  .media { display: block; width: 100%; height: auto; background: #fff; border-radius: var(--radius); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 16px 40px -16px rgb(0 0 0 / 0.3); }
+  .media { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); background: #fff; border-radius: var(--radius); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 16px 40px -16px rgb(0 0 0 / 0.3); }
   /* ZEN plate: the Cash plate's greens (CashHub.astro), light and dark. */
   .frame { background: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%); }
   :global(:root[data-theme='dark']) .frame { background: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .frame { background: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  }
+  /* Phones: a 4:5 frame filled by the video, no plate (after the plate rules, so it wins over the
+     dark ones at equal specificity). Without JS: a centred cover crop. With JS (.is-cam): the video
+     at a reference scale, moved and zoomed by a transform each frame. */
+  @media (max-width: 37.4375rem) {
+    :global(:root) .frame.has-cam { display: block; padding: 0; aspect-ratio: 4 / 5; background: #fff; }
+    :global(:root) .has-cam .media { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; box-shadow: none; }
+    :global(:root) .has-cam.is-cam .media {
+      position: absolute; left: 0; top: 0; width: var(--vw); height: auto; max-width: none;
+      aspect-ratio: var(--ar); object-fit: fill; transform-origin: 0 0; will-change: transform;
+    }
   }
   .frame.is-live { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
@@ -97,6 +113,65 @@ const { item } = Astro.props;
     frame.addEventListener('click', () => { userPaused = !userPaused; sync(); });
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(frame);
     sync();
+    if (fig.dataset.camera) camera(fig, frame, video);
+  }
+
+  // Phone camera: crop centre (cx, cy) and width w in source pixels per key. Between two keys the
+  // camera eases (smoothstep); a long travel also pulls back mid-way (sin² bump on the width, never
+  // past the widest crop) so the pan aims for 1.1 frame heights a second (the playbook's phone
+  // limit; peaks reach ~1.4 where the recorded actions leave less time). The crop stays inside the
+  // video. Applied on every presented frame (requestVideoFrameCallback, else rAF), so it moves in
+  // step with the recording.
+  function camera(fig: HTMLElement, frame: HTMLElement, video: HTMLVideoElement) {
+    const W = Number(fig.dataset.w), H = Number(fig.dataset.h), REF = 600, VMAX = 1.1;
+    const phoneMq = matchMedia('(max-width: 37.4375rem)');
+    const ease = (p: number) => p * p * (3 - 2 * p);
+    const keys: { t: number; cx: number; cy: number; w: number }[] = JSON.parse(fig.dataset.camera!);
+    let fw = 0;
+    const WC = Math.min(W, H / 1.25); // widest crop that fits
+    // A key's crop as fractions of the free travel (0 = left/top edge, 1 = right/bottom), so a crop
+    // that widens mid-move slides along the video instead of being clamped (no velocity kinks).
+    const frac = (c: number, size: number, full: number) => (full - size < 1 ? 0.5 : Math.min(Math.max((c - size / 2) / (full - size), 0), 1));
+    const at = (t: number) => {
+      const last = keys[keys.length - 1];
+      t = Math.min(Math.max(t, keys[0].t), last.t);
+      let i = 1; while (i < keys.length - 1 && keys[i].t < t) i++;
+      const a = keys[i - 1], b = keys[i], T = b.t - a.t;
+      const p = T > 0 ? (t - a.t) / T : 1, e = ease(p);
+      const wa = Math.min(a.w, WC), wb = Math.min(b.w, WC);
+      const D = Math.hypot(b.cx - a.cx, b.cy - a.cy), hm = ((wa + wb) / 2) * 1.25;
+      const want = T > 0.05 ? Math.max(0, (1.5 * D) / (T * hm * VMAX) - 1) : 0;
+      const bump = Math.min(want, WC / Math.max(wa, wb) - 1);
+      const w = Math.exp(Math.log(wa) + (Math.log(wb) - Math.log(wa)) * e) * (1 + bump * Math.sin(Math.PI * p) ** 2), h = w * 1.25;
+      const ux = frac(a.cx, wa, W) + (frac(b.cx, wb, W) - frac(a.cx, wa, W)) * e;
+      const uy = frac(a.cy, wa * 1.25, H) + (frac(b.cy, wb * 1.25, H) - frac(a.cy, wa * 1.25, H)) * e;
+      return { x: ux * (W - w), y: uy * (H - h), w };
+    };
+    const apply = (t: number) => {
+      if (!fw) return;
+      const r = fw / REF, c = at(t), k = REF / c.w;
+      video.style.transform = `translate(${-c.x * r * k}px, ${-c.y * r * k}px) scale(${k})`;
+    };
+    const measure = () => {
+      const on = phoneMq.matches;
+      frame.classList.toggle('is-cam', on);
+      fw = on ? frame.getBoundingClientRect().width : 0; // fractional, so the crop always covers
+      if (on) { video.style.setProperty('--vw', `${(W * fw) / REF}px`); apply(video.currentTime); }
+      else video.style.transform = '';
+    };
+    const rvfc = 'requestVideoFrameCallback' in video;
+    let raf = 0; // rAF fallback: one loop at a time
+    const tick = (_now: number, meta?: VideoFrameCallbackMetadata) => {
+      apply(meta ? meta.mediaTime : video.currentTime);
+      if (rvfc) video.requestVideoFrameCallback(tick);
+      else raf = video.paused ? 0 : requestAnimationFrame(() => tick(0));
+    };
+    if (rvfc) video.requestVideoFrameCallback(tick);
+    video.addEventListener('play', () => { if (!rvfc && !raf) raf = requestAnimationFrame(() => tick(0)); });
+    video.addEventListener('seeked', () => apply(video.currentTime));
+    new ResizeObserver(measure).observe(frame);
+    phoneMq.addEventListener('change', measure);
+    measure();
   }
 
 </script>
