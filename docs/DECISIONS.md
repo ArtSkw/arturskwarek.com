@@ -1420,8 +1420,9 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   screen transitions (transfers, onboarding states). Claude Code may be named; linking the repo
   and the hosted app is OK (no link field in the template yet).
 - **Fact card:** Years 2026–now · Role "Builder (concept, design & development)" · Team "Me +
-  ZEN.COM Design Team", "14 people testing it daily" · Scope Product Concept, UX/UI Design,
-  Front-end Development, AI Agent Design, Motion Design, Developer Handoff, Team Onboarding.
+  ZEN.COM Design Team", "14 people testing it daily" · Scope Product Concept, Product Design,
+  Front-end Development, AI Agent Design, Motion Design (author, same day: "UX/UI Design" →
+  "Product Design"; "Developer Handoff" and "Team Onboarding" dropped).
 - **Project titles (author):** "ZEN.COM Cash" and "ZEN.COM ZENimator" (were "Cash" and
   "ZENimator"), following "Docplanner Payments" / "Docplanner Websites": the home cards show no
   company name, so the company leads the title. Slugs stay `/projects/cash` and
@@ -1442,7 +1443,8 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   marketing pages and services"; Twisto "Checkout, app, campaigns and brand in Poland";
   Schneider Electric "Web, brand and digital assets for APC campaigns". The `sector` field is no
   longer shown anywhere (kept in the data for now).
-- **Scope "Team Onboarding" stays (author):** the author trained the design team in using the tool.
+- **Scope "Team Onboarding" (author):** first kept (the author trained the design team), then
+  dropped the same day because it reads oddly in the list.
 - **Visuals plan (author, same day):** browser screen recordings of the live app (no Figma),
   edited like the author's v1.2 text-slot demo (camera push-ins, blur transitions, cursor).
   01: a prompt is typed and an SVG illustration exported from Figma is attached, the minutes of
@@ -1454,3 +1456,21 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   folder and file names) or the localhost URL. Delivery: AV1 + H.264, muted, looped, poster,
   loaded near the viewport (`docs/VISUALS-PLAYBOOK.md`). Draft brief (pre-plan):
   `archive/zenimator/VISUALS-BRIEF.md`.
+- **Slot 03 (author, same day):** the v1.2 demo (text slots, localisation, export) as a screen
+  recording in `ScreenVideo.astro`, on **ZEN.COM's green plate** as in Cash (over an unframed
+  edge and a dark "ink" plate). The encode cuts the macOS save dialog (a 0.2 s cross-fade),
+  patches the localhost status bar with the same pixels from a clean frame, and crops the top
+  pixel row (the browser window's dark edge, which read as a border on the plate). AV1 2.8 MB,
+  H.264 3.2 MB, 19.5 s, 1884 × 1078, 60 fps.
+- **Slot 03 loop: "Match" (author, same day)** over a hard cut, a plain dissolve and a blur
+  dissolve: in the last 0.7 s the exported page's astronaut glides (×1.06, about 120 px up) onto
+  its place in the app while the app fades in around it, and the bubble turns from "Coraz bliżej
+  celu…" back to "Almost there…". Built frame by frame from a near-lossless master, then encoded.
+- **Slot 02 (2026-12-06, on the page for the author's review):** the author's own v1.3 recording
+  (open another project, select layers, tune them in the right panel while the animation plays)
+  in the same `ScreenVideo.astro` on the green plate. The encode crops the window's dark rim
+  (12 px a side: the recording's zooms scale it up to 10 px) and patches out the browser's
+  link-preview bubble (the hosted app's URL, about 3 s, bottom left) with the same pixels from a
+  clean frame, warped per frame to follow the camera zoom and its motion blur. Loop: a 0.6 s
+  dissolve from the last frame into the first (both full view, so it reads as a project switch).
+  AV1 3.1 MB, H.264 3.6 MB, 27.7 s, 1696 × 1056, 60 fps.

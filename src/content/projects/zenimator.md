@@ -17,7 +17,7 @@ order: 1
 role: Builder (concept, design & development)
 team: Me + ZEN.COM Design Team
 teamSize: 14 people testing it daily
-scope: [Product Concept, UX/UI Design, Front-end Development, AI Agent Design, Motion Design, Developer Handoff, Team Onboarding]
+scope: [Product Concept, Product Design, Front-end Development, AI Agent Design, Motion Design]
 chapters:
   - |
     A Claude Code agent reads the illustration’s real paths, writes a script that builds the animation, renders frames and judges them, then fixes what looks wrong before the designer sees anything. Its notes and the frames it is checking stream into the app as it works. The designer can also skip the brief: the tool reads the artwork and drafts one, with the beats, what must stay true to the drawing, and how it ends.

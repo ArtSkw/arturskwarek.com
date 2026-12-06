@@ -1,0 +1,102 @@
+---
+// One screen recording of a live product in a case-study slot (ZENimator: the app as it runs in
+// the browser, recorded by the author; no Figma rebuild). AV1 + H.264 with a poster, muted,
+// looped; loads only near the viewport, pauses off-screen, starts paused with reduced motion.
+// Play/pause as in VideoPair: a frosted round button in the bottom-right corner on hover
+// (always on touch screens); once paused it stays, showing Play. A click on the frame does the
+// same. Without JS the video keeps its native controls.
+// Framing (author, 2026-12-03): the recording inset on ZEN.COM's green plate, as in Cash (an
+// unframed edge and a dark "ink" plate were set aside). The source's top pixel row (the browser
+// window's edge) is cropped off in the encode, so no edge of the frame shows a line. The loop is
+// a "match" dissolve (author, 2026-12-03): over the last 0.7 s the exported page's astronaut glides
+// onto its place in the app and the app fades in around it, so the seam reads as one shot.
+import type { ScreenItem } from '../data/visuals';
+interface Props { item: ScreenItem }
+const { item } = Astro.props;
+---
+
+<figure class="sv" data-screen-video>
+  <div class="frame">
+    <video
+      class="media"
+      style={`aspect-ratio: ${item.width} / ${item.height}`}
+      muted loop playsinline controls preload="none"
+      poster={item.poster}
+      width={item.width} height={item.height}
+      aria-label={item.label}
+    >
+      {item.sources.map((s) => <source src={s.src} type={s.type} />)}
+    </video>
+    <button class="toggle" type="button" hidden aria-label="Pause video">
+      <svg class="i i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.75" height="10" rx="1" fill="currentColor" /><rect x="9.25" y="3" width="2.75" height="10" rx="1" fill="currentColor" /></svg>
+      <svg class="i i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.4v9.2c0 .7.8 1.1 1.4.7l6.6-4.6c.5-.3.5-1.1 0-1.4L6.9 2.7c-.6-.4-1.4 0-1.4.7z" fill="currentColor" /></svg>
+    </button>
+  </div>
+</figure>
+
+<style>
+  .sv { margin: 0; }
+  /* The plate: the recording inset, lifted by a soft shadow (no border). */
+  .frame {
+    --btn: 2.25rem; --btn-inset: 1rem; --pad: clamp(0.75rem, 3.5vw, 3rem);
+    position: relative; overflow: hidden; display: grid; place-items: center;
+    padding: var(--pad); border-radius: calc(var(--radius) + var(--pad) * 0.5);
+  }
+  .media { display: block; width: 100%; height: auto; background: #fff; border-radius: var(--radius); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 16px 40px -16px rgb(0 0 0 / 0.3); }
+  /* ZEN plate: the Cash plate's greens (CashHub.astro), light and dark. */
+  .frame { background: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%); }
+  :global(:root[data-theme='dark']) .frame { background: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .frame { background: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  }
+  .frame.is-live { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  /* Play/pause (VideoPair.astro): a 36 px frosted circle, 44 px hit area. */
+  .toggle {
+    position: absolute; right: var(--btn-inset); bottom: var(--btn-inset); z-index: 2;
+    width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; color: #1d1d1f; background: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
+    opacity: 0; scale: 0.9;
+    transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+  }
+  .toggle[hidden] { display: none; }
+  .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+  .frame:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
+  @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
+  .toggle:active { scale: 0.96; }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }
+  .is-paused .i-play { opacity: 1; scale: 1; filter: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .toggle, .i { transition-property: opacity; }
+    .toggle, .i, .is-paused .i-pause, .i-play { scale: 1; filter: none; }
+  }
+
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-screen-video]')) {
+    const frame = fig.querySelector<HTMLElement>('.frame')!;
+    const video = frame.querySelector('video')!;
+    const btn = frame.querySelector<HTMLButtonElement>('.toggle')!;
+    video.removeAttribute('controls');
+    btn.hidden = false;
+    frame.classList.add('is-live');
+    let inView = false;
+    let userPaused = reduce.matches; // reduced motion: start paused, the visitor opts in
+    const sync = () => {
+      const play = inView && !userPaused;
+      if (play && video.paused) video.play().catch(() => {});
+      if (!play && !video.paused) video.pause();
+      frame.classList.toggle('is-paused', userPaused);
+      btn.setAttribute('aria-label', `${userPaused ? 'Play' : 'Pause'} video`);
+    };
+    frame.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(frame);
+    sync();
+  }
+
+</script>
