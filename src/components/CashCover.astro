@@ -1282,7 +1282,11 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
     let playing = false, held = false;
     // The loop plays while the card is in view. Only a change does something, and coming back into view resumes only a
     // loop this code paused (one paused by anything else, e.g. a QA seek, stays as it is).
+    // (a forced sync, after a rebuild, also measures the card now: the observer's last event can be stale, e.g. after
+    // reduced motion is turned off mid-visit)
+    const onScreen = () => { const r = root.getBoundingClientRect(); return r.bottom > 0.15 * r.height && r.top < innerHeight - 0.15 * r.height && r.width > 0; };
     const sync = (force = false) => {
+      if (force && !inView && onScreen()) inView = true;
       if (!force && inView === playing) return;
       playing = inView;
       if (!inView) { held = force || anims.some((a) => a.playState === 'running'); anims.forEach((a) => a.pause()); return; }
