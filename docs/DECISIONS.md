@@ -1550,3 +1550,24 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     with some treasures found and some hidden and the new one landing in its slot. The paw prints are
     shorter. The game's English UI is used, since the site is in English. The game gets a polish pass
     first, in a separate session run by the author.
+  - After the polish pass (2026-12-06). Takes D and E failed fresh review: the celebration and the
+    reward missed each other, there was a jump cut, and the tail sat still. The author's direction
+    for the next take:
+    - Open with a short, quick intro: the jungle revealed by leaves, as on the game's first launch,
+      then a quick look at all the dino friends, then the quest card.
+    - The friend is Mazu or Rocky, for their colours. Keep the same kinds of animation: celebration,
+      joy, reaction. Nothing covers her (no leaf or bush in front).
+    - The maze fills most of the space framed by the jungle, with no empty sand beside it.
+    - In the collection, the camera moves close and glides through the treasures and their details.
+      The whole panel shown full-width is hard to read on a small card.
+    - Fable plans the creative direction and reviews; Opus builds.
+  - Take F plan (Fable): "Mazu collects shells". It runs: the game's short opening (curtains, the
+    five friends) → Mazu's quest → a 9×7 maze filling the jungle frame, with Mazu, the treasure and
+    the chest kept in one shot → a close glide through the collection → a cut back to the curtains.
+    The author (2026-12-06): the friends get the same full reaction art as Tiny (wave, cheer
+    breakdowns, awe), Mazu first, made in the game before the full render. The friend on screen in
+    the trailer must be the game's most polished art and motion.
+  - The collection looks sparse up close (author, 2026-12-06). The game gets four new classic
+    treasures (not Giganto's) as a middle row, making 3 × 4. The game's agent proposes candidates,
+    the author picks four, and they are painted at the level of the best existing treasures. The
+    collection shot is re-planned after that.
