@@ -1692,3 +1692,4 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     132 → 53 (paused 39); 1440: 98 → 54, 30 → 11 (paused 37). What is left is the ribbon's drawing while a curl lives
     and the windows themselves.
 - **ZEN.COM Cash closed (author, 2026-12-06):** the home cover ships after the Fable 5.2 review fixes (P1–P3), the main-thread pass and a clean security check. Next tasks move on from Cash.
+- **Cash dev controls removed (author, 2026-12-06):** the cover's jump and ribbon panel and the `/dev/cash-cover/` review page are gone. Cash needs no dev controls any more; the keyframes are unchanged (kfhash identical at 1440 and 390).
