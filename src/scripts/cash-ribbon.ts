@@ -5,10 +5,12 @@
 // drawn on from its faded start with the brush's flick leading (a long soft ease-out), the flick's drop falls off as the
 // head arrives, it holds and leaves edge-on (the author's pick of three, round 5c); a slight turn and breath, no travel. One layer directly above the plate's background, under every device and screen, so it never covers
 // UI (slot 03's monitor curl too: it winds round the monitor's corner, fully behind).
-// Clock: one WAAPI `visibility` track in the slot's own track list (hidden outside the curls: frame 0, the seam, no JS
-// and reduced motion never show it); a rAF reads that track's time and draws the frame from it alone, so pause, seek,
-// sync and the QA tools drive it like every other track. The turn and the layer's opacity are WAAPI tracks on the layer's
-// HTML box in the same list (seekable, compositor-run).
+// Clock: the layer's opacity track (0 outside the curls: frame 0, the seam, no JS and reduced motion never show it) in
+// the slot's own track list, compositor-run; a rAF reads that track's time and draws the frame from it alone, so pause,
+// seek, sync and the QA tools drive it like every other track. The rAF runs only around a live curl (and while the clock
+// isn't running: a seek can land anywhere); between curls a timer waits for the next one, so a playing loop costs the
+// main thread nothing there. The turn is a WAAPI track on the layer's HTML box in the same list (seekable,
+// compositor-run).
 
 const NS = 'http://www.w3.org/2000/svg';
 const GREEN = '#22E243';
@@ -133,7 +135,7 @@ export function cashRibbon(plate: HTMLElement) {
   box.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;visibility:hidden;transform-origin:0 0;will-change:transform';
   svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden';
   box.append(svg);
-  let curls: Built[] = [], clock: Animation | null = null, D = 1, last = -1, raf = 0, seen = false, fresh = true;
+  let curls: Built[] = [], clock: Animation | null = null, D = 1, last = -1, raf = 0, timer = 0, seen = false, fresh = true;
 
   const at = (p: Built, s: number): [number, number, number, number] => {
     const f = Math.min(Math.max(s / p.L, 0), 1) * p.n, i = Math.min(p.n - 1, f | 0), k = f - i, a = i * 2;
@@ -247,20 +249,31 @@ export function cashRibbon(plate: HTMLElement) {
     if (p.start === 'flick') glyph(l.tip0, p, s0, true, k);
   };
 
+  // loop ms until the frame loop is needed again: 0 within MARGIN of a live curl (either side), else the time to the next
+  // curl's start less MARGIN
+  const MARGIN = 300;
+  const wait = (t: number) => {
+    let w = Infinity;
+    for (const p of curls) { const s = (((t - p.t0 + MARGIN) % D) + D) % D; if (s < p.life + 2 * MARGIN) return 0; w = Math.min(w, D - s); }
+    return w;
+  };
   const tick = () => {
-    raf = 0;
+    raf = 0; clearTimeout(timer); timer = 0;
     if (!seen || !clock) return;
     const ct = clock.currentTime;
-    if (ct !== null) { const t = ((Number(ct) % D) + D) % D, f = fresh && Number(ct) < D, k = f ? -1 - t : t; if (k !== last) { last = k; draw(t, f); } }
-    raf = requestAnimationFrame(tick);
+    let t = 0;
+    if (ct !== null) { t = ((Number(ct) % D) + D) % D; const f = fresh && Number(ct) < D, k = f ? -1 - t : t; if (k !== last) { last = k; draw(t, f); } }
+    const r = clock.playbackRate, w = ct !== null && clock.playState === 'running' && r > 0 ? wait(t) : 0;
+    if (w <= 0) raf = requestAnimationFrame(tick);
+    else timer = window.setTimeout(tick, Math.min(250, w / r)); // (≤ 250 ms: a seek while playing is picked up soon)
   };
-  const kick = () => { if (seen && clock && !raf) raf = requestAnimationFrame(tick); };
+  const kick = () => { if (seen && clock && !raf) { clearTimeout(timer); timer = 0; raf = requestAnimationFrame(tick); } };
   // (the last entry of a batch, and the box measured now: a batch can still carry the state from before the scroll)
   const onScreen = () => { const r = plate.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
   new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting || onScreen(); kick(); }).observe(plate);
 
   const clear = () => {
-    clock = null; curls = []; last = -1;
+    clock = null; curls = []; last = -1; clearTimeout(timer); timer = 0;
     svg.replaceChildren(); box.remove();
   };
 
@@ -345,15 +358,13 @@ export function cashRibbon(plate: HTMLElement) {
     rel.forEach((x) => (x.currentTime = keep));
     // (dev) never two at once, ≥ 1.5 s between one curl's end and the next one's start (across the seam too)
     if (import.meta.env.DEV) curls.forEach((p, k) => { const q = curls[(k + 1) % curls.length], gap = q.t0 + (k + 1 === curls.length ? D : 0) - (p.t0 + p.life); if (curls.length > 1 && gap < 1500) warn.push(`ribbon gap ${Math.round(gap)} ms after ${p.shape} (t0 ${p.t0})`); });
-    // the clocks: visible only while a curl lives (hidden at 0 and D, unless a curl spans the seam)
-    const kf = steps('visibility', 'visible', 'hidden');
     const track = (el: Element, k: Keyframe[]) => { const an = new Animation(new KeyframeEffect(el, k, { duration: D, iterations: Infinity, fill: 'both' }), document.timeline); an.currentTime = keep; list.push(an); return an; };
-    clock = track(box, kf);
     track(box, turnKf());
-    // the layer's opacity: 1 from a curl's start to its end, 0 from there until the next curl's start. The compositor runs
-    // this track a frame or two ahead of the main thread that hides the drawing: an opacity back at 1 at the curl's end
-    // showed the last drawn frame again (the end-of-exit blink, round 5c review)
-    if (curls.length) track(box, steps('opacity', '1', '0'));
+    // the layer's opacity, the clock: 1 from a curl's start to its end, 0 from there until the next curl's start (0 at 0
+    // and D, unless a curl spans the seam). The compositor runs this track a frame or two ahead of the main thread that
+    // hides the drawing: an opacity back at 1 at the curl's end showed the last drawn frame again (the end-of-exit blink,
+    // round 5c review). (Was a `visibility` step track as well: the same pixels, but it ran on the main thread every frame.)
+    if (curls.length) { clock = track(box, steps('opacity', '1', '0')); box.style.visibility = 'visible'; }
     if (import.meta.env.DEV) {
       warn.forEach((w) => console.warn(`[ribbon] ${w}`));
       // (dev, QA) the curls, and 60 points of each centre line as drawn now (plate px), for the visible-share gate

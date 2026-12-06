@@ -15,7 +15,7 @@ await send("Emulation.setDeviceMetricsOverride",{width:w,height:m?844:1000,devic
 await send("Emulation.setEmulatedMedia",{features:[{name:'hover',value:m?'none':'hover'},{name:'pointer',value:m?'coarse':'fine'}]});
 await send("Emulation.setTouchEmulationEnabled",{enabled:m,maxTouchPoints:m?5:1});
 await send("Page.navigate",{url:'http://localhost:4321/'}); await wait(5000);
-const covers=[['Docplanner','[data-dwc]','.fr'],['Twisto','.cv',':scope > .el'],['Schneider','[data-scv]',":scope .el:not([data-k^='b-wipe'])"],['Payments','[data-dpc]',":scope > [data-k='desk'], :scope > [data-k='ph'], :scope > [data-k='mob'] > [data-k='D'], :scope > [data-k='mob'] > [data-k='avD'], :scope > [data-k='pmob'] > [data-k='avP']"]];
+const covers=[['Docplanner','[data-dwc]','.fr'],['Twisto','.cv',':scope > .el'],['Schneider','[data-scv]',":scope .el:not([data-k^='b-wipe'])"],['Cash','[data-cv]',':scope .cv-o, :scope .cv-deck > .kd'],['Payments','[data-dpc]',":scope > [data-k='desk'], :scope > [data-k='ph'], :scope > [data-k='mob'] > [data-k='D'], :scope > [data-k='mob'] > [data-k='avD'], :scope > [data-k='pmob'] > [data-k='avP']"]];
 for (const [name,rootSel,laySel] of covers) {
   const r=await send("Runtime.evaluate",{returnByValue:true,expression:`(()=>{
     const R=document.querySelector(${JSON.stringify(rootSel)}); const rc=R.getBoundingClientRect();

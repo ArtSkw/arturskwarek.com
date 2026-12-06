@@ -20,7 +20,7 @@ done.
 | Piece | Status |
 |---|---|
 | Slots 01–03 (`CashHub`, `CashEuronet`, `CashCard`) | Final (2026-12-05): all formats incl. 4:5, hub illustration entry, ZEN green ribbon (`src/scripts/cash-ribbon.ts`, DECISIONS "Ribbon round 5 approved") |
-| Cash home cover | Not started |
+| Cash home cover (`CashCover.astro`) | B "Up close": approved (round 5); final round built (2026-12-06: Fable fixes, main-thread windows, ribbon rAF only around curls), in review on `/dev/cash-cover/`; DECISIONS "Cash cover B, final round" |
 | Copy (`src/content/projects/cash.md`, `draft: true`) | Rewrite to the new chapter order after the visuals; the author reviews copy last |
 
 ## Open items
