@@ -1,0 +1,27 @@
+---
+// Dev-only review pages (never built for production: no paths outside `astro dev`).
+// /dev/cash-cover: the Cash home cover alone, at its real card size, so the author can judge it
+// without the other covers playing on the same page.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { page: 'cash-cover' } }] : [];
+}
+const cash = (await getCollection('projects')).filter((p) => p.id === 'cash');
+---
+
+<Base>
+  <section class="work">
+    <ProjectGrid projects={cash} />
+  </section>
+</Base>
+
+<style>
+  .work { margin-top: clamp(4rem, 9vw, 6rem); margin-bottom: 12rem; }
+  /* one card, centred, at the width of a home card */
+  @media (min-width: 40.01rem) {
+    .work :global(.grid) { grid-template-columns: calc(50% - var(--gutter) / 2); justify-content: center; }
+  }
+</style>

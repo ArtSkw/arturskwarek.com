@@ -293,6 +293,12 @@ Author quotes are translated from Polish.
 - **Heavy builds in slices:** measuring layouts and generating keyframes yields to the browser
   every few steps (each slice well under 50 ms at Lighthouse's 4× CPU throttle), then all
   animations start together, paused at 0 and played in one call (mobile TBT 340 → 20–30 ms).
+- **Per-frame cost of a playing cover (Cash cover, 2026-12-06):** never animate `clip-path` (Chrome
+  re-rasters its mask on every frame of the loop, even while the clip holds still: the cover's whole
+  raster cost; cut with an opaque panel plus a composited corner cap instead). Transforms on SVG
+  elements, the outer `<svg>` included, never composite: put the track on an HTML box around the SVG.
+  A track that never changes is an inline style, not an animation. Measure the cost per frame in a
+  trace with the cover playing and paused (headless at 60 fps is stable enough), not by feel.
 - **Phones get their own composition**, not a magnified desktop one: one page at a time, each
   rising over the last; marks on one page; a tall plate never shows an empty frame (put the rest
   of the page under a short live top).
@@ -411,13 +417,16 @@ The approved bar for every ZEN.COM visual (Cash 02, 03, ZENimator). Reference bu
 - Between 58.75rem and 75rem the plate is 3:2, so 12 dp text never drops under ~8 px.
 
 **Phone widths (4:5)**
-- One screen at a time; the camera travels between them (CALM, 1.3–1.6 s, peak ≤ ~1.1 plate
-  heights/s, one smooth arc). Neighbours, rim and shadow included, stay fully outside the plate
+- One screen at a time; the camera travels between them in one smooth bell-shaped arc of
+  ~0.9–1.1 s (up to ~1.3 s for long distances; 1.3–1.6 s read as too slow, author 2026-12-03). Neighbours, rim and shadow included, stay fully outside the plate
   when a screen is settled: widen the gap, don't crop.
 - Scale ~0.72 px per dp (a slight zoom-out; 15 dp text ≈ 11 px). Pan top → bottom only on
   screens with content lower down worth reading; screens with content up top don't pan.
 - The action waits for the camera: nothing draws or types while the frame still moves (a check
   drawn mid-travel was a P1).
+- Smooth beats fast for dwell, not for travel: let a detail read, but camera moves between
+  screens stay brisk (CALM 1.3–1.6 s read as too slow on phones; aim ~0.9–1.1 s, one arc).
+  Loop length is not a goal in itself (author, 2026-12-03).
 
 **Screens**
 - Figma fidelity: hatch fills rebuilt from Figma's values (ZEN: 32 dp tile, #161616 at 15 %,
@@ -450,3 +459,28 @@ The approved bar for every ZEN.COM visual (Cash 02, 03, ZENimator). Reference bu
 switch → the author picks live and tunes → a fresh Fable review (P1/P2/P3 with exact values,
 plus optional bold ideas built as switchable variants) → the author picks → all switches and
 losing code removed.
+
+**Added after Cash slots 02–03 (2026-12-01 → 03)**
+- Drawn objects (an ATM, a laptop, a monitor, a shop mock) follow the ZenDS illustration grammar:
+  one even line, each part outlined once, 2–3 solid black shapes for weight, ZEN green as the only
+  accent, no hatch fields on the object. Overdrawing (seams, side faces, many hatch areas) reads
+  busy; reference `CashEuronet.astro`, spec `archive/zen-cash/directions/slot02-zends-variant.md`.
+- Hardware follows the real device (the Euronet photo mockup in Figma); never add parts a machine
+  doesn't have (speaker grille, receipt slot, lens). Readability may win over a real proportion
+  only where the author says (the wide note slot with the 50 · 50 · 100 fan).
+- The off-focus device in a close-up gets a soft depth-of-field blur (~0.005 W, ≤ 8 px) with haze,
+  ramped with the camera; close-ups centre the object with equal margins (measured ≤ 1 px).
+- A carried or tilted phone gets the frame's soft shadow on what's behind it and a thin #222 side
+  face; never a drawn/hatched shadow.
+- Screen fidelity is checked against Figma at DPR 2: type family and weight per element (Inter in
+  Figma → Geist SemiBold stand-in; Nunito for ZEN app/web), rows' icon/text alignment, rounded
+  boxes keep every corner at every moment of a change (animate a clip with a fixed radius), timer
+  rings and spinners as clean stroke arcs with one stroke weight and diameter.
+- Product delights follow one grammar per object: a subtle reaction on an intermediate step
+  (blink, 2–3° lean, ≤ 450 ms) and one hop of joy on success; never two hops for the same thing.
+- People/role markers: real ZenDS person or place illustrations in a ringed medallion (coin roll
+  in, figure pops up and blinks, ducks and rolls out), one per side, never two on screen at once.
+- An ending that "uses up" an object must say so at once (a stamp from the UI it came from, then
+  confetti of its own artwork) and return to frame 0 quickly (≈ 250 ms hold, ≈ 1.25 s home).
+- QA traps: seek with playback frozen (frames come out late otherwise); `kfhash.mjs` hashes in the
+  page; kill every headless Chrome and stray `astro check` when an agent finishes.

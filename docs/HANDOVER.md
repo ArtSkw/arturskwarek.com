@@ -1,70 +1,46 @@
-# Handover — state of the work (2026-11-27)
+# Handover — state of the work (2026-12-05)
 
-For the next session (ZEN.COM case studies onward). Read with `CLAUDE.md`, `docs/BRIEF.md`,
-`docs/DECISIONS.md`, `docs/VISUALS-PLAYBOOK.md` (§8 has the newest lessons) and `docs/MOTION.md`.
-Update or delete this file when its items are done.
+For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md` (the ZEN.COM Cash
+sections 2026-11-28 → 2026-12-03 and the "Open" list at the top), `docs/VISUALS-PLAYBOOK.md`
+(§9 holds the ZEN.COM lessons) and `docs/MOTION.md`. Update or delete this file when its items are
+done.
 
 ## Where the work lives
 
-- Worktree: `~/.paradev/worktrees/personal_website/zapoznaj-sie-z-kontekstem-81e1e9fb`, branch
-  `poznanie-kontekstu-projek-81e1e9fb`. Last commit: `85d7071` (Schneider cover fix).
-- Committed in `a6f044f` (checkpoint) and the "Payments home cover" commit after it. The copy work runs in a
-  separate workspace on branch `case-study-copy` (from `a6f044f`); merge it back when done.
-- What these commits contain:
-  - Docplanner Payments: `src/components/DpPayArea.astro` (slot 01), `DpPayWallet.astro` (02),
-    `DpPayLoop.astro` (03), `DpPayCover.astro` (home cover), `src/assets/projects/docplanner-payments/`,
-    plus wiring in `src/data/visuals.ts`, `src/pages/projects/[slug].astro`, `ProjectGrid.astro`,
-    `src/styles/global.css` (`--pay-plate`), `scripts/check-cover-fragments.mjs` (cover entry).
-  - Schneider: second poster's icons smaller and left-aligned (variant B) —
-    `campaign/flyer-configurator.png` / `-hd.webp`, `SchneiderCover.astro`.
-  - Docs: `DECISIONS.md`, `VISUALS-PLAYBOOK.md`, this file.
+- Worktree `~/.paradev/worktrees/personal_website/zen-cash`, branch `zen-cash` (not pushed).
+  Dev server on :4321. Commits: `93a4df2` (WIP snapshot) and the commit after it (Cash slot 03 done
+  for desktop, site-wide review).
+- ZENimator content runs in a separate workspace on branch `zenimator`, created from `93a4df2`,
+  dev server on :4340. Merge it back when its copy is picked.
+- Git-ignored working material: `archive/zen-cash/` (Figma exports, directions, reviews with
+  evidence), `archive/site-review/` (the site-wide review).
 
-## Docplanner Payments — status
+## ZEN.COM Cash — status
 
 | Piece | Status |
 |---|---|
-| 01 Payments Area, 16:9 | Approved |
-| 01 narrow (4:5) | Approved: desktop-only, camera-led (50.5 s), toasts centred |
-| 02 Wallet (one phone + medallion avatars) | Approved: centred avatars, doctor's sparkles, exit B, desktop avatars +5% |
-| 03 Call and response, 16:9 | Approved |
-| 03 narrow (4:5) | Approved: camera-led, list → "See details" → frame 0 (19.7 s), Created column out of frame |
-| Glitch audit of 01–03 | Done (7 fixes, see DECISIONS / playbook §8) |
-| Home cover `DpPayCover` | Approved and committed ("Payments home cover" commit): author's scenario, Carry, Burst, 33 s desktop / 36 s phone card |
+| Slots 01–03 (`CashHub`, `CashEuronet`, `CashCard`) | Final (2026-12-05): all formats incl. 4:5, hub illustration entry, ZEN green ribbon (`src/scripts/cash-ribbon.ts`, DECISIONS "Ribbon round 5 approved") |
+| Cash home cover (`CashCover.astro`) | B "Up close": approved (round 5); final round built (2026-12-06: Fable fixes, main-thread windows, ribbon rAF only around curls), in review on `/dev/cash-cover/`; DECISIONS "Cash cover B, final round" |
+| Copy (`src/content/projects/cash.md`, `draft: true`) | Rewrite to the new chapter order after the visuals; the author reviews copy last |
 
-Still to do for Payments, after the cover is approved:
-1. Decide whether the dev Jump panels/chips stay (dev-only) or go.
-2. Full gates: `npm run build`, `npm run check:urls`, Lighthouse ≥ 95 (home + the case study;
-   mobile TBT — two 70–80 ms load tasks at 4× CPU in 01–03 may cost ~50 ms), screenshots at
-   390 / 768 / 1440 in light and dark reviewed by a fresh reviewer, a headed browser and Safari.
-3. Commit when the author asks.
+## Open items
 
-Known open nits: 02 patient medallion in the case study still has a ✓ badge (the author asked to
-replace it on the cover; ask whether 02 should follow). The cover adds ~177 KB of inline SVG to the
-home page.
-
-## Next: ZEN.COM
-
-BRIEF §4 lists two new case studies first in the order: **ZEN.COM — Cash** and **ZEN.COM —
-ZENimator** (home grid order: ZENimator, Cash, Payments, Websites, Twisto, Schneider). Figma files
-for ZEN.COM aren't linked yet (DECISIONS: "the author sends the links later") — ask for them.
-Start with the playbook's checklist (§7): real assets inventory → the author picks per slot →
-directions behind a dev switcher → Fable plans, Opus builds, Fable reviews; Fable takes over
-only at the author's word (playbook §1 step 4).
+1. The site-wide review (`archive/site-review/site-review-1.md`): the author picks which findings to apply.
+2. ZEN polish pass (DECISIONS "Open"): Zenek and halo discs (the Cash ribbons are done).
+3. Lighthouse home on mobile scores 82–93 (TBT 140–206 ms, LCP 2.8–4.3 s, noisy); the home page has no
+   Cash changes, so this predates the branch — look at the covers' load work. `/projects/cash`:
+   mobile 96, desktop 99, accessibility 100; SEO 63 only because the draft is `noindex`.
+4. Type checking: `astro check` needs `@astrojs/check` + `typescript` (not installed; ask before adding).
+5. Before main: widths 320/390/768/1024/1440 × light/dark reviewed by a fresh reviewer, a headed
+   browser and Safari, the `.htaccess` DEFLATE rule verified on OVH.
 
 ## Tools
 
 - Dev server: `npx astro dev --background` (port 4321); production check: `npm run build` then
-  `npx astro preview`.
-- Headless Chrome over CDP on :9333:
-  `~/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --remote-debugging-port=9333 --user-data-dir=<scratch>/chrome-prof about:blank`
-  (open your own tabs via `/json/new`, close them after).
-- QA toolkit: `scripts/qa/` (README has one example per tool and the playbook gate each serves):
-  `capture.mjs`, `sheet.py`, `speed.mjs` + `speed.py`, `kfhash.mjs`, `overflow.mjs`, `seam.mjs`,
-  `live.mjs`, `nojs.mjs`, `load.mjs`, `imgdiff.py`, shared `cdp.mjs`. Python tools need Pillow
-  (run plain `python3`, not `-I`). No generic tool yet for sharpness at the largest zoom or caption
-  contrast under the hover glass.
-- To check when picking Payments up again (found by the toolkit's smoke test, not investigated):
-  `nojs.mjs` reports 20–49 elements on the case-study page whose t=0 pose differs from the resting
-  CSS (may be off-plate pieces hidden at frame 0, or a real "resting CSS = frame 0" gap);
-  `load.mjs` at Fast 3G + 4× CPU flagged `illu-doctor.svg` visible before it had loaded (~8.5 s);
-  `speed.py` flagged one multi-peak cover camera move at ~21.4 s (the cover is being rebuilt).
+  `npx astro preview` (a preview may already run on :4398).
+- QA toolkit `scripts/qa/` (README). Seek with playback frozen; `kfhash.mjs` now hashes in the page
+  (big visuals used to stall it). Headless Chrome:
+  `~/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --remote-debugging-port=<port> --user-data-dir=<scratch>/chrome-prof about:blank`
+  — one port per agent, killed when done.
+- Lighthouse from the npx cache: `~/.npm/_npx/0f94ee7615faf582/node_modules/.bin/lighthouse` with
+  `CHROME_PATH` set to the headless shell above.
