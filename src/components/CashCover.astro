@@ -738,7 +738,7 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
   type Add = (k: string, f: (t: number) => KF) => void;
   // A pose in card px: top left (a card: its centre), px per design unit (dp, ku, card unit), opacity, turn (deg)
   type Po = { x: number; y: number; s: number; o: number; r?: number };
-  type Plan = { D: number; T: Record<string, number>; jumps: [string, number][]; build: (k: Kit) => RibbonCurl[] };
+  type Plan = { D: number; T: Record<string, number>; build: (k: Kit) => RibbonCurl[] };
   type Kit = {
     W: number; H: number; n: boolean; add: Add; q: (k: string) => HTMLElement | null;
     obj: (k: string, f: (t: number) => Po, rc?: [number, number]) => void; card: (k: string, f: (t: number) => Po & { sx?: number; sy?: number }) => void;
@@ -1015,7 +1015,7 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
     // 800 ms)
     T.rise = T.rbn + 1200 + 350 - 150;
     const D = T.rbn + 1200 + 350 + 600 + 50; T.seam = T.rise;
-    return { D, T, jumps: [['Hub', 0], ['Methods', T.meth], ['ATM', T.atm], ['Completed', T.done], ['Deck', T.deck], ['Shop', T.pb + 900], ['Checkout', T.focus], ['Paid', T.proc + 1500], ['Finale', T.fin], ['Seam', T.rise]], build: (k) => {
+    return { D, T, build: (k) => {
       const { add, obj, card } = k, m = (n ? 0.04 : 0.05) * W, go = 1.3 * H;
       // ---- act 1, the hub: frame 0 the phone 0.67 of the card wide, its top in, cut at the foot (the CSS still), the
       // art's entry from t 0; back until every tile shows (the screen's content, to 680 dp); as the methods rise, in
@@ -1276,8 +1276,7 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-cv]')) {
     const rm = matchMedia('(prefers-reduced-motion: reduce)');
-    let still = rm.matches, anims: Animation[] = [], inView = false, ready = false, w = 0, h = 0, rt = 0, gen = 0, ribbon = true;
-    if (import.meta.env.DEV) { try { if (localStorage.getItem('cv-cash-ribbon') === '0') ribbon = false; } catch { /* storage off */ } }
+    let still = rm.matches, anims: Animation[] = [], inView = false, ready = false, w = 0, h = 0, rt = 0, gen = 0;
     const rb = cashRibbon(root.querySelector<HTMLElement>('.cv-rbh')!);
     let playing = false, held = false;
     // The loop plays while the card is in view. Only a change does something, and coming back into view resumes only a
@@ -1345,10 +1344,9 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
         if (k === 'cd2') add(shK, (t) => ({ opacity: n4(f(t).o > 0.001 && f(t).s > F * 0.9 ? 0.6 : 0) }));
       };
       let followF: ((t: number) => { x: number; y: number }) | null = null;
-      const kit: Kit = { W, H, n, add, q, obj, card, follow: (f) => { followF = f; }, rb: ribbon, still, root };
+      const kit: Kit = { W, H, n, add, q, obj, card, follow: (f) => { followF = f; }, rb: true, still, root };
       // (the cover's tempo, round 5c: drawn on 1500 ms, held 450, the edge-on exit 1000)
-      const ov = import.meta.env.DEV ? ((root as HTMLElement & { __rbOv?: Record<string, Partial<RibbonCurl>[]> }).__rbOv?.[n ? 'n' : 'w'] ?? []) : [];
-      const curls = plan.build(kit).map((c, i) => ({ on: 1500, hold: 450, out: 1000, ...c, ...(ov[i] ?? {}) }));
+      const curls = plan.build(kit).map((c) => ({ on: 1500, hold: 450, out: 1000, ...c }));
       if (followF) { const ff = followF as (t: number) => { x: number; y: number }; add('rbh', (t) => { const d = ff(t); return { transform: `translate(${px(d.x)}, ${px(d.y)})` }; }); }
       if (import.meta.env.DEV) (root as HTMLElement & { qaT?: object }).qaT = { ...plan.T, D };
       if (still) {
@@ -1416,7 +1414,6 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
       anims.forEach((a) => (a.currentTime = 0));
       wrap();
       sync(true);
-      if (import.meta.env.DEV) (root as HTMLElement & { __cvDev?: () => void }).__cvDev?.();
     };
 
     const go = (force = false) => {
@@ -1433,44 +1430,5 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
     }, { rootMargin: '100% 0px' });
     near.observe(root);
     new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(() => go(), 150); }).observe(root);
-
-    // ---------------- dev: jumps and the ribbon toggle (never in production) ----------------
-    if (import.meta.env.DEV) {
-      // (its styles live here, not in the component's CSS, so the production stylesheet never carries them)
-      if (!document.getElementById('cv-dev-css')) {
-        const css = document.createElement('style'); css.id = 'cv-dev-css';
-        // under the card, never wider than it
-        css.textContent = `.cv-dev { position: absolute; z-index: 30; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; box-sizing: border-box;
-    padding: 6px; border-radius: 10px; background: rgb(20 20 20 / 0.82); color: #fff; font: 500 12px/1.2 system-ui, sans-serif; }
-  .cv-dev button { min-width: 0; padding: 5px 8px; border: 0; border-radius: 6px; background: rgb(255 255 255 / 0.12); color: inherit; font: inherit; cursor: pointer; white-space: normal; }
-  .cv-dev button[aria-pressed='true'] { background: #22e243; color: #0b1a10; }
-  .cv-dev i { width: 1px; height: 16px; background: rgb(255 255 255 / 0.25); }`;
-        document.head.append(css);
-      }
-      const card = root.closest('.preview') as HTMLElement | null;
-      const panel = document.createElement('div');
-      panel.className = 'cv-dev'; panel.setAttribute('aria-label', 'Cash cover (dev)');
-      document.body.append(panel);
-      const place = () => {
-        if (!card) return;
-        const r = card.getBoundingClientRect(), vw = document.documentElement.clientWidth, left = Math.max(8, r.left + scrollX), wd = Math.min(r.width, vw - 16);
-        Object.assign(panel.style, { left: `${left}px`, top: `${r.bottom + scrollY + 6}px`, maxWidth: `${wd}px`, width: `${wd}px` });
-      };
-      const btn = (label: string, on: boolean, fn: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); fn(); }); return b; };
-      const render = () => {
-        panel.replaceChildren();
-        for (const [label, at] of plan?.jumps ?? []) panel.append(btn(label, false, () => { anims.forEach((a) => (a.currentTime = at)); sync(true); }));
-        panel.append(document.createElement('i'));
-        panel.append(btn(ribbon ? 'Ribbon on' : 'Ribbon off', ribbon, () => { ribbon = !ribbon; try { localStorage.setItem('cv-cash-ribbon', ribbon ? '1' : '0'); } catch { /* storage off */ } render(); go(true); }));
-      };
-      // (event-driven: the panel sits in page coordinates, so only a layout change moves it; never a timer that forces
-      // layout on the whole page while it scrolls)
-      let pr = 0;
-      const queue = () => { if (!pr) pr = requestAnimationFrame(() => { pr = 0; place(); }); };
-      new ResizeObserver(queue).observe(document.documentElement);
-      if (card) new ResizeObserver(queue).observe(card);
-      (root as HTMLElement & { __cvDev?: () => void }).__cvDev = () => { render(); queue(); };
-      place(); render();
-    }
   }
 </script>
