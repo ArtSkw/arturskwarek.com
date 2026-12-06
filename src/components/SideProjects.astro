@@ -1,11 +1,20 @@
 ---
-// Side projects ("after hours"): a centred heading, then a mosaic of cards (two columns
-// of uneven heights) that link straight to the live project, GitHub as a second link.
-// The card surface is reserved for an animated preview later.
-import { headings } from '../data/site';
+// Side projects ("after hours"): a centred heading, then a mosaic of cards (two columns of uneven
+// heights). Each card works like the work grid's previews (ProjectGrid.astro): the whole card links
+// to the live project (new tab); hover/focus brings the same glass mat, flowing in from the side the
+// pointer entered, and a bar at the bottom with the title, the description under it, and a GitHub
+// icon on the right that opens the repo (new tab). The bar is as tall as its text (measured).
+// The GitHub link is a sibling of the card link (links can't nest), positioned on the bar.
+// Touch: no hover, so on tablets the bar is always there and the cover ends above it; on phones
+// (touch, ≤ 40rem) the cover fills the card with no bar, as the work grid, and the GitHub link is a
+// round icon button in the top-right corner (the plates' play/pause look, .media-toggle).
+// Reduced motion: no scale, no flow, fades only. The glass styles mirror ProjectGrid.astro.
+import { Picture } from 'astro:assets';
+import { headings, newTab } from '../data/site';
 import { sideProjects } from '../data/side-projects';
-import { newTab } from '../data/site';
 import NewTab from './NewTab.astro';
+import Icon from './Icon.astro';
+
 ---
 
 <section id="side-projects" class="side" aria-labelledby="after-h">
@@ -13,55 +22,250 @@ import NewTab from './NewTab.astro';
 
   <ul class="cards bleed">
     {sideProjects.map((s) => (
-      <li class="card">
-        <div class="art" aria-hidden="true"></div>
-        <div class="info">
-          <h3><a href={s.url} class="card-link" {...newTab}>{s.name}<span class="arrow" aria-hidden="true"> ↗</span><NewTab /></a></h3>
-          <p class="soft">{s.description}</p>
-          <a class="repo" href={s.repo} {...newTab}>GitHub<span class="sr-only"> repository for {s.name}</span><NewTab /></a>
-        </div>
+      <li class="card" data-sp-card>
+        <a href={s.url} class="preview" {...newTab}>
+          <div class="surface">
+            <Picture class="cover" src={s.film.poster} formats={['avif', 'webp']} alt="" widths={[720, 1080, 1280]} sizes="(min-width: 80rem) 640px, (min-width: 48rem) 50vw, 100vw" loading="lazy" />
+            <video class="cover" data-sp-film muted playsinline loop preload="none" width="1280" height="960" aria-hidden="true">
+              <source src={s.film.av1} type='video/mp4; codecs="av01.0.08M.10"' />
+              <source src={s.film.h264} type="video/mp4" />
+            </video>
+          </div>
+          <span class="glass" aria-hidden="true"><span class="lip"></span><span class="sweep"></span></span>
+          <div class="caption" data-sp-caption>
+            <h3>{s.name}</h3>
+            <p>{s.description}</p>
+          </div>
+          <NewTab />
+        </a>
+        <a class="repo" href={s.repo} {...newTab}>
+          <Icon name="github" />
+          <span class="sr-only">{s.name} on GitHub</span><NewTab />
+          <span class="tip" aria-hidden="true">View on GitHub</span>
+        </a>
       </li>
     ))}
   </ul>
 </section>
 
+<script>
+  // Which side the pointer came in from (the mat flows from there; keyboard: the bottom), where it
+  // is across the card (the lip highlight follows it), the bar's height (= its text's) and the
+  // description's (the GitHub icon centres on it).
+  const ro = new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const card = (e.target as HTMLElement).closest<HTMLElement>('[data-sp-card]');
+      card?.style.setProperty('--bar', `${Math.ceil((e.target as HTMLElement).offsetHeight)}px`);
+      card?.style.setProperty('--desc', `${(e.target as HTMLElement).querySelector('p')!.offsetHeight}px`);
+    }
+  });
+  for (const card of document.querySelectorAll<HTMLElement>('[data-sp-card]')) {
+    let raf = 0;
+    ro.observe(card.querySelector('[data-sp-caption]')!);
+    card.addEventListener('pointerenter', (e) => {
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.dataset.from = Object.entries({ l: x, r: 1 - x, t: y, b: 1 - y }).sort((p, q) => p[1] - q[1])[0][0];
+      card.style.setProperty('--px', x.toFixed(3));
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; const r = card.getBoundingClientRect(); card.style.setProperty('--px', ((e.clientX - r.left) / r.width).toFixed(3)); });
+    });
+    card.addEventListener('focusin', () => { if (!card.matches(':hover')) card.dataset.from = 'b'; });
+  }
+
+  // Trailers: fetched once the card is within a quarter screen of the viewport (a tablet's first screen
+  // ends just above them, so arriving on the page fetches none), played only while on screen (≥ 20% of it). The poster (frame 0)
+  // is a lazy image under the video, not its poster attribute (that would load with the page): it shows until
+  // the video draws, and stays with reduced motion. Without JS only the image shows: browsers give a video
+  // native controls when scripting is off, so the video is hidden then (CSS below).
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const v of document.querySelectorAll<HTMLVideoElement>('[data-sp-film]')) {
+    let inView = false;
+    const sync = () => { if (inView && !reduce.matches) v.play().catch(() => {}); else v.pause(); };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduce.matches) v.preload = 'auto'; }, { rootMargin: '25% 0px' }).observe(v);
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting && e.intersectionRatio >= 0.2; sync(); }, { threshold: [0, 0.2] }).observe(v);
+    reduce.addEventListener('change', () => { if (reduce.matches) v.currentTime = 0; sync(); });
+  }
+</script>
+
 <style>
+  @property --mt { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --mr { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --ml { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --b { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
   .side { margin-top: clamp(5rem, 11vw, 8rem); }
   .head { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); text-align: center; font-size: var(--fs-6); letter-spacing: var(--tracking-snug); }
 
-  /* Cards */
   .cards { list-style: none; margin-block: 0; display: grid; gap: var(--gutter); }
-  .card {
-    position: relative; display: flex; flex-direction: column; min-height: 15rem; border-radius: var(--radius);
-    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden;
-    transition: transform 250ms var(--ease-out), box-shadow 250ms ease-out;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .card:hover { transform: translateY(-0.25rem); box-shadow: inset 0 0 0 1px var(--line), 0 12px 32px rgb(0 0 0 / 0.08); }
-    }
-  .card:has(.card-link:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
-  .art { flex: 1; min-height: 6rem; }
-  .info { padding: 1.25rem 1.375rem 1.25rem; display: grid; gap: 0.25rem; max-width: 34rem; }
-  h3 { font-size: var(--fs-5); }
-  .card-link { text-decoration: none; }
-  .card-link:focus-visible { outline: none; }
-  .card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .arrow { display: inline-block; color: var(--soft); transition: transform 250ms var(--ease-out); }
-  .info p { font-size: var(--fs-3); line-height: var(--lh-snug); }
-  .repo { position: relative; z-index: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 1.5rem; margin-top: 0.25rem; font-size: var(--fs-2); color: var(--soft); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; transition: color 150ms, text-decoration-color 150ms; }
-  .repo:hover { color: var(--text); text-decoration-color: currentColor; }
 
-  /* Mosaic: two columns of uneven heights that end level. */
+  /* The card (li) carries the state, so the card link and the GitHub link share one mat and bar. */
+  .card {
+    position: relative; min-width: 0; border-radius: var(--radius);
+    --g-title: rgb(0 0 0 / 0.9); --g-text: rgb(0 0 0 / 0.86); --g-icon: rgb(0 0 0 / 0.8);
+    --g-lip: 0 1px 1px var(--glass-spec), 0 -1px 2px var(--glass-spec-soft), 0 3px 8px -2px color-mix(in srgb, var(--glass-spec) 45%, transparent);
+    --g-glint: rgb(255 255 255 / 0.16); --g-sweep: rgb(255 255 255 / 0.2);
+    --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; --bar: 5.75rem; --desc: 2.625rem;
+    --out: cubic-bezier(0.3, 0, 0.2, 1);
+    transition: box-shadow 240ms ease-out, --mt 180ms var(--out), --mr 180ms var(--out), --ml 180ms var(--out), --b 200ms var(--out);
+  }
+  :global(:root[data-theme='dark']) .card {
+    --g-title: rgb(255 255 255 / 0.95); --g-text: rgb(255 255 255 / 0.82); --g-icon: rgb(255 255 255 / 0.9);
+    --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .card {
+      --g-title: rgb(255 255 255 / 0.95); --g-text: rgb(255 255 255 / 0.82); --g-icon: rgb(255 255 255 / 0.9);
+      --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
+    }
+  }
+  .preview { position: relative; display: block; height: 100%; border-radius: inherit; overflow: hidden; text-decoration: none; isolation: isolate; }
+  .surface { position: relative; height: 100%; aspect-ratio: 4 / 3; border-radius: inherit; background: var(--surface); overflow: hidden; }
+  /* The cover is what scales; the card itself never moves. */
+  .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 240ms ease-out; }
+  @media (scripting: none) { video.cover { display: none; } }
+
+  /* Mosaic: two columns of uneven heights that end level.
+     Rows of 7 per column: Dino Mazes 3 · Magical Tales 4 | Gustav's Forge 4 · ZEN Design Team 3. */
   @media (min-width: 48rem) {
     .cards { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, minmax(clamp(5rem, 7vw, 6.5rem), auto)); }
-    /* Rows of 7 per column: Dino Mazes 3 · Gustav's Forge 4 | Magical Tales 4 · ZEN Design Team 3. */
+    .surface { aspect-ratio: auto; }
     .card:nth-child(1) { grid-area: 1 / 1 / 4 / 2; }
     .card:nth-child(2) { grid-area: 1 / 2 / 5 / 3; }
     .card:nth-child(3) { grid-area: 4 / 1 / 8 / 2; }
     .card:nth-child(4) { grid-area: 5 / 2 / 8 / 3; }
   }
+
+  /* ---- The glass mat (as ProjectGrid.astro) ---- */
+  /* At rest: the same subtle 1 px ring as the work grid, drawn over the cover. */
+  .preview::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+  .glass { position: absolute; pointer-events: none; z-index: 1; }
+  .glass {
+    inset: 0; border-radius: inherit;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    /* Everything except a rounded window (concentric: 16 − 6 = 10 px). */
+    --win: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='10'/%3E%3C/svg%3E") var(--ml) var(--mt) / calc(100% - var(--ml) - var(--mr)) calc(100% - var(--mt) - var(--b)) no-repeat;
+    -webkit-mask: linear-gradient(#000 0 0), var(--win); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0), var(--win); mask-composite: exclude;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: color-mix(in srgb, var(--bg) 90%, transparent); }
+  }
+  .lip {
+    position: absolute; inset: var(--mt) var(--mr) var(--b) var(--ml); border-radius: 10px;
+    box-shadow: var(--g-lip);
+    background: radial-gradient(140px 70px at calc(var(--px, 0.5) * 100%) 0, var(--g-glint), transparent);
+  }
+  .sweep {
+    position: absolute; inset: auto 0 0 0; height: var(--bar);
+    background: linear-gradient(105deg, transparent 36%, var(--g-sweep) 50%, transparent 64%) 100% 0 / 250% 100% no-repeat;
+  }
+
+  /* ---- Caption: title, the description under it; room on the right for the GitHub icon ---- */
+  .caption {
+    position: absolute; z-index: 2; inset: auto 0 0 0; padding: 16px 68px 17px 20px;
+    display: grid; gap: 0.25rem; align-content: center;
+    /* Attached to the glass: the caption sits on the bar and travels with its top edge. */
+    transform: translateY(calc(var(--bar) - var(--b)));
+  }
+  .caption > * { opacity: 0; transition: opacity 120ms linear; }
+  .caption h3 {
+    margin: 0; font-size: var(--fs-6); line-height: 1.25; font-weight: var(--fw-medium); letter-spacing: -0.015em;
+    color: var(--g-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .caption p { margin: 0; max-width: 34rem; font-size: var(--fs-3); line-height: var(--lh-snug); color: var(--g-text); text-wrap: pretty; }
+  .preview:focus-visible { outline: none; }
+  .card:has(.preview:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+
+  /* ---- GitHub: a round icon button on the bar's right, riding the bar like the caption ---- */
+  .repo {
+    /* Centred on the description (not the whole caption): caption padding + half the description. */
+    position: absolute; z-index: 4; right: 14px; bottom: calc(17px + var(--desc) / 2 - 20px);
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+    color: var(--g-icon); text-decoration: none;
+    transform: translateY(calc(var(--bar) - var(--b)));
+    opacity: 0; pointer-events: none;
+    transition: opacity 120ms linear, background-color 150ms ease-out;
+  }
+  .repo :global(.icon) { width: 20px; height: 20px; transition: transform 150ms var(--ease-out); }
+  .repo:active :global(.icon) { transform: scale(0.96); }
+  .repo:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .repo:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--g-icon) 10%, transparent); }
+  /* Tooltip: right-aligned above the button, inside the card (the site's tooltip style). */
+  .tip {
+    position: absolute; bottom: calc(100% + 0.375rem); right: 0; white-space: nowrap; pointer-events: none;
+    padding: 0.25rem 0.5rem; border-radius: 0.5rem; background: var(--text); color: var(--bg);
+    font-size: var(--fs-1); line-height: var(--lh-snug);
+    opacity: 0; transform: translateY(0.25rem) scale(0.96); transform-origin: 100% 100%;
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+  }
+  .repo:hover .tip { transition: opacity 160ms ease-out 400ms, transform 200ms var(--ease-out) 400ms; }
+  .repo:is(:hover, :focus-visible) .tip { opacity: 1; transform: none; }
+  .repo:focus-visible .tip { transition-delay: 0ms; }
+
+  /* ---- Hover (fine pointers) and keyboard focus ---- */
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--glass-shadow); }
+    .card:hover { --e: cubic-bezier(0.2, 0.9, 0.25, 1); --spring: linear(0, 0.55 22%, 0.93 45%, 1.012 64%, 1); }
+    .card[data-from='l']:hover { transition: box-shadow 240ms ease-out, --ml 260ms var(--e), --mt 260ms var(--e) 25ms, --mr 260ms var(--e) 50ms, --b 380ms var(--spring) 25ms; }
+    .card[data-from='r']:hover { transition: box-shadow 240ms ease-out, --mr 260ms var(--e), --mt 260ms var(--e) 25ms, --ml 260ms var(--e) 50ms, --b 380ms var(--spring) 25ms; }
+    .card[data-from='t']:hover { transition: box-shadow 240ms ease-out, --mt 260ms var(--e), --ml 260ms var(--e) 25ms, --mr 260ms var(--e) 25ms, --b 380ms var(--spring) 50ms; }
+    .card[data-from='b']:hover { transition: box-shadow 240ms ease-out, --b 380ms var(--spring), --ml 260ms var(--e) 25ms, --mr 260ms var(--e) 25ms, --mt 260ms var(--e) 50ms; }
+    .card:hover .cover { transform: scale(1.03); transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .card:hover .sweep { background-position: 0 0; transition: background-position 900ms cubic-bezier(0.4, 0, 0.2, 1) 140ms; }
+  }
+  .card:has(:focus-visible) { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--glass-shadow); }
+  .card:is(:hover, :has(:focus-visible)) .caption > * { opacity: 1; transition: opacity 200ms var(--ease-out) 90ms; }
+  .card:is(:hover, :has(:focus-visible)) .caption > p { transition-delay: 130ms; }
+  .card:is(:hover, :has(:focus-visible)) .repo { opacity: 1; pointer-events: auto; transition: opacity 200ms var(--ease-out) 170ms, background-color 150ms ease-out; }
+
+  @media (max-width: 40rem) {
+    .caption { padding: 14px 62px 15px 16px; }
+    .repo { right: 10px; bottom: calc(15px + var(--desc) / 2 - 20px); }
+  }
+  /* Touch: no hover, so the bar is simply there (no mat) and the cover ends above it. */
+  @media (hover: none) {
+    .card { --b: var(--bar); }
+    .cover { height: calc(100% - var(--bar)); }
+    .caption > *, .repo { opacity: 1; pointer-events: auto; }
+    .tip { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .card, .arrow { transition: none; }
-    .card:hover, .card:hover .arrow { transform: none; }
+    .cover, .card:hover .cover { transform: none !important; transition: none !important; }
+    .card, .card:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); }
+    .glass { opacity: 0; transition: opacity 150ms linear !important; }
+    .card:is(:hover, :has(:focus-visible)) .glass { opacity: 1; }
+    .caption, .repo { transform: none; }
+    .caption > *, .card:hover .caption > * { transition: opacity 150ms linear; }
+    .sweep { display: none; }
+    .tip, .repo:is(:hover, :focus-visible) .tip { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) and (hover: none) {
+    .glass { opacity: 1; }
+  }
+  /* Phones (touch, narrow): the cover alone fills the card — no bar, no glass (as the work grid).
+     The title and description stay in the link for screen readers (opacity 0 keeps them in the
+     accessibility tree). GitHub: a 36 px round button in the top-right corner, 44 px to the touch,
+     inverse of the theme so it reads on any cover. Placed last so it wins. */
+  @media (hover: none) and (max-width: 40rem) {
+    .card, .card:hover, .card:has(:focus-visible) { --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; box-shadow: none; }
+    .cover { bottom: 0; height: 100%; }
+    .glass { display: none; }
+    .caption > *, .card:is(:hover, :has(:focus-visible)) .caption > * { opacity: 0; }
+    .repo {
+      inset: 0.75rem 0.75rem auto auto; width: 2.25rem; height: 2.25rem; transform: none;
+      --tg: #1d1d1f; color: #fff; background: color-mix(in srgb, var(--tg) 74%, transparent);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+      -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
+    }
+    .repo::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
+    .repo:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--tg) 90%, transparent); }
+    .repo :global(.icon) { width: 18px; height: 18px; }
+    :global(:root[data-theme='dark']) .repo { --tg: #f5f5f7; color: #1d1d1f; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+  }
+  @media (hover: none) and (max-width: 40rem) and (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .repo { --tg: #f5f5f7; color: #1d1d1f; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
   }
 </style>
