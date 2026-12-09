@@ -1879,3 +1879,42 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
   - Weight: on arrival, +4.5 KB (the larger poster). Once the cards are in view, The Book costs
     4.4–4.9 MB against 1.5–2.3 MB before. This is accepted for clean text, and the optimisation
     pass deals with it.
+- **Dino Mazes trailer, take G: direction B "Along the golden line"** (author, 2026-12-09). Planned
+  by Fable on the game with the new middle row of treasures and Mazu's full reaction art. It was
+  picked over A (whole pictures, gentle pushes) and C (two quests completing one row).
+  - The camera stays close: it opens inside the parting leaves, pans along the friends to Mazu, and
+    shows her quest with her face large. Then comes the maze and the ride along the golden line, a
+    cut to Mazu cheering close, and the starfish flying to the chest and into its nest in the middle
+    row. It ends on a glide along that row. About 22 s, on a 9×5 maze filling the jungle band.
+  - Three changes (author, from the review of the key sheet):
+    - The whole maze holds about 2.5 s before the push-in, so it reads as a maze.
+    - The collection is fuller, the dandelion among the found treasures, and the starfish
+      completes the middle row.
+    - Clean frames: no clipped "Play" button in the pan along the friends, no labels cut in half.
+  - Nothing covers Mazu. The jungle-edge foliage in front of her lower body is dealt with in the
+    staging.
+  - Take G (2026-12-09, not shipped): 22 s; the author's feedback on it:
+    - The friends are shown once. Either all of them are visible together from a camera far enough
+      back, or one smooth pan along them from a little distance. They don't pop up cropped and then
+      get panned past again, and they are never shown too close.
+    - Most shots are a little wider and show more of the game and the detail around the subject.
+      Mazu with the quest card is too close and the card's edges are cut.
+    - Collection: one treasure close, then the camera pulls back to the whole board with its
+      backdrop (sky, plants). It no longer glides past several treasures at the close-up zoom.
+  - **Take H, then H2, on the card** (2026-12-10, author: "looks great").
+    - All five friends appear in one wide shot, drifting with the sign, and Mazu stands whole
+      beside her quest card. The camera eases into the line ride.
+    - The camera stays close on the starfish landing in its nest, then pulls back to the whole
+      board with the waterfall and the sky. The leaf curtains close for the wrap.
+    - H2 adds the polish from Fable's review:
+      - the friends enter as the leaves clear;
+      - a slow push-in on the whole maze;
+      - the board blurs and shrinks under the closing curtains, so no ghost of it shows through;
+      - tighter catches at the starfish and the chest;
+      - Mazu is clearly inside the desktop band during the ride;
+      - the nest close-up is reframed.
+    - Film-only CSS hides the collection's close and "Next adventure" buttons. The game is
+      unchanged.
+    - 23.6 s at 60 fps: AV1 CRF 63, 1.49 MB (no difference from CRF 60 at card size); H.264
+      High@4.2, 3.97 MB; poster 167 KB. There is no HEVC: on this flat painted art it is no
+      smaller than H.264.
