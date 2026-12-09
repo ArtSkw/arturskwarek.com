@@ -25,10 +25,10 @@ import Icon from './Icon.astro';
       <li class="card" data-sp-card>
         <a href={s.url} class="preview" {...newTab}>
           <div class="surface">
-            <Picture class="cover" src={s.film.poster} formats={['avif', 'webp']} alt="" widths={[720, 1080, 1280]} sizes="(min-width: 80rem) 640px, (min-width: 48rem) 50vw, 100vw" loading="lazy" />
-            <video class="cover" data-sp-film muted playsinline loop preload="none" width="1280" height="960" aria-hidden="true">
-              {s.film.hevc && <source src={s.film.hevc} type='video/mp4; codecs="hvc1.2.4.L123.90"' />}
-              <source src={s.film.av1} type='video/mp4; codecs="av01.0.09M.10"' />
+            <Picture class="cover" src={s.film.poster} formats={['avif', 'webp']} alt="" widths={[480, 720, 1080]} sizes="(min-width: 120rem) 411px, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, 100vw" loading="lazy" />
+            <video class="cover" data-sp-film muted playsinline loop preload="none" width="960" height="720" aria-hidden="true">
+              {s.film.hevc && <source src={s.film.hevc} type='video/mp4; codecs="hvc1.2.4.L120.90"' />}
+              <source src={s.film.av1} type='video/mp4; codecs="av01.0.08M.10"' />
               <source src={s.film.h264} type="video/mp4" />
             </video>
           </div>
@@ -80,14 +80,33 @@ import Icon from './Icon.astro';
   // is a lazy image under the video, not its poster attribute (that would load with the page): it shows until
   // the video draws, and stays with reduced motion. Without JS only the image shows: browsers give a video
   // native controls when scripting is off, so the video is hidden then (CSS below).
+  // Phones (≤ 40rem, one card under another): only the most visible trailer plays, to spare battery and data.
+  // Wider screens play every card on screen (author, 2026-12-10).
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const v of document.querySelectorAll<HTMLVideoElement>('[data-sp-film]')) {
-    let inView = false;
-    const sync = () => { if (inView && !reduce.matches) v.play().catch(() => {}); else v.pause(); };
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduce.matches) v.preload = 'auto'; }, { rootMargin: '25% 0px' }).observe(v);
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting && e.intersectionRatio >= 0.2; sync(); }, { threshold: [0, 0.2] }).observe(v);
-    reduce.addEventListener('change', () => { if (reduce.matches) v.currentTime = 0; sync(); });
-  }
+  const phone = matchMedia('(max-width: 40rem)');
+  const films = [...document.querySelectorAll<HTMLVideoElement>('[data-sp-film]')];
+  const shown = new Map<HTMLVideoElement, number>(); // the visible share of each film ≥ 20% on screen
+  const sync = () => {
+    let top: HTMLVideoElement | undefined, max = 0;
+    if (phone.matches) for (const [v, r] of shown) if (r > max) { max = r; top = v; }
+    for (const v of films) {
+      const on = !reduce.matches && shown.has(v) && (!phone.matches || v === top);
+      if (on) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+    }
+  };
+  const near = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting && !reduce.matches) (e.target as HTMLVideoElement).preload = 'auto';
+  }, { rootMargin: '25% 0px' });
+  const seen = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (e.isIntersecting && e.intersectionRatio >= 0.2) shown.set(e.target as HTMLVideoElement, e.intersectionRatio);
+      else shown.delete(e.target as HTMLVideoElement);
+    }
+    sync();
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+  for (const v of films) { near.observe(v); seen.observe(v); }
+  reduce.addEventListener('change', () => { if (reduce.matches) for (const v of films) v.currentTime = 0; sync(); });
+  phone.addEventListener('change', sync);
 </script>
 
 <style>
@@ -127,16 +146,8 @@ import Icon from './Icon.astro';
   .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 240ms ease-out; }
   @media (scripting: none) { video.cover { display: none; } }
 
-  /* Mosaic: two columns of uneven heights that end level.
-     Rows of 7 per column: Dino Mazes 3 · Magical Tales 4 | Gustav's Forge 4 · ZEN Design Team 3. */
-  @media (min-width: 48rem) {
-    .cards { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, minmax(clamp(5rem, 7vw, 6.5rem), auto)); }
-    .surface { aspect-ratio: auto; }
-    .card:nth-child(1) { grid-area: 1 / 1 / 4 / 2; }
-    .card:nth-child(2) { grid-area: 1 / 2 / 5 / 3; }
-    .card:nth-child(3) { grid-area: 4 / 1 / 8 / 2; }
-    .card:nth-child(4) { grid-area: 5 / 2 / 8 / 3; }
-  }
+  /* Three 4:3 cards in one row (one column on phones), as in the final layout (ZEN Design Team removed). */
+  @media (min-width: 48rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   /* ---- The glass mat (as ProjectGrid.astro) ---- */
   /* At rest: the same subtle 1 px ring as the work grid, drawn over the cover. */

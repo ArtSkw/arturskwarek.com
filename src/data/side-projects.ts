@@ -1,6 +1,6 @@
-// Side projects: one card each, linking straight out. Descriptions are the
+// Side projects: one card each, linking straight out (ZEN Design Team removed, author 2026-12-10). Descriptions are the
 // GitHub repo descriptions (author's own words). `film` is the card's trailer: a muted loop rendered from the
-// project's own scene (optionally HEVC first, where it is the cleaner file for its size, then AV1, then H.264, in MP4, and its first frame as the poster, also the reduced-motion and no-JS still).
+// project's own scene (optionally HEVC first, where it is the cleaner file for its size, then AV1, then H.264, in MP4, 960×720: the cards are at most ~410 CSS px wide, and its first frame as the poster, also the reduced-motion and no-JS still).
 import type { ImageMetadata } from 'astro';
 import dinoAv1 from '../assets/side-projects/dino-mazes.av1.mp4';
 import dinoH264 from '../assets/side-projects/dino-mazes.h264.mp4';
@@ -8,9 +8,6 @@ import dinoPoster from '../assets/side-projects/dino-mazes.poster.jpg';
 import forgeAv1 from '../assets/side-projects/gustavs-forge.av1.mp4';
 import forgeH264 from '../assets/side-projects/gustavs-forge.h264.mp4';
 import forgePoster from '../assets/side-projects/gustavs-forge.poster.jpg';
-import zenAv1 from '../assets/side-projects/zen-design-team.av1.mp4';
-import zenH264 from '../assets/side-projects/zen-design-team.h264.mp4';
-import zenPoster from '../assets/side-projects/zen-design-team.poster.jpg';
 import talesAv1 from '../assets/side-projects/magical-tales.av1.mp4';
 import talesHevc from '../assets/side-projects/magical-tales.hevc.mp4';
 import talesH264 from '../assets/side-projects/magical-tales.h264.mp4';
@@ -43,13 +40,5 @@ export const sideProjects: SideProject[] = [
     url: 'https://artskw.github.io/the-book-of-magical-tales/',
     repo: 'https://github.com/ArtSkw/the-book-of-magical-tales',
     film: { av1: talesAv1, hevc: talesHevc, h264: talesH264, poster: talesPoster },
-  },
-  {
-    name: 'ZEN Design Team',
-    description:
-      'A living 3D gratitude card for my design team: procedurally built mascots with idle conversations and a hand-drawn world, built with React and Three.js.',
-    url: 'https://artskw.github.io/zen-design-team/',
-    repo: 'https://github.com/ArtSkw/zen-design-team',
-    film: { av1: zenAv1, h264: zenH264, poster: zenPoster },
   },
 ];

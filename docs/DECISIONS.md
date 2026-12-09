@@ -1918,3 +1918,36 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     - 23.6 s at 60 fps: AV1 CRF 63, 1.49 MB (no difference from CRF 60 at card size); H.264
       High@4.2, 3.97 MB; poster 167 KB. There is no HEVC: on this flat painted art it is no
       smaller than H.264.
+- **Trailer optimisation for the final layout** (author, 2026-12-10).
+  - **ZEN Design Team is removed** from the portfolio, together with its card, data entry and files.
+  - **Card sizes.** In the final layout (three 4:3 cards in a row, one column on phones) the cards
+    measure at most 411 CSS px wide (1920 px and up), 294 px at 1440 and 358 px on a 390 px phone.
+  - **One 960×720 file set for every screen** replaces the 1280×960 files. That is 822 device px
+    at DPR 2 on the widest card. Weights before → after:
+
+    | Film | HEVC | AV1 | H.264 |
+    |---|---|---|---|
+    | The Book | 4.37 → 3.34 MB | 4.94 → 3.74 MB | 4.70 → 2.83 MB |
+    | Dino | – | 1.49 → 1.06 MB | 3.97 → 2.39 MB |
+    | Forge | – | 1.19 → 0.74 MB | 2.06 → 1.24 MB |
+
+    - The Book's AV1 stays at CRF 50 with grain 2: lower bitrates smear the turning leaf's text.
+    - Forge has no source frames, so its files are downscaled from its H.264.
+    - The new levels are AV1 4.0 (`av01.0.08M.10`), HEVC 4.0 (`hvc1.2.4.L120.90`) and H.264 4.2.
+  - **Forge colour.** The old Forge files were BT.601 and untagged. The 960 files are converted to
+    BT.709 and tagged.
+  - **Playback.**
+    - Desktop and tablet play every card on screen.
+    - Phones (≤ 40rem) play only the most visible one, to spare battery and data.
+    - Nothing is fetched on arrival, and reduced motion and no-JS still show the poster only.
+  - **Posters.** `sizes` now matches the three-up card, with widths 480, 720 and 1080.
+  - **Merge note for the layout workspace.** `main` carries a stopgap three-in-a-row grid for the
+    old card markup. When merging, keep the layout workspace's markup and styles, but take from
+    `main`:
+    - the `<video>` width and height (960×720);
+    - the two `codecs` strings;
+    - the poster `sizes` and widths;
+    - the trailer script block, with the phones-only single-play rule.
+  - **Lighthouse (mobile, home).** Performance 74, accessibility 100, SEO 100, CLS 0. The slow LCP is
+    the hero text behind render-blocking CSS, not the trailers. This is open before launch: the
+    gate is 95.
