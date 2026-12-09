@@ -1805,3 +1805,77 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     treasures (not Giganto's) as a middle row, making 3 × 4. The game's agent proposes candidates,
     the author picks four, and they are painted at the level of the best existing treasures. The
     collection shot is re-planned after that.
+- **Trailer weight is optimised after the last two cards land** (author, 2026-12-07). The four films
+  are the heaviest thing on the home page: about 5.1 MB as AV1 or 8.5 MB as H.264, none of it fetched
+  on arrival. Candidates: a 960×720 source for phones (`<source media>`), HEVC instead of H.264 for
+  Safari, and only the most visible card playing. The first two change the encoding, not the look.
+  Meanwhile the author explores new layouts for the whole portfolio in another workspace, reusing
+  the cards from `main`. A trailer update only swaps files in `src/assets/side-projects/` (and
+  `src/data/side-projects.ts` if needed). `SideProjects.astro` and the cards' CSS are left to the
+  layout work. Films are framed for about 4:3 (Dino and ZEN keep everything inside a 1.79:1 band),
+  so a layout with another card shape may need a re-framed render.
+- **The Book trailer, take E (2026-12-07/08).** It is re-shot from the app's `main` with the
+  painted room all round the desk and candle light C, plus a true aperture depth of field in the
+  dev-only film mode (Storybook branch `film-mode`, never pushed). Takes E and E1 kept direction D
+  and showed two sample spreads of "The Dragon on the Old Bridge" (spread 3, then 9, turning back
+  to 3). Author's feedback on E1 (2026-12-08): the shots look good, but two unrelated spreads
+  turning one after another look odd. New arc:
+  - the book opens smoothly while the camera moves;
+  - the first three pages are shown in reading order: the first tale's title page, then the next
+    page, then the next;
+  - the loop ends smoothly by pulling back and turning right, to show the room's other (left)
+    side, as the opening now shows its right side coming in from the left.
+  The rules of direction D still hold: close-ups at 45–55°, text to picture across the gutter,
+  leaf turns from a high view, no overshoot, no hold over ~1.5 s.
+- **Safari without AV1 gets HEVC** (author, 2026-12-08). Safari decodes AV1 only on hardware with an
+  AV1 decoder (A17 Pro, M3 and later). Most Apple visitors therefore got the H.264 fallback, and at
+  2.3 MB H.264 broke into blocks on The Book's dense frames. A card's sources now run AV1 →
+  HEVC (Main 10, `hvc1`, BT.709) → H.264 (superseded for The Book: HEVC first, see below). `film.hevc` is optional in `src/data/side-projects.ts`.
+  The Book has it first; the other cards get it in the optimisation pass. On The Book, HEVC weighs
+  2.5 MB, against 4.4 MB for an H.264 that stays clean (take E figures; the final file is 4.37 MB).
+- **The Book trailer, take F: plan B** (author, 2026-12-08). Planned by Fable: one 28 s move with
+  no cuts.
+  - Poster (frame 0): the closed book, gold title, candle and fire.
+  - The camera arrives from the left while the cover opens onto the title spread. The title spread
+    is shown whole, with no close-up (author).
+  - A leaf turn from high, then "An Unexpected Meeting": title and drop cap → across the gutter → the
+    bridge picture.
+  - A leaf turn from high, then one diagonal over "A Little Surprise" onto its picture plate and
+    the unpressed choices.
+  - The camera pulls back and turns right to the room's left side while the cover closes (the
+    opening in reverse). Then it arcs left past the hearth, back to the poster.
+  - Picked over closure A, a look-away with a hidden swap to the closed book, and over an open
+    title page as the poster. Full light throughout; film mode with `thickness: "binding"` and the
+    app's own cover motion.
+- **The Book's sources lead with HEVC** (2026-12-08). On take F (28 s, dense text and pictures on
+  the turning leaves), AV1 smears the turning leaf's text into grey bars at 620 px. The cheapest
+  clean AV1 is CRF 52 at 4.9 MB; HEVC was clean at 2.5 MB on take E (4.37 MB on the final take). The Book therefore offers HEVC first
+  (Safari everywhere, Chrome and Edge with hardware HEVC), then clean AV1 at 4.9 MB, then H.264 at
+  4.7 MB. A card with `film.hevc` puts it first; whether the other cards do too is decided per film
+  in the optimisation pass.
+- **Take F feedback** (author, 2026-12-08). The scene plan and the animation are right ("exactly
+  what I meant"); the camera work is not:
+  - The book and desk sit low in the frame, near the bottom edge. The camera keeps aiming at the
+    book's upper part instead of holding the book at the centre.
+  - In the pull-back the room fills at least half the card, with the desk and book pushed down.
+  Rule: the book (with the desk) holds the centre of the frame throughout. The room stays
+  visible, but as a band around it, never about half of the card.
+- **Take F, revision B3** (2026-12-09), reframed to the author's rule:
+  - The book's centre stays at 46–55 % of the frame width and 49–52 % of its height throughout.
+  - The room is a band of at most ~30 % of the frame height; most of the time it is far less.
+  - Close-ups centre the passage being read.
+  - The candle leaves the poster; it enters at ~2.4 s.
+  - Rendered at 256 lens samples. Files on the card: HEVC 4.37 MB (served first), AV1 CRF 52
+    4.94 MB, H.264 4.70 MB, poster 207 KB.
+  - The wrap is smoother than the frames around it: 1.54 against 1.79 for HEVC, 1.51 against 1.75
+    for AV1.
+- **Ship check, take F B3** (2026-12-09). Two fresh reviews (the film; the card's code and weight).
+  - Fixed: H.264 capped at level 4.2 (x264 `ref=8` had made it 5.0, too high for old hardware
+    decoders); `codecs` strings matched to the files (`hvc1.2.4.L123.90`, `av01.0.09M.10`, all four
+    AV1 files are level 4.1).
+  - Left as is: the H.264 fallback blocks on the turning leaf's text at 1:1. It plays only where
+    neither HEVC nor AV1 decodes. Left too: the cool inner face of the cover as it stands upright
+    (~2 s and ~24.7 s), and leaf tips that cross the top edge at the turn peaks.
+  - Weight: on arrival, +4.5 KB (the larger poster). Once the cards are in view, The Book costs
+    4.4–4.9 MB against 1.5–2.3 MB before. This is accepted for clean text, and the optimisation
+    pass deals with it.

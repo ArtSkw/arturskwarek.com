@@ -27,7 +27,8 @@ import Icon from './Icon.astro';
           <div class="surface">
             <Picture class="cover" src={s.film.poster} formats={['avif', 'webp']} alt="" widths={[720, 1080, 1280]} sizes="(min-width: 80rem) 640px, (min-width: 48rem) 50vw, 100vw" loading="lazy" />
             <video class="cover" data-sp-film muted playsinline loop preload="none" width="1280" height="960" aria-hidden="true">
-              <source src={s.film.av1} type='video/mp4; codecs="av01.0.08M.10"' />
+              {s.film.hevc && <source src={s.film.hevc} type='video/mp4; codecs="hvc1.2.4.L123.90"' />}
+              <source src={s.film.av1} type='video/mp4; codecs="av01.0.09M.10"' />
               <source src={s.film.h264} type="video/mp4" />
             </video>
           </div>
