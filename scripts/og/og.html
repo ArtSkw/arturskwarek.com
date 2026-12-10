@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Source of public/og.jpg (1200x630, dark). Render: headless Chrome --window-size=1200,630 --screenshot, then save as JPEG q88. See docs/DECISIONS.md "Social preview". -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Rethink+Sans:wght@500;600&display=block" rel="stylesheet">
+<style>
+:root{--bg:#f1f1f1;--bubble:#fcfcfc;--text:#171717;--soft:#6b6b6b;--bshadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px -12px rgba(0,0,0,.12);--ring:none}
+.dark{--bg:#0f0f0f;--bubble:#1a1a1a;--text:#e8e8e8;--soft:#9e9e9e;--bshadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.09);--ring:0 0 0 1px rgba(255,255,255,.10)}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:var(--bg);color:var(--soft);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-rows:48px 1fr 48px;padding:60px 80px 60px}
+.who{display:flex;align-items:center;gap:16px;color:var(--text);font:600 32px/1 "Rethink Sans",sans-serif;letter-spacing:-.015em}
+.who svg{width:48px;height:48px}
+.mk-b{fill:var(--text)} .mk-a{fill:var(--bubble)}
+.chat{align-self:center;display:flex;align-items:flex-end;gap:24px}
+.face{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:none;box-shadow:var(--ring)}
+.bubble{background:var(--bubble);border-radius:48px 48px 48px 8px;padding:36px 44px 40px;
+  font-size:52px;line-height:1.24;letter-spacing:-.025em;box-shadow:var(--bshadow);width:896px}
+.co{color:var(--text);letter-spacing:0;font-weight:500}
+.co svg{width:.78em;height:.78em;vertical-align:-.07em;margin-right:.14em}
+.foot{display:flex;justify-content:flex-end;font-size:24px;letter-spacing:-.005em}
+</style></head><body class="dark">
+<div class="who"><svg viewBox="0 0 128 128"><path class="mk-b" d="M45.5 0H82.5A45.5 45.5 0 0 1 128 45.5V82.5A45.5 45.5 0 0 1 82.5 128H7A7 7 0 0 1 0 121V45.5A45.5 45.5 0 0 1 45.5 0Z"/><path class="mk-a" d="M38.71 85.49Q34.64 85.49 31.15 83.94Q27.66 82.39 25.58 79.39Q23.5 76.38 23.5 72.23Q23.5 67.27 25.98 64.18Q28.45 61.09 32.7 59.63Q36.94 58.17 42.07 58.17H53.03Q53.03 54.63 51.88 52.38Q50.73 50.12 48.7 49.02Q46.67 47.91 43.93 47.91Q40.39 47.91 37.74 49.5Q35.08 51.09 34.46 54.72H24.38Q24.83 49.94 27.61 46.54Q30.4 43.14 34.73 41.32Q39.06 39.51 44.01 39.51Q50.38 39.51 54.58 41.85Q58.78 44.2 60.95 48.35Q63.11 52.51 63.11 57.99V71.34Q63.2 73.73 64.31 74.79Q65.41 75.85 67.8 75.94V84.43Q64.09 84.43 61.43 83.63Q58.78 82.84 57.06 81.25Q55.33 79.65 54.27 77.09Q52.15 80.63 48.04 83.06Q43.93 85.49 38.71 85.49ZM41.27 77.35Q44.72 77.35 47.33 75.72Q49.94 74.08 51.49 71.3Q53.03 68.51 53.03 65.15V64.89H42.78Q40.48 64.89 38.35 65.51Q36.23 66.13 34.99 67.5Q33.76 68.87 33.76 71.25Q33.76 74.44 35.97 75.9Q38.18 77.35 41.27 77.35ZM90.26 85.49Q85.22 85.49 80.93 83.68Q76.64 81.86 73.94 78.5Q71.25 75.14 70.89 70.63H80.97Q81.5 73.73 84.02 75.63Q86.54 77.53 90.17 77.53Q93.44 77.53 95.61 76.12Q97.77 74.7 97.77 72.23Q97.77 70.1 96.27 68.91Q94.77 67.72 92.56 67.05Q90.35 66.39 87.96 65.86Q83.8 64.89 80.22 63.47Q76.64 62.06 74.43 59.49Q72.22 56.93 72.22 52.77Q72.22 48.62 74.52 45.66Q76.82 42.69 80.66 41.1Q84.51 39.51 89.29 39.51Q96.54 39.51 101.35 43.14Q106.17 46.76 106.7 53.75H97.15Q96.8 50.74 94.63 49.15Q92.47 47.56 89.02 47.56Q86.01 47.56 84.02 48.71Q82.03 49.86 82.03 52.42Q82.03 54.19 83.49 55.34Q84.95 56.49 87.21 57.24Q89.46 57.99 91.67 58.52Q96.18 59.58 99.72 61Q103.26 62.41 105.33 64.98Q107.41 67.54 107.5 71.96Q107.5 76.21 105.2 79.21Q102.9 82.22 99.01 83.85Q95.12 85.49 90.26 85.49Z"/></svg>Artur Skwarek</div>
+<div class="chat"><img class="face" src="../../src/assets/avatar/face-poster.jpg" alt=""><p class="bubble">Hi! I’m Artur. Designer at heart,<br>engineer by habit. Global products<br>by day, toys for my son by night.</p></div>
+<div class="foot"></div>
+</body></html>

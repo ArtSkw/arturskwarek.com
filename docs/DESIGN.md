@@ -32,8 +32,8 @@ size for case studies; "one step up" means the next token.
 | `--lh-base` | 1.6667 | Body (15 / 25) |
 | `--tracking-snug` | −0.005em | Lead |
 
-Two tones: `--text` for what matters (greeting, names, links), `--soft` for the
-rest. Links are `--text` against `--soft` prose; the underline appears only on
+Two tones: `--text` for what matters (names, links), `--soft` for the rest (the
+home greeting too, since 2026-12-10). Links are `--text` against `--soft` prose; the underline appears only on
 hover/focus (1 px, slides up from 0.35em to 0.2em).
 
 ## Colour

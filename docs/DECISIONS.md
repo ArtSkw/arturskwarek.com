@@ -2615,3 +2615,9 @@ new visuals or sections. Proposals and the author's answers stay private in `arc
   paying doctors across its countries, 20,000 of them in Poland" (Press.pl, 2021-11-05), framed as the
   pages' goal and scale, not as their result. No per-year paying-doctor counts are public; the
   Mexico 3M online-appointments figure was dropped (Mexico already appears in Payments).
+- **Social preview redone** (author, 2026-12-10): dark only (it keeps its frame on white feeds and
+  reads at thumbnail size), the "as" mark + name top left, the face and a 52 px bubble: "Hi! I'm
+  Artur. Designer at heart, engineer by habit. Global products by day, toys for my son by night."
+  No employer names and no footer line (author: the card is about him, not his employers; tone
+  after notbor.ing). Chosen over a plain "global brands" line and a handoff joke. Source:
+  `scripts/og/og.html` → `public/og.jpg` (~45 KB). Supersedes the 2026-12-10 "chat" og.jpg note.
