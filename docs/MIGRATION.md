@@ -33,24 +33,21 @@ and hosting, with nothing lost, before the Framer subscription is cancelled.
 6. **Cancel Framer** only after a few days live without issues. Remove the
    custom domain in Framer first so it doesn't keep claiming it.
 
-## Deploy setup (OVH, one time)
+## Hosting: GitHub Pages (2026-12-10)
 
-The workflow `.github/workflows/deploy.yml` builds on every push and PR. The
-deploy job stays off until these are set in GitHub → repo Settings →
-Secrets and variables → Actions (the author enters credentials, never an agent):
+The OVH hosting couldn't be ordered (payment issue), so the author chose GitHub Pages: the repo went
+public, `.github/workflows/deploy.yml` deploys `dist/` from `main`, and the custom domain
+`arturskwarek.com` is set in the repo's Pages settings. No `.htaccess` (Pages ignores it): Pages does
+https and www→apex itself, serves `404.html` with a 404 status, and `/projects` is an Astro redirect
+page to `/`.
 
-| Kind | Name | Value |
+DNS at OVH (zone `arturskwarek.com`), web records only; MX, SPF and other TXT stay as they are:
+
+| Record | Before (Framer) | After (GitHub Pages) |
 |---|---|---|
-| Secret | `OVH_HOST` | FTP/SFTP host from the OVH panel (e.g. `ftp.clusterXXX.hosting.ovh.net`) |
-| Secret | `OVH_USER` | FTP login |
-| Secret | `OVH_PASSWORD` | FTP password |
-| Variable | `OVH_PROTOCOL` | `sftp` (Pro plan and up) or `ftp` (Perso; uses FTPS) — default `sftp` |
-| Variable | `OVH_REMOTE_DIR` | Site root folder — default `www` |
-| Variable | `DEPLOY_ENABLED` | `true` to turn deploys on |
+| `@` A | `31.43.160.6`, `31.43.161.6` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+| `@` AAAA | none | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
+| `www` CNAME | `sites.framer.app.` | `artskw.github.io.` |
 
-The upload adds and overwrites files but never deletes on the server, so
-nothing else in the hosting is touched. Clean old files by hand if needed.
-
-Before cutover, check the domain is attached to the OVH hosting (Multisite)
-with SSL (Let's Encrypt) enabled, and that its A/AAAA records in the zone are
-the ones the OVH panel gives for that hosting.
+After the switch: GitHub issues the certificate (minutes to an hour), then "Enforce HTTPS" is on.
+Then remove the custom domain in Framer, and cancel Framer after a few days live.

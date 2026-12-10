@@ -4,13 +4,13 @@ import { defineConfig, fontProviders } from 'astro/config';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://arturskwarek.com',
-  // Static files for OVH (Apache): /projects/twisto/ -> projects/twisto/index.html
+  // Static files for GitHub Pages: /projects/twisto/ -> projects/twisto/index.html
   output: 'static',
   // No dev toolbar (author's call): it overlaps the page.
   devToolbar: { enabled: false },
   build: { format: 'directory' },
-  // No listing page: home is the only one (author, 2026-12-10). The old /projects URL goes home;
-  // Apache answers it with a real 301 (public/.htaccess), this page is the fallback.
+  // No listing page: home is the only one (author, 2026-12-10). The old /projects URL goes home
+  // (Pages can't send a 301, so this writes a redirect page: meta refresh + canonical to /).
   redirects: { '/projects': '/' },
   // Geist and Rethink Sans, downloaded at build time and self-hosted (no third-party requests).
   fonts: [

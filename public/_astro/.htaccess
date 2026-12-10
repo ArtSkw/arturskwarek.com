@@ -1,7 +1,0 @@
-# Build assets: every file name here carries a content hash, so it never changes in place.
-# A FilesMatch section, so it applies after (and wins over) the root .htaccess's per-type rules.
-<IfModule mod_headers.c>
-  <FilesMatch ".">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
-</IfModule>

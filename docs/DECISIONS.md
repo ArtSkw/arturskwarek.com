@@ -328,9 +328,15 @@ Dated log of what the author approved, plus open questions. Newest first.
   faces broke "Docplanner Payments" onto two lines. `.display` only; body stays Geist.
   "At work" and "After hours, mostly inspired by my son" one step lighter, 500 (author, 2026-12-10); the
   font loads as 500–600 (same files, variable range).
+- **Hosting: GitHub Pages, repo public** (author, 2026-12-10). The free OVH hosting couldn't be
+  ordered (payment step failed), and Pages needs a public repo on the free plan; the author chose
+  making this repo public over a separate site repo or GitHub Pro (history checked first: no secrets,
+  commit e-mails are machine names). Replaces OVH/Apache: no `.htaccess`, so no custom security
+  headers or caching rules; Pages handles https, www→apex and the 404. DNS and mail stay at OVH
+  (`docs/MIGRATION.md`).
 - **No listing page; /projects goes home** (author, 2026-12-10): home is the only list of work, so
-  there is no /projects page to maintain. The old URL 301s to / (`public/.htaccess`; Astro's
-  `redirects` writes a fallback page). Ways back from anywhere lead home, or straight to a project.
+  there is no /projects page to maintain. The old URL goes to / (Astro's `redirects` writes a
+  redirect page; Pages can't send a 301). Ways back from anywhere lead home, or straight to a project.
 - **404: "You sent a link"** (author, 2026-12-10; Fable 5.2 picked it from three: "Missed message",
   this, "Loose bubble"; spec by Fable, built by Opus; revised by the author the same day). Just the
   chat, centred: no nav, no footer. The address the visitor asked for is their own sent bubble;

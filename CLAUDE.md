@@ -6,14 +6,15 @@ GitHub repo and self-hosted so the Framer subscription can be cancelled.
 
 Status: **launch-ready on `main` (2026-12-10)**: six case studies with living
 visuals, every section picked (see `docs/DECISIONS.md`; type and colour tokens in
-`docs/DESIGN.md`). Pushes to `main` deploy to OVH; the domain moves from Framer
-when the author switches DNS. Current state and open items: `docs/HANDOVER.md`.
+`docs/DESIGN.md`). Pushes to `main` deploy to GitHub Pages; the domain moves from
+Framer when DNS at OVH points to Pages. Current state and open items: `docs/HANDOVER.md`.
 Case studies: `src/content/projects/*.md` (file name = URL slug). Side
 projects and site facts: `src/data/`.
 
 Stack: Astro 7 (static output, `build.format: 'directory'`), Node ≥ 22.
-Hosting: author's OVH web hosting (Apache), deployed by GitHub Actions over
-SFTP/FTP. Repo: `github.com/ArtSkw/arturskwarek.com` (private until launch).
+Hosting: GitHub Pages (custom domain `arturskwarek.com`; DNS and mail stay at OVH),
+deployed by GitHub Actions. Repo: `github.com/ArtSkw/arturskwarek.com` (public since launch:
+never commit secrets or private notes).
 
 Commands: `npm run dev` (agents: `npx astro dev --background`, then
 `astro dev stop|status|logs`) · `npm run build` · `npm run check:urls` ·
@@ -33,11 +34,11 @@ docs: https://docs.astro.build
 | `docs/MIGRATION.md` | Framer exit plan: URLs to keep, DNS, cutover, cancelling Framer. |
 | `references/` | Visual references from the author (images, links in `references/README.md`). |
 | `archive/framer/` | 44 media files downloaded from the current site (git-ignored; copy what we keep into `src/assets/`). |
-| `src/pages/` | Routes. `public/` is copied as-is (includes `.htaccess`: https + www→apex redirects, 404). |
+| `src/pages/` | Routes. `public/` is copied as-is (icons, OG image). Pages serves `404.html` and handles https + www→apex. |
 | `scripts/` | `archive-framer.sh` (media backup), `check-urls.mjs` (legacy URL gate). |
 | `scripts/interview/` | Local interview form for case-study copy (`node scripts/interview/server.mjs` → :4399); answers in `answers/` stay git-ignored. |
 | `scripts/qa/` | QA toolkit for visuals and covers over headless Chrome (capture frames, contact sheets, speed tables, keyframe hashes, overflow, seam, live glitch checks, no-JS, throttled load). See its README. |
-| `.github/workflows/deploy.yml` | Build on every push/PR; deploy to OVH from `main` (setup in `docs/MIGRATION.md`). |
+| `.github/workflows/deploy.yml` | Build on every push/PR; deploy to GitHub Pages from `main` (DNS in `docs/MIGRATION.md`). |
 
 ## How we work here
 
