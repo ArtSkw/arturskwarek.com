@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 
 const routes = [
   '/',
-  '/projects',
+  '/projects', // redirects home (astro.config.mjs redirects + .htaccess 301)
   '/projects/docplanner-payments',
   '/projects/docplanner-web',
   '/projects/twisto',

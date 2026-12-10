@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import { Font } from 'astro:assets';
-import CaseNav from '../components/CaseNav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
@@ -9,7 +8,7 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
-  bare?: boolean; // no nav and no footer (the 404: just the chat)
+  bare?: boolean; // no footer (the 404: just the chat)
 }
 const { title, description = site.description, noindex = false, bare = false } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.title;
@@ -91,7 +90,7 @@ const dev = import.meta.env.DEV;
       {
         const root = document.documentElement;
         const KEY = 'vt-plate';
-        const home = (p) => p === '/' || p === '/projects/';
+        const home = (p) => p === '/';
         const slug = (p) => p.match(/^\/projects\/([^/]+)\/?$/)?.[1];
         const path = (u) => { try { return new URL(u).pathname; } catch { return ''; } };
         const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -228,7 +227,7 @@ const dev = import.meta.env.DEV;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    {Astro.slots.has('header') ? <slot name="header" /> : !isHome && !bare && <CaseNav />}
+    <slot name="header" />
     <main id="main" class:list={{ "on-home": isHome }}>
       <slot />
     </main>

@@ -15,18 +15,14 @@ import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
 
 type Entry = CollectionEntry<'projects'>;
-// Without prev/next (404, /projects): Home only, no progress, no theme toggle (author, 2026-12-10).
-interface Props { prev?: Entry; next?: Entry }
+interface Props { prev: Entry; next: Entry }
 const { prev, next } = Astro.props;
 // Home is a house icon (Hugeicons "Home 01", the "Let's talk" icon's set; author, 2026-12-10: the
 // face, as a still, looked odd at this size).
-const full = !!(prev && next);
 const links = [
   { href: '/', icon: 'home', tip: 'Home', label: 'Home', cls: 'home' },
-  ...(full ? [
-    { href: `/projects/${prev!.id}/`, icon: 'arrow-left', tip: `Previous: ${prev!.data.title}`, label: `Previous project: ${prev!.data.title}`, cls: 'prev', rel: 'prev' },
-    { href: `/projects/${next!.id}/`, icon: 'arrow-right', tip: `Next: ${next!.data.title}`, label: `Next project: ${next!.data.title}`, cls: 'next', rel: 'next' },
-  ] : []),
+  { href: `/projects/${prev.id}/`, icon: 'arrow-left', tip: `Previous: ${prev.data.title}`, label: `Previous project: ${prev.data.title}`, cls: 'prev', rel: 'prev' },
+  { href: `/projects/${next.id}/`, icon: 'arrow-right', tip: `Next: ${next.data.title}`, label: `Next project: ${next.data.title}`, cls: 'next', rel: 'next' },
 ];
 ---
 
@@ -39,7 +35,7 @@ const links = [
           <Icon name={l.icon} />
           <span class="tip" aria-hidden="true">{l.tip}</span>
         </a>
-        {full && i === 1 && (
+        {i === 1 && (
           <button class="btn top" type="button" aria-label="Back to top" data-top>
             <span class="progress" aria-hidden="true"><i data-progress></i></span>
             <Icon name="arrow-up" />
@@ -48,7 +44,7 @@ const links = [
         )}
       </>
     ))}
-    {full && <ThemeToggle />}
+    <ThemeToggle />
   </nav>
 </header>
 
