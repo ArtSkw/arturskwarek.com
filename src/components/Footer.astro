@@ -1,6 +1,6 @@
 ---
 // Site footer (after micka.design): one sentence with the contact links, then a last
-// row: one line on the right, "Made with love in ≈ Gdańsk © 2026" (the sea moves; author, 2026-12-08).
+// row: one line on the right, "Made with love in ≈ Gdansk © 2026" (the copy spells it with an n-acute) (the sea moves; author, 2026-12-08).
 // The sentence (with the résumé link) lives in Reach.astro: the Split layout moves it into the hero.
 // Case studies (end): only the last line, centred under the end dots (author, 2026-12-09).
 import Reach from './Reach.astro';
@@ -10,7 +10,7 @@ const { end = false } = Astro.props as { end?: boolean };
 <footer class:list={['column foot', { end }]}>
   {!end && <p class="soft say"><Reach /></p>}
   <div class="base">
-    <p class="love">Made with love in{' '}<span class="sea"><svg class="wave" viewBox="0 0 24 16" aria-hidden="true"><g class="flow"><path d="M-24 6c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /><path d="M-24 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /></g></svg>Gdańsk</span>{' '}© {new Date().getFullYear()}</p>
+    <p class="love">Made with love in{' '}<span class="sea"><svg class="wave" viewBox="0 0 24 16" aria-hidden="true"><g class="flow"><path d="M-24 6c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /><path d="M-24 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /></g></svg>Gda&#324;sk</span>{' '}© {new Date().getFullYear()}</p>
   </div>
 </footer>
 

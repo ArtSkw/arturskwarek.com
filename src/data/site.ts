@@ -8,7 +8,7 @@ export const site = {
   name: 'Artur Skwarek',
   title: 'Artur Skwarek | Design engineer & tinkerer',
   description:
-    'Design engineer and tinkerer from Gdańsk. I design and build everyday payments at ZEN.COM; before that, products at Docplanner, Twisto and Schneider Electric.',
+    'Design engineer and tinkerer from Gda\u0144sk. I design and build everyday payments at ZEN.COM; before that, products at Docplanner, Twisto and Schneider Electric.',
   location: 'Gdańsk, Poland',
   bookingUrl: 'https://cal.com/artur-skwarek',
   email: 'art.skwar@gmail.com',

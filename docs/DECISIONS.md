@@ -169,7 +169,7 @@ Dated log of what the author approved, plus open questions. Newest first.
   description, the cover in view above it (as the work cards; a full-card plate was tried and
   dropped the same day). The description is clamped by card width so the bar never outgrows the
   card: full (≤ 4 lines) from 18rem cards (1440 px), 3 lines below, 2 below 16rem. Touch: a title bar.
-- **Footer's last row** (author, 2026-12-08): one line on the right, "Made with love in ≈ Gdańsk
+- **Footer's last row** (author, 2026-12-08): one line on the right, "Made with love in ≈ Gdansk
   © 2026" (the sea moves; no name). It keeps the page transition's `foot` name.
 - **Case study as an overlay: a variant to compare** (author, 2026-12-08; dev switcher "Case":
   Page / Overlay; desktop only, ≥ 64rem × 44rem; motion by Fable 5.2). The case page stays its own
@@ -312,13 +312,13 @@ Dated log of what the author approved, plus open questions. Newest first.
   a #hash or with reduced motion. The case nav stays put. On home it replaces the bubbles' pop.
 - **Site title and description** (author, 2026-12-10; was "Product Designer & Developer" on Framer):
   title "Artur Skwarek | Design engineer & tinkerer" (the hero's own words), case pages "<Project> |
-  Artur Skwarek"; description (158 chars): "Design engineer and tinkerer from Gdańsk. I design and
+  Artur Skwarek"; description (158 chars): "Design engineer and tinkerer from Gdansk. I design and
   build everyday payments at ZEN.COM; before that, products at Docplanner, Twisto and Schneider
   Electric." Case pages keep their own `summary`.
 - **Favicon: chat bubble; social preview: the chat** (author, 2026-12-10, from four favicons: monogram,
   bubble, face, gradient AS; and three previews: chat, work wall, type). Favicon = the hero bubble's
   shape (tail bottom left) with the initials "as" in Rethink Sans 600, as outlines, as big as the
-  bubble allows (ink 92 of 128 wide; author, 2026-12-10, replacing a single "a"); `favicon.svg` inverts
+  bubble comfortably allows (ink 84 of 128 wide, one step down from 92; author, 2026-12-10, replacing a single "a"); `favicon.svg` inverts
   in the dark theme, `favicon.ico` (16/32/48) and `apple-touch-icon.png` (180, on #fcfcfc) are the
   light one. `og.jpg` 1200×630 (33 KB): face circle + the greeting bubble + the domain, on the page
   colour; one image for every page (`og:image`, `twitter:card` summary_large_image).
@@ -328,22 +328,23 @@ Dated log of what the author approved, plus open questions. Newest first.
   faces broke "Docplanner Payments" onto two lines. `.display` only; body stays Geist.
   "At work" and "After hours, mostly inspired by my son" one step lighter, 500 (author, 2026-12-10); the
   font loads as 500–600 (same files, variable range).
-- **404 and /projects: Home-only nav** (author, 2026-12-10): the old header (avatar, name, theme
-  toggle) is gone; pages without a case nav get the case-study pill with the Home button only (no
-  progress, no theme toggle).
+- **No listing page; /projects goes home** (author, 2026-12-10): home is the only list of work, so
+  there is no /projects page to maintain. The old URL 301s to / (`public/.htaccess`; Astro's
+  `redirects` writes a fallback page). Ways back from anywhere lead home, or straight to a project.
 - **404: "You sent a link"** (author, 2026-12-10; Fable 5.2 picked it from three: "Missed message",
-  this, "Loose bubble"; spec by Fable, built by Opus). The home chat: the address the visitor asked
-  for is their own sent bubble; Artur types,
-  stops, types again, then "Hm. That page isn't here." / "When I rebuilt this site I may have
-  misplaced it myself." Replies: "Take me home", "Show me the work", and "I meant {project}" when
-  the address is a near-miss of a real page (edit distance ≤ 2, or contains/contained, ties none).
-  Revised the same day (author): no nav, no footer, no status line or "Ask again"; the replies
-  stack under each other on the right as messages not sent yet: each has the sent bubble's shape and
-  tail, drawn as a dashed --soft outline, and fills in as the sent message on hover, focus and press;
-  the chat is centred
-  on the screen. Any input skips to the end; reduced motion shows
-  the end; without JS the two bubbles and replies. The face without JS (here and on home) is the
-  poster, not a video with native controls.
+  this, "Loose bubble"; spec by Fable, built by Opus; revised by the author the same day). Just the
+  chat, centred: no nav, no footer. The address the visitor asked for is their own sent bubble;
+  Artur types, stops, types again, then "Hm. That page isn't here." / "When I rebuilt this site I
+  may have misplaced it myself." Replies stack on the right as messages not sent yet (the sent
+  bubble's shape and tail, a dashed --soft outline; they fill in as sent on hover, focus and press):
+  "I meant {project}" when the address is a near-miss of a project (edit distance ≤ 2, or
+  contains/contained, ties none), "Take me home", and "Tell me a joke" (JS only). The joke reply
+  goes out as the visitor's message, Artur types and answers; three jokes ("A designer walks into
+  a bar. Then moves it 2 px to the left." / "I'd tell you a UDP joke, but you might not get it." /
+  "There's no place like 127.0.0.1."), the button reading "Another one", "One more", then gone. No
+  status line, no "Ask again". Any input skips the opening; reduced motion shows the end; without
+  JS the two bubbles and "Take me home". The face without JS (here and on home) is the poster, not
+  a video with native controls.
 - **Spacing audit fixes** (Fable audit, 2026-12-10, applied without a taste call): case-study facts
   columns `minmax(max-content, 1fr) ×2 + minmax(0, 2fr)` (no three-row chips and dead space at
   1024–1151); phone chapter gap 64 px (`clamp(4rem, 8vw, 5.5rem)`); phone `main` top 56 px so the title
@@ -362,7 +363,7 @@ Dated log of what the author approved, plus open questions. Newest first.
   files (HEVC first, then AV1, then H.264, and the poster), the optional `film.hevc` and the
   matching `codecs` strings are carried over; its placeholder flag is gone. The trailer decisions
   themselves are logged on `main` and arrive with the next merge.
-- **Case-study footer: the last line only** (author, 2026-12-09): "Made with love in Gdańsk ©",
+- **Case-study footer: the last line only** (author, 2026-12-09): "Made with love in Gdansk ©",
   centred under the end dots; the contact sentence stays on home.
 - **Case overlay: three layouts to compare** (author, 2026-12-09; dev switcher "Case", the only
   other switch left beside "Transition"). The author found the fixed split's empty bands above and
@@ -1191,8 +1192,8 @@ Dated log of what the author approved, plus open questions. Newest first.
 
 ## 2026-11-17 (night)
 
-- **Footer:** no icons on links. Last row: "Made with love in ≈ Gdańsk" on the
-  left (a small sea wave that moves, in Gdańsk blue, like shwn.design's coloured
+- **Footer:** no icons on links. Last row: "Made with love in ≈ Gdansk" on the
+  left (a small sea wave that moves, in Gdansk blue, like shwn.design's coloured
   words) and "© year Artur Skwarek" on the right.
 - **Theme switch:** one style everywhere — icon shows the current theme, a soft
   circle and a small tooltip ("Switch to dark mode") on hover/focus, 36 px target.
@@ -1531,7 +1532,7 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
   same composition. The copy's chapters follow this order.
 - **Answers on the rev 6 plan (author, 2026-11-29):**
   - **Ria:** a domestic withdrawal (PLN, pickup at a Polish point such as Poczta Polska in
-    Gdańsk) is how it really works; build it that way. The country list may appear as a UI
+    Gdansk) is how it really works; build it that way. The country list may appear as a UI
     detail if the visual has room for it.
   - **CashCard top-up in the app, the checkout and the balance page:** not live; a well-received
     design that may ship soon. Show as designed work; copy never claims they are live.

@@ -31,11 +31,16 @@ const WIDE = '(min-width: 48rem)';
 </div>
 
 <style>
-  .zc { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+  /* Nothing light under the film: the card clips its layers with separate anti-aliased masks, so
+     whatever sits under the video (a white fill, the light frame-0 poster) bled through as light
+     pixels along the rounded edge on the dark shots (author, 2026-12-10). The card's own --surface
+     shows there instead, as on the other covers, and the poster hides while the film plays. */
+  .zc { position: absolute; inset: 0; overflow: hidden; }
   .zc img, .zc video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   /* The film shows only once it has a frame to show (frame 0 = the poster under it). */
   .zc video { opacity: 0; }
   .zc video.on { opacity: 1; }
+  .zc:has(video.on) picture { visibility: hidden; }
 </style>
 
 <script>

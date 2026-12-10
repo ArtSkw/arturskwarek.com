@@ -316,6 +316,11 @@ Author quotes are translated from Polish.
   back. One gesture = one stage needs a wheel handler that moves one stop per gesture and absorbs
   the momentum tail (a new gesture = a 160 ms pause or a fresh push). Content pinned by
   scroll-driven transforms also fools "is it in view": bring a scene in on keyboard focus.
+- **Nothing light under a dark film in a rounded card** (2026-12-10, ZENimator cover). The card
+  clips each layer with its own anti-aliased mask, so whatever sits under the video bleeds
+  through its rounded edge as a light rim: a `#fff` fill, or a light frame-0 poster. Leave the
+  cover transparent (the card's `--surface` shows, as on the other covers) and hide the poster
+  once the film plays (`:has(video.on) picture { visibility: hidden }`).
 
 ## 7. Checklist for the next project
 

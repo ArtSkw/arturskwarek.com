@@ -2,6 +2,7 @@
 // 404, "You sent a link" (author, 2026-12-10; concept and spec by Fable 5.2): the home chat, where the
 // address the visitor asked for is their own sent message. Artur starts typing, stops, starts again,
 // then admits he can't find it. A near-miss of a real page ("/twsito") gets a reply that goes there.
+// "Tell me a joke" (JS only) sends itself as the visitor's message; Artur answers, three times.
 // No header, no footer: just the chat (author, 2026-12-10); the replies stack like sent messages.
 // Bubbles and pills are styled with :global (the script adds some), scoped under .nf.
 // Without JS: the two bubbles and the two replies, plain. Reduced motion: the final state at once.
@@ -10,10 +11,8 @@ import Base from '../layouts/Base.astro';
 import HeroVideo from '../components/HeroVideo.astro';
 
 const projects = await getCollection('projects');
-const targets = [
-  ...projects.map((p) => ({ href: `/projects/${p.id}/`, title: p.data.title, keys: [p.id, p.data.title] })),
-  { href: '/projects/', title: 'the work', keys: ['projects', 'work', 'portfolio'] },
-];
+// The way back is home, or straight to a project whose address was misspelled (no listing page).
+const targets = projects.map((p) => ({ href: `/projects/${p.id}/`, title: p.data.title, keys: [p.id, p.data.title] }));
 ---
 
 <Base title="Not found" description="This page doesn't exist." noindex bare>
@@ -41,7 +40,6 @@ const targets = [
     </div>
     <div class="replies" data-replies>
       <a class="pill" href="/">Take me home</a>
-      <a class="pill" href="/projects/">Show me the work</a>
     </div>
   </section>
 </Base>
@@ -98,6 +96,10 @@ const targets = [
       a.className = 'pill'; a.href = hit.href; a.textContent = `I meant ${hit.title}`;
       replies.prepend(a);
     }
+    // The playful one: a button, so it exists only with JS.
+    const joke = document.createElement('button');
+    joke.type = 'button'; joke.className = 'pill'; joke.textContent = 'Tell me a joke';
+    replies.append(joke);
     const pills = [...replies.querySelectorAll<HTMLElement>('.pill')];
 
     // Motion helpers: transform and opacity only.
@@ -152,6 +154,43 @@ const targets = [
     }
     addEventListener('pageshow', (e) => { if (e.persisted) finish(); });
 
+    // Tell me a joke: the reply goes out as the visitor's message, Artur types, then answers. Three
+    // jokes, then the button goes and focus moves to "Take me home".
+    const jokes = [
+      'A designer walks into a bar. Then moves it 2 px to the left.',
+      'I’d tell you a UDP joke, but you might not get it.',
+      'There’s no place like 127.0.0.1.',
+    ];
+    const asks = ['Another one', 'One more'];
+    let told = 0;
+    joke.addEventListener('click', () => {
+      finish();
+      if (joke.disabled) return;
+      const n = told++;
+      const said = (cls: string, text: string) => {
+        const el = document.createElement('p');
+        el.className = cls; el.textContent = text;
+        msgs.insertBefore(el, typing);
+        return el;
+      };
+      const answer = () => {
+        const b = said('bubble on tail', jokes[n]);
+        if (!still) pop(b, true);
+        if (told < jokes.length) { joke.textContent = asks[n]; joke.disabled = false; }
+        else {
+          const focused = document.activeElement === joke;
+          const gone = () => { joke.remove(); pills.splice(pills.indexOf(joke), 1); if (focused) pills[pills.length - 1]?.focus(); };
+          still ? gone() : joke.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150 }).finished.then(() => flip(gone));
+        }
+        if (replies.getBoundingClientRect().bottom > innerHeight) replies.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      };
+      joke.disabled = true;
+      flip(() => { const m = said('mine on', joke.textContent || ''); if (!still) pop(m); });
+      if (still) return answer();
+      setTimeout(() => flip(() => typingOn(true)), 450);
+      setTimeout(() => flip(() => { typing.classList.remove('on'); answer(); }), 1500);
+    });
+
   }
 </script>
 
@@ -186,6 +225,14 @@ const targets = [
   .typing i:nth-child(3) { animation-delay: 280ms; }
   @keyframes nf-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.2rem); } }
 
+  /* What the visitor sent from the chat (a joke request): the sent bubble, on the right. */
+  .nf :global(.mine) {
+    align-self: flex-end; max-width: 85%; margin: 0.5rem 0; padding: 0.5rem 1rem; transform-origin: 100% 100%;
+    border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem; background: var(--text); color: var(--bg);
+    font-size: var(--fs-4); font-weight: var(--fw-medium); line-height: var(--lh-base);
+  }
+  .nf :global(.pill:disabled) { cursor: default; }
+
   /* Replies: the visitor's turn, on the right. Each is a message not sent yet: the sent bubble's
      shape and tail, drawn as a dashed outline; it fills in as the sent message on hover, focus and
      press (author, 2026-12-10). The dash is --soft (5.2:1 light), so the outline reads at 3:1+. */
@@ -194,12 +241,12 @@ const targets = [
     display: inline-flex; align-items: center; height: 2.25rem; padding: 0 calc(1rem - 1px);
     border: 1px dashed var(--soft); border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem;
     transform-origin: 100% 100%; background: transparent; color: var(--text); text-decoration: none;
-    font-size: var(--fs-4); font-weight: var(--fw-medium); white-space: nowrap;
+    font: inherit; font-size: var(--fs-4); font-weight: var(--fw-medium); white-space: nowrap; cursor: pointer;
     transition: transform 200ms var(--ease-out), background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
   }
-  .nf :global(.pill:is(:focus-visible, :active)) { border-style: solid; border-color: var(--text); background: var(--text); color: var(--bg); }
+  .nf :global(.pill:is(:focus-visible, :active):not(:disabled)) { border-style: solid; border-color: var(--text); background: var(--text); color: var(--bg); }
   .nf :global(.pill:active) { transform: scale(0.96); }
-  @media (hover: hover) and (pointer: fine) { .nf :global(.pill:hover) { border-style: solid; border-color: var(--text); background: var(--text); color: var(--bg); } }
+  @media (hover: hover) and (pointer: fine) { .nf :global(.pill:hover:not(:disabled)) { border-style: solid; border-color: var(--text); background: var(--text); color: var(--bg); } }
   @media (pointer: coarse) { .nf :global(.pill) { height: 2.75rem; } }
 
   /* The opening: each piece waits until the script shows it (html.nf-run; a 6 s fail-safe). */
