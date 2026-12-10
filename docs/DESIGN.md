@@ -6,10 +6,10 @@ use them instead of raw values. Change a value here and there together.
 ## Type
 
 Two families, self-hosted through Astro's fonts API: **Geist** (weights 400–600) for everything,
-and **Ubuntu Sans 600** for headings (`.display`: the home section headings and the case-study
-title; `--font-display`, `--fw-display`; 2026-12-08, replacing Lato). Home
-section headings use `--fs-6` (17 px) until the scale is remapped. Seven sizes plus a fluid reading size for case studies; "one step up" means
-the next token.
+and **Rethink Sans** for headings (`.display`: the home section headings and the case-study
+title; `--font-display`, `--fw-display` 600; the two home section headings use 500; 2026-12-10,
+replacing Ubuntu Sans, which replaced Lato). Six sizes, the case-study hero and a fluid reading
+size for case studies; "one step up" means the next token.
 
 | Token | Size | Use |
 |---|---|---|
@@ -19,7 +19,6 @@ the next token.
 | `--fs-4` | 15 px · 0.9375rem | Body (default) |
 | `--fs-5` | 16 px · 1rem | Card titles, footer sentence |
 | `--fs-6` | 17 px · 1.0625rem | Lead: hero bubble |
-| `--fs-7` | 28 px · 1.75rem | Page title (case study), home section headings |
 | `--fs-hero` | 40 → 60 px, fluid | Case-study title, the page's hero (after apple.com, 2026-12-09) |
 | `--fs-read` | 17 → 18 px (fluid) | Case-study reading text: intro and chapters (with `--lh-read` 1.5, `--tracking-read` −0.008em), after apple.com's section copy (17/25) |
 
@@ -31,7 +30,6 @@ the next token.
 | `--lh-snug` | 1.5 | Text at 14 px and below |
 | `--lh-lead` | 1.6 | Lead |
 | `--lh-base` | 1.6667 | Body (15 / 25) |
-| `--tracking-tight` | −0.025em | Page title |
 | `--tracking-snug` | −0.005em | Lead |
 
 Two tones: `--text` for what matters (greeting, names, links), `--soft` for the
@@ -44,7 +42,6 @@ hover/focus (1 px, slides up from 0.35em to 0.2em).
 |---|---|---|---|
 | `--bg` | #fcfcfc | #0f0f0f | Page |
 | `--surface` | #f1f1f1 | #1a1a1a | Bubbles, cards, previews |
-| `--line` | #e8e8e8 | #242424 | Hairlines, card edges |
 | `--text` | #171717 | #e8e8e8 | Primary text |
 | `--soft` | #6b6b6b | #9e9e9e | Muted text (5.2:1 / 7.15:1 on `--bg`) |
 | `--sea` | #2a74b0 | #6cb2e8 | "Gdańsk" and its wave only (4.85:1 / 8.4:1) |
@@ -131,7 +128,7 @@ play/pause buttons on visuals are a separate, theme-inverted control, not this m
 
 Cover cards (`.edge`) and case-study visual frames carry a 1 px gradient hairline, after
 linear.app: lit from the top-left corner, fading towards the opposite one, about as strong as a
-`--line` border (`--edge-hi` → `--edge-lo`, light and dark values in `global.css`). Drawn by a
+1 px #e8e8e8 border (`--edge-hi` → `--edge-lo`, light and dark values in `global.css`). Drawn by a
 masked `::after`, static. The hover bar (`.plate-bar`) is always dark (`--plate`, `--plate-text`,
 `--plate-soft`) with its own hairline lit from the top; on fine pointers it is dark glass (80%,
 saturate 180% + blur 20 px, only while hovered or focused). Not for other UI unless the author says so.

@@ -74,7 +74,10 @@ pivot your design career", damianskotzke.com/projects/miro-spaces, anarodrigues.
   a round as an entry in `STUDIES` in `scripts/interview/index.html` (`chips`, or `groups` of
   chips with labels; `text` optional). Answers autosave to `scripts/interview/answers/<study>.md`
   (git-ignored; private context, never committed).
-- **Copy switcher:** add variants under the slug in `src/dev/copy-variants.ts`; the panel shows
+- **Copy switcher:** removed from the tree at launch (2026-12-10, no variants were open). For a new
+  round, restore it with `git checkout 90818da^ -- src/dev` and its two lines in
+  `src/pages/projects/[slug].astro`, then delete it again after the pick. Add variants under the
+  slug in `src/dev/copy-variants.ts`; the panel shows
   word counts and the meta summary. Variants may override intro, role, team, teamSize, scope and
   chapters (not years). Click through them in headless Chrome before telling the author.
 - **Figma:** decks and boards are read with `get_metadata` (text layer names) and `get_screenshot`

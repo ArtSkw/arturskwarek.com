@@ -4,11 +4,10 @@ Artur Skwarek's personal portfolio (senior product designer with a web
 development background). A full redesign of the current Framer site, moved to a
 GitHub repo and self-hosted so the Framer subscription can be cancelled.
 
-Status: **skeleton with six case studies; every section picked** (see
-`docs/DECISIONS.md`; type and colour tokens in `docs/DESIGN.md`). Visuals are
-being replaced by living visuals (Twisto, Schneider, Docplanner Websites and
-Payments done or in review); next: ZEN.COM Cash and ZENimator. Current state and
-open items: `docs/HANDOVER.md`.
+Status: **launch-ready on `main` (2026-12-10)**: six case studies with living
+visuals, every section picked (see `docs/DECISIONS.md`; type and colour tokens in
+`docs/DESIGN.md`). Pushes to `main` deploy to OVH; the domain moves from Framer
+when the author switches DNS. Current state and open items: `docs/HANDOVER.md`.
 Case studies: `src/content/projects/*.md` (file name = URL slug). Side
 projects and site facts: `src/data/`.
 
