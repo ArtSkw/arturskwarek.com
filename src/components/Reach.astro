@@ -1,0 +1,17 @@
+---
+// "You can reach me by email, or find me on LinkedIn, GitHub and X." (plus the résumé once the
+// PDF is in public/; always shown in dev as a reminder). Inline content: the footer wraps it in its
+// sentence, the Split home layout in the hero's second message.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import NewTab from './NewTab.astro';
+import { site, resume, newTab } from '../data/site';
+
+const hasResume = import.meta.env.DEV || existsSync(join(process.cwd(), 'public', resume));
+const href = (label: string) => site.links.find((l) => l.label === label)!.href;
+---
+
+You can reach me by{' '}<a class="inline-link" href={`mailto:${site.email}`}>email</a>,
+or find me on{' '}<a class="inline-link" href={href('LinkedIn')} {...newTab}>LinkedIn<NewTab /></a>,{' '}
+<a class="inline-link" href={href('GitHub')} {...newTab}>GitHub<NewTab /></a>{' '}and{' '}<a class="inline-link" href={href('X')} {...newTab}>X<NewTab /></a>.
+{hasResume && <> You can also grab my{' '}<a class="inline-link" href={`/${resume}`} download>resume</a>.</>}

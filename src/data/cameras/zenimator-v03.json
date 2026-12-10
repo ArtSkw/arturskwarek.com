@@ -1,0 +1,107 @@
+{
+ "note": "Shots, every interaction. Bubble (EN) > text field, Spanish typed > bubble (ES) > field, Polish typed > tilt up to the Export button, click > export modal (HTML embed, Download) > download chip top right > exported page with the Polish bubble (cut at 17.0 happens mid-travel). Seven moves in 19.5 s. Cut on the recording's hard cut at 16.75 s (author review prep, 2026-12-06).",
+ "keys": [
+  {
+   "t": 0,
+   "cx": 905,
+   "cy": 415,
+   "w": 660
+  },
+  {
+   "t": 0.5,
+   "cx": 905,
+   "cy": 415,
+   "w": 660
+  },
+  {
+   "t": 1.8,
+   "cx": 1553,
+   "cy": 600,
+   "w": 640
+  },
+  {
+   "t": 3.7,
+   "cx": 1553,
+   "cy": 600,
+   "w": 640
+  },
+  {
+   "t": 5.0,
+   "cx": 905,
+   "cy": 415,
+   "w": 660
+  },
+  {
+   "t": 6.0,
+   "cx": 905,
+   "cy": 415,
+   "w": 660
+  },
+  {
+   "t": 7.3,
+   "cx": 1553,
+   "cy": 540,
+   "w": 640
+  },
+  {
+   "t": 10.3,
+   "cx": 1553,
+   "cy": 540,
+   "w": 640
+  },
+  {
+   "t": 11.6,
+   "cx": 1644,
+   "cy": 300,
+   "w": 480
+  },
+  {
+   "t": 12.9,
+   "cx": 1644,
+   "cy": 300,
+   "w": 480
+  },
+  {
+   "t": 14.0,
+   "cx": 942,
+   "cy": 535,
+   "w": 600
+  },
+  {
+   "t": 14.9,
+   "cx": 942,
+   "cy": 535,
+   "w": 600
+  },
+  {
+   "t": 16.1,
+   "cx": 1500,
+   "cy": 300,
+   "w": 480
+  },
+  {
+   "t": 16.6,
+   "cx": 1500,
+   "cy": 300,
+   "w": 480
+  },
+  {
+   "t": 16.733,
+   "cx": 1500,
+   "cy": 300,
+   "w": 480
+  },
+  {
+   "t": 16.75,
+   "cx": 905,
+   "cy": 415,
+   "w": 660
+  },
+  {
+   "t": 19.5,
+   "cx": 905,
+   "cy": 415,
+   "w": 660
+  }
+ ]
+}

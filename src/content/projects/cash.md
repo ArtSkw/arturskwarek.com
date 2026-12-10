@@ -2,19 +2,20 @@
 # Copy: variant C "What people came for" (author's pick, 2026-12-03), reordered to the visuals
 # (01 Cash Hub + Ria + locator, 02 Euronet ATMs, 03 CashCard). Sources: the author's extraction and interview (private, scripts/interview/
 # answers/), public research (docs/research/2026-11-28-cash-public-research.md), DECISIONS "ZEN.COM Cash".
-title: Cash
+title: ZEN.COM Cash
 summary: "Cash at ZEN.COM, shaped by what customers did: Cash Hub and the locator most of them opened it for, deposits and withdrawals at Euronet ATMs, and the CashCard from checkout to my.zen.com, the portal for business clients."
 intro:
   - "When I joined ZEN.COM’s Cash team in October 2025, the app had no single place for cash and no map of where to deposit or withdraw it. We planned a Cash Hub with deposits and withdrawals up front and a locator to support them."
   - "Then the usage data came in: about 7 in 10 people who opened Cash Hub went on to look for a cash point. As Senior Product Designer in a team of four, I kept checking the rest of the work, in the app, at the ATM and in the tools behind it, against what people actually did."
 company: ZEN.COM
 sector: Finance
+descriptor: "Cash products, from the app to e-⁠commerce, ATMs and back office"
 years: 2025–2026
 order: 2
 role: Senior Product Designer
 team: Cash Services
 teamSize: 4 people
-scope: [UX Research, Product Design, Mobile App Design, ATM Kiosk UI, B2B Portal & Back Office, UX Writing & Localization, Prototyping]
+scope: [Mobile App Design, Web & E-commerce, B2B Portal, ATM Kiosk UI, Research & Data, UX Writing]
 chapters:
   - |
     I designed Cash Hub around two main actions, deposit and withdraw. An in-app survey I set up with our researcher, Maciej Czapczyński, showed that most people look for a point when they need cash right away, so the locator answers that first: a map and a list, filters for services and currencies, opening hours, and a hand-off to the maps app people already use. I also designed cash pickup through Ria, from the form to the partner point.

@@ -5,18 +5,22 @@ use them instead of raw values. Change a value here and there together.
 
 ## Type
 
-One family: **Geist** (self-hosted through Astro's fonts API, weights 400–600).
-Seven sizes plus a fluid reading size for case studies; "one step up" means the next token.
+Two families, self-hosted through Astro's fonts API: **Geist** (weights 400–600) for everything,
+and **Ubuntu Sans 600** for headings (`.display`: the home section headings and the case-study
+title; `--font-display`, `--fw-display`; 2026-12-08, replacing Lato). Home
+section headings use `--fs-6` (17 px) until the scale is remapped. Seven sizes plus a fluid reading size for case studies; "one step up" means
+the next token.
 
 | Token | Size | Use |
 |---|---|---|
 | `--fs-1` | 12 px · 0.75rem | Timestamp, tooltip, figure caption |
-| `--fs-2` | 13 px · 0.8125rem | Meta: preview caption (company · years), status line, small links |
+| `--fs-2` | 13 px · 0.8125rem | Meta: preview caption (description · years), status line, small links |
 | `--fs-3` | 14 px · 0.875rem | Secondary: card text, case-study facts and meta, footer last row |
 | `--fs-4` | 15 px · 0.9375rem | Body (default) |
 | `--fs-5` | 16 px · 1rem | Card titles, footer sentence |
-| `--fs-6` | 17 px · 1.0625rem | Lead: hero bubble, section heading |
-| `--fs-7` | 28 px · 1.75rem | Page title (case study) |
+| `--fs-6` | 17 px · 1.0625rem | Lead: hero bubble |
+| `--fs-7` | 28 px · 1.75rem | Page title (case study), home section headings |
+| `--fs-hero` | 40 → 60 px, fluid | Case-study title, the page's hero (after apple.com, 2026-12-09) |
 | `--fs-read` | 17 → 18 px (fluid) | Case-study reading text: intro and chapters (with `--lh-read` 1.5, `--tracking-read` −0.008em), after apple.com's section copy (17/25) |
 
 | Token | Value | Use |
@@ -49,8 +53,11 @@ Status dots: available #2fbf71 (pulses), not available #e5484d (still).
 
 ### Glass (approved 2026-11-21)
 
-One translucent material for anything that floats over content: the project-card hover
-mat and the floating case-study nav. Tokens in `global.css`, per theme:
+One translucent material for small controls that float over content: the floating case-study
+nav and the home pill. Not for the project cards any more (2026-12-07): a backdrop blur over a
+live cover dropped frames on hover and on scroll, so card captions are an opaque **plate**
+(`--plate`: `--bg` light, `--surface` dark; `--plate-shadow`, static) that moves by transform and
+opacity only. Tokens in `global.css`, per theme:
 
 | Token | Light | Dark |
 |---|---|---|
@@ -119,3 +126,13 @@ play/pause buttons on visuals are a separate, theme-inverted control, not this m
   gets no border, hairline or white backing that reads as a rim (approved 2026-11-21). Not a
   site-wide rule: the author decides per place — the home page's project cards have a subtle
   border at rest and a shadow only on hover (2026-11-23).
+
+## Edge
+
+Cover cards (`.edge`) and case-study visual frames carry a 1 px gradient hairline, after
+linear.app: lit from the top-left corner, fading towards the opposite one, about as strong as a
+`--line` border (`--edge-hi` → `--edge-lo`, light and dark values in `global.css`). Drawn by a
+masked `::after`, static. The hover bar (`.plate-bar`) is always dark (`--plate`, `--plate-text`,
+`--plate-soft`) with its own hairline lit from the top; on fine pointers it is dark glass (80%,
+saturate 180% + blur 20 px, only while hovered or focused). Not for other UI unless the author says so.
+

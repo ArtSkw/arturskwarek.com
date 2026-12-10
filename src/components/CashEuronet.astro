@@ -253,13 +253,13 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
     border-radius: calc(var(--btn) / 2 + var(--btn-inset));
     /* The brand plate (as slot 01): ZEN green, lit from the top left; dark: a deep emerald that reads as green. A token,
        so the haze over the kiosk registers with it exactly. */
-    --plate-bg: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%);
+    --plate-bg: var(--zen-plate);
     background: var(--plate-bg);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .ce .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+    :root:not([data-theme='light']) .ce .plate { --plate-bg: var(--zen-plate); }
   }
-  :root[data-theme='dark'] .ce .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%); }
+  :root[data-theme='dark'] .ce .plate { --plate-bg: var(--zen-plate); }
   /* 58.75–75rem: 3:2, so the phone's 12 dp text stays ≥ ~8 px. */
   @media (min-width: 58.7501rem) and (max-width: 75rem) {
     .ce .plate { aspect-ratio: 3 / 2; --u: 0.0722496cqw; --mx: 7.9766cqw; --my: 7.7015cqw; --px: 64.9298cqw; --py: 4cqw; }
@@ -420,8 +420,8 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
      graphite, the #222 family). */
   .ce :is(.pcs, .pbk) { position: absolute; left: 0; top: 0; width: 375em; height: 812em; transform-origin: 187.5em 406em; transform: translate(var(--px), var(--py)); pointer-events: none; }
   .ce .pcs > i { position: absolute; inset: 0; border-radius: 50em; opacity: 0; }
-  .ce .pct { background: rgb(20 38 26 / 0.3); filter: blur(9em); }
-  .ce .pcf { background: rgb(20 38 26 / 0.2); filter: blur(28em); }
+  .ce .pct { background: rgb(30 26 18 / 0.3); filter: blur(9em); }
+  .ce .pcf { background: rgb(30 26 18 / 0.2); filter: blur(28em); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ce .pct { background: rgb(0 6 2 / 0.5); } :root:not([data-theme='light']) .ce .pcf { background: rgb(0 6 2 / 0.36); } }
   :root[data-theme='dark'] .ce .pct { background: rgb(0 6 2 / 0.5); }
   :root[data-theme='dark'] .ce .pcf { background: rgb(0 6 2 / 0.36); }
@@ -596,13 +596,13 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
     -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
-    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 140ms var(--ease-out), background-color 180ms ease-out;
   }
   .ce .toggle[hidden] { display: none; }
   .ce .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
   .ce .plate:hover .toggle, .ce .toggle:focus-visible, .ce.is-paused .toggle { opacity: 1; scale: 1; }
   @media (hover: none) { .ce .toggle { opacity: 1; scale: 1; } }
-  .ce .toggle:active { scale: 0.96; }
+  .ce .toggle:active { scale: 0.92; }
   .ce .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .ce .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
   .ce .i-play, .ce.is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }

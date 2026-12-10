@@ -1,26 +1,16 @@
 ---
 // Site footer (after micka.design): one sentence with the contact links, then a last
-// row — "Made with love in ≈ Gdańsk" (the sea moves) and the copyright.
-// The résumé is linked only once the PDF is in public/ (always shown in dev as a reminder).
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import NewTab from './NewTab.astro';
-import { site, resume, newTab } from '../data/site';
-
-const hasResume = import.meta.env.DEV || existsSync(join(process.cwd(), 'public', resume));
-const href = (label: string) => site.links.find((l) => l.label === label)!.href;
+// row: one line on the right, "Made with love in ≈ Gdańsk © 2026" (the sea moves; author, 2026-12-08).
+// The sentence (with the résumé link) lives in Reach.astro: the Split layout moves it into the hero.
+// Case studies (end): only the last line, centred under the end dots (author, 2026-12-09).
+import Reach from './Reach.astro';
+const { end = false } = Astro.props as { end?: boolean };
 ---
 
-<footer class="column foot">
-  <p class="soft say">
-    You can reach me by{' '}<a class="inline-link" href={`mailto:${site.email}`}>email</a>,
-    or find me on{' '}<a class="inline-link" href={href('LinkedIn')} {...newTab}>LinkedIn<NewTab /></a>,{' '}
-    <a class="inline-link" href={href('GitHub')} {...newTab}>GitHub<NewTab /></a>{' '}and{' '}<a class="inline-link" href={href('X')} {...newTab}>X<NewTab /></a>.
-    {hasResume && <> You can also grab my{' '}<a class="inline-link" href={`/${resume}`} download>resume</a>.</>}
-  </p>
+<footer class:list={['column foot', { end }]}>
+  {!end && <p class="soft say"><Reach /></p>}
   <div class="base">
-    <p>Made with love in{' '}<span class="sea"><svg class="wave" viewBox="0 0 24 16" aria-hidden="true"><g class="flow"><path d="M-24 6c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /><path d="M-24 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /></g></svg>Gdańsk</span></p>
-    <p>© {new Date().getFullYear()} {site.name}</p>
+    <p class="love">Made with love in{' '}<span class="sea"><svg class="wave" viewBox="0 0 24 16" aria-hidden="true"><g class="flow"><path d="M-24 6c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /><path d="M-24 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /></g></svg>Gdańsk</span>{' '}© {new Date().getFullYear()}</p>
   </div>
 </footer>
 
@@ -28,9 +18,10 @@ const href = (label: string) => site.links.find((l) => l.label === label)!.href;
   .foot { padding-block: clamp(5rem, 11vw, 8rem) clamp(2rem, 5vw, 3rem); }
   .say { max-width: 34rem; font-size: var(--fs-5); }
   .base {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem 1.5rem;
     margin-top: clamp(2.5rem, 6vw, 3.5rem); font-size: var(--fs-3); color: var(--soft);
   }
+  .end .base { justify-content: center; margin-top: 0; }
   .sea { color: var(--sea); white-space: nowrap; }
   .wave { width: 1.25em; height: 0.85em; margin: 0 0.25em 0 0.1em; vertical-align: -0.1em; overflow: hidden; }
   .wave path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }

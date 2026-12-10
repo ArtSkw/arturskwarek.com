@@ -8,6 +8,8 @@
   --soft: #6b6b6b; /* 5.2:1 on --bg */
   --sea: #2a74b0; /* Gdańsk blue, 4.85:1 on --bg */
   --font-body: var(--font-geist), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-rethink-sans), var(--font-geist), system-ui, sans-serif; /* headings (.display) */
+  --fw-display: 600; /* Rethink Sans SemiBold (author, 2026-12-10, in review; was Ubuntu Sans) */
 
   /* Type scale (docs/DESIGN.md): seven steps, Geist only. "One step up" = next token. */
   --fs-1: 0.75rem;   /* 12 · timestamp, tooltip, figure caption */
@@ -17,6 +19,7 @@
   --fs-5: 1rem;      /* 16 · card titles, footer sentence */
   --fs-6: 1.0625rem; /* 17 · lead: hero bubble, section heading */
   --fs-7: 1.75rem;   /* 28 · page title */
+  --fs-hero: clamp(2.5rem, 1.75rem + 2.5vw, 3.75rem); /* 40 → 60 · case-study title (apple.com-style hero, 2026-12-09) */
   /* Case-study reading text (intro + chapters): 17 → 18 px, after apple.com's
      section copy (17/25), slight negative tracking. */
   --fs-read: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
@@ -42,32 +45,57 @@
   --glass-spec: rgb(255 255 255 / 0.85); --glass-spec-soft: rgb(255 255 255 / 0.35);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -6px rgb(30 10 60 / 0.18);
   --glass-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.03), 0 6px 20px -8px rgb(30 10 60 / 0.12); /* small floating controls (nav) */
-  /* Docplanner visuals' plate (author, 2026-11-25): beige to sand; the dark theme's is the brand's
-     dark-green CTA band (bg-highlight-inverted-gradient). */
-  --dp-plate: linear-gradient(135deg, #f7f2ed 0%, #ede7e1 100%);
+  /* Plate: the card caption shown on hover (the "bar"; 2026-12-07 replaced the glass mat). It
+     follows the theme (author, 2026-12-09; dark in both themes before): white glass with dark text
+     here, dark glass in the dark theme; its own hairline lit from the top (the cards' edge is lit
+     from the corner). Its shadow is static (the plate fades as a layer). --plate is the opaque
+     plate (touch), --plate-glass the translucent one (fine pointers, blurring the cover). */
+  --plate: #fff; --plate-glass: rgb(255 255 255 / 0.84); --plate-text: #1d1d1f; --plate-soft: rgb(29 29 31 / 0.64);
+  --plate-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -8px rgb(0 0 0 / 0.2);
+  --plate-edge-hi: rgb(0 0 0 / 0.1); --plate-edge-lo: rgb(0 0 0 / 0.05);
+  /* Docplanner Websites visuals' plate (author, 2026-12-10; was beige to sand): the Payments plate's
+     colours, the other way round: the light from the top right, the gradient running down-left. */
+  --dp-plate: radial-gradient(110% 90% at 100% 0%, #f6fcfa 0%, rgb(246 252 250 / 0) 55%), linear-gradient(200deg, #e2f6f0 0%, #c6ece1 100%);
+  /* ZEN.COM (Cash) visuals' plate (author, 2026-12-10; was a green tint): ZEN's own marketing
+     colours as a gradient: its beige #f0eee7, light from the top left; the dark theme's is the
+     near-black of its cards (#232323 to #0e0e0e). */
+  --zen-plate: radial-gradient(120% 100% at 0% 0%, #f8f7f3 0%, rgb(248 247 243 / 0) 55%), linear-gradient(150deg, #f0eee7 0%, #e2ded4 100%);
   /* Docplanner Payments visuals' plate (author, 2026-11-26): Docplanner's brand green as in its
      own marketing: mint with light from the top left; the dark theme's is a deep forest green
      with a soft turquoise glow from the same corner. */
   --pay-plate: radial-gradient(120% 100% at 0% 0%, #f6fcfa 0%, rgb(246 252 250 / 0) 55%), linear-gradient(150deg, #e2f6f0 0%, #c6ece1 100%);
+  /* Edge: a hairline that catches light at the top and fades down (after linear.app), on cover
+     cards and case-study visual frames (author, 2026-12-08). */
+  --edge-hi: rgb(0 0 0 / 0.1); --edge-lo: rgb(0 0 0 / 0.055);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #0f0f0f; --surface: #1a1a1a; --line: #242424; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
-    --dp-plate: linear-gradient(180deg, #0b4b3f 0%, #007c68 100%);
+    --dp-plate: radial-gradient(80% 70% at 100% 0%, rgb(31 195 166 / 0.2) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(200deg, #0c3b34 0%, #061f1b 100%);
+    --zen-plate: radial-gradient(90% 80% at 0% 0%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 60%), linear-gradient(160deg, #252525 0%, #101010 100%);
     --pay-plate: radial-gradient(90% 80% at 0% 0%, rgb(31 195 166 / 0.22) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(150deg, #0c3b34 0%, #061f1b 100%);
     --glass-bg: rgb(20 18 28 / 0.55); --glass-blur: blur(24px) saturate(1.4) brightness(0.7);
     --glass-spec: rgb(255 255 255 / 0.22); --glass-spec-soft: rgb(255 255 255 / 0.1);
     --glass-shadow: 0 10px 30px -6px rgb(0 0 0 / 0.55); --glass-shadow-soft: 0 6px 20px -8px rgb(0 0 0 / 0.4);
+    --edge-hi: rgb(255 255 255 / 0.11); --edge-lo: rgb(255 255 255 / 0.05);
+    --plate: #1c1c1e; --plate-glass: rgb(28 28 30 / 0.8); --plate-text: #f5f5f7; --plate-soft: rgb(245 245 247 / 0.7);
+    --plate-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 8px 20px -6px rgb(0 0 0 / 0.4);
+    --plate-edge-hi: rgb(255 255 255 / 0.18); --plate-edge-lo: rgb(255 255 255 / 0.04);
   }
 }
 :root[data-theme='dark'] {
   --bg: #0f0f0f; --surface: #1a1a1a; --line: #242424; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
-  --dp-plate: linear-gradient(180deg, #0b4b3f 0%, #007c68 100%);
+  --dp-plate: radial-gradient(80% 70% at 100% 0%, rgb(31 195 166 / 0.2) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(200deg, #0c3b34 0%, #061f1b 100%);
+  --zen-plate: radial-gradient(90% 80% at 0% 0%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 60%), linear-gradient(160deg, #252525 0%, #101010 100%);
   --pay-plate: radial-gradient(90% 80% at 0% 0%, rgb(31 195 166 / 0.22) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(150deg, #0c3b34 0%, #061f1b 100%);
   --glass-bg: rgb(20 18 28 / 0.55); --glass-blur: blur(24px) saturate(1.4) brightness(0.7);
   --glass-spec: rgb(255 255 255 / 0.22); --glass-spec-soft: rgb(255 255 255 / 0.1);
   --glass-shadow: 0 10px 30px -6px rgb(0 0 0 / 0.55); --glass-shadow-soft: 0 6px 20px -8px rgb(0 0 0 / 0.4);
+  --edge-hi: rgb(255 255 255 / 0.11); --edge-lo: rgb(255 255 255 / 0.05);
+  --plate: #1c1c1e; --plate-glass: rgb(28 28 30 / 0.8); --plate-text: #f5f5f7; --plate-soft: rgb(245 245 247 / 0.7);
+  --plate-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 8px 20px -6px rgb(0 0 0 / 0.4);
+  --plate-edge-hi: rgb(255 255 255 / 0.18); --plate-edge-lo: rgb(255 255 255 / 0.04);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -82,6 +110,10 @@ a { color: inherit; }
 p { margin: 0; }
 img, video { max-width: 100%; display: block; }
 h1, h2, h3 { font-size: inherit; line-height: inherit; font-weight: var(--fw-medium); margin: 0; text-wrap: balance; }
+
+/* Headings in Ubuntu Sans 600 (author, 2026-12-08; Lato before): section headings and the
+   case-study title (.display). Size, tracking and line height come from each heading's own tokens. */
+.display { font-family: var(--font-display); font-weight: var(--fw-display); font-synthesis: none; }
 p, li, dd, figcaption { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--text); color: var(--bg); }
@@ -96,36 +128,95 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .skip:focus { left: var(--gutter); top: 0.5rem; background: var(--bg); padding: 0.5rem; z-index: 10; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Play/pause on visual plates (VideoPair, TwistoFilm, TwistoBrand; layout lives in each).
-   Inverse of the theme so it reads on any plate: light theme, a deep glass tinted with the
-   plate's brand hue (--hue) and a white icon; dark theme, a light glass and a dark icon. */
-.media-toggle {
-  --tg: color-mix(in oklch, var(--hue, #1d1d1f) 26%, #1d1d1f);
-  color: #fff;
-  background: color-mix(in srgb, var(--tg) 74%, transparent);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+/* Settle (2026-12-10): on a reload or a direct entry at the top of a page (no intro, no view
+   transition), the content comes forward in three quiet steps: opacity and an 8 px rise, < 0.8 s in
+   all. Base.astro sets html.settle only then (never mid-page, on back/forward or with reduced
+   motion). Fill backwards only: once done, no transform stays behind (no stacking or containing
+   block). Chrome (the case nav, the theme toggle) stays put, so the page feels anchored. */
+@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+html.settle :is(.hero, #work, #side-projects, footer.foot, .case .title, .case .intro, .case .facts, .case .chapters) {
+  animation: settle 560ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--sd, 0ms) backwards;
 }
-.media-toggle:hover { background: color-mix(in srgb, var(--tg) 90%, transparent); }
-:root[data-theme='dark'] .media-toggle { --tg: #f5f5f7; color: #1d1d1f; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .media-toggle { --tg: #f5f5f7; color: #1d1d1f; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
-}
+html.settle :is(#work, .case .intro) { --sd: 70ms; }
+html.settle :is(#side-projects, footer.foot, .case .facts) { --sd: 140ms; }
+html.settle .case .chapters { --sd: 210ms; }
 
-/* Cross-document page transitions: the old page steps back and dims quickly, the new one
-   rises in a touch later; back home the motion mirrors. Short and small on purpose (≈ 0.35 s,
-   8 px, 0.8% scale) so it reads as a cut with polish, not a slide. No JS needed to run it; Base
-   only tags the direction and prerenders on hover so it can start at once. */
+/* Play/pause on visual plates (every visual; layout lives in each). One look in both themes,
+   after Apple's media controls (author, 2026-12-08; values by Fable 5.2): a light grey button,
+   a dark icon; darker on hover, a small press. The soft shadow keeps it on white plates. */
+.media-toggle {
+  color: #171717;
+  background: rgb(241 241 241 / 0.92);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.08);
+}
+.media-toggle:hover, .media-toggle:active { background: rgb(232 232 232 / 0.96); }
+.media-toggle:focus-visible { outline: 2px solid #171717 !important; outline-offset: 2px !important; box-shadow: 0 0 0 4px #f1f1f1; }
+
+/* Cross-document page transitions home ↔ case study: "Plate" (author's pick, 2026-12-09, over
+   "Fade"; spec by Fable 5.2). Base.astro names the one shared element ("plate": the clicked card's
+   cover ↔ the case study's first visual) and adds the types (forward / back, and morph when both
+   ends are on screen). Only transform and opacity animate: the plate group sits at its new size
+   from frame 0 and travels from the old rect by one transform keyframe (--fx, --fy, --fs), so a
+   busy main thread can't stall it.
+   - morph: the plate moves and scales into place while the two pictures cross-dissolve; the old
+     page steps back and fades, the new one fades in as the plate settles.
+   - lift (one end only): going in, the cover lifts off and fades; coming back, it settles into
+     its card.
+   Split home (desktop): the left column's content leaves and arrives on its own (col-home).
+   Reduced motion: a short crossfade, nothing moves. */
+@view-transition { navigation: auto; }
+@keyframes vt-plate { from { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); } }
+@keyframes vt-plate-r { from { border-radius: calc(var(--radius) / var(--fs)); } }
+@keyframes vt-lift-off { to { opacity: 0; transform: scale(1.05); } }
+@keyframes vt-settle { from { opacity: 0; transform: scale(1.04); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-recede { to { opacity: 0; transform: scale(0.985); } }
+@keyframes vt-rise-24 { from { opacity: 0; transform: translateY(24px); } }
+@keyframes vt-return { from { opacity: 0; transform: scale(0.985); } }
+@keyframes vt-col-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-col-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation-duration: 150ms; }
+  ::view-transition-old(root) { animation: vt-fade-out 150ms linear both; }
+  ::view-transition-new(root) { animation: vt-fade-in 150ms linear both; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: 340ms; }
-  ::view-transition-old(root) { animation: vt-out 170ms cubic-bezier(0.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: vt-in 300ms cubic-bezier(0.2, 0, 0, 1) 40ms both; }
-  html:active-view-transition-type(back)::view-transition-old(root) { animation-name: vt-out-back; }
-  html:active-view-transition-type(back)::view-transition-new(root) { animation-name: vt-in-back; }
-  @keyframes vt-out { to { opacity: 0; transform: scale(0.992); } }
-  @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
-  @keyframes vt-out-back { to { opacity: 0; transform: translateY(6px); } }
-  @keyframes vt-in-back { from { opacity: 0; transform: scale(1.006); } }
+  :root { --vt: cubic-bezier(0.3, 0, 0, 1); }
+  ::view-transition-group(root) { animation-duration: 420ms; }
+  ::view-transition-old(root) { animation: vt-recede 260ms ease-out both; }
+  ::view-transition-new(root) { animation: vt-fade-in 300ms var(--vt) 100ms both; }
+  /* No plate (a visual below the fold, a reader deep in the case): the new page rises into place. */
+  :root:not(:active-view-transition-type(morph))::view-transition-new(root) { animation: vt-rise-24 420ms var(--vt) 100ms both; }
+  :active-view-transition-type(back)::view-transition-old(root) { animation: vt-fade-out 220ms ease-out both; }
+  :active-view-transition-type(back):not(:active-view-transition-type(morph))::view-transition-new(root) { animation: vt-return 360ms var(--vt) 80ms both; }
+
+  /* The plate: no default size morph (width/height run on the main thread). */
+  ::view-transition-group(plate) { z-index: 2; animation: none; border-radius: var(--radius); overflow: clip; transform-origin: 0 0; }
+  /* Two animations, so the transform one stays on the compositor; the corner keeps its size on
+     screen while the plate scales (the radius is divided by the start scale). */
+  :active-view-transition-type(morph)::view-transition-group(plate) { animation: vt-plate 480ms var(--vt) both, vt-plate-r 480ms var(--vt) both; }
+  :active-view-transition-type(morph):active-view-transition-type(back)::view-transition-group(plate) { animation-duration: 420ms; }
+  /* Lift: the cover scales freely, unclipped. */
+  :root:not(:active-view-transition-type(morph))::view-transition-group(plate) { overflow: visible; border-radius: 0; }
+  ::view-transition-old(plate), ::view-transition-new(plate) { width: 100%; height: 100%; object-fit: cover; }
+  /* The two pictures cross-dissolve together (plus-lighter: no see-through dip in the middle). */
+  ::view-transition-image-pair(plate) { isolation: isolate; }
+  ::view-transition-old(plate) { animation: vt-fade-out 300ms linear both; mix-blend-mode: plus-lighter; }
+  ::view-transition-new(plate) { animation: vt-fade-in 300ms linear both; mix-blend-mode: plus-lighter; }
+  /* Lift: one end only. */
+  ::view-transition-old(plate):only-child { animation: vt-lift-off 280ms var(--vt) both; mix-blend-mode: normal; }
+  ::view-transition-new(plate):only-child { animation: vt-settle 420ms var(--vt) 80ms both; mix-blend-mode: normal; }
+  /* The hovered card's caption plate stays behind (Base.astro adds .vt-leaving before capture). */
+  .vt-leaving .preview [data-caption] { opacity: 0 !important; transition: none !important; }
+
+  /* Split's left column: content out, then in. */
+  ::view-transition-old(col-home) { animation: vt-col-out 140ms cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(col-home) { animation: vt-col-in 340ms var(--vt) 260ms both; }
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    :root[data-layout='split'] .hello { view-transition-name: col-home; }
+  }
+
 }
 
 
@@ -136,4 +227,35 @@ p, li, dd, figcaption { text-wrap: pretty; }
 :root {
   --cover-site-radius: 1.4cqw;
   --cover-site-shadow: 0 0.4cqmin 1.2cqmin rgb(20 24 40 / 0.08), 0 2cqmin 5cqmin -2cqmin rgb(20 24 40 / 0.16);
+}
+
+/* Edge (tokens above): a 1 px ring drawn as a gradient through a mask, so only the hairline shows:
+   lit from the top-left corner, fading towards the opposite one, about as strong as a --line
+   border (author, 2026-12-08). Static: painted once, never animated. Home cover cards (.edge) and
+   every case-study visual frame (the plate or stage a chapter's visual sits on). */
+:is(.edge, .chapter .bleed > * > :is(.plate, .stage), .chapter .visual)::after {
+  content: ''; position: absolute; inset: 0; z-index: 20; border-radius: inherit; pointer-events: none;
+  padding: 1px; box-shadow: none;
+  background: radial-gradient(140% 120% at 0% 0%, var(--edge-hi), var(--edge-lo) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+:is(.chapter .bleed > * > :is(.plate, .stage), .chapter .visual) { position: relative; }
+
+/* The hover bar's plate (.plate-bar, ProjectGrid and SideProjects): its hairline, light from the
+   top fading down, drawn like the edge above. */
+.plate-bar { background: var(--plate); box-shadow: var(--plate-shadow); }
+.plate-bar::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(180deg, var(--plate-edge-hi), var(--plate-edge-lo) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Glass (author's pick, 2026-12-08; after apple.com's sticky nav; theme-based since 2026-12-09):
+   on fine pointers the plate is translucent and blurs the cover behind it. The blur exists only while the card is
+   hovered or focused (a hidden backdrop-filter still costs every scrolled frame; VISUALS-PLAYBOOK
+   §6). Touch keeps the opaque plate: there it is always shown over live covers. */
+@media (hover: hover) and (pointer: fine) {
+  .plate-bar { background: var(--plate-glass); }
+  li:is(:hover, :has(:focus-visible)) .plate-bar { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 }

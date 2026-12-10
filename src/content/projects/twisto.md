@@ -8,12 +8,13 @@ intro:
   - "I joined the founding Polish team in 2018, six people in a small Warsaw office, and handled everything digital: design, development and marketing. Building trust was the job."
 company: Twisto
 sector: Finance
+descriptor: "Checkout, app, campaigns and brand in Poland"
 years: 2018–2019
 order: 5
 role: Jack-of-all-trades
 team: Startup
 teamSize: 6 people
-scope: [UX Design, UI & Prototyping, Usability Testing, Brand Design, Motion Design, Web Development, Product Marketing, Data Analytics]
+scope: [Product & UX Design, Brand Design, Web Development, Marketing & Campaigns, E-commerce Checkout]
 chapters:
   - |
     Shops came first, and most of my time went into design. I worked on the UX of Polish e-shops’ checkouts and on how Twisto was presented there, where shoppers first met it. I also helped partners integrate it, often on old custom-built systems, from front-end work to fixing transaction logic in Python and Django. When scams became a risk, we analyzed transaction data, adjusted the most common limits and explained our scoring more clearly.

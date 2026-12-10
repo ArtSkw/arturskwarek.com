@@ -1,26 +1,33 @@
 ---
-// Home hero: the author's face (looped video) "says" the intro in a speech bubble.
+// Home hero: the author's face (looped video) "says" the intro in a speech bubble, beside it as in
+// a messenger (on phones too, variant A).
 // Under the bubble, like a chat: on the left a timestamp (theme switch + the viewer's
 // clock, JS only); on the right a "Let's talk" reply to cal.com, or a red "not looking"
-// status when site.ts → availability.open is false.
+// status when site.ts → availability.open is false. The Split home layout adds a second message
+// (the footer's contact sentence, .more; hidden elsewhere, where the footer keeps it).
 import HeroVideo from './HeroVideo.astro';
 import Company from './Company.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import NewTab from './NewTab.astro';
+import Icon from './Icon.astro';
+import Reach from './Reach.astro';
 import { site, intro, availability, newTab } from '../data/site';
 ---
 
 <section class="column hero" aria-labelledby="hero-h">
   <h1 id="hero-h" class="sr-only">{site.name}</h1>
   <HeroVideo size="7rem" class="face" />
-  <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
-  <p class="bubble">
-    <span class="greet">{intro.greeting}</span>{' '}
-    {intro.parts.map((p) => (typeof p === 'string' ? p : <Company name={p.company} />))}
-  </p>
+  <div class="msgs">
+    <p class="bubble">
+      <span class="greet">{intro.greeting}</span>{' '}
+      {intro.parts.map((p) => (typeof p === 'string' ? p : <Company name={p.company} />))}
+    </p>
+    <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="bubble more"><Reach /></p>
+  </div>
   <div class="stamp">
     {availability.open ? (
-      <a class="reply" href={site.bookingUrl} {...newTab}>{availability.cta} <span class="arr" aria-hidden="true">→</span><NewTab /></a>
+      <a class="reply" href={site.bookingUrl} {...newTab}>{availability.cta} <span class="arr" aria-hidden="true"><Icon name="talk" /></span><NewTab /></a>
     ) : (
       <p class="status closed"><span class="dot" aria-hidden="true"></span>{availability.closedText}</p>
     )}
@@ -29,25 +36,210 @@ import { site, intro, availability, newTab } from '../data/site';
 </section>
 
 <script>
-  // Intro choreography (html.intro is set in Base.astro before first paint).
-  // Steps add classes to <html>; any key, click, wheel or touch skips to the end.
+  // Intro B (author, 2026-12-09; spec by Fable 5.2), html.intro set in Base.astro before first paint.
+  // Only the author shows first: the reel (HeroVideo.astro), big and mid-screen, a rounded landscape
+  // frame. He greets (desktop: points, then waves; stacked: waves, then points down at the work),
+  // and while the gesture is still going the frame closes into the face circle at its home spot in
+  // one move, the face kept as the pivot. As it lands the message is written and the page assembles
+  // around it. When the clip ends, the face loop takes over under it (same crop).
+  // Any key, click, wheel or touch skips to the finished page. No stage when the clip isn't ready
+  // within 800 ms or the visitor saves data: the finished page at once.
   const root = document.documentElement;
   if (root.classList.contains('intro')) {
     const timers: number[] = [];
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
     const step = (c: string) => root.classList.add(c);
     const events = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
-    const finish = () => {
+    const split = root.dataset.layout === 'split' && matchMedia('(min-width: 64rem) and (min-height: 40rem)').matches;
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const face = hero?.querySelector<HTMLElement>('[data-hero-video]');
+    const reel = face?.querySelector<HTMLElement>('[data-reel]');
+    const inner = reel?.querySelector<HTMLElement>('.reel-x');
+    const rv = reel?.querySelector('video');
+    // Times in ms from the stage's first frame. One clip everywhere for now (author, 2026-12-09):
+    // the frame emerges still for V ms, then the clip plays (he points, then waves from about
+    // V + 1700) and the frame closes mid-wave (started by the clip's own frames when it can, so it
+    // always lands mid-wave). The message starts once the face has landed. Stacked: the work rises
+    // at the landing, so one thing moves at a time. Split: 500 ms after the second message the
+    // whole chat glides to the column's middle (end), and the covers arrive with it.
+    // (Fable 5.2's second review, 2026-12-10: shorter still hold, one thing at a time.)
+    const V = 280;
+    const T = split
+      ? { shrink: 2580, dur: 900, rest: 0, typing: 3430, said: 3830, typing2: 4280, said2: 4830, end: 5330 }
+      : { shrink: 2580, dur: 750, rest: 3330, typing: 3430, said: 3780, end: 4500 };
+    const anims: Animation[] = [];
+    let started = false, landed = false, done = false;
+
+    // The loop takes over under the reel (same crop), and the reel fades out and lets go of its clip.
+    let swapped = false;
+    const swap = (ms: number) => {
+      if (swapped || !reel || !rv) return;
+      swapped = true;
+      face?.dispatchEvent(new Event('avatar-loop'));
+      const out = reel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+      out.finished.then(() => { reel.style.visibility = 'hidden'; rv.pause(); rv.removeAttribute('src'); rv.replaceChildren(); rv.load(); }, () => {});
+    };
+
+    const finish = (e?: Event) => {
+      if (done) return;
+      done = true;
       timers.forEach(clearTimeout);
-      root.classList.remove('intro', 'i-face', 'i-typing', 'i-said', 'i-rest');
+      // Skipped (or no stage): the message lands at once, the rest fades in (i-skipped, index.astro);
+      // a big frame fades where it is rather than jumping to the circle.
+      if (e) {
+        root.classList.add('i-skip', 'i-skipped');
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('i-skip')));
+        setTimeout(() => root.classList.remove('i-skipped'), 700);
+      }
+      // Split, played through: the chat was written at the column's foot; it now glides to the
+      // column's middle, where it stays (a FLIP: the layout moves at once, a transform carries it).
+      const from = split && !e && hero ? hero.getBoundingClientRect().top : null;
+      root.classList.remove('intro', 'i-typing', 'i-said', 'i-typing2', 'i-said2', 'i-rest');
+      if (from !== null && hero) {
+        const dy = from - hero.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) hero.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
+      }
+      document.dispatchEvent(new Event('intro-landed'));
+      if (!started || (e && !landed)) { anims.forEach((a) => a.pause()); swap(e ? 200 : 0); }
+      else if (rv && !rv.ended) rv.addEventListener('ended', () => swap(150), { once: true });
+      else swap(150);
       for (const e of events) removeEventListener(e, finish);
     };
     for (const e of events) addEventListener(e, finish, { passive: true, once: true });
-    at(100, () => step('i-face'));
-    at(650, () => step('i-typing'));
-    at(1650, () => step('i-said'));
-    at(2150, () => step('i-rest'));
-    at(3000, finish);
+
+    const begin = () => {
+      if (!face || !reel || !inner || !rv || done) return;
+      // The reel's frame, placed so that its face circle (FX × FY, diameter FD × height; the loop's
+      // crop, HeroVideo.astro) covers the button exactly; then the transform that makes it the stage.
+      // The stage is small and quiet (author, 2026-12-09): a modest frame, not a takeover.
+      const FX = 0.4703, FY = 0.4444, FD = 0.6;
+      const s = face.offsetWidth, b = face.getBoundingClientRect();
+      const H = s / FD, W = (H * 16) / 9, left = s / 2 - FX * W, top = s / 2 - FY * H;
+      Object.assign(reel.style, { width: `${W}px`, height: `${H}px`, left: `${left}px`, top: `${top}px` });
+      const vw = document.documentElement.clientWidth, vh = innerHeight;
+      const sw = split ? Math.min(vw * 0.26, 368, vh * 0.36 * (16 / 9)) : Math.min(vw - 136, 248, vh * 0.28 * (16 / 9));
+      const sh = (sw * 9) / 16, cy = vh / 2; // centred on the view (author, 2026-12-10)
+      // The stage shows the frame zoomed in around the face (Z; author, 2026-12-09): less room,
+      // more of him; the gestures still fit (desktop hand to ~75 % across, stacked fingers inside).
+      const Z = 1.25;
+      const wl = Math.max(0, FX * W - W / (2 * Z)), wt = Math.max(0, FY * H - H / (2 * Z));
+      const wr = Math.max(0, W - FX * W - W / (2 * Z)), wb = Math.max(0, H - FY * H - H / (2 * Z));
+      const k = sw / (W - wl - wr);
+      const tx = (vw - sw) / 2 - (b.left + left + k * wl), ty = cy - sh / 2 - (b.top + top + k * wt);
+      const R0 = split ? 20 : 16, R = R0 / k;
+      const big = `inset(${wt}px ${wr}px ${wb}px ${wl}px round ${R}px)`;
+      // At rest: the stage. Arriving (author, 2026-12-09: slower, subtler, out of empty space): over
+      // 1.2 s the frame opens from a small soft window at its centre while it fades in, and the
+      // picture inside settles from a little closer and out of focus. The clip waits still for V.
+      const at0 = (x: number, y: number, sc: number) => `translate(${x}px, ${y}px) scale(${sc})`;
+      // The transform lives on the outer layer and the mask on the inner one, as separate animations
+      // (same timing), so the movement stays on the compositor even when the mask repaints.
+      reel.style.transform = at0(tx, ty, k);
+      inner.style.clipPath = big;
+      reel.style.visibility = 'visible';
+      // One curve for all of it (review by Fable 5.2): it fades in over 420 ms while its window opens
+      // the last few percent (same corners) over 1.1 s and the picture settles from 1.05× over
+      // 1.4 s. No blur: it read as a loading placeholder, and it costs a pass per frame.
+      const ww = W - wl - wr, wh = H - wt - wb, g = 0.07;
+      const opening = `inset(${wt + wh * g}px ${wr + ww * g}px ${wb + wh * g}px ${wl + ww * g}px round ${R}px)`;
+      const glide = 'cubic-bezier(0.32, 0.72, 0, 1)';
+      anims.push(
+        reel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: glide }),
+        inner.animate([{ clipPath: opening }, { clipPath: big }], { duration: 1100, easing: glide }),
+        rv.animate([{ scale: 1.05 }, { scale: 1 }], { duration: 1400, easing: glide }),
+      );
+      rv.pause();
+      at(V, () => rv.play().catch(() => finish(new Event('skip'))));
+      // The close (review by Fable 5.2), baked into keyframes:
+      // - size in ratio space (s = k^(1−p)), so it shrinks evenly to the eye instead of collapsing
+      //   in the first third, as a linear scale from k to 1 does;
+      // - the face is the pivot: its centre travels and the frame is placed around it, y on a
+      //   curve that leads x a little (a shallow arc);
+      // - the mask closes from the rounded frame to the circle on the same progress;
+      // - stacked: the circle gives a little under the weight at the end (0.97), not a separate dip.
+      const bez = (x1: number, y1: number, x2: number, y2: number) => (t: number) => {
+        let u = t;
+        for (let n = 0; n < 8; n++) {
+          const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u ** 2 * x2 + u ** 3 - t;
+          const d = 3 * (1 - u) ** 2 * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u ** 2 * (1 - x2);
+          if (Math.abs(x) < 1e-5 || !d) break;
+          u = Math.min(1, Math.max(0, u - x / d));
+        }
+        return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u ** 2 * y2 + u ** 3;
+      };
+      const ep = bez(0.6, 0, 0.15, 1), ey = bez(0.4, 0, 0.1, 1);
+      const ox = b.left + left, oy = b.top + top; // the reel's untransformed origin
+      const c0x = ox + tx + k * FX * W, c0y = oy + ty + k * FY * H; // face centre on the stage
+      const c1x = b.left + s / 2, c1y = b.top + s / 2; // face centre at home
+      const ins = [-top, W + left - s, H + top - s, -left], from = [wt, wr, wb, wl];
+      const moves: Keyframe[] = [], masks: Keyframe[] = [];
+      for (let n = 0, N = 36; n <= N; n++) {
+        const t = n / N, p = ep(t), q = ey(t);
+        const give = !split && t > 0.85 ? 1 - 0.03 * Math.sin((Math.PI * (t - 0.85)) / 0.15) : 1;
+        const sc = k ** (1 - p) * give;
+        const cx = c0x + (c1x - c0x) * p, cy = c0y + (c1y - c0y) * q;
+        const r = (R0 + (s / 2 - R0) * p) / sc;
+        moves.push({ transform: at0(cx - sc * FX * W - ox, cy - sc * FY * H - oy, sc) });
+        masks.push({ clipPath: `inset(${ins.map((v, i) => `${from[i] + (v - from[i]) * p}px`).join(' ')} round ${r}px)` });
+      }
+      // Started by the clip's own frames (it is the wave that must be mid-way), a timer as fallback;
+      // the steps after it stay on the timeline (they drift by a frame or two at most).
+      let closing = false;
+      const close = () => {
+        if (closing || done) return;
+        closing = true;
+        const o = { duration: T.dur, fill: 'forwards' as const };
+        anims.push(reel.animate(moves, o), inner.animate(masks, o));
+        setTimeout(() => {
+          landed = true;
+          // Covers and visuals start building only now (Base.astro holds their observers).
+          document.dispatchEvent(new Event('intro-landed'));
+        }, T.dur);
+      };
+      const cue = (T.shrink - V) / 1000;
+      if ('requestVideoFrameCallback' in rv) {
+        const watch = () => rv.requestVideoFrameCallback((_, m) => (m.mediaTime >= cue ? close() : watch()));
+        watch();
+      }
+      at(T.shrink + 120, close);
+      // Split: the covers wait for the glide to the middle (finish removes the intro; index.astro).
+      if (T.rest) at(T.rest, () => step('i-rest'));
+      at(T.typing, () => step('i-typing'));
+      at(T.said, () => step('i-said'));
+      if (split) {
+        // Two messages (spec by Fable 5.2). The stack is anchored to the bottom, so each arrival
+        // pushes the first message up; that push is a FLIP (the arriving one pops in, CSS).
+        const first = hero?.querySelector<HTMLElement>('.bubble:not(.more)');
+        const push = (c: string, ms: number) => {
+          const from = first?.getBoundingClientRect().top ?? 0;
+          step(c);
+          const dy = from - (first?.getBoundingClientRect().top ?? 0);
+          if (first && Math.abs(dy) > 0.5) first.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: ms, easing: 'cubic-bezier(0.2, 0, 0, 1)', composite: 'add' });
+        };
+        at(T.typing2!, () => push('i-typing2', 300));
+        at(T.said2!, () => push('i-said2', 380));
+      }
+      at(T.end, () => finish());
+    };
+
+    // Load the clip for this layout; the stage starts with its first frame, or not at all.
+    const data = reel?.dataset.clips ? JSON.parse(reel.dataset.clips) : null;
+    const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!rv || !data || save) finish(new Event('skip'));
+    else {
+      for (const c of data) rv.append(Object.assign(document.createElement('source'), c));
+      rv.preload = 'auto';
+      rv.load();
+      const go = () => {
+        if (started || done) return;
+        started = true;
+        // The loop's fetch waits until the clip has what it needs, so they don't compete.
+        face?.querySelector<HTMLVideoElement>('video.loop')?.setAttribute('preload', 'auto');
+        rv.play().then(begin, () => { started = false; finish(new Event('skip')); });
+      };
+      if (rv.readyState >= 4) go(); else rv.addEventListener('canplaythrough', go, { once: true });
+      at(800, () => { if (!started) finish(new Event('skip')); });
+    }
   }
 
   // The visitor's local time, as if the message just arrived.
@@ -69,9 +261,13 @@ import { site, intro, availability, newTab } from '../data/site';
 <style>
   .hero { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 0.75rem; row-gap: 0.5rem; }
   .hero > :global(.face) { grid-row: 1; grid-column: 1; }
-  .bubble, .stamp { grid-column: 2; }
+  .msgs, .stamp { grid-column: 2; }
+  /* The messages share one cell (the dots sit where the message will be); Split stacks them. */
+  .msgs { grid-row: 1; display: grid; }
+  .msgs > * { grid-area: 1 / 1; }
+  .more { display: none; }
   .bubble {
-    grid-row: 1; background: var(--surface); color: var(--soft); padding: 1rem 1.25rem 1.125rem;
+    background: var(--surface); color: var(--soft); padding: 1rem 1.25rem 1.125rem;
     border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; transform-origin: 0 100%;
     font-size: var(--fs-6); line-height: var(--lh-lead); letter-spacing: var(--tracking-snug);
   }
@@ -94,58 +290,66 @@ import { site, intro, availability, newTab } from '../data/site';
     transition: transform 200ms var(--ease-out);
   }
   .reply:active { transform: scale(0.96); }
-  .arr { display: inline-block; transition: transform 250ms var(--ease-out); }
+  /* "Chatting" from Hugeicons (author's pick, 2026-12-08): the link books a conversation. */
+  .arr { display: inline-grid; transition: transform 250ms var(--ease-out); }
+  .arr > :global(svg) { width: 1.125rem; height: 1.125rem; }
   @media (hover: hover) and (pointer: fine) {
     .reply:hover:not(:active) { transform: translateY(-1px); }
-    .reply:hover .arr { transform: translateX(0.15rem); }
+    .reply:hover .arr { transform: rotate(-8deg) scale(1.06); }
   }
+
+  .reply, .time { white-space: nowrap; }
+  .reply { flex: none; }
 
   @media (prefers-reduced-motion: no-preference) {
     /* Transform only: the text is readable even if the animation never runs. */
     .bubble { animation: pop 640ms cubic-bezier(0.34, 1.36, 0.64, 1) 200ms both; }
+    .bubble.more { animation-delay: 380ms; }
     .reply { animation: pop 560ms cubic-bezier(0.34, 1.36, 0.64, 1) 900ms both; }
     @keyframes pop { from { transform: scale(0.9) translateY(0.5rem); } }
   }
-  /* ---------- Intro "message arrives" (html.intro → i-face, i-typing, i-said, i-rest) ---------- */
-  .typing { display: none; }
-  :global(html.intro-ran) .bubble, :global(html.intro-ran) .reply { animation: none; }
-  .hero :global(.face), .bubble, .stamp, .typing {
+  /* ---------- Intro (html.intro → i-rest, i-typing, i-said; the reel in the script) ---------- */
+  .typing {
+    display: none; align-self: end; justify-self: start; gap: 0.3rem; align-items: center;
+    height: 2.75rem; padding: 0 1.125rem; border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; background: var(--surface); transform-origin: 0 100%;
+  }
+  :global(html.intro-ran) .bubble, :global(html.intro-ran) .reply, :global(html.settle) .bubble, :global(html.settle) .reply { animation: none; } /* settle carries the hero instead */
+  .bubble, .stamp, .typing {
     transition: transform 600ms cubic-bezier(0.34, 1.36, 0.64, 1), opacity 250ms ease-out;
   }
   .bubble { transform-origin: 0 100%; }
 
-  /* Before each step: the face is a dot, the bubble and the rest wait. */
-  :global(html.intro:not(.i-face)) .hero :global(.face) { transform: scale(0.2); opacity: 0; }
-  :global(html.intro:not(.i-said)) .bubble { transform: scale(0.85) translateY(0.5rem); opacity: 0; }
+  /* Before each step the bubble and the rest wait (the face is the reel's, HeroVideo.astro). */
+  /* The bubble: a small, calm rise (a spring on a big text block wobbles the text; Fable 5.2). The
+     dots and "Let's talk" keep their spring. */
+  :global(html.intro:not(.i-said)) .bubble { transform: scale(0.96) translateY(6px); opacity: 0; }
+  .bubble { transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 250ms ease-out; }
   :global(html.intro:not(.i-said)) .stamp { transform: translateY(0.5rem); opacity: 0; }
   :global(html.intro.i-said) .stamp { transition-delay: 300ms; }
 
   /* Three typing dots, then the bubble. */
-  :global(html.intro.i-typing:not(.i-said)) .typing {
-    display: inline-flex; grid-row: 1; grid-column: 2; align-self: end; justify-self: start; gap: 0.3rem; align-items: center;
-    height: 2.75rem; padding: 0 1.125rem; border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; background: var(--surface);
-    animation: pop 500ms cubic-bezier(0.34, 1.36, 0.64, 1) both; transform-origin: 0 100%;
-  }
+  :global(html.intro.i-typing:not(.i-said)) .typing { display: inline-flex; animation: pop 500ms cubic-bezier(0.34, 1.36, 0.64, 1) both; }
   .typing i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--soft); animation: dot 1.1s ease-in-out infinite; }
   .typing i:nth-child(2) { animation-delay: 140ms; }
   .typing i:nth-child(3) { animation-delay: 280ms; }
   @keyframes dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.2rem); } }
 
   /* The rest of the page rises in once the message is said. */
-  :global(html.intro:not(.i-rest)) :global(main > :not(.hero)), :global(html.intro:not(.i-rest) body > footer) { opacity: 0; transform: translateY(1.25rem); }
-  :global(main > :not(.hero)), :global(body > footer) { transition: opacity 600ms ease-out, transform 700ms var(--ease-out); }
+  :global(html.intro:not(.i-rest)) :global(main > :not(.hero, .hello)), :global(html.intro:not(.i-rest) body > footer) { opacity: 0; transform: translateY(1.25rem); }
+  :global(main > :not(.hero, .hello)), :global(body > footer) { transition: opacity 600ms ease-out, transform 700ms var(--ease-out); }
   :global(html.i-rest main > :nth-child(3)) { transition-delay: 120ms; }
 
+  /* Phones (variant A, author 2026-12-10): a messenger. The face (44px) sits beside the bubble at
+     its foot, the tail points at it; the time and "Let's talk" go under the bubble. The intro's
+     frame closes into this circle, and the typing dots appear beside it. */
   @media (max-width: 40rem) {
-    .hero { grid-template-columns: 1fr; }
-    .hero > * { grid-column: 1 !important; }
-    .hero > :global(.face) { grid-row: 1 !important; }
-    .bubble, .typing { grid-row: 2 !important; }
-    .stamp { grid-row: 3 !important; }
-    .bubble { border-radius: 0.1875rem 1.5rem 1.5rem 1.5rem; transform-origin: 0 0; }
+    .hero { column-gap: 0.5rem; }
+    .hero > :global(.face) { width: 2.75rem; }
+    .bubble { font-size: var(--fs-5); }
   }
+
   @media (prefers-reduced-motion: reduce) {
     .reply, .arr { transition: none; }
-    .reply:is(:hover, :active), .reply:hover .arr { transform: none; }
+    .reply:is(:hover, :active), .reply:hover .arr { transform: none !important; }
   }
 </style>

@@ -1,11 +1,9 @@
 ---
 import '../styles/global.css';
 import { Font } from 'astro:assets';
-import { getImage } from 'astro:assets';
-import ThemeToggle from '../components/ThemeToggle.astro';
+import CaseNav from '../components/CaseNav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
-import posterSrc from '../assets/hero-poster.jpg';
 
 interface Props {
   title?: string;
@@ -13,15 +11,17 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description = site.description, noindex = false } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : site.title;
+const pageTitle = title ? `${title} | ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// <html data-layout="split">: Split is the site's layout (the author picked it over Current, Stages
+// and Column, 2026-12-08); its CSS is keyed to this attribute and applies from desktop-sized windows.
 const isHome = Astro.url.pathname === '/';
+const isCase = /^\/projects\/[^/]+\/?$/.test(Astro.url.pathname);
+// Dev: the intro replays on reload.
 const dev = import.meta.env.DEV;
-// Small face that links home on inner pages (the hero video is the identity on home).
-const avatar = await getImage({ src: posterSrc, width: 96, height: 96, fit: 'cover', format: 'webp' });
 ---
 
-<html lang="en">
+<html lang="en" data-layout="split">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,52 +29,168 @@ const avatar = await getImage({ src: posterSrc, width: 96, height: 96, fit: 'cov
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
+    <!-- Favicon: the hero's chat bubble with an "a" (Ubuntu Sans 600 as outlines; inverts in the dark
+         theme). The .ico (16/32/48) and the touch icon are the light version. Author, 2026-12-10. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <!-- Social preview: the home page's greeting (face + bubble), one image for every page. -->
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Artur Skwarek's photo next to a chat bubble: Hi! I'm Artur, a design engineer and tinkerer. These days I'm building everyday payments at ZEN.COM." />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+    <!-- Page transitions opt in here too, inline and first, so the browser knows before any stylesheet
+         loads (Chrome decides from the old page's opt-in; global.css has the same rule). -->
+    <style is:inline>@view-transition { navigation: auto; }</style>
     <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-rethink-sans" preload />
     <!-- Theme follows the device/browser setting by default (CSS prefers-color-scheme).
          A choice made with the toggle lasts for this visit (sessionStorage); applied before
-         first paint so there is no flash. -->
+         first paint so there is no flash. A page restored from the back/forward cache (closing the
+         overlay is a history back) takes the choice made meanwhile on another page, before its
+         first frame (pagereveal) and again on pageshow; 'theme:sync' updates the toggles. -->
     <script is:inline>
-      try {
-        localStorage.removeItem('theme'); // older builds remembered it forever
-        const t = sessionStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') {
-          document.documentElement.dataset.theme = t;
-          for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = t === 'dark' ? '#0f0f0f' : '#fcfcfc';
+      {
+        const apply = () => {
+          try {
+            const t = sessionStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') return;
+            if (document.documentElement.dataset.theme !== t) {
+              document.documentElement.dataset.theme = t;
+              dispatchEvent(new Event('theme:sync'));
+            }
+            for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = t === 'dark' ? '#0f0f0f' : '#fcfcfc';
+          } catch {}
+        };
+        try { localStorage.removeItem('theme'); } catch {} // older builds remembered it forever
+        apply();
+        addEventListener('pagereveal', apply);
+        addEventListener('pageshow', (e) => { if (e.persisted) apply(); });
+      }
+    </script>
+    <!-- Page transitions home ↔ case study ("Plate", author's pick 2026-12-09; spec by Fable 5.2;
+         CSS in global.css). A cross-document view transition: this script tags the direction and
+         names the one shared element, the clicked card's cover on home ↔ the case study's first
+         visual. Only transform and opacity animate, so the motion stays on the compositor and
+         smooth however busy the new page is:
+         - morph (both ends on screen): the plate group sits at the new rect from frame 0 and moves
+           there from the old rect (sessionStorage, written on pageswap) by one transform keyframe;
+         - lift (one end only): the cover lifts away going in, or settles into its card coming back.
+         While it runs, the new page's own animations wait (paused, resumed on finish), and so does
+         the start-up of its covers and visuals. -->
+    <script is:inline>
+      {
+        const root = document.documentElement;
+        const KEY = 'vt-plate';
+        const home = (p) => p === '/' || p === '/projects/';
+        const slug = (p) => p.match(/^\/projects\/([^/]+)\/?$/)?.[1];
+        const path = (u) => { try { return new URL(u).pathname; } catch { return ''; } };
+        const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const split = () => matchMedia('(min-width: 64rem) and (min-height: 40rem)').matches;
+        const plate = (here, there) => {
+          if (home(here) && slug(there)) return document.querySelector(`a.preview[href="/projects/${slug(there)}/"] > .surface`);
+          if (slug(here) && home(there)) return document.querySelector('.chapter .bleed > :first-child');
+          return null;
+        };
+        // On screen enough to be a plate: at least 96 px of it inside the viewport.
+        const shown = (r) => r.top < innerHeight - 96 && r.bottom > 96 && r.width > 0;
+        // One plate at a time: a name left on a page frozen in the back/forward cache is cleared first.
+        let named = null;
+        const clear = () => { if (named) named.style.viewTransitionName = ''; named = null; };
+        // Where a link goes, for browsers whose pageswap has no activation (Safari): the last link pressed.
+        let lastTo = '';
+        addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a) lastTo = path(a.href); }, true);
+        // Cover and visual start-up waits for the transition (they start from IntersectionObserver
+        // callbacks, and building their animations is the heaviest work a page does): observe() is
+        // queued until the view transition finishes (at most 1.5 s), or the home intro's face has
+        // landed, so the motion owns the frames.
+        if ('onpagereveal' in window) {
+          const IO = IntersectionObserver.prototype, observe = IO.observe, queue = [];
+          let open = false;
+          // Let go of the queue one observer per idle moment, so the covers don't all start in one frame.
+          const idle = window.requestIdleCallback || ((f) => setTimeout(f, 16));
+          const drain = () => { const q = queue.shift(); if (!q) return; observe.call(q[0], q[1], q[2]); idle(drain, { timeout: 120 }); };
+          const flush = () => { if (open) return; open = true; IO.observe = observe; drain(); };
+          IO.observe = function (el, o) { if (open) return observe.call(this, el, o); queue.push([this, el, o]); };
+          // The home intro holds them too, until the face has landed (Hero.astro sends intro-landed;
+          // 9 s at most, the intro's own fail-safe): the reel and its close get the main thread.
+          document.addEventListener('intro-landed', flush, { once: true });
+          addEventListener('pagereveal', (e) => {
+            if (e.viewTransition) { e.viewTransition.finished.finally(flush); setTimeout(flush, 1500); }
+            else if (root.classList.contains('intro')) setTimeout(flush, 9000);
+            else flush();
+          }, { once: true });
         }
-      } catch {}
+        const name = (el, t) => {
+          clear();
+          el.style.viewTransitionName = 'plate';
+          named = el;
+          t.finished.finally(() => { if (named === el) clear(); });
+        };
+        addEventListener('pageswap', (e) => {
+          clear();
+          if (!e.viewTransition) return;
+          const to = path(e.activation?.entry?.url) || lastTo;
+          e.viewTransition.types.add(home(to) ? 'back' : 'forward');
+          root.classList.add('vt-leaving');
+          const note = { to, from: location.pathname, t: Date.now() };
+          const el = !still() && plate(location.pathname, to);
+          const r = el && el.getBoundingClientRect();
+          if (r && shown(r)) { name(el, e.viewTransition); Object.assign(note, { x: r.left, y: r.top, w: r.width }); }
+          try { sessionStorage.setItem(KEY, JSON.stringify(note)); } catch {}
+        });
+        addEventListener('pagereveal', (e) => {
+          clear();
+          const t = e.viewTransition;
+          if (!t) return;
+          t.types.add(home(location.pathname) ? 'back' : 'forward');
+          let old = null;
+          try { old = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch {}
+          if (old && (old.to !== location.pathname || Date.now() - old.t > 10000)) old = null;
+          const from = path(window.navigation?.activation?.from?.url) || old?.from || path(document.referrer);
+          // The page's own animations wait until the transition is over.
+          const paused = document.getAnimations().filter((a) => a.playState === 'running' && a.timeline === document.timeline);
+          paused.forEach((a) => a.pause());
+          t.finished.finally(() => paused.forEach((a) => { if (a.playState === 'paused') a.play(); }));
+          const el = !still() && plate(location.pathname, from);
+          if (!el) return;
+          // Back home on a fresh load (Split: the hero stays put): bring the card into view first.
+          if (home(location.pathname) && window.navigation?.activation?.navigationType !== 'traverse' && root.dataset.layout === 'split' && split() && !shown(el.getBoundingClientRect())) {
+            el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+          const r = el.getBoundingClientRect();
+          if (!shown(r)) return;
+          name(el, t);
+          if (old?.w === undefined) return;
+          root.style.setProperty('--fx', `${old.x}px`);
+          root.style.setProperty('--fy', `${old.y}px`);
+          root.style.setProperty('--fs', `${old.w / r.width}`);
+          t.types.add('morph');
+        });
+        addEventListener('pageshow', () => { root.classList.remove('vt-leaving'); clear(); }); // back from bfcache
+      }
     </script>
-    <!-- Page transitions: a cross-document view transition (CSS in global.css). This script
-         only tags the direction — forward into a case study or back to a grid — so the CSS can
-         mirror the motion. -->
-    <script is:inline>
-      const home = (p) => p === '/' || p === '/projects/';
-      addEventListener('pagereveal', (e) => { e.viewTransition?.types.add(home(location.pathname) ? 'back' : 'forward'); });
-      addEventListener('pageswap', (e) => {
-        if (!e.viewTransition) return;
-        let to = ''; try { to = new URL(e.activation.entry.url).pathname; } catch {}
-        e.viewTransition.types.add(home(to) ? 'back' : 'forward');
-      });
-    </script>
-    <!-- Prerender a page when the pointer rests on its link (~200 ms) or it's pressed, so the
-         transition starts at once instead of waiting for the next page to load. Same-site pages
-         only, not files. Chrome-family; others ignore it. -->
-    <script type="speculationrules" is:inline set:html={'{\"prerender\":[{\"source\":\"document\",\"where\":{\"and\":[{\"href_matches\":\"/*\"},{\"not\":{\"href_matches\":\"/*.*\"}}]},\"eagerness\":\"moderate\"}]}'} />
+    <!-- Prefetch a page when the pointer rests on its link (~200 ms) or it's pressed, so the
+         transition starts sooner. Prefetch, not prerender (2026-12-09): activating a prerendered
+         page dropped the view transition about half the time in Chrome ("Page already revealed",
+         "opt-in disabled"). Same-site pages only, not files. Chrome-family; others ignore it. -->
+    <script type="speculationrules" is:inline set:html={'{\"prefetch\":[{\"source\":\"document\",\"where\":{\"and\":[{\"href_matches\":\"/*\"},{\"not\":{\"href_matches\":\"/*.*\"}}]},\"eagerness\":\"moderate\"}]}'} />
     {isHome && (
       <script is:inline define:vars={{ dev }}>
-        // Intro (home only), "message arrives": the face appears, three typing dots,
+        // Intro (home only), B: the greeting closes into the face, then typing dots,
         // then the speech bubble, then the rest of the page.
         // Only when someone arrives at the site (a link from elsewhere, the address bar, a search):
         // never when moving within it (back from a case study, the logo, the nav), and once per
         // session. In dev a reload replays it, for testing. Never with reduced motion.
-        // Fail-safe: the page is fully shown after 4 s even if the choreography never runs.
+        // Fail-safe: the page is fully shown after 9 s even if the choreography never runs.
         try {
           const d = document.documentElement;
           let internal = false;
@@ -84,38 +200,42 @@ const avatar = await getImage({ src: posterSrc, width: 96, height: 96, fit: 'cov
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches && arriving) {
             sessionStorage.setItem('intro', '1');
             d.classList.add('intro', 'intro-ran');
-            setTimeout(() => d.classList.remove('intro'), 4000);
+            setTimeout(() => d.classList.remove('intro'), 9000);
           }
         } catch {}
       </script>
     )}
+    <script is:inline>
+      // Settle (global.css): a quiet entrance on a reload or a direct entry, only at the top of the page.
+      // Not with the intro, not after an in-site link (the view transition animates that), not on
+      // back/forward, not with reduced motion, and not on a reload that returns mid-page (the last
+      // scroll position of each page is kept for the visit, as the browser will restore it).
+      try {
+        const d = document.documentElement, type = performance.getEntriesByType('navigation')[0]?.type;
+        const key = 'y:' + location.pathname, y = +(sessionStorage.getItem(key) || 0);
+        let internal = false;
+        try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
+        const transition = internal && type === 'navigate' && 'onpagereveal' in window;
+        if (!d.classList.contains('intro') && !transition && type !== 'back_forward' && !(type === 'reload' && y > 0) &&
+            !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('settle');
+          setTimeout(() => d.classList.remove('settle'), 1200);
+        }
+        addEventListener('pagehide', () => { try { sessionStorage.setItem(key, String(Math.round(scrollY))); } catch {} });
+      } catch {}
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    {Astro.slots.has('header') ? <slot name="header" /> : !isHome && (
-      <header class="column site-header">
-        <a href="/" class="home">
-          <img src={avatar.src} alt="" width="28" height="28" />
-          <span>{site.name}</span>
-        </a>
-        <ThemeToggle />
-      </header>
-    )}
+    {Astro.slots.has('header') ? <slot name="header" /> : !isHome && <CaseNav />}
     <main id="main" class:list={{ "on-home": isHome }}>
       <slot />
     </main>
-    <Footer />
+    <Footer end={isCase} />
   </body>
 </html>
 
 <style>
-  .site-header { display: flex; justify-content: flex-end; align-items: center; min-height: 2rem; margin-top: 1.5rem; }
-  .home { margin-right: auto; }
-  .home { display: inline-flex; align-items: center; gap: 0.625rem; font-weight: var(--fw-medium); font-size: var(--fs-3); line-height: var(--lh-snug); text-decoration: none; border-radius: 999px; }
-  .home img { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--surface); transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-  @media (hover: hover) and (pointer: fine) { .home:hover img { transform: scale(1.12); } }
-  .home:hover span { color: var(--soft); }
-  main { padding-top: clamp(2.5rem, 7vw, 4.5rem); }
+  main { padding-top: clamp(3.5rem, 7vw, 4.5rem); }
   main.on-home { padding-top: clamp(4rem, 12vw, 7.5rem); }
-  @media (prefers-reduced-motion: reduce) { .home img { transition: none; } }
 </style>

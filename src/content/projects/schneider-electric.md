@@ -7,12 +7,13 @@ intro:
   - I designed and coded websites and email templates, and designed the print and campaign materials around them.
 company: Schneider Electric
 sector: Energy management
+descriptor: "Web, brand and digital assets for APC campaigns"
 years: 2016–2018
 order: 6
 role: Marketing & Web Specialist
 team: Marketing Team
 teamSize: 5 people
-scope: [Web Design, Web Development, Email Templates, Campaign Design, DTP Design]
+scope: [Web Design & Development, Email Marketing, Campaigns & Key Visuals, Print Design, Localization]
 chapters:
   - |
     Our team waited weeks for other departments to build a page or an email template, so I took on design and front-end myself: a brief on Monday became a draft to test by Friday, and the team no longer queued for anyone else’s time. I built APC’s campaign and product pages in Bootstrap, with Salesforce as the CMS, and added JavaScript for simple interactions and animation on the landing pages.

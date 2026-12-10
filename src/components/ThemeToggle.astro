@@ -24,6 +24,7 @@
   });
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  addEventListener('theme:sync', sync); // Base: a choice made on another page, back from the cache
   for (const b of btns) {
     b.hidden = false;
     b.addEventListener('click', () => {

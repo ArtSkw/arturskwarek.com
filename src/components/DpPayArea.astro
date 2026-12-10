@@ -496,7 +496,6 @@ const REASON = 'Online consultation on 17 Oct';
     background: var(--pay-plate); /* light grey with a hint of the product's blue; deep blue-grey in the dark theme */
   }
   @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
-  .plate::after { content: ''; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(36 39 39 / 0.06); pointer-events: none; }
 
   /* The world: the SaaS at its design size (1440 px wide), moved and scaled by the camera. Frame 0
      without JS: the Overview in the site frame (0.9 of the plate, 5% in); on phones, HOME (see the script):
@@ -935,13 +934,13 @@ const REASON = 'Online consultation on 17 Oct';
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
     -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
-    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 140ms var(--ease-out), background-color 180ms ease-out;
   }
   .toggle[hidden] { display: none; }
   .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
   .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
   @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
-  .toggle:active { scale: 0.96; }
+  .toggle:active { scale: 0.92; }
   .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
   .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }

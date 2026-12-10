@@ -299,9 +299,23 @@ Author quotes are translated from Polish.
   elements, the outer `<svg>` included, never composite: put the track on an HTML box around the SVG.
   A track that never changes is an inline style, not an animation. Measure the cost per frame in a
   trace with the cover playing and paused (headless at 60 fps is stable enough), not by feel.
+- **A hidden `backdrop-filter` still costs every scrolled frame** (home cards' glass mats,
+  2026-12-07): a mat masked to nothing at rest made the home page drop 35–45% of frames while
+  scrolling at 1440. Glass that isn't showing gets `visibility: hidden` (visible on hover/focus,
+  hidden again after its exit transition). Bisect jank by injecting CSS that turns one suspect off
+  at a time and counting frames over 20 ms during a scripted scroll.
+- **Scroll-linked CSS in longhands only:** the production minifier folds `animation-timeline` into
+  the `animation` shorthand, which Chrome rejects, so the whole animation silently disappears in the
+  build (it works in dev). Write `animation-name`, `-duration: auto`, `-fill-mode`, `-timeline`,
+  `-range` separately and check the built CSS.
 - **Phones get their own composition**, not a magnified desktop one: one page at a time, each
   rising over the last; marks on one page; a tall plate never shows an empty frame (put the rest
   of the page under a short live top).
+- **Paging by scroll: mandatory snap is not enough on trackpads** (2026-12-08). When a trackpad
+  gesture ends, Chrome and Safari settle on the nearest snap point, so a short flick springs
+  back. One gesture = one stage needs a wheel handler that moves one stop per gesture and absorbs
+  the momentum tail (a new gesture = a 160 ms pause or a fresh push). Content pinned by
+  scroll-driven transforms also fools "is it in view": bring a scene in on keyboard focus.
 
 ## 7. Checklist for the next project
 

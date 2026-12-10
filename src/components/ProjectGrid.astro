@@ -1,16 +1,13 @@
 ---
 // Full-bleed project previews that break out of the text column. Click opens the case study
-// (a quiet page transition, see global.css; nothing morphs between the two pages).
-// Hover/focus (after Apple's Liquid Glass, "Regular" milky material): a glass mat flows in from
-// the side the pointer entered (6 px on top and sides) and the bottom becomes a 60 px bar — the
-// project on the left, its sector and years on the right. A specular lip on the window's rim
-// follows the pointer; one pass of light crosses the bar; the text materialises (rises out of a
-// slight blur); the cover eases 3% closer and keeps playing. See-through glass: in the light
-// theme a light tint, in the dark a light dark tint over a dimmed backdrop (as Apple's dark glass);
-// text stays ≥ 4.5:1 over the covers' darkest brand colour (#4E0F89) and over white.
-// Touch: the bar is simply there; on phones (touch, ≤ 40rem) there is no bar, the cover fills the card.
-// Keyboard: the same state as hover, entering from the bottom.
-// Reduced motion: no scale, no flow, fades only. Designed with Fable 5.2 (2026-11-21).
+// (page transition in global.css: the clicked cover grows into the case's first visual).
+// Hover/focus (2026-12-07, replacing the Liquid Glass mat, whose backdrop blur and animated mask
+// dropped frames; "bar" picked by the author from three directions by Fable 5.2): the cover never
+// moves; an opaque plate rises 8 px into place 6 px inside the card's foot, with the project and
+// its plain descriptor on the left and the years on the right, the same space above and below its
+// text. Only transform and opacity move, so it stays at 60 fps. Text sits on the plate, never on
+// the cover. Touch: the plate is simply there and the cover ends above it; phones (touch,
+// ≤ 40rem): the cover alone fills the card. Keyboard focus = hover. Reduced motion: fades only.
 // Layout for six projects: see the .six rules (sizes follow each project's weight).
 import type { CollectionEntry } from 'astro:content';
 import { companies } from '../data/site';
@@ -19,6 +16,7 @@ import SchneiderCover from './SchneiderCover.astro';
 import DpWebCover from './DpWebCover.astro';
 import DpPayCover from './DpPayCover.astro';
 import CashCover from './CashCover.astro';
+import ZenimatorCover from './ZenimatorCover.astro';
 interface Props { projects: CollectionEntry<'projects'>[]; headingLevel?: 'h2' | 'h3' }
 const { projects, headingLevel: Heading = 'h3' } = Astro.props;
 ---
@@ -28,9 +26,10 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     const co = companies[p.data.company];
     return (
       <li>
-        <a href={`/projects/${p.id}/`} class="preview">
+        <span class="lift" aria-hidden="true"></span>
+        <a href={`/projects/${p.id}/`} class="preview edge">
           <div class="surface">
-            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : p.id === 'docplanner-payments' ? <DpPayCover /> : p.id === 'cash' ? <CashCover /> : (
+            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : p.id === 'docplanner-payments' ? <DpPayCover /> : p.id === 'cash' ? <CashCover /> : p.id === 'zenimator' ? <ZenimatorCover /> : (
               /* Placeholder until the project's living cover exists: the company mark only. */
               <span class="ph" aria-hidden="true">
                 <span class="tile"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
@@ -38,10 +37,12 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
               </span>
             )}
           </div>
-          <span class="glass" aria-hidden="true"><span class="lip"></span><span class="sweep"></span></span>
-          <div class="caption">
-            <Heading>{p.data.title}</Heading>
-            <span class="meta"><span class="sector">{p.data.sector}</span>{p.data.years && <span class="yrs">{p.data.years}</span>}</span>
+          <div class="caption plate-bar" data-caption>
+            <span class="txt">
+              <Heading>{p.data.title}</Heading>
+              <span class="desc">{p.data.descriptor}</span>
+            </span>
+            {p.data.years && <span class="yrs">{p.data.years}</span>}
           </div>
         </a>
       </li>
@@ -50,60 +51,25 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
 </ul>
 
 <script>
-  // Which side the pointer came in from (the mat flows from there; keyboard: the bottom), and
-  // where it is across the card (the lip highlight follows it).
-  for (const a of document.querySelectorAll<HTMLElement>('.preview')) {
-    let raf = 0;
-    a.addEventListener('pointerenter', (e) => {
-      const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      a.dataset.from = Object.entries({ l: x, r: 1 - x, t: y, b: 1 - y }).sort((p, q) => p[1] - q[1])[0][0];
-      a.style.setProperty('--px', x.toFixed(3));
-    });
-    a.addEventListener('pointermove', (e) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; const r = a.getBoundingClientRect(); a.style.setProperty('--px', ((e.clientX - r.left) / r.width).toFixed(3)); });
-    });
-    a.addEventListener('focus', () => { a.dataset.from = 'b'; });
-  }
+  // The plate's height (--bar): on touch the covers end above it (CashCover, DpPayCover).
+  const ro = new ResizeObserver((entries) => {
+    for (const e of entries) (e.target as HTMLElement).closest<HTMLElement>('.preview')?.style.setProperty('--bar', `${Math.ceil((e.target as HTMLElement).offsetHeight)}px`);
+  });
+  document.querySelectorAll('[data-caption]').forEach((c) => ro.observe(c));
 </script>
 
 <style>
-  @property --mt { syntax: '<length>'; inherits: true; initial-value: 0px; }
-  @property --mr { syntax: '<length>'; inherits: true; initial-value: 0px; }
-  @property --ml { syntax: '<length>'; inherits: true; initial-value: 0px; }
-  @property --b { syntax: '<length>'; inherits: true; initial-value: 0px; }
-
   .grid { list-style: none; margin-block: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
-  li { min-width: 0; }
+  li { position: relative; min-width: 0; isolation: isolate; }
   .preview {
-    position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none; isolation: isolate;
-    /* Glass material: global tokens (--glass-*); the card adds its text and light colours. */
-    --g-title: rgb(0 0 0 / 0.88); --g-sector: rgb(0 0 0 / 0.78); --g-years: rgb(0 0 0 / 0.72);
-    --g-lip: 0 1px 1px var(--glass-spec), 0 -1px 2px var(--glass-spec-soft), 0 3px 8px -2px color-mix(in srgb, var(--glass-spec) 45%, transparent);
-    --g-glint: rgb(255 255 255 / 0.16); --g-sweep: rgb(255 255 255 / 0.2);
-    --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; --bar: 60px;
-    /* The mat's edges animate here, on the card, so the glass and the caption (which rides the
-       bar) inherit one and the same moving edge. */
-    --out: cubic-bezier(0.3, 0, 0.2, 1);
-    transition: box-shadow 240ms ease-out, --mt 180ms var(--out), --mr 180ms var(--out), --ml 180ms var(--out), --b 200ms var(--out);
-  }
-  :global(:root[data-theme='dark']) .preview {
-    --g-title: rgb(255 255 255 / 0.95); --g-sector: rgb(255 255 255 / 0.85); --g-years: rgb(255 255 255 / 0.8);
-    --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
-  }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .preview {
-      --g-title: rgb(255 255 255 / 0.95); --g-sector: rgb(255 255 255 / 0.85); --g-years: rgb(255 255 255 / 0.8);
-      --g-glint: rgb(255 255 255 / 0.06); --g-sweep: rgb(255 255 255 / 0.07);
-    }
+    position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none;
+    --bar: 68px; /* the plate's height (measured); touch covers end above it (CashCover, DpPayCover) */
   }
   .surface {
     height: 100%; min-height: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius);
     background: var(--surface); display: grid; place-items: center;
     position: relative; overflow: hidden;
   }
-  /* The cover (or placeholder) is what scales; the card itself never moves. */
-  .surface > :global(*) { transition: transform 240ms ease-out; transform-origin: 50% 50%; }
   .tile {
     width: 4.5rem; aspect-ratio: 1; border-radius: 1.25rem; display: grid; place-items: center;
     background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
@@ -132,100 +98,60 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     .six > :nth-child(6) { grid-area: 31 / 2 / 43 / 3; }
   }
 
-  /* ---- The glass mat ---- */
-  /* At rest: a plain, subtle border and no shadow; the shadow comes only with the hover (the
-     author's call, 2026-11-23 — the shadows-not-borders rule is for visuals, not these cards).
-     The same 1 px --line ring as the "After hours" cards (SideProjects.astro), drawn over the
-     cover rather than as a CSS border, so the cover fills the card right into its corners. */
-  .preview::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
-  .glass { position: absolute; pointer-events: none; z-index: 1; }
-  .glass {
-    inset: 0; border-radius: inherit;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    /* Everything except a rounded window (concentric: 16 − 6 = 10 px). */
-    --win: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='10'/%3E%3C/svg%3E") var(--ml) var(--mt) / calc(100% - var(--ml) - var(--mr)) calc(100% - var(--mt) - var(--b)) no-repeat;
-    -webkit-mask: linear-gradient(#000 0 0), var(--win); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0), var(--win); mask-composite: exclude;
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass { background: color-mix(in srgb, var(--bg) 90%, transparent); }
-  }
-  /* Specular lip: light on the glass along the window's rim (offset down-right, never a centred
-     ring), with a glint that follows the pointer along the top. */
-  .lip {
-    position: absolute; inset: var(--mt) var(--mr) var(--b) var(--ml); border-radius: 10px;
-    box-shadow: var(--g-lip);
-    background: radial-gradient(140px 70px at calc(var(--px, 0.5) * 100%) 0, var(--g-glint), transparent);
-  }
-  /* One pass of light across the bar on the way in. */
-  .sweep {
-    position: absolute; inset: auto 0 0 0; height: var(--bar);
-    background: linear-gradient(105deg, transparent 36%, var(--g-sweep) 50%, transparent 64%) 100% 0 / 250% 100% no-repeat;
+  /* ---- Card edge and lift ---- */
+  /* At rest the gradient edge over the cover (.edge, global.css; author, 2026-12-08). On hover the card
+     lifts: a soft shadow, painted once on its own layer behind the card, fades in. */
+  .lift {
+    position: absolute; inset: 0; z-index: -1; border-radius: var(--radius); pointer-events: none;
+    box-shadow: var(--glass-shadow); opacity: 0; transition: opacity 150ms ease-out;
   }
 
-  /* ---- Caption: project left; sector over years right ---- */
+  /* ---- Caption: an opaque plate; title over the descriptor on the left, years on the right ---- */
   .caption {
-    position: absolute; z-index: 2; inset: auto 0 0 0; height: var(--bar); padding: 0 20px;
-    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    /* Attached to the glass: the caption sits on the bar and travels with its top edge. */
-    transform: translateY(calc(var(--bar) - var(--b)));
+    position: absolute; z-index: 2; inset: auto 6px 6px 6px; padding: 14px 16px 10px 14px; /* optically even: cap top and baseline sit ~16.5 px from the plate's edges (measured) */
+    display: flex; align-items: center; gap: 1rem; border-radius: calc(var(--radius) - 6px);
+    opacity: 0; transform: translateY(8px); transition: opacity 150ms ease-out, transform 150ms ease-out;
   }
-  .caption > * { opacity: 0; transition: opacity 120ms linear; }
+  .txt { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }
+  .caption > * { opacity: 0; transform: translateY(4px); transition: opacity 150ms ease-out, transform 150ms ease-out; }
   .caption :is(h2, h3) {
-    margin: 0; font-size: var(--fs-6); line-height: 1; font-weight: var(--fw-medium); letter-spacing: -0.015em;
-    color: var(--g-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin: 0; font-size: var(--fs-5); line-height: 1.3; font-weight: var(--fw-medium);
+    color: var(--plate-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .meta { display: grid; justify-items: end; gap: 0.1875rem; flex: none; line-height: 1.15; }
-  .sector { font-size: var(--fs-2); color: var(--g-sector); white-space: nowrap; }
-  .yrs { font-size: var(--fs-1); color: var(--g-years); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .desc { font-size: var(--fs-3); line-height: var(--lh-snug); color: var(--plate-soft); text-wrap: pretty; }
+  .yrs { flex: none; font-size: var(--fs-2); color: var(--plate-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .preview:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
-  /* ---- Hover (fine pointers) and keyboard focus ---- */
+  /* Hover (fine pointers) and keyboard focus: the plate rises 8 px into place (240 ms), the text
+     and then the years follow 4 px behind it; out in 150 ms, no stagger. */
   @media (hover: hover) and (pointer: fine) {
-    .preview:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--glass-shadow); }
-    /* The mat flows in from the entry side: that side first, the others 25 / 50 ms later; the
-       bar rises with a barely-there spring. Snappy: everything has landed by ~0.4 s. */
-    .preview:hover { --e: cubic-bezier(0.2, 0.9, 0.25, 1); --spring: linear(0, 0.55 22%, 0.93 45%, 1.012 64%, 1); }
-    .preview[data-from='l']:hover { transition: box-shadow 240ms ease-out, --ml 260ms var(--e), --mt 260ms var(--e) 25ms, --mr 260ms var(--e) 50ms, --b 380ms var(--spring) 25ms; }
-    .preview[data-from='r']:hover { transition: box-shadow 240ms ease-out, --mr 260ms var(--e), --mt 260ms var(--e) 25ms, --ml 260ms var(--e) 50ms, --b 380ms var(--spring) 25ms; }
-    .preview[data-from='t']:hover { transition: box-shadow 240ms ease-out, --mt 260ms var(--e), --ml 260ms var(--e) 25ms, --mr 260ms var(--e) 25ms, --b 380ms var(--spring) 50ms; }
-    .preview[data-from='b']:hover { transition: box-shadow 240ms ease-out, --b 380ms var(--spring), --ml 260ms var(--e) 25ms, --mr 260ms var(--e) 25ms, --mt 260ms var(--e) 50ms; }
-    .preview:hover .surface > :global(*) { transform: scale(1.03); transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
-    .preview:hover .sweep { background-position: 0 0; transition: background-position 900ms cubic-bezier(0.4, 0, 0.2, 1) 140ms; }
+    li:hover .lift { opacity: 1; transition-duration: 240ms; }
+    li:hover .caption { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
+    li:hover .caption > * { opacity: 1; transform: none; transition: opacity 180ms var(--ease-out) 60ms, transform 180ms var(--ease-out) 60ms; }
+    li:hover .caption > .yrs { transition-delay: 100ms; }
   }
-  .preview:focus-visible { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); box-shadow: var(--glass-shadow); }
-  .preview:is(:hover, :focus-visible) .caption > * { opacity: 1; transition: opacity 200ms var(--ease-out) 90ms; }
-  .preview:is(:hover, :focus-visible) .caption > .meta { transition-delay: 130ms; }
+  li:has(:focus-visible) .lift { opacity: 1; }
+  li:has(:focus-visible) :is(.caption, .caption > *) { opacity: 1; transform: none; }
 
-  /* Narrow cards: a smaller title and bar. */
   @media (max-width: 40rem) {
     .grid { grid-template-columns: 1fr; }
-    .preview { --bar: 56px; }
-    .caption { padding: 0 16px; }
+    .caption { padding: 12px 12px 8px; }
   }
-  /* Touch: no hover, so the bar is simply there (no mat). */
+  /* Touch: no hover, so the plate is simply there and the cover ends above it. */
   @media (hover: none) {
-    .preview { --b: var(--bar); }
-    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc) { bottom: var(--bar); }
-    .caption > * { opacity: 1; }
+    .caption, .caption > * { opacity: 1; transform: none; }
+    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc), .surface > :global(.zc) { bottom: calc(var(--bar) + 6px); }
+    .ph { margin-bottom: calc(var(--bar) + 6px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .surface > :global(*), .preview:hover .surface > :global(*) { transform: none !important; transition: none !important; }
-    .preview, .preview:hover { --mt: 6px; --mr: 6px; --ml: 6px; --b: var(--bar); }
-    .glass { opacity: 0; transition: opacity 150ms linear !important; }
-    .preview:is(:hover, :focus-visible) .glass { opacity: 1; }
-    .caption { transform: none; }
-    .caption > *, .preview:hover .caption > * { transition: opacity 150ms linear; }
-    .sweep { display: none; }
+    .caption, .caption > *, .lift { transform: none !important; transition: opacity 150ms linear !important; }
   }
-  /* Phones (touch, narrow): the cover alone fills the card — no caption bar, no glass (author,
-     2026-11-28). The title stays in the link for screen readers (opacity 0 keeps it in the
-     accessibility tree). Placed last so it wins over the touch and reduced-motion rules. */
+  /* Phones (touch, narrow): the cover alone fills the card — no caption (author, 2026-11-28). The
+     title stays in the link for screen readers (opacity 0 keeps it in the accessibility tree).
+     Placed last so it wins over the touch and reduced-motion rules. */
   @media (hover: none) and (max-width: 40rem) {
-    .preview, .preview:hover, .preview:focus-visible { --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; box-shadow: none; }
-    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc) { bottom: 0; }
-    .glass { display: none; }
-    .caption > *, .preview:is(:hover, :focus-visible) .caption > * { opacity: 0; }
+    .caption, .caption > * { opacity: 0 !important; }
+    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc), .surface > :global(.zc) { bottom: 0; }
+    .ph { margin-bottom: 0; }
   }
 </style>

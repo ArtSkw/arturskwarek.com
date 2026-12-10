@@ -25,6 +25,379 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-08
+
+- **Home "Stages" settled to one form** (author): Focus hand-over (scenes recede to 25% as they
+  leave or approach, linked to scroll), no pill, the card hover "bar". The dev switcher keeps only
+  Current vs Stages; Flow, the pill, the hover variants and the covers "Still" toggle are removed.
+- **Card hover = "bar"** (author's pick from Fable's bar / Apple-style capsule / Linear-style
+  caption below): an opaque plate 6 px inside the card's foot, the same space above and below its
+  text; title over the plain `descriptor` on the left, years on the right (side projects: title
+  over the description, GitHub on the right). Transform and opacity only.
+- **Card descriptors on the home grid**: the six `descriptor` lines the author approved on
+  2026-12-03 (branch `zenimator-case-study`) are copied verbatim into the front matter here; the
+  sector is no longer shown on the cards.
+- **Home section headings: 22 px** (`--fs-section`, one level below 28 px), Lato 700, until the
+  whole type scale is remapped into one minimal scale.
+
+- **Hover bar spacing fixed**: the caption's inner wrapper was named `.label` and picked up the
+  global `.label { margin-bottom: 1rem }` (16 px of extra space under the text). Renamed to `.txt`;
+  padding 14/10 px so the cap top and the baseline sit ~16.5 px from the plate's edges (measured).
+- **Gradient edge on cover cards and case-study visual frames** (author, after linear.app): a 1 px
+  hairline that catches light at the top and fades down (`--edge-hi` → `--edge-lo`, global
+  `.edge` / chapter plates and stages). Replaces the solid `--line` ring on the cards and the
+  Docplanner plates' 6% inset rings. Dev switcher compares Top light / Corner / Solid. Static,
+  no measurable scroll cost (work grid trace: 2.5–3.7 ms main thread per frame either way).
+- **Lato headings one weight lower** (author): 400 (Google's Lato has no 600; 700 → 400 is the
+  next step). The dev switcher keeps 700 for comparison.
+- **"See my work" reply in Stages (in review)**: instead of the lone scroll arrow, a second reply
+  on `--surface` next to "Let's talk" (Beside) or under it (Below); its ↓ dips twice when the page
+  settles and drops through on hover (spec by Fable 5.2); click glides to the work scene. The old
+  arrow stays as a third option until the pick.
+
+- **Headings: Ubuntu replaces Lato** (author): Ubuntu Sans 600 by default (Google's classic Ubuntu
+  has no 600); classic Ubuntu 500 and 700 stay on the dev switcher until the pick. Same sizes.
+- **Edge picked: Corner**, toned down to about a `--line` border's strength (light 10% → 5.5% black,
+  dark 11% → 5% white). Top light and Solid removed.
+- **"See my work" placement picked**: beside "Let's talk" on wider screens, under it on phones
+  (≤ 40rem). The old scroll arrow is removed. Both answers share the same shape (author's question:
+  two answer options); switcher compares both tailed (default) vs plain pills.
+- **"Let's talk" icon (in review)**: Hugeicons free (stroke 1.5) candidates on the switcher: video
+  (default; the link books a call), calendar, chat, chatting, and the old arrow. SVGs copied into
+  `src/assets/icons/talk-*.svg` (no package added).
+- **Hover bar always dark** (author): `--plate` #1c1c1e in both themes, its own hairline lit from
+  the top (the cards' edge is lit from the corner). "Dark glass" (80% plate, saturate 180% + blur
+  20 px, apple.com nav style) on the switcher: the blur exists only while a card is hovered or
+  focused, fine pointers only. Measured at DPR 2: hover sweeps 0/480 frames over 20 ms (glass) vs
+  1/481 (solid); wheel scroll with the pointer over the cards identical (2/60 both).
+
+- **Picks (author)**: replies both tailed; "Let's talk" icon = Hugeicons "Chatting"
+  (`src/assets/icons/talk.svg`); hover bar = dark glass on fine pointers (opaque on touch);
+  headings Ubuntu Sans 600. Losing variants and classic Ubuntu removed; the switcher keeps only
+  Current / Stages (+ the transition under review).
+- **Stages, paged (in review)**: on windows ≥ 64rem wide and ≥ 37.5rem tall, one wheel notch or
+  trackpad gesture moves exactly one stage (hello → work → after hours → footer). Each scene is one
+  screen and its cards are sized to fit it: work 3 × 2 and after hours 2 × 2, all 4:3, width from
+  the height left (`--st-avail`), so nothing scrolls inside a scene. CSS mandatory snap alone was
+  not enough: when a trackpad gesture ends it settles on the *nearest* scene, so short flicks
+  sprang back (the "sticking" the author felt); a small wheel handler moves one stop per gesture
+  and absorbs trackpad momentum. Keyboard paging is native (mandatory snap); keyboard focus brings
+  its scene in. Transitions (spec by Fable 5.2), switcher: **Depth** (content pinned to the screen,
+  the leaving scene passes the camera to 1.06 and fades, the next arrives from 0.94, slight
+  overlap) vs **Page** (scenes slide, fades only). Native smooth scroll, ~470 ms per stage.
+  Phones, portrait tablets and short windows keep the flow (proximity snap, full-size cards).
+
+- **Stages transition: Page** (author's pick over Depth, which is removed): scenes slide by and
+  their content fades in over its entry and out over its exit (named-range keyframes, so it holds
+  for a scene of any height).
+- **Work keeps its full-width bento** (author: it needn't fit one screen; the cards' container
+  wider than the text was the part he liked). The work scene is taller than a screen: inside it
+  the page scrolls freely, and the paging acts only at its ends: a gesture that runs into the
+  top or the end stops there, the next one moves to the neighbouring stage (and from after hours
+  back up to the end of the work grid). After hours keeps its bento, held to one screen.
+- **Home section headings: 17 px** (`--fs-6`, one level below 22 px); the temporary
+  `--fs-section` token is gone.
+
+- **After hours as wide as work** (author): its bento at the full grid width; like work it may be
+  taller than a screen and scrolls freely inside, paging only at its ends.
+- **Smooth inside the grids** (author: "nothing may jump"): a wheel or trackpad step that would
+  run past a tall scene's top or end is landed exactly on it (before, the snap pulled the page
+  back 25–30 px: a visible bounce; now 0 backward moves, measured per frame); while the page
+  scrolls, the cards take no pointer, so hover bars don't flicker as cards pass under a resting
+  cursor. Remaining: 3–7 single missed frames per pass while the Schneider cover scrolls into
+  view (0 when idle, same in the Current layout); it's that cover's own raster cost, to fix in
+  the cover.
+
+- **Stages shelved** (author): off the switcher for now; its code stays (a stored "stages" choice
+  falls back to Current).
+- **New variant in review: "Split"** (author's brief, after vicentecr.uz; replaces the first Split
+  proposal, a drawer panel beside the bento in Scroll and Fit versions, which is deleted): on
+  desktop-sized windows (≥ 64rem × 40rem) a narrow fixed left column with no background (the face
+  and the message in its middle, the footer at its foot) and, on the right, the covers as in Current:
+  the work bento at full size, then after hours as four small 4:3 cards in one row (title only on
+  the plate), so side projects don't compete with work. Load: only the message is written, in the
+  column's bottom-left corner; once said it glides (900 ms, FLIP) to the column's middle while the
+  covers arrive card by card and the footer fades in. Phones and tablets keep Current. Compared
+  with Current; not picked yet.
+- **Split, round 2** (author's brief; motion spec by Fable 5.2): the footer's contact sentence
+  becomes a second message from him under the first (grouped like a chat: the first loses its tail;
+  second typing dots; FLIP pushes), then "Let's talk"; the footer keeps only its last row. Case
+  studies in Split: the text in the same left column, one panel at a time (overview with title,
+  intro and facts as a plain list; then chapters 1–3), switching as the visuals on the right pass
+  mid-screen (screen-tall stops; chapter 1's visual holds while the overview hands over), direction-
+  aware crossfade, three index dots; the pill nav unchanged; the footer minimal. If a panel doesn't
+  fit the column, the page stays stacked. Below 64rem × 44rem: the stacked case study.
+- **Split, round 3** (author): the text panel is centred on the visual's centre (mid-screen); the
+  chapter text matches the intro's size (--fs-5). The top pill gives way on desktop Split to
+  controls in the left column (CaseControls.astro): the face (home), a capsule with reading progress
+  that turns into "back to top" on hover, previous / next, theme; Apple-like grey round buttons.
+  Three placements were compared (spec by Fable 5.2); the author picked **a — a row at the
+  column's top, one bar** (the others deleted). The capsule opens only once the page scrolls.
+- **Split, round 4** (author): the text switches when the next visual has reached the middle of the
+  screen, at the same place in both directions (each stop takes over within 20% of a screen of
+  its visual's centred position; overview ↔ chapter 1 share a still visual: halfway).
+- **Page transitions home ↔ case study** (author: "premium, not dry"; not the first-visit intro;
+  spec by Fable 5.2): two to compare (dev switcher "Transition"): **plate** (default) — the clicked
+  card's cover grows into the case study's first visual, and back; **fade** — no shared element,
+  the new page rises 12 px. In Split the left column's content leaves and arrives on its own and
+  "Made with love" stays put. Not picked yet.
+- **A third layout, "Column"** (author's brief, after davidhuynh.se and whepworth.co; spec by Fable
+  5.2): Current's hero, then the work as big 4:3 covers one after another in a centred 52rem
+  column, each with its caption always visible under it (company mark, title, years; the
+  descriptor); hover: the cover's content leans in 1.5% inside a still frame and an arrow joins
+  the title; each card rises in once. After hours in two versions to compare (dev switcher):
+  one column of 16:9 cards, or a two-column bento with titles only. Case studies: as Current.
+  Compared with Current and Split; not picked yet.
+  Round 2 (author): the column is wider (64rem, was 52rem); side cards in every version keep the
+  work covers' corners and edge and their line under them; a third side version, "three in a
+  row", leaves ZEN Design Team out.
+- **Split is the site's layout** (author, 2026-12-08): picked over Current, Column and Stages, which
+  are deleted (Stages' "See my work" reply too). `<html data-layout="split">` is set in Base.astro
+  for every page; Split's CSS applies from desktop-sized windows, below that the page reads top to
+  bottom as before. The dev switcher keeps only the page transition (plate / fade), still open.
+- **Split intro starts centred** (author, 2026-12-08): the message (face, typing, two bubbles,
+  stamp) is written in the middle of the screen, then glides across and up into the left column in
+  one move (FLIP, 1 s, cubic-bezier(0.5, 0, 0.15, 1), after a 200 ms beat with the message complete,
+  at 3 s). Covers arrive in the message's wake: the bento's right column first (from 420 ms), then
+  its left column (from 680 ms), then after hours. A skip glides in 520 ms while the covers fade in
+  together (280 ms, no rise). Covers take no clicks before they show. Timings: Fable 5.2's review.
+- **After hours: three cards, no GitHub link, a full-card hover plate** (author, 2026-12-08). ZEN
+  Design Team is off the site (its trailer files stay in `src/assets/side-projects`); Dino Mazes,
+  Gustav's Forge and The Book of Magical Tales sit in one row (three columns from 48rem, one on
+  phones). The GitHub button is gone: a click opens the live project. Hover/focus on fine pointers:
+  the hover bar's dark glass plate at the card's foot, as tall as the title and the full
+  description, the cover in view above it (as the work cards; a full-card plate was tried and
+  dropped the same day). The description is clamped by card width so the bar never outgrows the
+  card: full (≤ 4 lines) from 18rem cards (1440 px), 3 lines below, 2 below 16rem. Touch: a title bar.
+- **Footer's last row** (author, 2026-12-08): one line on the right, "Made with love in ≈ Gdańsk
+  © 2026" (the sea moves; no name). It keeps the page transition's `foot` name.
+- **Case study as an overlay: a variant to compare** (author, 2026-12-08; dev switcher "Case":
+  Page / Overlay; desktop only, ≥ 64rem × 44rem; motion by Fable 5.2). The case page stays its own
+  URL, but opens as a presentation over everything: a sheet with a 1.25rem margin over home, dimmed
+  and blurred (a 160 px capture, `scripts/backdrop.mjs`; re-run it when home changes a lot). Inside:
+  the face (home) and the theme at the top left; the text panel centred on the visual's middle (a
+  panel too tall for that starts under the controls); the visual on the right; four dots under the
+  visual at its left edge, one per stop, clickable. Scrolling swaps text and visual in place (a
+  stop every 70% of a screen; no travel, no scroll-jacking). No footer, no prev / next arrows
+  (author: confusing). Esc, the face and a click outside the sheet close it (history back when you
+  came from home). Open: home recedes, the sheet rises 3vh from 0.965; close: it sinks, home returns.
+  The scrollbar stays: hiding it changes the viewport and browsers then skip the page transition.
+  Picked the same day (author): no top row at all (no face, no theme toggle) but a close button in
+  the sheet's top right corner, so the text panels, the overview included, always sit on the
+  visual's middle (a tall one reaches past it by the same amount at both ends); the dots centred
+  under the visual, with arrows at its right edge that step through the parts, never to another
+  project; a narrower gap between text and visual than on the page (`--cgap` clamp(2rem, 3vw,
+  3rem)), so the visuals grow a little. Still open (dev
+  switch "Facts"): the overview's facts as a list (as on the page) or a grid (years, role and team
+  side by side, the scope under them), about 80–100 px shorter.
+- **Case study back to one scrolling page, apple.com-style** (author, 2026-12-09; supersedes the
+  case-study half of "Split is the site's layout" and the overlay layouts below: the fixed column
+  with swapping text, the dots, the step arrows, A · Story, B · Keynote and C · Adaptive are gone;
+  home keeps Split). The page from main again: wide visuals with the text between them in the
+  narrow reading column, the pill nav. New hero after apple.com's product pages: a big title
+  (`--fs-hero`), the intro under it in the reading column with its first paragraph as the lead (text
+  colour), then the facts as a row of tiles as wide as the visuals (years, role, team, the wider
+  scope; two columns on phones) instead of the card beside the intro. Compared with an
+  **Overlay** (the same page as a sheet over the dimmed, blurred home, a close button instead of the
+  nav); the author picked **Page** the same night, and the overlay code, backdrop capture and close
+  icon were removed.
+- **Case-study facts: Cards with chips** (author, 2026-12-09; B · Numbers, C · Highlights and the
+  "Lines" wording compared and dropped). Three cards under the intro, as wide as the visuals: Role
+  (years under it), Team (size under it) and a wider "What I did" card of broad chips, two rows high
+  on desktop (its own row on tablets). Chips name the work plainly and broadly: design,
+  development and marketing across areas (author: wider, more serious, more ambitious), never a vague
+  category ("Payments & Fintech" became "End-to-end Payments": the author designed Docplanner's whole
+  payment system). Stored in each project's `scope`.
+- **Dev variant switcher removed** (author, 2026-12-09): no on-page switcher until the author asks for
+  one again; `src/dev/LayoutSwitcher.astro` deleted. The copy switcher (CopySwitcher) stays for copy.
+- **Page transition: Plate** (author, 2026-12-09; Fade dropped). Home ↔ case study, both ways,
+  including the Home icon (it goes back in history when the page was opened from home, so home
+  returns where it was). Rebuilt for smoothness under load (spec by Fable 5.2): only transform and
+  opacity animate (the plate travels from the old rect by one transform keyframe; no size morph on
+  the main thread); a lift when only one end is on screen; the new page's own animations wait until
+  the transition ends; reduced motion gets a 150 ms crossfade. Speculation rules prefetch instead of
+  prerender: activating a prerendered page dropped the transition about half the time in Chrome. The
+  opt-in is also inlined first in every page's head (`@view-transition` in a `<style>`): without it
+  Chrome skipped about 1 in 6 forward transitions ("ViewTransition opt-in disabled"); with it 18 of 18
+  ran. Covers and visuals start (IntersectionObserver.observe) only after the transition, so the
+  heavy home no longer competes with it (back home at 4× CPU: about 1.1 s to finish). Safari, whose
+  pageswap has no navigation activation, takes the destination from the last link pressed.
+- **Case nav: progress that works, and back to top** (author, 2026-12-09). The reading-progress bar
+  in the floating pill never moved: the minifier folded `animation-timeline` into the `animation`
+  shorthand, which browsers reject; the timeline now sits in its own rule. The bar is also a button
+  ("Back to top"): on hover or focus it gives way to an up arrow, and a click scrolls to the top of
+  the case study (instantly with reduced motion), moving focus to the title.
+- **Home intro B: the greeting closes into the face** (author, 2026-12-09; spec by Fable 5.2; in
+  review). On the first visit per session only the author shows: a big rounded landscape frame
+  mid-screen, his own greeting, then the frame closes into the face circle at its home spot while
+  the gesture is still going, and the message and covers arrive around it. Desktop (Split): he
+  points and waves (source 1.0–5.5 s of `intro-avatar-desktop`). Stacked: he waves, then points
+  down at the work (1.4–3.75 s and 4.95–8.3 s of `intro-avatar-mobile`, joined by a 0.2 s
+  dissolve). The face loop is now a square crop (ping-pong of desktop 5.0–9.1 s). All films share one
+  framing (see below), so the reel lands
+  exactly on the loop. HEVC, AV1 and H.264 (BT.709): intro clips about 0.2 MB, loop 83–149 KB,
+  fetched only when the intro runs. Skip on any input; no stage if the clip isn't ready in 800 ms
+  or with Save-Data; none with reduced motion. Fable's first review, applied: the close is baked into
+  keyframes in ratio space (size k^(1−p)) with the face centre as the pivot and y leading x; the
+  message starts only after the landing (desktop typing 3150 ms, landing 3200; stacked 3800 vs
+  3850); stacked is shorter (close at 3200 for 650 ms) and the work rises under the stage while he
+  points at it (2700); no separate landing dip (stacked: a 0.97 give at the end of the close).
+  Author's changes (2026-12-09): the stage is small and quiet (desktop up to 416 px wide, 30 % of
+  the window; stacked up to 272 px; radius 20/16 px), so the taller stacked stage is dropped. The
+  face circle is 64 px on desktop (was 52; 56 tried), paid for by the bubble's width, the stage
+  shows the frame zoomed 1.25× around the face (same stage size), and the framing is
+  tighter (face circle diameter 62 % of the frame height, loop re-cropped to 448 px), so the face
+  fills the circle.
+  Then (2026-12-09): one clip everywhere for now (the stacked waving-and-pointing-down clip is set
+  aside; its files stay in `src/assets/avatar/`, unused); the stage a little narrower (desktop up
+  to 368 px, stacked 248 px); it emerges slowly out of empty space (1.2 s: the frame opens from a
+  soft window at its centre while it fades in, the picture settles from 1.08× and a 10 px blur;
+  the clip waits still for 600 ms); on desktop the face lands at the column's foot, the chat is
+  written there, then the whole chat glides to the column's middle (1.1 s) and stays; the face
+  framing is tighter again (circle diameter 54 % of the frame height, loop 392 px).
+  Then (2026-12-10): on desktop the covers wait for the chat's glide to the middle and arrive with
+  it, one at a time and unhurried (from 250 ms into the glide, 140 ms apart, opacity over 0.9 s,
+  a 1rem rise over 1 s, 110 ms apart since the second review); until then the right side stays empty.
+  Fable's second review, applied (2026-12-10): the reveal is one curve, cubic-bezier(0.32, 0.72,
+  0, 1): opacity over 420 ms, the window opening its last 7 % over 1.1 s with fixed corners, the
+  picture settling from 1.05× over 1.4 s; no blur (it read as a loading placeholder). The still
+  hold is 280 ms, and all times moved 320 ms earlier. Bubbles rise calmly (scale 0.96 and 6 px,
+  420 ms); the dots and "Let's talk" keep their spring. Stacked: the dots sit under the face,
+  the work rises at the landing, the stage is centred on the view. Desktop: the glide starts
+  500 ms after the second message. Performance: covers' and visuals' observers are held until the
+  face lands, then attached one per idle moment (Base.astro); move and mask are separate
+  animations on separate layers; the close is cued by the clip's own frames
+  (requestVideoFrameCallback, timer fallback); the loop's fetch waits for the clip; the intro
+  clip is 960×540 (HEVC 175 KB, AV1 168 KB, H.264 334 KB).
+- **Phones: the hero is a messenger, variant A** (author, 2026-12-10; picked over B, a chat header
+  bar, and C, a "video note" with a progress ring). Under 40rem the face (44px) sits beside the
+  bubble at its foot, the tail points at it, the time and "Let's talk" go under the bubble
+  (bubble at `--fs-5`). The intro closes into that circle; the dots appear beside it. Tablets keep
+  the 7rem face beside the bubble.
+- **Dino Mazes card: final trailer from `main`** (author, 2026-12-10; `main` b1c74b5, take H2: AV1
+  1.49 MB, H.264 3.97 MB, poster 167 KB, no HEVC). All three side-project cards now show their
+  films; the placeholder card is gone. Optimised versions of all trailers come later (author).
+- **New plates for ZEN.COM (Cash) and Docplanner Websites** (author, 2026-12-10). Docplanner
+  Websites' visuals and cover use the Payments plate's colours turned the other way (light from the
+  top right, gradient down-left; global `--dp-plate`; replaces the beige-to-sand plate). Cash's
+  visuals and cover use ZEN's own marketing colours as a gradient (global `--zen-plate`): beige
+  `#f0eee7` with light from the top left; dark theme near-black `#252525` to `#101010`, after its
+  cards (`#232323` to `#0e0e0e`). Sampled from the author's screenshots of ZEN's assets. Shadows
+  and veils on the plate lost their green cast. Replaces the green tint.
+- **Side-project trailers, optimised, from `main`** (author, 2026-12-10; `main` f261a11). 960×720 files
+  (the cards are at most ~410 CSS px): The Book HEVC 3.34 / AV1 3.74 / H.264 2.83 MB, Dino Mazes AV1
+  1.06 / H.264 2.39 MB, Gustav's Forge AV1 0.74 / H.264 1.24 MB; codecs strings `hvc1.2.4.L120.90` and
+  `av01.0.08M.10`; posters sized for three cards in a row. Phones (≤ 40rem) play only the most visible
+  trailer; wider screens play every card on screen. ZEN Design Team's files are gone (the card was
+  already out of this layout). Our markup, styles and card order stay; the merge with `main` keeps them.
+- **ZENimator from `main` in the final layout** (author, 2026-12-10; `main` 19b141c/0f407e7): the
+  case-study copy, slots 01–03 (recordings, phone framing, cameras) and the home cover "Director's
+  cut" (`ZenimatorCover.astro`). Merged into this tree file by file: our grid, card plate, side-project
+  order and trailer fix stay; the cover's `.zc` joins the touch/phone rules that make room for the
+  plate. Its visuals sit on the new ZEN plate (`--zen-plate`) like Cash, replacing the green.
+- **Avatar re-graded source** (author, 2026-12-10): `intro-avatar-desktop.mov` replaced with a better
+  grade of the same take (same framing and timing), so the cuts stay: intro 1.0–5.5 s at 960×540, face
+  loop crop 392² at (406,124) ping-pong of 5.0–9.1 s, poster = the loop's frame 0. HEVC/AV1/H.264,
+  BT.709 tv range, faststart, no audio, no metadata: intro 176/169/334 KB, loop 102/117/175 KB,
+  poster 16 KB. The intro geometry (face circle in the frame) is unchanged. `intro-mobile.*` (unused)
+  still holds the old grade.
+- **Avatar circle a touch wider** (author, 2026-12-10): the face loop's crop grew from 392 to 432 source
+  px (same centre, scaled to 392), about 10 % less zoom; the intro's FD follows (0.5444 → 0.6) so the
+  reel still lands exactly on the circle. Loop 87/106/153 KB (HEVC/AV1/H.264).
+- **Settle on reload** (author, 2026-12-10, my pick of three: settle / short replay / continuity): a
+  reload or direct entry at the top of a page brings the content forward in three quiet steps
+  (opacity + 8 px rise, 560 ms, 0/70/140/210 ms stagger, < 0.8 s in all; `html.settle`, global.css,
+  decided in Base.astro's head). Never with the intro, after an in-site link (the view transition),
+  on back/forward, on a reload that returns mid-page (last scroll kept per page for the visit), with
+  a #hash or with reduced motion. The case nav stays put. On home it replaces the bubbles' pop.
+- **Site title and description** (author, 2026-12-10; was "Product Designer & Developer" on Framer):
+  title "Artur Skwarek | Design engineer & tinkerer" (the hero's own words), case pages "<Project> |
+  Artur Skwarek"; description (158 chars): "Design engineer and tinkerer from Gdańsk. I design and
+  build everyday payments at ZEN.COM; before that, products at Docplanner, Twisto and Schneider
+  Electric." Case pages keep their own `summary`.
+- **Favicon: chat bubble; social preview: the chat** (author, 2026-12-10, from four favicons: monogram,
+  bubble, face, gradient AS; and three previews: chat, work wall, type). Favicon = the hero bubble's
+  shape (tail bottom left) with a lowercase "a" in Ubuntu Sans 600, as outlines; `favicon.svg` inverts
+  in the dark theme, `favicon.ico` (16/32/48) and `apple-touch-icon.png` (180, on #fcfcfc) are the
+  light one. `og.jpg` 1200×630 (33 KB): face circle + the greeting bubble + the domain, on the page
+  colour; one image for every page (`og:image`, `twitter:card` summary_large_image).
+- **Headings in Rethink Sans 600, approved** (author, 2026-12-10, from a check of twelve faces on a
+  case-study header: Ubuntu Sans, Google Sans Flex, Outfit, Lato, Manrope, Figtree, Instrument Sans,
+  Onest, Rethink Sans, Schibsted, Hanken, Albert Sans; shortlist Rethink / Outfit / Ubuntu). Wider
+  faces broke "Docplanner Payments" onto two lines. `.display` only; body stays Geist. The favicon's
+  "a" is redrawn in Rethink Sans 600 (outlines).
+  "At work" and "After hours, mostly inspired by my son" one step lighter, 500 (author, 2026-12-10); the
+  font loads as 500–600 (same files, variable range).
+- **404 and /projects: Home-only nav** (author, 2026-12-10): the old header (avatar, name, theme
+  toggle) is gone; pages without a case nav get the case-study pill with the Home button only (no
+  progress, no theme toggle).
+- **404: "You sent a link"** (author, 2026-12-10; Fable 5.2 picked it from three: "Missed message",
+  this, "Loose bubble"; spec by Fable, built by Opus). The home chat: the address the visitor asked
+  for is their own sent bubble ("Delivered", then a red dot "Not found · Ask again"); Artur types,
+  stops, types again, then "Hm. That page isn't here." / "When I rebuilt this site I may have
+  misplaced it myself." Replies: "Take me home", "Show me the work", and "I meant {project}" when
+  the address is a near-miss of a real page (edit distance ≤ 2, or contains/contained, ties none).
+  "Ask again" three times: "Still not here." / "I checked again. Nothing." / "I admire the
+  persistence. It's really gone.", then it goes. Any input skips to the end; reduced motion shows
+  the end; without JS the two bubbles and replies. The face without JS (here and on home) is the
+  poster, not a video with native controls.
+- **Spacing audit fixes** (Fable audit, 2026-12-10, applied without a taste call): case-study facts
+  columns `minmax(max-content, 1fr) ×2 + minmax(0, 2fr)` (no three-row chips and dead space at
+  1024–1151); phone chapter gap 64 px (`clamp(4rem, 8vw, 5.5rem)`); phone `main` top 56 px so the title
+  sits closer to its intro than to the nav; VideoPair gap `var(--gutter)` like the home grid; a chapter
+  with no copy yet hides its empty text block. Open for the author: Split from 80rem, Cash plates at
+  the column width, phone facts, touch caption plates.
+- **Case nav Home is a house icon** (author, 2026-12-10): Hugeicons "Home 01" (the "Let's talk"
+  icon's set), stroke 1.75 to sit with the arrows. The face as a still looked odd at 28px (tried
+  the same day). The 404 page's header keeps the new face (loop's first frame). `hero-loop.mp4`
+  and `hero-poster.jpg` are removed. Recordings: `2026/intro-avatar-*-0.5.mov` (author).
+- **Case-study intro in one colour** (author, 2026-12-09): both paragraphs in the text colour, as the
+  chapters; the two-tone lead (second paragraph in `--soft`) is gone.
+- **Side projects order: The Book of Magical Tales, Gustav's Forge, Dino Mazes** (author; 2026-12-09
+  The Book before Forge, 2026-12-10 Dino Mazes moved last).
+- **The Book card: final trailer from `main`** (author, 2026-12-09; `main` 60e87a6, take F B3). Its
+  files (HEVC first, then AV1, then H.264, and the poster), the optional `film.hevc` and the
+  matching `codecs` strings are carried over; its placeholder flag is gone. The trailer decisions
+  themselves are logged on `main` and arrive with the next merge.
+- **Case-study footer: the last line only** (author, 2026-12-09): "Made with love in Gdańsk ©",
+  centred under the end dots; the contact sentence stays on home.
+- **Case overlay: three layouts to compare** (author, 2026-12-09; dev switcher "Case", the only
+  other switch left beside "Transition"). The author found the fixed split's empty bands above and
+  below the visual wasteful, and odd across laptop and monitor sizes. **A · Story**: the sheet is
+  a scrolling card over home, like an apple.com product modal: wide visuals (as wide as the sheet,
+  never taller than the screen) with the text between them in a narrow column at the visual's left
+  edge; the facts as one row. **B · Keynote**: the swapping stops with each visual as large as the
+  sheet allows and the text as a glass card on its lower left corner. **C · Adaptive**: the
+  swapping stops, the text beside the visual, or under it in two columns when that gives the
+  visual clearly more room, and the sheet only as tall as its content, centred like a modal. The
+  page variant ("Page") and the "Facts" grid were dropped from the switcher.
+- **Cover hover bar follows the theme** (author, 2026-12-09): white glass with dark text in the
+  light theme, the dark glass in the dark theme (it was dark in both).
+- **Theme choice survives the back button** (2026-12-08): a page restored from the back/forward
+  cache takes the theme picked meanwhile on another page (Base head script, `pagereveal` and
+  `pageshow`).
+- **Play/pause on every visual, every layout** (author): one look in both themes, after Apple's
+  media controls — a light grey button (#f1f1f1, #e8e8e8 on hover) with a dark icon (#171717),
+  a soft shadow, a 0.92 press.
+
+## 2026-12-07
+
+- **Heading font: Lato 700** (author's pick from Geist, PT Sans, Lato, Ubuntu, Fira Sans, Source
+  Sans 3 and IBM Plex Sans, compared at the same size on home and a case study). Applies to the home
+  section headings and case-study titles (`.display`); body stays Geist. Serif display faces with an
+  italic second line (Newsreader, Fraunces) and Bricolage were rejected as generic. Home section
+  headings move one step up, `--fs-6` → `--fs-7`, with the page title's tracking and line height.
+- **Home layout variant "Stages"** (in review, dev switcher): the page as scenes (hello centred on
+  one screen with a scroll cue, then At work, then After hours, then the footer), each at least one
+  screen tall, snap-proximity, the footer a resting point at the very bottom. Stacked sheets with
+  shadows, rounded edges and receding scale were rejected ("simple, minimal, focus on one stage").
+  Open: Flow vs Focus, the pill, Current vs Stages.
+- **Side projects Dino Mazes and The Book of Magical Tales show placeholders** until their trailers
+  are final (`placeholder: true` in `src/data/side-projects.ts`).
+- **Card hover must stay at 60 fps on any machine.** The glass mats' hidden backdrop blur cost
+  35–45% of frames while scrolling (fixed: hidden at rest); the hover itself still lags, so it gets
+  a cheaper design (directions in review).
+
 ## 2026-11-26
 
 - **Docplanner Payments case-study visuals** (directions by Fable 5.2; author picked one per slot).
@@ -1385,6 +1758,147 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     something subtler and different (variants welcome).
   - During the top-up the card beside the phone hops twice (on add and on success); keep only
     one, nicely animated, at "Top-up successful".
+
+## ZENimator — 2026-12-03
+
+Sources: the public repo github.com/ArtSkw/zenimator-app (README, release notes, git history),
+interview round 1 (private, `scripts/interview/answers/zenimator.md`), the author's notes in chat;
+inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
+
+- **Copy: variant C "Taste as rules" picked** (over A "The queue" and B "Designed in code"),
+  revised to C+ with the author's notes and moved into `src/content/projects/zenimator.md`;
+  variants deleted. Intro: AI animation is easy, sign-off-quality motion is not; before
+  ZENimator motion went to a freelancer or an agency, or was made by hand by willing team members
+  as extra work between their projects, and one animation could take weeks (made by hand,
+  tested, fixed, queued for developers). Chapters: the agent that looks at its own frames · rules
+  from the team's feedback, then mechanical checks · refine, export packs, the team, the outcome.
+- **Shorter, value stated once (author, same day):** the intro says only what was wrong (motion
+  went outside or was made by hand between projects; weeks to reach the app) and that the author
+  designed, built and tested ZENimator alone and set it up as a standalone app the team tested.
+  The value (several takes on an animation or a screen transition in minutes; developers get a
+  ready file in their platform's format) appears once, at the end of chapter 3. ~380 words.
+- **Before / after (author):** a generation takes a few minutes, tuning a few more, so a designer
+  can hand developers a finished file in about ten minutes, instead of weeks.
+- **Credit (author):** the engine builds on Diffusion Studio's open-source text-to-lottie
+  framework (MIT); the harness, skills, taste and rules are the author's, built from the team's
+  feedback. Name Diffusion Studio; never claim the workbench was written from scratch.
+- **No "savings" framing (author):** never suggest the tool took work away from freelancers or
+  agencies; show the value for the in-house design team and the faster process and hand-off, in
+  the right format and technology for every platform and ZEN.COM product.
+- **Facts allowed on the page (author):** own initiative, started April 2026 (v1.0 had its own
+  pipeline); designed and built solo, in code, with Claude Code (no Figma file exists); the whole
+  design team, 14 people, tested it daily on their projects; users: product designers and
+  web / mobile developers; shipped: animations in the app's hubs (Transfer Hub, Cash Hub), splash
+  screens, onboarding animations for business customers in the web portal; also used to explore
+  screen transitions (transfers, onboarding states). Claude Code may be named; linking the repo
+  and the hosted app is OK (no link field in the template yet).
+- **Fact card:** Years 2026–now · Role "Builder (concept, design & development)" · Team "Me +
+  ZEN.COM Design Team", "14 people testing it daily" · Scope Product Concept, Product Design,
+  Front-end Development, AI Agent Design, Motion Design (author, same day: "UX/UI Design" →
+  "Product Design"; "Developer Handoff" and "Team Onboarding" dropped).
+- **Project titles (author):** "ZEN.COM Cash" and "ZEN.COM ZENimator" (were "Cash" and
+  "ZENimator"), following "Docplanner Payments" / "Docplanner Websites": the home cards show no
+  company name, so the company leads the title. Slugs stay `/projects/cash` and
+  `/projects/zenimator`. The Cash title changed on this branch (`cash.md`, one line).
+- **Project titles and card descriptions (author, later the same day):** explored in
+  `docs/research/2026-12-03-project-titles.md` (rounds 1–2: Apple-style name + line, new names,
+  three case-header layouts). The author rejected the taglines ("they read as AI") and the new
+  names: **titles stay as they are**, case headers stay as they are, and the home cards get a
+  **plain description on hover**: what the project covered, concrete and general, no slogans,
+  claims or bragging (e.g. "Brand, landing and marketing pages", "Web, brand and digital assets
+  for APC campaigns"). Phones stay cover-only.
+- **Picked (author, same day):** the description sits **under the title** in the hover bar
+  (replaces the sector; years stay right; bar 64 px, 80 px on cards up to 64rem where it wraps).
+  **Case headers get no extra line.** Wording, now `descriptor` in each project's front matter:
+  ZENimator "Internal tool that turns images into export-ready animations"; Cash "Cash
+  products, from the app to e-commerce, ATMs and back office"; Docplanner Payments "End-to-end
+  payments for doctors and patients, web and mobile"; Docplanner Websites "Brand, landing and
+  marketing pages and services"; Twisto "Checkout, app, campaigns and brand in Poland";
+  Schneider Electric "Web, brand and digital assets for APC campaigns". The `sector` field is no
+  longer shown anywhere (kept in the data for now).
+- **Scope "Team Onboarding" (author):** first kept (the author trained the design team), then
+  dropped the same day because it reads oddly in the list.
+- **Visuals plan (author, same day):** browser screen recordings of the live app (no Figma),
+  edited like the author's v1.2 text-slot demo (camera push-ins, blur transitions, cursor).
+  01: a prompt is typed and an SVG illustration exported from Figma is attached, the minutes of
+  generation are sped up, and it ends on the finished, living animation in the app's window.
+  02: customisation: parameters change in the right panel and the animation follows; a
+  different animation from 01. 03: an animation with text (like the onboarding ones): quick
+  localisation and text edits, maybe one parameter, then the export modal with its formats,
+  the export and the file ready. Never show the author's file system (the macOS save dialog,
+  folder and file names) or the localhost URL. Delivery: AV1 + H.264, muted, looped, poster,
+  loaded near the viewport (`docs/VISUALS-PLAYBOOK.md`). Draft brief (pre-plan):
+  `archive/zenimator/VISUALS-BRIEF.md`.
+- **Slot 03 (author, same day):** the v1.2 demo (text slots, localisation, export) as a screen
+  recording in `ScreenVideo.astro`, on **ZEN.COM's green plate** as in Cash (over an unframed
+  edge and a dark "ink" plate). The encode cuts the macOS save dialog (a 0.2 s cross-fade),
+  patches the localhost status bar with the same pixels from a clean frame, and crops the top
+  pixel row (the browser window's dark edge, which read as a border on the plate). AV1 2.8 MB,
+  H.264 3.2 MB, 19.5 s, 1884 × 1078, 60 fps.
+- **Slot 03 loop: "Match" (author, same day)** over a hard cut, a plain dissolve and a blur
+  dissolve: in the last 0.7 s the exported page's astronaut glides (×1.06, about 120 px up) onto
+  its place in the app while the app fades in around it, and the bubble turns from "Coraz bliżej
+  celu…" back to "Almost there…". Built frame by frame from a near-lossless master, then encoded.
+- **Slot 02 (2026-12-06, on the page for the author's review):** the author's own v1.3 recording
+  (open another project, select layers, tune them in the right panel while the animation plays)
+  in the same `ScreenVideo.astro` on the green plate. The encode crops the window's dark rim
+  (12 px a side: the recording's zooms scale it up to 10 px) and patches out the browser's
+  link-preview bubble (the hosted app's URL, about 3 s, bottom left) with the same pixels from a
+  clean frame, warped per frame to follow the camera zoom and its motion blur. Loop: a 0.6 s
+  dissolve from the last frame into the first (both full view, so it reads as a project switch).
+  AV1 3.1 MB, H.264 3.6 MB, 27.7 s, 1696 × 1056, 60 fps.
+- **Slots 02 and 03 on phones (author, 2026-12-06): the same files, only framed.** Up to 37.4375rem
+  the video fills a 4:5 frame (no plate) and a virtual camera pans and zooms over it, synced to
+  the playing frame (`requestVideoFrameCallback`), so the UI reads and every interaction is in
+  view; source, length and loop stay as recorded (no phone re-encode). Camera keys per recording
+  in `src/data/cameras/` (Fable 5.2 storyboards; author picked the "shots" direction for both:
+  a hold on each action). Slot 02 also moves to the animation in the centre right after Shadow
+  spread changes (holds 10.6–11.75 s), as the desktop recording does, then to the Body click.
+  Travel is smoothstep with a mid-move pull-back so the pan stays near the playbook's limit (measured peak 1.4 frame heights/s: the recorded action times
+  and the video's height cap it); slot 03 cuts with the recording's hard cut at 16.75 s. Without
+  JS: a centred cover crop.
+- **Slot 01 = the author's recording "from Figma to animation" (2026-12-09):** ZenDS Assets in
+  Figma → SVG export → ZENimator → attach + brief → generate → the animation plays. Same treatment
+  as slot 02: 12 px cropped a side (1696 × 1056), the link-preview bubble (25.5–26.6 s) patched
+  with the same region of a clean frame (the play bar that fades in under it is matched per frame).
+  The macOS save/open dialogs and the black loading screen stay (author: they are the story).
+  **Loop seam = "dip with depth" (author's pick of 3, over a dissolve and a plain dip):** 0.9 s,
+  ZENimator eases out to the canvas grey (Y 226) while receding 1 → 0.97, a 0.09 s hold, Figma
+  eases in while settling 1.03 → 1; built per plane in YUV (`archive/zenimator/masters/v01/
+  seam.py`). AV1 4.1 MB, H.264 4.3 MB, 30.4 s, 60 fps; the poster is the loop's first frame.
+  Phones: the same live camera as slots 02–03 (`src/data/cameras/zenimator-v01.json`, Fable 5.2
+  "shots" storyboard, 13 shots): every click, dialog and the brief up close, the generated
+  animation centred and large for its last 5 s; peak pan 1.56 frame heights/s (the short save
+  dialog, 4.2–4.9 s).
+- **Home cover: direction B "The cast" built and rejected (author, 2026-12-10):** the characters
+  alone from the author's 480–512 px exports (30 fps, multiplied onto a #F7F7F8 / #DCDCE0 canvas)
+  looked low-frame-rate, soft and grey next to the other covers, and showed the animations, not the
+  tool. **Picked instead: direction A "Director's cut"** — a re-cut of the three recordings that
+  shows the real UI and controls: Figma → Export → brief, Loop, Generate → the animation in the
+  studio → Jump height 22 → 20 px → typing the Polish bubble line → Export (HTML embed, Download,
+  the file). 60 fps, pure white kept (bt709 throughout, no blending). Second take (author,
+  2026-12-10: "too fast, too dynamic next to the other covers; longer, show the scenes and
+  details"): 25 s, calm 0.6 s depth dissolves (also the built-in loop seam); Jump height holds
+  both sliders, then the recording pulls back to the dance; the Loop/Generate shot is pushed in
+  so the prompt's text and buttons fill the frame; the typing shot is framed wider so the right
+  panel isn't cut. Third take (author, same day): the Loop/Generate push runs together with the
+  recording's own zoom as one move; the slider drags play at 1.7×; the export dialog gets a
+  zoom-in, then the shot pulls out to the downloaded file in the browser bar, held by a gentle
+  slow-down (0.55×, blended frames) before the loop. Fourth take (author: "two things still cut
+  off"): the Figma shot runs on through the macOS Save dialog (DataProcessing problem.svg, Save),
+  and the export ends on the exported HTML page open in the browser (the astronaut flies in, the
+  bubble appears; ~2 s) instead of the slowed browser-bar shot. 26.5 s. The Save and Open dialogs keep the
+  author's real Downloads list visible (author's call, 2026-12-10: harmless, ship as is). All
+  ZENimator videos are remuxed with bt709 colour tags and no metadata (encoder tags stripped).
+  Edges (author, 2026-12-10): no crop may show the app window's rim, the white page beyond it,
+  a rounded-corner wedge or the lighter app background around the prompt card; `cut.py` keeps
+  every crop inside a per-shot clean area. On the phone, a shot of a control panel frames the
+  panel's content centred with equal margins, never pushed to one side. The desktop studio
+  shot (gears) is framed a little wider so more of the panels and the chat box show. Rendered offline by `archive/zenimator/cover/cut.py` in two framings: 5:3 for
+  the desktop card (1280 × 768, AV1 2.6 MB) and 4:3 below 48rem (960 × 720, the slots' phone
+  camera opened 1.3×, three shots reframed by hand; AV1 2.2 MB). Over the 0.9 MB cover budget on
+  purpose: quality first; fetched only near the viewport.
+
 - **Portal row highlight = lift 2 "focus" (author, 2026-12-03):** the other rows dim to ~45 %
   and a flat 15 % ZenDS hatch band sits behind the chosen row (no container, no shadow). Variants
   1 and 3 and the last dev switch go. Next: a fresh Fable review of slot 03, then the site-wide
@@ -1805,3 +2319,149 @@ directions in `archive/zen-cash/` (git-ignored: internal screens).
     treasures (not Giganto's) as a middle row, making 3 × 4. The game's agent proposes candidates,
     the author picks four, and they are painted at the level of the best existing treasures. The
     collection shot is re-planned after that.
+- **Trailer weight is optimised after the last two cards land** (author, 2026-12-07). The four films
+  are the heaviest thing on the home page: about 5.1 MB as AV1 or 8.5 MB as H.264, none of it fetched
+  on arrival. Candidates: a 960×720 source for phones (`<source media>`), HEVC instead of H.264 for
+  Safari, and only the most visible card playing. The first two change the encoding, not the look.
+  Meanwhile the author explores new layouts for the whole portfolio in another workspace, reusing
+  the cards from `main`. A trailer update only swaps files in `src/assets/side-projects/` (and
+  `src/data/side-projects.ts` if needed). `SideProjects.astro` and the cards' CSS are left to the
+  layout work. Films are framed for about 4:3 (Dino and ZEN keep everything inside a 1.79:1 band),
+  so a layout with another card shape may need a re-framed render.
+- **The Book trailer, take E (2026-12-07/08).** It is re-shot from the app's `main` with the
+  painted room all round the desk and candle light C, plus a true aperture depth of field in the
+  dev-only film mode (Storybook branch `film-mode`, never pushed). Takes E and E1 kept direction D
+  and showed two sample spreads of "The Dragon on the Old Bridge" (spread 3, then 9, turning back
+  to 3). Author's feedback on E1 (2026-12-08): the shots look good, but two unrelated spreads
+  turning one after another look odd. New arc:
+  - the book opens smoothly while the camera moves;
+  - the first three pages are shown in reading order: the first tale's title page, then the next
+    page, then the next;
+  - the loop ends smoothly by pulling back and turning right, to show the room's other (left)
+    side, as the opening now shows its right side coming in from the left.
+  The rules of direction D still hold: close-ups at 45–55°, text to picture across the gutter,
+  leaf turns from a high view, no overshoot, no hold over ~1.5 s.
+- **Safari without AV1 gets HEVC** (author, 2026-12-08). Safari decodes AV1 only on hardware with an
+  AV1 decoder (A17 Pro, M3 and later). Most Apple visitors therefore got the H.264 fallback, and at
+  2.3 MB H.264 broke into blocks on The Book's dense frames. A card's sources now run AV1 →
+  HEVC (Main 10, `hvc1`, BT.709) → H.264 (superseded for The Book: HEVC first, see below). `film.hevc` is optional in `src/data/side-projects.ts`.
+  The Book has it first; the other cards get it in the optimisation pass. On The Book, HEVC weighs
+  2.5 MB, against 4.4 MB for an H.264 that stays clean (take E figures; the final file is 4.37 MB).
+- **The Book trailer, take F: plan B** (author, 2026-12-08). Planned by Fable: one 28 s move with
+  no cuts.
+  - Poster (frame 0): the closed book, gold title, candle and fire.
+  - The camera arrives from the left while the cover opens onto the title spread. The title spread
+    is shown whole, with no close-up (author).
+  - A leaf turn from high, then "An Unexpected Meeting": title and drop cap → across the gutter → the
+    bridge picture.
+  - A leaf turn from high, then one diagonal over "A Little Surprise" onto its picture plate and
+    the unpressed choices.
+  - The camera pulls back and turns right to the room's left side while the cover closes (the
+    opening in reverse). Then it arcs left past the hearth, back to the poster.
+  - Picked over closure A, a look-away with a hidden swap to the closed book, and over an open
+    title page as the poster. Full light throughout; film mode with `thickness: "binding"` and the
+    app's own cover motion.
+- **The Book's sources lead with HEVC** (2026-12-08). On take F (28 s, dense text and pictures on
+  the turning leaves), AV1 smears the turning leaf's text into grey bars at 620 px. The cheapest
+  clean AV1 is CRF 52 at 4.9 MB; HEVC was clean at 2.5 MB on take E (4.37 MB on the final take). The Book therefore offers HEVC first
+  (Safari everywhere, Chrome and Edge with hardware HEVC), then clean AV1 at 4.9 MB, then H.264 at
+  4.7 MB. A card with `film.hevc` puts it first; whether the other cards do too is decided per film
+  in the optimisation pass.
+- **Take F feedback** (author, 2026-12-08). The scene plan and the animation are right ("exactly
+  what I meant"); the camera work is not:
+  - The book and desk sit low in the frame, near the bottom edge. The camera keeps aiming at the
+    book's upper part instead of holding the book at the centre.
+  - In the pull-back the room fills at least half the card, with the desk and book pushed down.
+  Rule: the book (with the desk) holds the centre of the frame throughout. The room stays
+  visible, but as a band around it, never about half of the card.
+- **Take F, revision B3** (2026-12-09), reframed to the author's rule:
+  - The book's centre stays at 46–55 % of the frame width and 49–52 % of its height throughout.
+  - The room is a band of at most ~30 % of the frame height; most of the time it is far less.
+  - Close-ups centre the passage being read.
+  - The candle leaves the poster; it enters at ~2.4 s.
+  - Rendered at 256 lens samples. Files on the card: HEVC 4.37 MB (served first), AV1 CRF 52
+    4.94 MB, H.264 4.70 MB, poster 207 KB.
+  - The wrap is smoother than the frames around it: 1.54 against 1.79 for HEVC, 1.51 against 1.75
+    for AV1.
+- **Ship check, take F B3** (2026-12-09). Two fresh reviews (the film; the card's code and weight).
+  - Fixed: H.264 capped at level 4.2 (x264 `ref=8` had made it 5.0, too high for old hardware
+    decoders); `codecs` strings matched to the files (`hvc1.2.4.L123.90`, `av01.0.09M.10`, all four
+    AV1 files are level 4.1).
+  - Left as is: the H.264 fallback blocks on the turning leaf's text at 1:1. It plays only where
+    neither HEVC nor AV1 decodes. Left too: the cool inner face of the cover as it stands upright
+    (~2 s and ~24.7 s), and leaf tips that cross the top edge at the turn peaks.
+  - Weight: on arrival, +4.5 KB (the larger poster). Once the cards are in view, The Book costs
+    4.4–4.9 MB against 1.5–2.3 MB before. This is accepted for clean text, and the optimisation
+    pass deals with it.
+- **Dino Mazes trailer, take G: direction B "Along the golden line"** (author, 2026-12-09). Planned
+  by Fable on the game with the new middle row of treasures and Mazu's full reaction art. It was
+  picked over A (whole pictures, gentle pushes) and C (two quests completing one row).
+  - The camera stays close: it opens inside the parting leaves, pans along the friends to Mazu, and
+    shows her quest with her face large. Then comes the maze and the ride along the golden line, a
+    cut to Mazu cheering close, and the starfish flying to the chest and into its nest in the middle
+    row. It ends on a glide along that row. About 22 s, on a 9×5 maze filling the jungle band.
+  - Three changes (author, from the review of the key sheet):
+    - The whole maze holds about 2.5 s before the push-in, so it reads as a maze.
+    - The collection is fuller, the dandelion among the found treasures, and the starfish
+      completes the middle row.
+    - Clean frames: no clipped "Play" button in the pan along the friends, no labels cut in half.
+  - Nothing covers Mazu. The jungle-edge foliage in front of her lower body is dealt with in the
+    staging.
+  - Take G (2026-12-09, not shipped): 22 s; the author's feedback on it:
+    - The friends are shown once. Either all of them are visible together from a camera far enough
+      back, or one smooth pan along them from a little distance. They don't pop up cropped and then
+      get panned past again, and they are never shown too close.
+    - Most shots are a little wider and show more of the game and the detail around the subject.
+      Mazu with the quest card is too close and the card's edges are cut.
+    - Collection: one treasure close, then the camera pulls back to the whole board with its
+      backdrop (sky, plants). It no longer glides past several treasures at the close-up zoom.
+  - **Take H, then H2, on the card** (2026-12-10, author: "looks great").
+    - All five friends appear in one wide shot, drifting with the sign, and Mazu stands whole
+      beside her quest card. The camera eases into the line ride.
+    - The camera stays close on the starfish landing in its nest, then pulls back to the whole
+      board with the waterfall and the sky. The leaf curtains close for the wrap.
+    - H2 adds the polish from Fable's review:
+      - the friends enter as the leaves clear;
+      - a slow push-in on the whole maze;
+      - the board blurs and shrinks under the closing curtains, so no ghost of it shows through;
+      - tighter catches at the starfish and the chest;
+      - Mazu is clearly inside the desktop band during the ride;
+      - the nest close-up is reframed.
+    - Film-only CSS hides the collection's close and "Next adventure" buttons. The game is
+      unchanged.
+    - 23.6 s at 60 fps: AV1 CRF 63, 1.49 MB (no difference from CRF 60 at card size); H.264
+      High@4.2, 3.97 MB; poster 167 KB. There is no HEVC: on this flat painted art it is no
+      smaller than H.264.
+- **Trailer optimisation for the final layout** (author, 2026-12-10).
+  - **ZEN Design Team is removed** from the portfolio, together with its card, data entry and files.
+  - **Card sizes.** In the final layout (three 4:3 cards in a row, one column on phones) the cards
+    measure at most 411 CSS px wide (1920 px and up), 294 px at 1440 and 358 px on a 390 px phone.
+  - **One 960×720 file set for every screen** replaces the 1280×960 files. That is 822 device px
+    at DPR 2 on the widest card. Weights before → after:
+
+    | Film | HEVC | AV1 | H.264 |
+    |---|---|---|---|
+    | The Book | 4.37 → 3.34 MB | 4.94 → 3.74 MB | 4.70 → 2.83 MB |
+    | Dino | – | 1.49 → 1.06 MB | 3.97 → 2.39 MB |
+    | Forge | – | 1.19 → 0.74 MB | 2.06 → 1.24 MB |
+
+    - The Book's AV1 stays at CRF 50 with grain 2: lower bitrates smear the turning leaf's text.
+    - Forge has no source frames, so its files are downscaled from its H.264.
+    - The new levels are AV1 4.0 (`av01.0.08M.10`), HEVC 4.0 (`hvc1.2.4.L120.90`) and H.264 4.2.
+  - **Forge colour.** The old Forge files were BT.601 and untagged. The 960 files are converted to
+    BT.709 and tagged.
+  - **Playback.**
+    - Desktop and tablet play every card on screen.
+    - Phones (≤ 40rem) play only the most visible one, to spare battery and data.
+    - Nothing is fetched on arrival, and reduced motion and no-JS still show the poster only.
+  - **Posters.** `sizes` now matches the three-up card, with widths 480, 720 and 1080.
+  - **Merge note for the layout workspace.** `main` carries a stopgap three-in-a-row grid for the
+    old card markup. When merging, keep the layout workspace's markup and styles, but take from
+    `main`:
+    - the `<video>` width and height (960×720);
+    - the two `codecs` strings;
+    - the poster `sizes` and widths;
+    - the trailer script block, with the phones-only single-play rule.
+  - **Lighthouse (mobile, home).** Performance 74, accessibility 100, SEO 100, CLS 0. The slow LCP is
+    the hero text behind render-blocking CSS, not the trailers. This is open before launch: the
+    gate is 95.

@@ -65,7 +65,7 @@ const variants = copyVariants[slug] ?? [];
       return n;
     };
     const paras = (host: HTMLElement, list: string[]) => host.replaceChildren(...list.map((p) => make('p', null, p.trim(), host)));
-    const row = (label: string) => facts && [...facts.querySelectorAll('.row')].find((r) => r.querySelector('dt')?.textContent === label)?.querySelector('dd');
+    const row = (label: string) => facts && [...facts.querySelectorAll('.fact')].find((r) => r.querySelector('dt')?.textContent === label)?.querySelector('dd');
     const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
     const apply = (id: string) => {
@@ -77,15 +77,15 @@ const variants = copyVariants[slug] ?? [];
       if (v) {
         paras(intro, v.intro);
         texts.forEach((t, i) => paras(t, (v.chapters[i] ?? '').split(/\n\s*\n/)));
-        const role = row('Role'); if (role && v.role) role.textContent = v.role;
+        const role = row('Role'); if (role && v.role) role.firstChild!.textContent = v.role;
         const team = row('Team');
         if (team && (v.team || v.teamSize)) {
-          const soft = team.querySelector('.soft');
+          const soft = team.querySelector('.sub');
           if (v.team) team.firstChild!.textContent = v.team;
           if (soft && v.teamSize) soft.textContent = v.teamSize;
         }
-        const scope = row('Scope');
-        if (scope && v.scope) scope.replaceChildren(...v.scope.map((s) => make('span', 'scope', s, scope)));
+        const scope = row('What I did');
+        if (scope && v.scope) scope.replaceChildren(...v.scope.map((s) => make('span', null, s, scope)));
         count = words(v.intro.join(' ') + ' ' + v.chapters.join(' '));
         meta.textContent = `${count} words · meta: ${v.summary}`;
       } else {

@@ -674,19 +674,19 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
   /* ---------- the cover: the slots' green plate (light / dark), a size container (cqw, cqh) ---------- */
   .cvc {
     position: absolute; inset: 0; overflow: hidden; isolation: isolate; container-type: size;
-    --cv-plate: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%);
-    --ink: #222; --ik: 3.6; --paper: #ecede9; --pillar: #f7f7f4; --shelf: #fff; --ink-plate: #222; --spk-fill: #fff; --veil: rgb(20 38 26 / 0.08);
+    --cv-plate: var(--zen-plate);
+    --ink: #222; --ik: 3.6; --paper: #ecede9; --pillar: #f7f7f4; --shelf: #fff; --ink-plate: #222; --spk-fill: #fff; --veil: rgb(30 26 18 / 0.08);
     --ksh: 0 1px 2px rgb(30 26 16 / 0.08), 0 14px 30px -10px rgb(30 26 16 / 0.22); --ksh2: 0 30px 46px -14px rgb(30 26 16 / 0.3);
     background: var(--cv-plate);
   }
   :root[data-theme='dark'] .cvc {
-    --cv-plate: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
+    --cv-plate: var(--zen-plate);
     --paper: #dfe3dc; --pillar: #eaede7; --shelf: #f4f5f1; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1);
     --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) .cvc {
-      --cv-plate: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
+      --cv-plate: var(--zen-plate);
       --paper: #dfe3dc; --pillar: #eaede7; --shelf: #f4f5f1; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1);
       --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55);
     }

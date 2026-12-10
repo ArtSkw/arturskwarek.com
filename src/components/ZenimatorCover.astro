@@ -1,0 +1,77 @@
+---
+// ZENimator home-card cover — direction A "Director's cut" (author's pick, 2026-12-10, over the
+// character-only "cast"): the tool itself, re-cut from the three case-study recordings. Figma →
+// Export → the brief, Loop, Generate → the animation plays in the studio → Jump height 22 → 20 px →
+// typing the Polish line, out to the bubble → Export: HTML embed, Download, the file. 18 s at 60 fps,
+// short depth dissolves between shots, the loop seam built into the film (its last 0.35 s dissolve
+// into frame 0), so the video simply loops.
+// Two framings, rendered offline from the masters (archive/zenimator/cover/cut.py): 5:3 for the
+// desktop card (full recording frames: the zooms are the recording's own) and 4:3 for the phone /
+// tablet card (closer, after the slots' approved phone camera). Frame 0 is the poster (no JS,
+// reduced motion: the still only, the film is never fetched). Paused off-screen; keeps playing under
+// the hover glass.
+import deskAv1 from '../assets/projects/zenimator/cover/desk.av1.mp4';
+import deskH264 from '../assets/projects/zenimator/cover/desk.h264.mp4';
+import deskPoster from '../assets/projects/zenimator/cover/desk.poster.jpg';
+import phoneAv1 from '../assets/projects/zenimator/cover/phone.av1.mp4';
+import phoneH264 from '../assets/projects/zenimator/cover/phone.h264.mp4';
+import phonePoster from '../assets/projects/zenimator/cover/phone.poster.jpg';
+
+// The card is 5:3 from 48rem (the six-project grid), 4:3 below.
+const WIDE = '(min-width: 48rem)';
+---
+
+<div class="zc" aria-hidden="true" data-wide={WIDE}
+  data-desk={JSON.stringify([deskAv1, deskH264])} data-phone={JSON.stringify([phoneAv1, phoneH264])}>
+  <picture>
+    <source media={WIDE} srcset={deskPoster.src} width="1280" height="768" />
+    <img src={phonePoster.src} alt="" width="960" height="720" loading="eager" fetchpriority="high" />
+  </picture>
+  <video muted playsinline loop preload="none" disablepictureinpicture></video>
+</div>
+
+<style>
+  .zc { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+  .zc img, .zc video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* The film shows only once it has a frame to show (frame 0 = the poster under it). */
+  .zc video { opacity: 0; }
+  .zc video.on { opacity: 1; }
+</style>
+
+<script>
+  for (const zc of document.querySelectorAll<HTMLElement>('.zc')) {
+    const video = zc.querySelector('video')!;
+    const wide = matchMedia(zc.dataset.wide!), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const AV1 = 'video/mp4; codecs="av01.0.04M.08"';
+    let near = false, inView = false, set = '';
+    const sync = () => {
+      if (!set) return;
+      if (inView && !reduce.matches) video.play().catch(() => {});
+      else video.pause();
+      if (reduce.matches) { video.classList.remove('on'); video.currentTime = 0; }
+    };
+    // Attach the framing that fits the card (AV1 where it plays, else H.264), keeping the loop time.
+    const load = () => {
+      const want = wide.matches ? 'desk' : 'phone';
+      if (set === want) return;
+      const [av1, h264] = JSON.parse(zc.dataset[want]!) as string[];
+      const t = video.currentTime;
+      set = want; video.classList.remove('on');
+      video.src = video.canPlayType(AV1) === 'probably' ? av1 : h264;
+      video.preload = 'auto';
+      if (t) video.currentTime = t;
+      sync();
+    };
+    video.addEventListener('playing', () => video.classList.add('on'));
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe(zc);
+    // The film is fetched only when the card comes near, and never with reduced motion.
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect(); near = true;
+      if (!reduce.matches) load();
+    }, { rootMargin: '100% 0px' });
+    io.observe(zc);
+    wide.addEventListener('change', () => { if (set) { set = ''; load(); } });
+    reduce.addEventListener('change', () => { if (near && !reduce.matches && !set) load(); else sync(); });
+  }
+</script>

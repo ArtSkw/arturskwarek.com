@@ -378,20 +378,20 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
      --cw: the spread's card width (frame 0); the script reads every size from the plate. */
   .cc .plate {
     --btn: 2.25rem; --btn-inset: 1rem; --cw: 12.8cqw; --haze-k: 0.4;
-    --ink: #222; --paper: #ecede9; --ink-plate: #222; --spk-fill: #fff; --veil: rgb(20 38 26 / 0.08);
+    --ink: #222; --paper: #ecede9; --ink-plate: #222; --spk-fill: #fff; --veil: rgb(30 26 18 / 0.08);
     --ksh: 0 1px 2px rgb(30 26 16 / 0.08), 0 14px 30px -10px rgb(30 26 16 / 0.22);
     --ksh2: 0 30px 46px -14px rgb(30 26 16 / 0.3);
     position: relative; overflow: hidden; isolation: isolate; container-type: inline-size; aspect-ratio: 16 / 9;
     border-radius: calc(var(--btn) / 2 + var(--btn-inset));
-    --plate-bg: radial-gradient(120% 100% at 0% 0%, #f6fbf6 0%, rgb(246 251 246 / 0) 55%), linear-gradient(150deg, #e6f1e7 0%, #d0e4d3 100%);
+    --plate-bg: var(--zen-plate);
     background: var(--plate-bg);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .cc .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
+    :root:not([data-theme='light']) .cc .plate { --plate-bg: var(--zen-plate);
       --paper: #dfe3dc; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1); --haze-k: 0.2;
       --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55); }
   }
-  :root[data-theme='dark'] .cc .plate { --plate-bg: radial-gradient(90% 80% at 0% 0%, rgb(34 226 67 / 0.13) 0%, rgb(34 226 67 / 0) 60%), radial-gradient(70% 60% at 100% 100%, rgb(34 226 67 / 0.07) 0%, rgb(34 226 67 / 0) 100%), linear-gradient(150deg, #1b3a25 0%, #142f1e 100%);
+  :root[data-theme='dark'] .cc .plate { --plate-bg: var(--zen-plate);
     --paper: #dfe3dc; --ink-plate: #e6ebe4; --spk-fill: none; --veil: rgb(0 10 4 / 0.1); --haze-k: 0.2;
     --ksh: 0 1px 2px rgb(0 0 0 / 0.25), 0 16px 34px -10px rgb(0 0 0 / 0.5); --ksh2: 0 32px 50px -14px rgb(0 0 0 / 0.55); }
   @media (min-width: 58.7501rem) and (max-width: 75rem) { .cc .plate { aspect-ratio: 3 / 2; } }
@@ -736,13 +736,13 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
     -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
-    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 140ms var(--ease-out), background-color 180ms ease-out;
   }
   .cc .toggle[hidden] { display: none; }
   .cc .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
   .cc .plate:hover .toggle, .cc .toggle:focus-visible, .cc.is-paused .toggle { opacity: 1; scale: 1; }
   @media (hover: none) { .cc .toggle { opacity: 1; scale: 1; } }
-  .cc .toggle:active { scale: 0.96; }
+  .cc .toggle:active { scale: 0.92; }
   .cc .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .cc .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
   .cc .i-play, .cc.is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }

@@ -6,9 +6,9 @@ import schneiderIcon from '../assets/logos/schneider.svg';
 
 export const site = {
   name: 'Artur Skwarek',
-  title: 'Artur Skwarek — Design Engineer',
+  title: 'Artur Skwarek | Design engineer & tinkerer',
   description:
-    'Artur Skwarek, a design engineer and tinkerer from Gdańsk. Product design and code for ZEN.COM, Docplanner, Twisto and Schneider Electric.',
+    'Design engineer and tinkerer from Gdańsk. I design and build everyday payments at ZEN.COM; before that, products at Docplanner, Twisto and Schneider Electric.',
   location: 'Gdańsk, Poland',
   bookingUrl: 'https://cal.com/artur-skwarek',
   email: 'art.skwar@gmail.com',

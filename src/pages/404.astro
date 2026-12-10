@@ -1,10 +1,254 @@
 ---
+// 404, "You sent a link" (author, 2026-12-10; concept and spec by Fable 5.2): the home chat, where the
+// address the visitor asked for is their own sent message. Artur starts typing, stops, starts again,
+// then admits he can't find it. "Ask again" gets three ever more resigned answers. A near-miss of a
+// real page ("/twsito") gets a reply pill that goes there.
+// Bubbles and pills are styled with :global (the script adds some), scoped under .nf.
+// Without JS: the two bubbles and the two replies, plain. Reduced motion: the final state at once.
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import HeroVideo from '../components/HeroVideo.astro';
+
+const projects = await getCollection('projects');
+const targets = [
+  ...projects.map((p) => ({ href: `/projects/${p.id}/`, title: p.data.title, keys: [p.id, p.data.title] })),
+  { href: '/projects/', title: 'the work', keys: ['projects', 'work', 'portfolio'] },
+];
 ---
 
 <Base title="Not found" description="This page doesn't exist." noindex>
-  <section class="column">
-    <h1>This page doesn't exist.</h1>
-    <p class="soft">It may have moved when the site was rebuilt. Go to the <a class="inline-link" href="/">home page</a> or <a class="inline-link" href="/projects/">selected work</a>.</p>
+  <script is:inline>
+    try {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const d = document.documentElement;
+        d.classList.add('nf-run');
+        setTimeout(() => d.classList.remove('nf-run'), 6000);
+      }
+    } catch {}
+  </script>
+  <section class="column nf" data-nf data-targets={JSON.stringify(targets)}>
+    <h1 class="sr-only">Page not found</h1>
+    <div class="sent" data-sent hidden>
+      <p class="me"><span class="sr-only">You asked for </span><span data-path></span></p>
+      <p class="status" data-status>
+        <span class="st-sending">Delivered</span>
+        <span class="st-done"><span class="dot" aria-hidden="true"></span>Not found<span class="again-wrap" data-again-wrap> · <button type="button" class="again" data-again>Ask again</button></span></span>
+      </p>
+    </div>
+    <div class="thread">
+      <HeroVideo size="4rem" class="face" />
+      <div class="msgs" role="log" aria-live="polite" data-msgs>
+        <p class="bubble" data-b1><span class="greet">Hm.</span> <span data-b1-text>That page isn’t here.</span></p>
+        <p class="bubble tail" data-b2>When I rebuilt this site I may have misplaced it myself.</p>
+        <span class="typing" aria-hidden="true" data-typing><i></i><i></i><i></i></span>
+      </div>
+    </div>
+    <div class="replies" data-replies>
+      <a class="pill primary" href="/">Take me home</a>
+      <a class="pill" href="/projects/">Show me the work</a>
+    </div>
   </section>
 </Base>
+
+<script>
+  type Target = { href: string; title: string; keys: string[] };
+  const root = document.documentElement;
+  const nf = document.querySelector<HTMLElement>('[data-nf]');
+  if (nf) {
+    const $ = <T extends HTMLElement>(s: string) => nf.querySelector<T>(s)!;
+    const sent = $('[data-sent]'), me = $('.me'), status = $('[data-status]'), again = $<HTMLButtonElement>('[data-again]');
+    const againWrap = $('[data-again-wrap]'), msgs = $('[data-msgs]'), typing = $('[data-typing]');
+    const b1 = $('[data-b1]'), b2 = $('[data-b2]'), replies = $('[data-replies]');
+    const face = nf.querySelector<HTMLElement>('.face')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SPRING = 'cubic-bezier(0.34, 1.36, 0.64, 1)', CALM = 'cubic-bezier(0.2, 0.9, 0.3, 1)';
+
+    // The visitor's message: the address they asked for (text only), long ones shortened in the middle.
+    let path = location.pathname + location.search;
+    try { path = decodeURIComponent(path); } catch {}
+    $('[data-path]').textContent = path.length > 34 ? `${path.slice(0, 14)}…${path.slice(-16)}` : path;
+    if (/^\/404(\.html)?\/?$/.test(location.pathname)) $('[data-b1-text]').textContent = 'You found the page I show when I can’t find a page.';
+
+    // Near-miss: the last path segment within 2 edits (and ≤ 34 %) of a page's key, or contained in it.
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const dist = (a: string, b: string) => {
+      const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        let prev = row[0]; row[0] = i;
+        for (let j = 1; j <= b.length; j++) { const t = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+      }
+      return row[b.length];
+    };
+    const nearMiss = (seg: string, list: Target[]) => {
+      const s = norm(seg); if (!s) return null;
+      let best: Target | null = null, score = Infinity, tie = false;
+      for (const t of list) {
+        let sc = Infinity;
+        for (const k of t.keys.map(norm)) {
+          const d = dist(s, k);
+          if (d <= 2 && d <= 0.34 * Math.max(s.length, k.length)) sc = Math.min(sc, d);
+          else if (s.length >= 4 && (k.includes(s) || s.includes(k))) sc = Math.min(sc, 3);
+        }
+        if (sc < score) { best = t; score = sc; tie = false; } else if (sc === score && sc < Infinity && t !== best) tie = true;
+      }
+      return best && !tie ? best : null;
+    };
+    const targets: Target[] = JSON.parse(nf.dataset.targets || '[]');
+    // Self-check (dev): typos find their page, ambiguous or unrelated words find none.
+    if (import.meta.env.DEV) console.assert(nearMiss('twsito', targets)?.title === 'Twisto' && !nearMiss('docplanner', targets) && !nearMiss('xyz', targets), '404 near-miss self-check failed');
+    const seg = path.split(/[/?#]/).filter(Boolean).pop() || '';
+    const hit = nearMiss(seg, targets);
+    if (hit && hit.href !== location.pathname) {
+      const a = document.createElement('a');
+      a.className = 'pill primary'; a.href = hit.href; a.textContent = `I meant ${hit.title}`;
+      replies.querySelector('.primary')?.classList.remove('primary');
+      replies.prepend(a);
+    }
+    const pills = [...replies.querySelectorAll<HTMLElement>('.pill')];
+
+    // Motion helpers: transform and opacity only.
+    const pop = (el: HTMLElement, calm = false) => {
+      el.classList.add('on');
+      if (still) return;
+      el.animate([{ transform: calm ? 'scale(0.96) translateY(6px)' : 'scale(0.9) translateY(8px)' }, { transform: 'none' }], { duration: calm ? 420 : 560, easing: calm ? CALM : SPRING });
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
+    };
+    const fade = (el: HTMLElement) => { if (!still) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); };
+    // FLIP: whatever was on screen glides to its new place when the thread grows.
+    const flip = (mutate: () => void) => {
+      const els = [face, me, status, ...msgs.children, ...pills] as HTMLElement[];
+      const before = new Map(els.filter((e) => e.offsetHeight).map((e) => [e, e.getBoundingClientRect().top]));
+      mutate();
+      if (still) return;
+      for (const [e, top] of before) {
+        const d = top - e.getBoundingClientRect().top;
+        if (e.offsetHeight && Math.abs(d) > 0.5) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.2, 0, 0, 1)', composite: 'add' });
+      }
+    };
+    const tailOn = (b: HTMLElement) => { msgs.querySelectorAll('.tail').forEach((x) => x.classList.remove('tail')); b.classList.add('tail'); };
+    const typingOn = (on: boolean) => { typing.classList.toggle('on', on); if (on && !still) pop(typing); };
+
+    // The opening, in ms from the first frame (Fable's timeline). Any input skips to the end.
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      timers.forEach(clearTimeout);
+      typing.classList.remove('on');
+      [me, b1, b2, ...pills].forEach((e) => e.classList.add('on'));
+      tailOn(b2); status.classList.remove('sending'); status.classList.add('on');
+      root.classList.remove('nf-run');
+      for (const e of ['keydown', 'pointerdown', 'wheel', 'touchstart']) removeEventListener(e, finish);
+    };
+    sent.hidden = false;
+    if (!root.classList.contains('nf-run')) finish();
+    else {
+      for (const e of ['keydown', 'pointerdown', 'wheel', 'touchstart']) addEventListener(e, finish, { passive: true });
+      status.classList.add('sending');
+      requestAnimationFrame(() => {
+        pop(me);
+        at(600, () => { status.classList.add('on'); fade(status); });
+        at(700, () => flip(() => typingOn(true)));
+        at(1700, () => { typing.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(0.9)', opacity: 0 }], { duration: 150, easing: 'ease-in' }).finished.then(() => { if (!finished) flip(() => typing.classList.remove('on')); }); });
+        at(2300, () => flip(() => typingOn(true)));
+        at(3100, () => flip(() => { typing.classList.remove('on'); tailOn(b1); pop(b1, true); }));
+        at(3300, () => { status.classList.remove('sending'); fade(status); });
+        at(3500, () => flip(() => typingOn(true)));
+        at(4000, () => flip(() => { typing.classList.remove('on'); tailOn(b2); pop(b2, true); }));
+        at(4250, () => { flip(() => pills.forEach((p, i) => setTimeout(() => pop(p), i * 80))); });
+        at(4250 + pills.length * 80 + 600, finish);
+      });
+    }
+    addEventListener('pageshow', (e) => { if (e.persisted) finish(); });
+
+    // Ask again: three answers, each a little more resigned, then the button goes.
+    const answers = ['Still not here.', 'I checked again. Nothing.', 'I admire the persistence. It’s really gone.'];
+    let asked = 0;
+    again.addEventListener('click', () => {
+      finish();
+      const text = answers[asked++];
+      const add = () => {
+        const b = document.createElement('p');
+        b.className = 'bubble on'; b.textContent = text;
+        msgs.insertBefore(b, typing); tailOn(b);
+        if (!still) pop(b, true);
+        if (asked >= answers.length) {
+          const focused = document.activeElement === again;
+          const gone = () => { againWrap.remove(); if (focused) pills[0]?.focus(); };
+          still ? gone() : againWrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150 }).finished.then(gone);
+        }
+        const r = replies.getBoundingClientRect();
+        if (r.bottom > innerHeight) replies.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      };
+      if (still) return flip(add);
+      again.disabled = true; status.classList.add('sending');
+      setTimeout(() => flip(() => typingOn(true)), 250);
+      setTimeout(() => { flip(() => { typing.classList.remove('on'); add(); }); status.classList.remove('sending'); }, 1050);
+      setTimeout(() => { again.disabled = false; }, 1250);
+    });
+  }
+</script>
+
+<style>
+  .nf { display: grid; gap: 0.75rem; }
+  .sent { display: grid; justify-items: end; gap: 0.25rem; }
+  .sent[hidden] { display: none; }
+  /* The visitor's message: a sent bubble, like "Let's talk", tail bottom right. */
+  .me {
+    max-width: 85%; padding: 0.5rem 1rem; border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem; transform-origin: 100% 100%;
+    background: var(--text); color: var(--bg); font-size: var(--fs-4); line-height: var(--lh-base); overflow-wrap: anywhere;
+  }
+  .status { display: flex; align-items: center; min-height: 2.25rem; font-size: var(--fs-1); color: var(--soft); }
+  .st-sending { display: none; }
+  .status.sending .st-sending { display: inline; }
+  .status.sending .st-done { display: none; }
+  .st-done { display: inline-flex; align-items: center; gap: 0.4rem; white-space: pre; }
+  .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #e5484d; }
+  .again { padding: 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; text-decoration: underline 1px transparent; text-underline-offset: 0.2em; transition: text-decoration-color 150ms ease-out; }
+  .again:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+  .again:disabled { cursor: default; opacity: 0.5; }
+  @media (pointer: coarse) { .again { min-height: 2.75rem; } }
+
+  /* The thread: face at the foot, the messages beside it (as the home chat). */
+  .thread { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 0.75rem; }
+  .thread > :global(.face) { width: 4rem; }
+  .msgs { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .nf :global(.bubble) {
+    margin: 0; background: var(--surface); color: var(--soft); padding: 1rem 1.25rem 1.125rem; border-radius: 1.5rem; transform-origin: 0 100%;
+    font-size: var(--fs-6); line-height: var(--lh-lead); letter-spacing: var(--tracking-snug);
+  }
+  .nf :global(.bubble.tail) { border-bottom-left-radius: 0.1875rem; }
+  .greet { color: var(--text); font-weight: var(--fw-medium); }
+  .typing {
+    display: none; gap: 0.3rem; align-items: center; height: 2.75rem; padding: 0 1.125rem; transform-origin: 0 100%;
+    border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; background: var(--surface);
+  }
+  .typing.on { display: inline-flex; }
+  .typing i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--soft); animation: nf-dot 1.1s ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: 140ms; }
+  .typing i:nth-child(3) { animation-delay: 280ms; }
+  @keyframes nf-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.2rem); } }
+
+  /* Replies: the visitor's turn, on the right. */
+  .replies { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem; }
+  .nf :global(.pill) {
+    display: inline-flex; align-items: center; height: 2.25rem; padding: 0 1rem; border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem;
+    transform-origin: 100% 100%; background: var(--surface); color: var(--text); text-decoration: none;
+    font-size: var(--fs-4); font-weight: var(--fw-medium); white-space: nowrap; transition: transform 200ms var(--ease-out);
+  }
+  .nf :global(.pill.primary) { background: var(--text); color: var(--bg); }
+  .nf :global(.pill:active) { transform: scale(0.96); }
+  @media (hover: hover) and (pointer: fine) { .nf :global(.pill:hover:not(:active)) { transform: translateY(-1px); } }
+  @media (pointer: coarse) { .nf :global(.pill) { height: 2.75rem; } }
+
+  /* The opening: each piece waits until the script shows it (html.nf-run; a 6 s fail-safe). */
+  :global(html.nf-run .nf :is(.me, .status, .bubble, .pill):not(.on)) { display: none; }
+
+  @media (max-width: 40rem) {
+    .thread { column-gap: 0.5rem; }
+    .thread > :global(.face) { width: 2.75rem; }
+    .nf :global(.bubble) { font-size: var(--fs-5); }
+  }
+  @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+</style>

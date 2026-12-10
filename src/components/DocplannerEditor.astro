@@ -293,12 +293,11 @@ const chars = (s: string) => [...s];
     position: relative; overflow: hidden; isolation: isolate;
     container-type: inline-size; aspect-ratio: 16 / 9;
     border-radius: calc(var(--btn) / 2 + var(--btn-inset));
-    background: var(--dp-plate); /* Docplanner's beige to sand; dark green in the dark theme (global token) */
+    background: var(--dp-plate); /* Docplanner Websites' mint plate (global token) */
   }
   @media (max-width: 37.4375rem) { .plate { aspect-ratio: 4 / 5; } }
   /* A subtle 1 px ring (a warm hairline), drawn over the scene: white windows would otherwise
      merge with the page. */
-  .plate::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(36 39 39 / 0.06); pointer-events: none; }
 
   /* The world: both windows at their design size (px), moved and scaled by the camera. */
   .world { position: absolute; left: 0; top: 0; width: 2440px; height: 1000px; transform-origin: 0 0; font-family: 'Lexend Deca', system-ui, sans-serif; color: #33475b; -webkit-font-smoothing: antialiased; }
@@ -456,13 +455,13 @@ const chars = (s: string) => [...s];
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
     -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
-    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 140ms var(--ease-out), background-color 180ms ease-out;
   }
   .toggle[hidden] { display: none; }
   .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
   .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
   @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
-  .toggle:active { scale: 0.96; }
+  .toggle:active { scale: 0.92; }
   .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
   .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }

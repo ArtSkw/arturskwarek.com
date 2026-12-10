@@ -1,9 +1,10 @@
 ---
-// Case-study nav: the author's face (home) · previous · reading progress · next · theme,
+// Case-study nav: home · previous · reading progress · next · theme,
 // centred at the top, no dividers. The progress bar appears only once the page scrolls
 // (it grows in between the arrows as the tile turns into the floating pill) and fills
 // smoothly from the start to the end of the case study (CSS scroll timeline on <article class="case">; a few lines of JS where
-// scroll timelines are not supported).
+// scroll timelines are not supported). It is also a button: on hover or focus the bar gives way to
+// an up arrow, and a click goes back to the top of the case study (author, 2026-12-09).
 // At rest they sit on a soft tile the colour of the home bubble; once the page scrolls
 // the tile morphs into a floating frosted-glass pill (content shows through, blurred).
 // Every button names its destination in a tooltip; after the first tooltip the next
@@ -12,18 +13,20 @@
 import type { CollectionEntry } from 'astro:content';
 import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
-import { getImage } from 'astro:assets';
-import posterSrc from '../assets/hero-poster.jpg';
 
 type Entry = CollectionEntry<'projects'>;
-interface Props { prev: Entry; next: Entry }
+// Without prev/next (404, /projects): Home only, no progress, no theme toggle (author, 2026-12-10).
+interface Props { prev?: Entry; next?: Entry }
 const { prev, next } = Astro.props;
-// Home is the face from the hero video (its poster frame), not a generic house icon.
-const face = await getImage({ src: posterSrc, width: 64, height: 64, fit: 'cover', format: 'webp' });
+// Home is a house icon (Hugeicons "Home 01", the "Let's talk" icon's set; author, 2026-12-10: the
+// face, as a still, looked odd at this size).
+const full = !!(prev && next);
 const links = [
   { href: '/', icon: 'home', tip: 'Home', label: 'Home', cls: 'home' },
-  { href: `/projects/${prev.id}/`, icon: 'arrow-left', tip: `Previous: ${prev.data.title}`, label: `Previous project: ${prev.data.title}`, cls: 'prev', rel: 'prev' },
-  { href: `/projects/${next.id}/`, icon: 'arrow-right', tip: `Next: ${next.data.title}`, label: `Next project: ${next.data.title}`, cls: 'next', rel: 'next' },
+  ...(full ? [
+    { href: `/projects/${prev!.id}/`, icon: 'arrow-left', tip: `Previous: ${prev!.data.title}`, label: `Previous project: ${prev!.data.title}`, cls: 'prev', rel: 'prev' },
+    { href: `/projects/${next!.id}/`, icon: 'arrow-right', tip: `Next: ${next!.data.title}`, label: `Next project: ${next!.data.title}`, cls: 'next', rel: 'next' },
+  ] : []),
 ];
 ---
 
@@ -33,19 +36,44 @@ const links = [
     {links.map((l, i) => (
       <>
         <a class:list={['btn', l.cls]} href={l.href} rel={l.rel} aria-label={l.label}>
-          {l.cls === 'home' ? <img class="face" src={face.src} alt="" width="28" height="28" /> : <Icon name={l.icon} />}
+          <Icon name={l.icon} />
           <span class="tip" aria-hidden="true">{l.tip}</span>
         </a>
-        {i === 1 && <span class="progress" aria-hidden="true"><i data-progress></i></span>}
+        {full && i === 1 && (
+          <button class="btn top" type="button" aria-label="Back to top" data-top>
+            <span class="progress" aria-hidden="true"><i data-progress></i></span>
+            <Icon name="arrow-up" />
+            <span class="tip" aria-hidden="true">Back to top</span>
+          </button>
+        )}
       </>
     ))}
-    <ThemeToggle />
+    {full && <ThemeToggle />}
   </nav>
 </header>
 
 <script>
   const nav = document.querySelector<HTMLElement>('[data-cnav]');
   if (nav) {
+    // Back to top: the case study's start, smoothly unless motion is reduced; focus moves to its
+    // title, since the button hides once the pill is back at rest.
+    nav.querySelector<HTMLButtonElement>('[data-top]')?.addEventListener('click', () => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      const h = document.querySelector<HTMLElement>('.case h1');
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    });
+    // Home, when this page was opened from home: go back instead, so home returns where it was
+    // (scroll, the card in view) and the plate can settle into its card (Base.astro, global.css).
+    nav.querySelector<HTMLAnchorElement>('a.home')?.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const nav2 = (window as any).navigation;
+      const prev = nav2?.entries?.()[nav2.currentEntry?.index - 1]?.url;
+      let from = '';
+      try { from = prev ? new URL(prev).pathname : document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname : ''; } catch {}
+      if (from === '/' && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+
     const pill = nav.querySelector<HTMLElement>('[data-pill]')!;
     let first = true;
     new IntersectionObserver(([e]) => {
@@ -131,33 +159,41 @@ const links = [
   }
   .btn:is(:hover, :focus-visible), .pill :global(.theme:is(:hover, :focus-visible)) { background: var(--hover); color: var(--text); }
   .btn:active { scale: 0.96; }
-  /* The face: 28px, so the hover circle shows as a ring around it; a gentle lift on hover. */
-  .face { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--surface); outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; transition: scale 250ms var(--ease-out); }
-  :global(:root[data-theme='dark']) .face { outline-color: oklch(1 0 0 / 0.1); }
-  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .face { outline-color: oklch(1 0 0 / 0.1); } }
   .btn :global(.icon) { width: 1.125rem; height: 1.125rem; transition: transform 250ms var(--ease-out); }
   /* Arrows lean toward where they lead (pointer devices only: no sticky hover on touch). */
   @media (hover: hover) and (pointer: fine) {
     .prev:hover :global(.icon) { transform: translateX(-0.125rem); }
     .next:hover :global(.icon) { transform: translateX(0.125rem); }
-    .home:hover .face { scale: 1.08; }
   }
 
   /* Reading progress between the arrows: a 40px track; the fill slides in from the left
      (translate keeps its rounded leading edge). 0 when the article's top meets the top
-     of the window, 1 when its end meets the bottom. */
-  .progress {
-    position: relative; width: 0; height: 0.25rem; margin-inline: 0; border-radius: 0.125rem; overflow: hidden;
-    background: color-mix(in srgb, var(--text) 14%, transparent);
-    opacity: 0;
-    transition: width 350ms var(--glide), margin 350ms var(--glide), opacity 200ms ease-out;
+     of the window, 1 when its end meets the bottom. The track sits in a button ("Back to top"):
+     closed at rest (nothing to report yet), it opens with the floating pill; on hover or focus
+     the track gives way to an up arrow. */
+  .top {
+    padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
+    width: 0; margin-inline: 0; border-radius: calc(var(--btn) / 2); opacity: 0; visibility: hidden;
+    transition: width 350ms var(--glide), margin 350ms var(--glide), opacity 200ms ease-out, visibility 0s linear 350ms,
+      background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out;
   }
-  /* At rest (top of the page) there is nothing to report yet: the bar opens with the pill. */
-  [data-floating] .progress { width: 2.5rem; margin-inline: 0.375rem; opacity: 1; transition-delay: 60ms; }
+  .top:is(:hover, :focus-visible) { background: var(--hover); }
+  [data-floating] .top { width: 3.25rem; margin-inline: 0.125rem; opacity: 1; visibility: visible; transition-delay: 0s, 0s, 60ms, 0s, 0s, 0s, 0s; }
+  .progress {
+    position: absolute; top: 50%; left: 50%; width: 2.5rem; height: 0.25rem; margin: -0.125rem 0 0 -1.25rem;
+    border-radius: 0.125rem; overflow: hidden; background: color-mix(in srgb, var(--text) 14%, transparent);
+    transition: opacity 160ms ease-out, scale 220ms var(--ease-out);
+  }
   .progress i { position: absolute; inset: 0; border-radius: inherit; background: var(--text); transform: translateX(calc((var(--p, 0) - 1) * 100%)); }
+  .top :global(.icon) { opacity: 0; transform: translateY(0.25rem); transition: opacity 160ms ease-out, transform 220ms var(--ease-out); }
+  .top:is(:hover, :focus-visible) .progress { opacity: 0; scale: 0.4 1; }
+  .top:is(:hover, :focus-visible) :global(.icon) { opacity: 1; transform: none; }
   @supports (animation-timeline: view()) {
     :global(html) { timeline-scope: --case; }
-    .progress i { animation: read linear both; animation-timeline: --case; animation-range: contain 0% contain 100%; }
+    .progress i { animation: read linear both; }
+    /* Its own rule: the minifier folds a timeline written next to the shorthand into it, which
+       browsers reject (the bar then never moved). */
+    .pill .progress i { animation-timeline: --case; animation-range: contain 0% contain 100%; }
     @keyframes read { from { transform: translateX(-100%); } to { transform: none; } }
   }
 
@@ -179,9 +215,11 @@ const links = [
 
   @media (prefers-reduced-motion: reduce) {
     .pill { transition: background-color 150ms linear, box-shadow 150ms linear; }
-    .progress { transition: opacity 150ms linear; }
+    .top, .progress, .top :global(.icon) { transition: opacity 150ms linear, visibility 0s; }
+    .top:is(:hover, :focus-visible) .progress { scale: none; }
+    .top :global(.icon) { transform: none; }
     .btn :global(.icon), .tip { transition: opacity 150ms linear; }
-    .btn:active, .home:hover .face { scale: none; }
+    .btn:active { scale: none; }
     .btn:is(:hover, :active) :global(.icon), .tip, .btn:is(:hover, :focus-visible) .tip { transform: none; }
   }
 </style>

@@ -40,7 +40,7 @@ const { items, label } = Astro.props;
 </section>
 
 <style>
-  .pair { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  .pair { display: grid; grid-template-columns: 1fr; gap: var(--gutter); }
   @media (min-width: 37.5rem) { .pair { grid-template-columns: 1fr 1fr; } }
 
   .plate {
@@ -99,13 +99,13 @@ const { items, label } = Astro.props;
     display: grid; place-items: center; cursor: pointer;
     -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
     opacity: 0; scale: 0.9;
-    transition: opacity 200ms ease-out, scale 200ms var(--ease-out), background-color 150ms ease-out;
+    transition: opacity 200ms ease-out, scale 140ms var(--ease-out), background-color 180ms ease-out;
   }
   .toggle[hidden] { display: none; }
   .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
   .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
   @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
-  .toggle:active { scale: 0.96; }
+  .toggle:active { scale: 0.92; }
   .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
   /* Icon swap: cross-fade with scale and blur (docs/DESIGN.md). */

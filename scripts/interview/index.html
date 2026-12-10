@@ -71,6 +71,46 @@
 
 <script>
 const STUDIES = {
+  'zenimator': {
+    name: 'ZEN.COM ZENimator',
+    lede: 'Runda 1, siedem pytań. Repo znam: wersje v1.1–v1.3, silnik na Fly.io dla zespołu, sceny z Zenkiem, potwierdzenie płatności, przelew, onboarding. Nie wiem, skąd się wziął, kto go używa i co dał zespołowi. Kliknij, co pasuje, dopisz, jeśli chcesz. Puste pole jest OK. Coś tylko między nami? Dopisz „off”.',
+    questions: [
+      { id: 1, title: 'Jak w ZEN powstawały animacje, zanim był ZENimator?',
+        text: 'To będzie problem na otwarcie case study. Ile to trwało i na kogo się czekało?',
+        chips: ['motion designer w After Effects + Bodymovin', 'jedna osoba od motion, kolejka', 'agencja / freelancer', 'designerzy sami (LottieFiles, Rive, AE)', 'developerzy kodowali ruch ręcznie', 'ilustracje zostawały statyczne', 'tygodnie na jedną animację', 'dni na jedną animację'] },
+      { id: 2, title: 'Skąd się wziął i co było Twoje?',
+        text: 'Repo powstało 24.04.2026, a workbench Diffusion Studio, na którym stoi v1.1, wyszedł dopiero w czerwcu. Co robiła wersja 1.0?',
+        groups: [
+          { label: 'v1.0', chips: ['własny pipeline, bez Diffusion Studio', 'jeden prompt do API, bez pętli z klatkami', 'nie pamiętam'] },
+          { label: 'Start', chips: ['moja inicjatywa', 'zadanie od lead / head of design', 'potrzeba konkretnego projektu (np. onboarding)', 'hackathon / po godzinach'] },
+          { label: 'Kto budował', chips: ['sam, z Claude Code', 'z developerem (dopisz kto)', 'z innym designerem (dopisz kto)'] },
+          { label: 'Moje', chips: ['pomysł i produkt', 'UX i UI aplikacji', 'silnik i workbench', 'reguły ruchu (skill, bramki)', 'wdrożenie dla zespołu (Fly.io)', 'onboarding / szkolenie zespołu'] },
+        ] },
+      { id: 3, title: 'Kto go używa i ile?',
+        text: 'W repo widać „Designer note”, poprawki z feedbacku zespołu i rundę „field testing”. Liczby tylko, jeśli je masz.',
+        groups: [
+          { label: 'Kto', chips: ['product designerzy', 'ilustratorzy / brand', 'marketing', 'developerzy mobile / web', 'PM-owie'] },
+          { label: 'Ile', chips: ['cały design team (dopisz ile osób)', 'kilka osób', 'głównie ja, reszta testowała', 'nie liczyłem'] },
+        ] },
+      { id: 4, title: 'Co z niego wyszło na produkcję?',
+        text: 'W repo: Zenek (spacer z kawą), potwierdzenie płatności, status przelewu, towarzysz onboardingu „Making great progress”, napis „Live better”.',
+        chips: ['animacje w aplikacji ZEN (dopisz które)', 'zen.com', 'kampanie / social', 'prezentacje i prototypy', 'jeszcze nic live, są w drodze', 'nie wiem, co poszło dalej'] },
+      { id: 5, title: 'Co to dało zespołowi i firmie?',
+        text: 'Jedno zdanie wystarczy, nawet bez liczb. Na przykład: designer robi animację sam, w godzinę zamiast tygodnia.',
+        chips: ['designerzy animują sami, bez kolejki', 'godziny / minuty zamiast dni', 'spójny styl ruchu w całym ZenDS', 'developerzy dostają gotowe paczki (RN, iOS, Android)', 'więcej animacji tam, gdzie były statyczne', 'oszczędność na agencji / narzędziach', 'za wcześnie na efekty'] },
+      { id: 6, title: 'Fact card i co możemy pokazać',
+        text: 'LICENSE w repo mówi „Proprietary & Confidential… dla zespołu ZEN.COM”, choć repo jest publiczne.',
+        groups: [
+          { label: 'Lata', chips: ['2026', '2026–now'] },
+          { label: 'Rola', chips: ['Senior Product Designer', 'Designer & builder', 'Creator'] },
+          { label: 'Zespół', chips: ['solo', 'ZEN.COM Design Team (dopisz ile osób)'] },
+          { label: 'Link', chips: ['link do repo OK', 'link do aplikacji OK', 'bez linków'] },
+          { label: 'Nazwy', chips: ['Claude Code OK', 'Diffusion Studio (baza workbencha) OK', 'nie wymieniaj narzędzi'] },
+        ] },
+      { id: 7, title: 'Linki do Figmy',
+        text: 'Wklej linki do plików ZENimatora (UI aplikacji, logo, ilustracje, sceny). Zajrzę przez Figma MCP tylko do odczytu.' },
+    ],
+  },
   'cash': {
     name: 'ZEN.COM Cash',
     lede: 'Runda 1, dziewięć pytań (7–9 decydują o wizualach). Dużo już wiem z ekstrakcji z Twojego projektu w Claude i z prasy (Euronet, Ria). Tu chodzi o luki: co wyszło na produkcję, co było Twoje i które liczby możemy pokazać. Kliknij, co pasuje, dopisz, jeśli chcesz. Puste pole jest OK. Coś tylko między nami? Dopisz „off”.',
@@ -337,7 +377,7 @@ async function load(slug) {
   });
 
   const done = document.createElement('div'); done.className = 'done';
-  done.innerHTML = 'Zapisuje się samo. Napisz w czacie „Schneider gotowy”.';
+  done.textContent = `Zapisuje się samo. Napisz w czacie „${def.name} gotowy”.`;
   main.append(done);
   updateProgress();
   setStatus('', '');

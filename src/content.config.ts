@@ -15,6 +15,8 @@ const projects = defineCollection({
     intro: z.array(z.string()).default([]), // paragraphs under the title
     company: z.enum(Object.keys(companies) as [keyof typeof companies]),
     sector: z.string(),
+    // Home card, under the title: what the project covered, plain and concrete (no slogans).
+    descriptor: z.string(),
     years: z.string().optional(),
     order: z.number(), // position on the home page and /projects
     role: z.string().optional(),

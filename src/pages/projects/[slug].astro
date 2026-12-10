@@ -20,6 +20,7 @@ import DpPayLoop from '../../components/DpPayLoop.astro';
 import CashHub from '../../components/CashHub.astro';
 import CashEuronet from '../../components/CashEuronet.astro';
 import CashCard from '../../components/CashCard.astro';
+import ScreenVideo from '../../components/ScreenVideo.astro';
 import { companies } from '../../data/site';
 import { visuals } from '../../data/visuals';
 import CopySwitcher from '../../dev/CopySwitcher.astro'; // dev-only copy variants
@@ -38,24 +39,27 @@ const co = companies[company];
 const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
 const slots = [0, 1, 2].map((i) => chapters[i]);
 const real = visuals[project.id] ?? {};
+const did = scope; // "What I did": broad chips (DECISIONS 2026-12-09)
 ---
 
 <Base title={title} description={summary} noindex={draft}>
   <CaseNav slot="header" prev={prev} next={next} />
   <article class="case">
     <header class="head">
-      <div class="main">
-        <h1>{title}</h1>
-        <div class="intro">
-          {(intro.length ? intro : [summary]).map((p) => <p>{p}</p>)}
-        </div>
+      <h1 class="display title">{title}</h1>
+      <div class="intro">
+        {(intro.length ? intro : [summary]).map((p) => <p>{p}</p>)}
       </div>
-      {(years || role || team || scope.length > 0) && (
+      {(role || team || did.length > 0) && (
         <dl class="facts">
-          {years && <div class="row"><dt>Years</dt><dd>{years}</dd></div>}
-          {role && <div class="row"><dt>Role</dt><dd>{role}</dd></div>}
-          {team && <div class="row"><dt>Team</dt><dd>{team}{teamSize && <><br /><span class="soft">{teamSize}</span></>}</dd></div>}
-          {scope.length > 0 && <div class="row"><dt>Scope</dt><dd>{scope.map((s) => <span class="scope">{s}</span>)}</dd></div>}
+          {role && <div class="fact"><dt>Role</dt><dd>{role}{years && <span class="sub">{years}</span>}</dd></div>}
+          {team && <div class="fact"><dt>Team</dt><dd>{team}{teamSize && <span class="sub">{teamSize}</span>}</dd></div>}
+          {did.length > 0 && (
+            <div class="fact did">
+              <dt>What I did</dt>
+              <dd class="chips">{did.map((d) => <span>{d}</span>)}</dd>
+            </div>
+          )}
         </dl>
       )}
     </header>
@@ -64,7 +68,7 @@ const real = visuals[project.id] ?? {};
       {slots.map((text, i) => (
         <section class="chapter">
           <div class="bleed">
-            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : real[i]?.type === 'se-web' ? <SchneiderWeb /> : real[i]?.type === 'se-brochure' ? <SchneiderBrochure /> : real[i]?.type === 'se-campaign' ? <SchneiderCampaign /> : real[i]?.type === 'dp-editor' ? <DocplannerEditor /> : real[i]?.type === 'dp-pages' ? <DocplannerPages /> : real[i]?.type === 'dp-sites' ? <DocplannerSites /> : real[i]?.type === 'pay-area' ? <DpPayArea /> : real[i]?.type === 'pay-wallet' ? <DpPayWallet /> : real[i]?.type === 'pay-loop' ? <DpPayLoop /> : real[i]?.type === 'cash-hub' ? <CashHub /> : real[i]?.type === 'cash-euronet' ? <CashEuronet /> : real[i]?.type === 'cash-card' ? <CashCard /> : (
+            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : real[i]?.type === 'se-web' ? <SchneiderWeb /> : real[i]?.type === 'se-brochure' ? <SchneiderBrochure /> : real[i]?.type === 'se-campaign' ? <SchneiderCampaign /> : real[i]?.type === 'dp-editor' ? <DocplannerEditor /> : real[i]?.type === 'dp-pages' ? <DocplannerPages /> : real[i]?.type === 'dp-sites' ? <DocplannerSites /> : real[i]?.type === 'pay-area' ? <DpPayArea /> : real[i]?.type === 'pay-wallet' ? <DpPayWallet /> : real[i]?.type === 'pay-loop' ? <DpPayLoop /> : real[i]?.type === 'cash-hub' ? <CashHub /> : real[i]?.type === 'cash-euronet' ? <CashEuronet /> : real[i]?.type === 'cash-card' ? <CashCard /> : real[i]?.type === 'screen-video' ? <ScreenVideo item={real[i].item} /> : (
             <figure class="visual">
               <span class="tile" aria-hidden="true"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
               <figcaption class="soft">Visual {i + 1} of 3 · coming soon</figcaption>
@@ -88,38 +92,41 @@ const real = visuals[project.id] ?? {};
   .head, .text { width: min(100% - 2 * var(--gutter), var(--measure)); margin-inline: auto; }
   /* The nav's progress bar follows this article (CaseNav.astro). */
   .case { view-timeline-name: --case; }
-  .head { display: grid; gap: 1.5rem; }
-  .main { display: grid; gap: 1rem; }
-  /* Trimmed to cap height, so the title's top edge lines up with the facts card's. */
-  h1 { font-size: var(--fs-7); line-height: var(--lh-tight); letter-spacing: var(--tracking-tight); text-box: trim-both cap alphabetic; }
+  /* The hero, after apple.com's product pages (2026-12-09): a big title and the intro in the
+     reading column, then the facts as a row of cards as wide as the visuals. The intro is one
+     colour, as the chapters (author, 2026-12-09: a dimmed second paragraph hid the role). */
+  .head { width: min(100% - 2 * var(--gutter), var(--wide)); display: grid; gap: 1.5rem; }
+  .head > :is(h1, .intro) { width: min(100%, var(--measure)); margin-inline: auto; }
+  h1 { font-size: var(--fs-hero); line-height: 1.08; letter-spacing: -0.03em; text-box: trim-both cap alphabetic; margin-bottom: 0.5rem; }
   /* Reading size (author's call, after apple.com): intro and chapters at --fs-read. */
-  .intro { display: grid; gap: 0.85em; color: var(--soft); }
+  .intro { display: grid; gap: 0.85em; }
   .intro, .text { font-size: var(--fs-read); line-height: var(--lh-read); letter-spacing: var(--tracking-read); }
-  .facts { margin: 0; font-size: var(--fs-4); line-height: var(--lh-snug); }
-  .facts dt { color: var(--soft); }
-  .facts dd { margin: 0; }
-  .scope { display: block; }
 
-  /* Title and intro on the left, a facts card (the home bubble's colour) on the right
-     from 48rem: the card spans title + intro, so the two sides end close to level and
-     the first visual starts higher. Stacked below 48rem.
-     (Explored 2026-11-20 and set aside for now: a spec strip under the intro, a sticky
-     side rail, a Stripe-style wide header, designme-style marks and Linear's visual-first
-     header. The author kept the card; to be revisited.) */
-  .facts { padding: 0.25rem 1.25rem; border-radius: 1.25rem; background: var(--surface); }
-  .row { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding-block: 0.875rem; }
-  .row + .row { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+  /* Facts, "Cards" (author's pick, 2026-12-09; after Skotzke's role card): role over its years,
+     team over its size, and what I did, a wider card so it stays two rows high. Stacked on phones;
+     on tablets what I did takes its own row under the other two. */
+  .facts { margin: clamp(1.5rem, 4vw, 2.5rem) 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+  .fact { padding: 1.375rem 1.5rem 1.5rem; border-radius: 1.25rem; background: var(--surface); }
+  .facts dt { font-size: var(--fs-2); line-height: var(--lh-snug); color: var(--soft); margin-bottom: 0.375rem; }
+  .facts dd { margin: 0; font-size: var(--fs-6); line-height: 1.4; font-weight: var(--fw-medium); }
+  .sub { display: block; margin-top: 0.375rem; font-size: var(--fs-4); line-height: var(--lh-snug); font-weight: var(--fw-regular); color: var(--soft); }
+  .did dd { font-size: var(--fs-4); line-height: var(--lh-snug); font-weight: var(--fw-regular); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.125rem !important; }
+  .chips span { padding: 0.3125rem 0.75rem; border-radius: 999px; font-size: var(--fs-3); line-height: var(--lh-snug); background: color-mix(in srgb, var(--text) 6%, transparent); }
   @media (min-width: 48rem) {
-    .head { grid-template-columns: minmax(0, 1fr) 15.5rem; gap: 2rem; align-items: start; }
-    .facts { padding-inline: 1rem; }
-    .row { grid-template-columns: 4rem 1fr; gap: 0.75rem; padding-block: 0.75rem; }
+    .facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .did { grid-column: 1 / -1; }
+  }
+  @media (min-width: 64rem) {
+    .facts { grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr) minmax(0, 2fr); }
+    .did { grid-column: auto; }
   }
 
-  .chapters { display: grid; gap: clamp(3rem, 8vw, 5.5rem); margin-top: clamp(3rem, 8vw, 5rem); }
+  .chapters { display: grid; gap: clamp(4rem, 8vw, 5.5rem); margin-top: clamp(3rem, 8vw, 5rem); }
   .chapter { display: grid; gap: clamp(1.75rem, 4vw, 2.5rem); }
   .visual {
     margin: 0; aspect-ratio: 16 / 9; max-height: 85vh; width: 100%; border-radius: var(--radius);
-    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--surface);
     display: grid; place-items: center; align-content: center; gap: 0.75rem;
   }
   .tile {
@@ -131,6 +138,7 @@ const real = visuals[project.id] ?? {};
   :global(:root[data-theme='dark']) .invert { filter: invert(1); }
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .invert { filter: invert(1); } }
   .text { display: grid; gap: 0.85em; }
+  .chapter:not(:has(.text > *)) .text { display: none; } /* a chapter without copy yet: no empty gap under its visual */
 
   /* Section break before the footer: three dots (5px, 14px apart) centred, with the
      same space above and below; the footer's own top padding shrinks to match. */

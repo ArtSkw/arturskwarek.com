@@ -83,13 +83,13 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
     width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
     -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); /* prefixed first: the minifier keeps the last */
-    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 200ms var(--ease-out);
+    opacity: 0; scale: 0.9; transition: opacity 200ms ease-out, scale 140ms var(--ease-out), background-color 180ms ease-out;
   }
   .toggle[hidden] { display: none; }
   .toggle::before { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; }
   .plate:hover .toggle, .toggle:focus-visible, .is-paused .toggle { opacity: 1; scale: 1; }
   @media (hover: none) { .toggle { opacity: 1; scale: 1; } }
-  .toggle:active { scale: 0.96; }
+  .toggle:active { scale: 0.92; }
   .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out), filter 300ms var(--ease-out); }
   .i-play, .is-paused .i-pause { opacity: 0; scale: 0.25; filter: blur(4px); }

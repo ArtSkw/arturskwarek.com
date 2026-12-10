@@ -8,12 +8,13 @@ intro:
   - "I joined the Global Web team in 2020 as a Web Developer, focusing on front-end and technical implementation, with design work alongside it from the start."
 company: Docplanner
 sector: Healthcare
+descriptor: "Brand, landing and marketing pages and services"
 years: 2020–2022
 order: 4
 role: Web Developer
 team: Global Web
 teamSize: 6 people
-scope: [Design System, Web Development, HubSpot CMS, UX & A/B Testing, Data Analytics, Documentation, Localization]
+scope: [Design System, Web Development, HubSpot CMS, Campaigns in 13 Markets, A/B Testing & Analytics]
 chapters:
   - |
     With David Ferreira, our brand designer, I created Docplanner’s first Web UI kit: shared components for every landing page and website, with the rules and documentation the teams needed to use them. One set of styles replaced years of country-by-country drift, and the pages got faster.

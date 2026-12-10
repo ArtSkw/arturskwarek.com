@@ -10,18 +10,138 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 ---
 
 <Base>
-  <Hero />
+  <!-- Split (the site's layout, author 2026-12-08): on desktop-sized windows .hello is the fixed
+       left column (avatar, messages); below that the page reads top to bottom and .hello is
+       display: contents. -->
+  <div class="hello scene" data-scene="hello">
+    <Hero />
+  </div>
 
-  <section id="work" class="work" aria-labelledby="work-h">
-    <h2 id="work-h" class="column head">{headings.work}</h2>
+  <section id="work" class="work scene sheet" data-scene="work" aria-labelledby="work-h">
+    <h2 id="work-h" class="column head display section">{headings.work}</h2>
     <ProjectGrid projects={projects} />
   </section>
 
   <SideProjects />
+
 </Base>
 
 <style>
   .work { margin-top: clamp(4rem, 9vw, 6rem); }
   /* Same as the "After hours" heading (SideProjects.astro). */
-  .head { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); text-align: center; font-size: var(--fs-6); letter-spacing: var(--tracking-snug); }
+  .head { font-weight: 500; } /* one step lighter, as After hours (author, 2026-12-10, in review) */
+  .head { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); text-align: center; font-size: var(--fs-6); line-height: var(--lh-tight); letter-spacing: -0.015em; }
+
+  /* Below the Split breakpoint the hero is part of the page (the Split block below makes it a column). */
+  .hello { display: contents; }
 </style>
+
+
+<style is:global>
+  /* The chat bubbles' arrival (Split intro). */
+  @keyframes msg-in { from { opacity: 0; transform: scale(0.96) translateY(6px); } }
+
+  /* ---------- Split (home only; html[data-layout='split'], 2026-12-08; the author's brief, after
+     vicentecr.uz; replaces the first Split proposal with its drawer panel) ----------
+     Quiet: no panels, no backgrounds, the page's own light or dark. A narrow left column, fixed:
+     the face and the message in its middle, the footer at its foot. On the right the covers as in
+     Current: the work bento at full size, then after hours as three small cards in one row, so the
+     side projects don't compete with the work. Load: intro B (Hero.astro), the author's greeting
+     closes into the face, the message is written there while the covers arrive.
+     Desktop-sized windows only; elsewhere the current stacked layout. */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    :root[data-layout='split'] {
+      --pad: clamp(1.5rem, 3vw, 3rem); --col: clamp(20rem, 25vw, 24rem); --cgap: clamp(2.5rem, 4.5vw, 4.5rem);
+      /* Very wide windows: the composition stops at the bento's widest (--wide) and centres. */
+      --x: max(0px, (100vw - 2 * var(--pad) - var(--col) - var(--cgap) - var(--wide)) / 2);
+    }
+    :root[data-layout='split'] .hello {
+      position: fixed; z-index: 2; top: 0; bottom: 0; left: calc(var(--pad) + var(--x)); width: var(--col);
+      display: flex; flex-direction: column; justify-content: center;
+      padding-block: var(--pad) calc(var(--pad) + var(--foot-h, 7rem) + 2rem);
+    }
+    /* Intro B (author, 2026-12-09): the face lands at the column's foot, just above the footer, and
+       the chat is written there, growing upward; once said, it glides to the middle (Hero.astro). */
+    :root[data-layout='split'].intro .hello { justify-content: flex-end; }
+    :root[data-layout='split'] .hero { width: auto; margin: 0; column-gap: 0.625rem; }
+    /* 64px: the face reads at the bubble's side; the bubble gives up the width (author, 2026-12-09). */
+    :root[data-layout='split'] .hero .face { width: 4rem; }
+    :root[data-layout='split'] .hero .bubble { font-size: var(--fs-5); }
+    /* Two messages from him, grouped like a chat: the first loses its tail when the second (the
+       footer's contact sentence) arrives under it; then "Let's talk". The footer keeps only its
+       last row. */
+    :root[data-layout='split'] .hero .msgs { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0.25rem; }
+    :root[data-layout='split'] .hero .msgs > * { grid-area: auto; align-self: flex-start; }
+    :root[data-layout='split'] .hero .bubble { width: fit-content; max-width: 100%; transition-property: transform, opacity, border-radius; transition-duration: 600ms, 250ms, 200ms; }
+    :root[data-layout='split'] .hero .more { display: block; border-radius: 0.5rem 1.5rem 1.5rem 0.1875rem; }
+    :root[data-layout='split']:is(:not(.intro), .i-said2) .hero .bubble:not(.more) { border-radius: 1.5rem 1.5rem 1.5rem 0.5rem; }
+    :root[data-layout='split'] footer .say { display: none; }
+    :root[data-layout='split'] footer .base { margin-top: 0; }
+    /* Intro: the messages are out of the stack until they arrive (pushes: FLIP in Hero.astro). */
+    :root[data-layout='split'].intro:not(.i-said) .hero .bubble:not(.more),
+    :root[data-layout='split'].intro:not(.i-said2) .hero .more { display: none; }
+    :root[data-layout='split'].intro.i-said .hero .bubble:not(.more),
+    :root[data-layout='split'].intro.i-said2 .hero .more { animation: msg-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+    :root[data-layout='split'].intro.i-typing2:not(.i-said2) .hero .typing { display: inline-flex; animation: pop 500ms cubic-bezier(0.34, 1.36, 0.64, 1) both; }
+    :root[data-layout='split'].intro.i-said:not(.i-said2) .hero .stamp { opacity: 0; transform: translateY(0.5rem); }
+    :root[data-layout='split'].intro.i-said2 .hero .stamp { transition-delay: 250ms; }
+    :root[data-layout='split'] main.on-home ~ footer {
+      position: fixed; z-index: 3; left: calc(var(--pad) + var(--x)); bottom: var(--pad);
+      width: var(--col); margin: 0; padding: 0;
+    }
+    :root[data-layout='split'] footer .say { max-width: none; font-size: var(--fs-3); }
+    :root[data-layout='split'] footer .base { margin-top: 0.875rem; font-size: var(--fs-2); }
+
+    :root[data-layout='split'] main.on-home {
+      margin-left: calc(var(--pad) + var(--col) + var(--cgap) + var(--x));
+      padding: var(--pad) calc(var(--pad) + var(--x)) var(--pad) 0;
+    }
+    :root[data-layout='split'] main .scene { margin-top: 0; }
+    :root[data-layout='split'] main .bleed { width: 100%; max-width: none; padding-inline: 0; }
+    :root[data-layout='split'] .laysw { left: auto; right: 16px; }
+    /* Work starts at the top with no heading (screen readers keep it); after hours keeps its line. */
+    :root[data-layout='split'] #work-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+    :root[data-layout='split'] main .side.scene { margin-top: clamp(3.5rem, 6vw, 5rem); }
+    :root[data-layout='split'] .side .head { width: auto; margin: 0 0 1rem 0.25rem; text-align: left; }
+    /* After hours: three 4:3 cards in a row (SideProjects.astro), the gap as the bento's. */
+
+    /* Load: the right side is empty until the greeting closes; then the covers arrive card by card
+       (order below) and the footer fades in. Replaces the
+       stacked layout's rise of whole sections. */
+    :root[data-layout='split'].intro:not(.i-rest) main > :not(.hello) { opacity: 1; transform: none; }
+    :root[data-layout='split'] main :is(.grid > li, .cards > li, .side > .head) {
+      transition: opacity 800ms cubic-bezier(0.4, 0, 0.2, 1), transform 1000ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--d, 910ms);
+    }
+    /* 0.001, not 0: a fully transparent layer isn't rastered, so all the covers would rasterise in the
+       frame they appear, mid-move (a 110–470 ms hitch, measured); at 0.001 they're ready, unseen. */
+    :root[data-layout='split'].intro:not(.i-rest) main :is(.grid > li, .cards > li, .side > .head) { opacity: 0.001; transform: translateY(1rem); }
+    /* Not there yet, so not clickable: a click that skips the intro must not open an unseen cover. */
+    :root[data-layout='split'].intro:not(.i-rest) main :is(.grid > li, .cards > li) { pointer-events: none; }
+    /* They arrive only as the chat glides to the column's middle (author, 2026-12-10: one thing at a
+       time, unhurried): 250 ms into the glide, 110 ms apart, each over 0.8–1 s. The bento's right
+       column first (even cards: where he pointed), then its left column, then after hours. */
+    :root[data-layout='split'] .grid > li:nth-child(2) { --d: 250ms; }
+    :root[data-layout='split'] .grid > li:nth-child(4) { --d: 360ms; }
+    :root[data-layout='split'] .grid > li:nth-child(6) { --d: 470ms; }
+    :root[data-layout='split'] .grid > li:nth-child(1) { --d: 580ms; }
+    :root[data-layout='split'] .grid > li:nth-child(3) { --d: 690ms; }
+    :root[data-layout='split'] .grid > li:nth-child(5) { --d: 800ms; }
+    :root[data-layout='split'] .cards > li:nth-child(2) { --d: 1020ms; }
+    :root[data-layout='split'] .cards > li:nth-child(3) { --d: 1130ms; }
+    :root[data-layout='split'].intro:not(.i-rest) main.on-home ~ footer { opacity: 0; transform: none; }
+    :root[data-layout='split'] main.on-home ~ footer { transition: opacity 700ms ease-out 500ms; }
+  }
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    /* Skipped by the visitor (Hero.astro): the message lands at once, the covers
+       fade in together under it, no rise; the footer follows (spec by Fable 5.2). */
+    :root[data-layout='split'].i-skip :is(.hero, .hero *) { transition: none !important; }
+    :root[data-layout='split'].i-skipped main :is(.grid > li, .cards > li, .side > .head) { transition: opacity 280ms ease-out 220ms !important; }
+    :root[data-layout='split'].i-skipped main.on-home ~ footer { transition: opacity 200ms ease-out 300ms !important; }
+  }
+</style>
+
+<script>
+  // Split: the footer's height, so the left column's content stays clear of it (CSS --foot-h).
+  const foot = document.querySelector<HTMLElement>('body > footer');
+  if (foot) new ResizeObserver(() => document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`)).observe(foot);
+</script>

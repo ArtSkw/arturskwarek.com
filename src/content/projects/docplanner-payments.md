@@ -9,12 +9,13 @@ intro:
   - "As the team’s product designer, I got to design it almost from scratch, for doctors and patients, on web, iOS and Android."
 company: Docplanner
 sector: Healthcare
+descriptor: "End-⁠to-⁠end payments for doctors and patients, web and mobile"
 years: 2022–2025
 order: 3
 role: Product Designer
 team: Product & Tech
 teamSize: 5 → 11 people
-scope: [Product Strategy, UX Research, User Testing, Workshop Facilitation, UI & Prototyping, Web & Mobile Design]
+scope: [Web & Mobile Design, End-to-end Payments, Product Strategy, Research & Testing, Workshops & Sprints, Prototyping]
 chapters:
   - |
     For doctors, I designed one Payments Area inside their Docplanner account: an overview, payment requests, transaction history and payouts in one place. I moved payment activation into the doctor’s onboarding and put no-show protection into schedule settings, where doctors choose which patients pay upfront and which can book now and pay later.
