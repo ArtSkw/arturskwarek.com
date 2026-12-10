@@ -1,4 +1,4 @@
-# Handover — state of the work (2026-12-10, launch)
+# Handover — state of the work (2026-12-10, after launch)
 
 For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md` (newest first) and
 `docs/VISUALS-PLAYBOOK.md`. Update or delete this file when its items are done.
@@ -31,9 +31,21 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
   caching rules (tested on a local Apache, in git history) went with the move; Pages serves HTTPS
   (enforced) and caches for 10 minutes. `npm audit`: 0 vulnerabilities. No secrets tracked; `.paradev/interviews/` now ignored.
 
+## After launch (2026-12-10, same day; details in `DECISIONS.md`)
+
+- **Real-iPhone fixes:** every image and film is fetched during the intro (`src/scripts/fetch-ahead.ts`;
+  home card images decoded ahead, then painted synchronously); keyframes go through `lean()` (Safari
+  frame time); card hovers hit-test the link only; the case-nav pill is centred by layout.
+- **Memory (Brave on iPhone reloaded the home page):** iOS killed the page for memory. Home covers'
+  fully transparent scenes are hidden while clear (`src/scripts/clear-hide.ts`, gate
+  `scripts/qa/clear-hide-check.mjs`): WebKit peak 1.7–2.1 → 1.0–1.1 GB. The author confirmed on the
+  phone: no more reloads. Lesson in `VISUALS-PLAYBOOK.md` §6.
+- **Intro:** the stage arrives as a parting curtain, then a 3:2 frame (284 × 189 desktop, 189 × 126
+  phones); the contact sentence is a second hero message on every screen; the footer is one centred line.
+
 ## Open items
 
-1. **Lighthouse mobile, home: performance 74–76** (gate 95). Not the CSS: inlining all stylesheets
+1. **Lighthouse mobile, home: performance 74–83** (gate 95; 77–81 after fetch-ahead). Not the CSS: inlining all stylesheets
    measured no gain (LCP 6.0 → 5.9 s simulated; FCP 1.8 s). Observed LCP is ~1 s: the hero bubble
    appears when the intro reveals it, and Lighthouse's simulation charges everything requested
    before then (~2.4 MB: cover images and posters, nine webfonts incl. the covers' Nunito, Roboto,
@@ -45,7 +57,11 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
    OVH) so no other account can claim it. `CHECK_URLS=true` is set, so CI runs the legacy-URL gate.
 4. Type checking: `astro check` needs `@astrojs/check` + `typescript` (not installed; ask first).
 5. Before announcing: widths 320/390/768/1024/1440 × light/dark by a fresh reviewer, a headed browser
-   and Safari.
+   and Safari. Not yet seen on a real device: the 3:2 intro frame, the card hover smoothness in Safari.
+6. If the home page ever reloads on a phone again: DpPay is still the heaviest cover (~820 MB alone in
+   WebKit before clear-hide; design-size raster for its camera); next levers are smaller cover images
+   for 3× screens, then a card-size DpPay layout. Case studies don't run clear-hide (Cash: ~10 % saved,
+   frames lost).
 
 ## Tools
 
@@ -58,4 +74,9 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
   Chrome for Testing (`~/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for
   Testing.app/Contents/MacOS/Google Chrome for Testing`) as `CHROME_PATH`: the headless shell reports
   NO_LCP on the home page.
+- Memory in Safari's engine: Playwright WebKit (`webkit-2336` in `~/Library/Caches/ms-playwright`,
+  driven by the playwright-core in the npx cache) with the iPhone 15 device, then
+  `footprint -p <pid>` of its `com.apple.WebKit.WebContent` and `.GPU` processes while scrolling
+  (match the `ms-playwright` path: Safari's own processes have the same name). RSS and Chrome's
+  layer tree mislead.
 - Pages check before DNS: `curl -H 'Host: arturskwarek.com' http://185.199.108.153/` serves the site.
