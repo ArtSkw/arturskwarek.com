@@ -97,6 +97,7 @@ const MW = { widths: [390, 780], sizes: '(min-width: 80rem) 14rem, (min-width: 3
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   const bez = (x1: number, y1: number, x2: number, y2: number) => {
     const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
     const sx = (t: number) => ((ax * t + bx) * t + cx) * t, sy = (t: number) => ((ay * t + by) * t + cy) * t, dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
@@ -259,7 +260,7 @@ const MW = { widths: [390, 780], sizes: '(min-width: 80rem) 14rem, (min-width: 3
       const list: Animation[] = [];
       for (const [e, fn] of tracks) {
         if (still) { const k = fn(POSTER); for (const [p, val] of Object.entries(k)) e.style.setProperty(p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(val)); continue; }
-        const an = e.animate(thin(ts.map((tt) => ({ offset: tt / D, ...fn(tt) }))), { duration: D, iterations: Infinity, fill: 'both' });
+        const an = e.animate(lean(thin(ts.map((tt) => ({ offset: tt / D, ...fn(tt) })))), { duration: D, iterations: Infinity, fill: 'both' });
         an.pause(); an.currentTime = 0; list.push(an);
       }
       anims.forEach((a) => a.cancel()); anims = list;

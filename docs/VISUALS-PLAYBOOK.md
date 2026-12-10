@@ -229,6 +229,10 @@ Author quotes are translated from Polish.
   for fast cuts, where linear steps between samples show), one layer per piece, a camera model `{cx, cy, s}`. Zoom is interpolated in log space.
 - **Images:** on hidden or rotated faces, lazy images never load, so use `loading="eager"`
   there.
+- **Keyframes go through `lean()`** (`src/scripts/lean-keyframes.ts`, 2026-12-10): sample as densely
+  as the motion needs, then hand the track to `el.animate(lean(frames), …)`. WebKit walks every
+  keyframe list each frame; dense tracks took the home page to ~2 fps in Safari's engine. `lean()` keeps
+  the motion within 0.3 px and drops ~85% of the keyframes. Per-keyframe easing or matrices: left as is.
 - **CSS 3D flattening:** `will-change: opacity` (or any grouping property: opacity < 1,
   filter, overflow) on a 3D parent flattens it, and children of a flat parent paint in DOM
   order, not by depth (a tri-fold showed its flap over its cover). Keep the panels inside one

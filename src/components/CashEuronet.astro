@@ -611,6 +611,7 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, TRAVEL, ZOOM, LEAVE, LIN, type Ease } from '../scripts/cover-motion';
   import { cashRibbon, type RibbonCurl } from '../scripts/cash-ribbon';
 
@@ -1193,7 +1194,7 @@ const html = `<div class="stage" data-k="stage">${machine}${phone}${marks('sc', 
         if (still) { setStill(e, fn(0)); continue; }
         const kf = thin(ts.map((t) => ({ offset: t / D, ...fn(t) })));
         if (performance.now() - t0 > 10) { await slice(); t0 = performance.now(); if (bid !== buildId) return; }
-        list.push(new Animation(new KeyframeEffect(e, kf, { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        list.push(new Animation(new KeyframeEffect(e, lean(kf), { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
       }
       const keep = anims.length && anims[0].effect && anims[0].effect.getTiming().duration === D ? Number(anims[0].currentTime ?? 0) % D : 0;
       anims.forEach((a) => a.cancel());

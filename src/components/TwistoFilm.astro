@@ -218,6 +218,7 @@ const live = [shapes[0], shapes[1], redL, pair];
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   const D = 17200; // loop length, ms
   const ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const EXIT = 'cubic-bezier(0.64, 0, 0.78, 0)';
@@ -412,7 +413,7 @@ const live = [shapes[0], shapes[1], redL, pair];
       const keep = (anims[0]?.currentTime as number) ?? 0;
       anims.forEach((a) => a.cancel());
       anims = Object.entries(choreography(plate)).map(([k, frames]) => {
-        const a = plate.querySelector<HTMLElement>(`[data-k="${k}"]`)!.animate(frames, { duration: D, iterations: Infinity, fill: 'both' });
+        const a = plate.querySelector<HTMLElement>(`[data-k="${k}"]`)!.animate(lean(frames), { duration: D, iterations: Infinity, fill: 'both' });
         a.currentTime = keep;
         return a;
       });

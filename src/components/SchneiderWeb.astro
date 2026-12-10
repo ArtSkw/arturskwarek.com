@@ -98,6 +98,7 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   // ---------- tiny motion kit (as in TwistoCover) ----------
   const bez = (x1: number, y1: number, x2: number, y2: number) => {
     const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -201,7 +202,7 @@ const pages = [page('home', home), page('shop', cats), page('part', partners), p
         el.style.width = `${(L.box.w * L.k).toFixed(1)}px`;
         // Reduced motion: hold the first frame.
         if (still) { const f = frameOf(L, 0, W, H); el.style.transform = f.transform; el.style.opacity = String(f.opacity); continue; }
-        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...frameOf(L, t, W, H) })), { duration: D, iterations: Infinity, fill: 'both' }));
+        anims.push(el.animate(lean(times.map((t) => ({ offset: t / D, ...frameOf(L, t, W, H) }))), { duration: D, iterations: Infinity, fill: 'both' }));
       }
       sync();
     };

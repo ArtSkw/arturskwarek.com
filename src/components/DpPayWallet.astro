@@ -776,6 +776,7 @@ const RING = (k: string) => `<svg class="aring" viewBox="0 0 360 360"><circle da
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { seg, mix, CALM, SETTLE, DISSOLVE, TRAVEL, LEAVE, scrollOver, travel } from '../scripts/cover-motion';
 
   type KF = Keyframe;
@@ -1238,7 +1239,7 @@ const RING = (k: string) => `<svg class="aring" viewBox="0 0 360 360"><circle da
         const kf = thin(ts.map((t) => ({ offset: t / DD, ...fn(t) })));
         if (performance.now() - t0 > 10) { await slice(); t0 = performance.now(); if (my !== buildId) return; }
         // Idle (draws nothing) until the whole set is built: no element jumps to the new timeline ahead of the rest.
-        list.push(new Animation(new KeyframeEffect(e, kf, { duration: DD, iterations: Infinity, fill: 'both' }), document.timeline));
+        list.push(new Animation(new KeyframeEffect(e, lean(kf), { duration: DD, iterations: Infinity, fill: 'both' }), document.timeline));
       }
       // Hand over: keep the loop's phase across a rebuild (a resize). The first run starts at the seam's second half
       // (the phone and her medallion arrive, so the draw-in is seen once) unless the still frame 0 is already on screen:

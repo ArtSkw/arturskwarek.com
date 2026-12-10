@@ -964,6 +964,7 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { TRAVEL, ZOOM, CALM, SETTLE, DISSOLVE, LEAVE, seg, mix, scrollOver, siteFrame } from '../scripts/cover-motion';
 
 
@@ -1629,7 +1630,7 @@ const RING = (k: string) => `<svg class="m-aring" viewBox="0 0 360 360"><circle 
       const next: Animation[] = [];
       for (let i = 0; i < jobs.length; i++) {
         // Idle until the whole set is built: no element jumps to the new timeline ahead of the rest.
-        next.push(new Animation(new KeyframeEffect(jobs[i][0], frames[i], { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        next.push(new Animation(new KeyframeEffect(jobs[i][0], lean(frames[i]), { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
         if (i % 24 === 23) { await pause(); if (my !== gen) return; }
       }
       anims.forEach((a) => a.cancel()); anims = next;

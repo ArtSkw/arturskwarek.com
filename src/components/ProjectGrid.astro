@@ -65,10 +65,13 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none;
     --bar: 68px; /* the plate's height (measured); touch covers end above it (CashCover, DpPayCover) */
   }
+  /* The cover and the plate take no pointer: the card's link is the only thing under the cursor, so a
+     cover's hundreds of moving layers are never hit-tested as they pass under it (Safari re-tests hover
+     whenever content moves under a still cursor, and the plate's rise stuttered). */
   .surface {
     height: 100%; min-height: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius);
     background: var(--surface); display: grid; place-items: center;
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; pointer-events: none;
   }
   .tile {
     width: 4.5rem; aspect-ratio: 1; border-radius: 1.25rem; display: grid; place-items: center;
@@ -125,6 +128,10 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   /* Hover (fine pointers) and keyboard focus: the plate rises 8 px into place (240 ms), the text
      and then the years follow 4 px behind it; out in 150 ms, no stagger. */
   @media (hover: hover) and (pointer: fine) {
+    /* Their layers exist before the hover (Safari otherwise builds them, and rasterises the text, on the
+       transition's first frame). */
+    .lift, .caption, .caption > * { will-change: transform, opacity; }
+    .caption { pointer-events: none; }
     li:hover .lift { opacity: 1; transition-duration: 240ms; }
     li:hover .caption { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
     li:hover .caption > * { opacity: 1; transform: none; transition: opacity 180ms var(--ease-out) 60ms, transform 180ms var(--ease-out) 60ms; }

@@ -767,6 +767,7 @@ const CITY = JSON.stringify({ U, Z0, P0, POINTS, GC, LS, LW, SE: { x0: SE.x0, y0
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, TRAVEL, ZOOM, LEAVE, LIN, scrollOver, type Ease } from '../scripts/cover-motion';
   import { cashRibbon, type RibbonCurl } from '../scripts/cash-ribbon';
 
@@ -1231,7 +1232,7 @@ const CITY = JSON.stringify({ U, Z0, P0, POINTS, GC, LS, LW, SE: { x0: SE.x0, y0
         const kf = thin(ts.map((t) => ({ offset: t / D, ...fn(t) })));
         if (performance.now() - t0 > 10) { await slice(); t0 = performance.now(); if (my !== buildId) return; }
         // Idle until the whole set is built: no element jumps to the new timeline ahead of the rest.
-        list.push(new Animation(new KeyframeEffect(e, kf, { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        list.push(new Animation(new KeyframeEffect(e, lean(kf), { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
       }
       const keep = anims.length && anims[0].effect && anims[0].effect.getTiming().duration === D ? Number(anims[0].currentTime ?? 0) % D : 0;
       anims.forEach((a) => a.cancel());

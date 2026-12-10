@@ -241,6 +241,8 @@ import { site, intro, availability, newTab } from '../data/site';
       const go = () => {
         if (started || done) return;
         started = true;
+        // The rest of the page fetches ahead while the face plays (src/scripts/fetch-ahead.ts).
+        document.dispatchEvent(new Event('intro-start'));
         // The loop's fetch waits until the clip has what it needs, so they don't compete.
         face?.querySelector<HTMLVideoElement>('video.loop')?.setAttribute('preload', 'auto');
         rv.play().then(begin, () => { started = false; finish(new Event('skip')); });

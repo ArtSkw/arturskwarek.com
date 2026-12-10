@@ -334,6 +334,24 @@ Dated log of what the author approved, plus open questions. Newest first.
   commit e-mails are machine names). Replaces OVH/Apache: no `.htaccess`, so no custom security
   headers or caching rules; Pages handles https, www→apex and the 404. DNS and mail stay at OVH
   (`docs/MIGRATION.md`).
+- **Everything fetched ahead; nothing loads as you scroll** (author, 2026-12-10, after testing on a real
+  iPhone: lazy images and films arriving as you scrolled made the site look as if it never finished
+  loading). `src/scripts/fetch-ahead.ts`: once the page is up, every lazy image and every film is
+  fetched, nearest to the fold first, a few at a time. On home it starts with the intro (the author's
+  idea: the face's seconds are spent on the network, which is idle then); films wait for the landing so
+  they never take bandwidth from the intro clip; building the covers' motion stays after the landing
+  (main-thread work). Data saver: off, the old load-as-you-scroll stays.
+- **Lean keyframes for Safari** (2026-12-10; the author saw card hovers stutter in Safari).
+  The visuals sample their motion densely (up to ~1100 keyframes a track, 117k on the pages measured);
+  WebKit walks a keyframe list every frame for every animation, and the home page ran at ~2 fps in
+  WebKit (60 with the covers emptied). Every visual's tracks now go through `lean()`
+  (`src/scripts/lean-keyframes.ts`): a keyframe goes when straight-line interpolation between its kept
+  neighbours lands within 0.3 px / 0.05° / 0.0004 of a scale / 0.002 of opacity. 117k → 16k keyframes,
+  every real track verified within those bounds; home in WebKit ~10× faster per frame. Self-check:
+  `node scripts/qa/lean-check.mjs`. New visuals wrap their keyframes in `lean()` too.
+- **Card hovers: the link alone takes the pointer** (2026-12-10): the cover and the plate are
+  `pointer-events: none`, so the cover's moving layers are never hit-tested under a still cursor, and
+  the plate's layers exist before the hover (`will-change`, fine pointers only).
 - **No listing page; /projects goes home** (author, 2026-12-10): home is the only list of work, so
   there is no /projects page to maintain. The old URL goes to / (Astro's `redirects` writes a
   redirect page; Pages can't send a 301). Ways back from anywhere lead home, or straight to a project.

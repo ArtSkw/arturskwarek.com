@@ -11,6 +11,7 @@
 // isn't running: a seek can land anywhere); between curls a timer waits for the next one, so a playing loop costs the
 // main thread nothing there. The turn is a WAAPI track on the layer's HTML box in the same list (seekable,
 // compositor-run).
+import { lean } from './lean-keyframes';
 
 const NS = 'http://www.w3.org/2000/svg';
 const GREEN = '#22E243';
@@ -358,7 +359,7 @@ export function cashRibbon(plate: HTMLElement) {
     rel.forEach((x) => (x.currentTime = keep));
     // (dev) never two at once, ≥ 1.5 s between one curl's end and the next one's start (across the seam too)
     if (import.meta.env.DEV) curls.forEach((p, k) => { const q = curls[(k + 1) % curls.length], gap = q.t0 + (k + 1 === curls.length ? D : 0) - (p.t0 + p.life); if (curls.length > 1 && gap < 1500) warn.push(`ribbon gap ${Math.round(gap)} ms after ${p.shape} (t0 ${p.t0})`); });
-    const track = (el: Element, k: Keyframe[]) => { const an = new Animation(new KeyframeEffect(el, k, { duration: D, iterations: Infinity, fill: 'both' }), document.timeline); an.currentTime = keep; list.push(an); return an; };
+    const track = (el: Element, k: Keyframe[]) => { const an = new Animation(new KeyframeEffect(el, lean(k), { duration: D, iterations: Infinity, fill: 'both' }), document.timeline); an.currentTime = keep; list.push(an); return an; };
     track(box, turnKf());
     // the layer's opacity, the clock: 1 from a curl's start to its end, 0 from there until the next curl's start (0 at 0
     // and D, unless a curl spans the seam). The compositor runs this track a frame or two ahead of the main thread that

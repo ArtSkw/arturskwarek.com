@@ -582,6 +582,7 @@ const COLS = [170, 100, 120, 180, 180, 200]; // the design's columns (5945:20287
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { TRAVEL, ZOOM, CALM, SETTLE, DISSOLVE, LEAVE, seg, mix, scrollOver, moveMs } from '../scripts/cover-motion';
 
   type Cam = { cx: number; cy: number; k: number };
@@ -1068,7 +1069,7 @@ const COLS = [170, 100, 120, 180, 180, 200]; // the design's columns (5945:20287
       const list: Animation[] = [];
       for (let i = 0; i < jobs.length; i++) {
         // Idle (draws nothing) until the whole set is built: no element jumps to the new timeline ahead of the rest.
-        list.push(new Animation(new KeyframeEffect(jobs[i][0], frames[i], { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        list.push(new Animation(new KeyframeEffect(jobs[i][0], lean(frames[i]), { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
         if (i % 24 === 23) { await pause(); if (my !== gen) return; }
       }
       anims.forEach((a) => a.cancel()); anims = list;

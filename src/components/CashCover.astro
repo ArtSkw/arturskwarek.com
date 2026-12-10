@@ -731,6 +731,7 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, TRAVEL, ZOOM, LEAVE, type Ease } from '../scripts/cover-motion';
   import { cashRibbon, type RibbonCurl } from '../scripts/cash-ribbon';
 
@@ -1396,10 +1397,10 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
       for (let i = 0; i < jobs.length; i++) {
         if (frames[i].length === 2 && same(frames[i][0], frames[i][1])) continue; // (constant: the inline frame 0 holds it)
         const fr = full[i];
-        if (!fr) next.push(new Animation(new KeyframeEffect(jobs[i][0], frames[i], { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        if (!fr) next.push(new Animation(new KeyframeEffect(jobs[i][0], lean(frames[i]), { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
         else {
           // (persist: at the loop's end they are all finished, and the browser would drop a window its later one covers)
-          for (const [a, b, kf] of windows(fr)) { const an = new Animation(new KeyframeEffect(jobs[i][0], kf, { delay: a, duration: b - a, endDelay: D - b, fill: 'forwards' }), document.timeline); an.persist(); next.push(an); }
+          for (const [a, b, kf] of windows(fr)) { const an = new Animation(new KeyframeEffect(jobs[i][0], lean(kf), { delay: a, duration: b - a, endDelay: D - b, fill: 'forwards' }), document.timeline); an.persist(); next.push(an); }
         }
         if (i % 24 === 23) { await pause(); if (my !== gen) return; }
       }

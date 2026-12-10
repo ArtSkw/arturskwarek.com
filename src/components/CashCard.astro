@@ -776,6 +776,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { bez, seg, mix, clamp01, CALM, SETTLE, DISSOLVE, ZOOM, type Ease } from '../scripts/cover-motion';
   import { cashRibbon, type RibbonCurl } from '../scripts/cash-ribbon';
 
@@ -1897,7 +1898,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
         if (still) continue;
         const kf = thin(ts.map((t) => ({ offset: String(t / D), ...fn(t) }))).map((x) => ({ ...x, offset: +x.offset })) as unknown as Keyframe[];
         if (performance.now() - t0 > 10) { await slice(); t0 = performance.now(); if (bid !== buildId) return; }
-        list.push(new Animation(new KeyframeEffect(el, kf, { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
+        list.push(new Animation(new KeyframeEffect(el, lean(kf), { duration: D, iterations: Infinity, fill: 'both' }), document.timeline));
       }
       const keep = anims.length && anims[0].effect && anims[0].effect.getTiming().duration === D ? Number(anims[0].currentTime ?? 0) % D : 0;
       anims.forEach((a) => a.cancel());

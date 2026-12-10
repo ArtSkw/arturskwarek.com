@@ -232,6 +232,7 @@ const dev = import.meta.env.DEV;
       <slot />
     </main>
     {!bare && <Footer end={isCase} />}
+    <script>import '../scripts/fetch-ahead';</script>
   </body>
 </html>
 

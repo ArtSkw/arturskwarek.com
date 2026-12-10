@@ -189,6 +189,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { reflow } from '../scripts/dp-reflow';
 
   const bez = (x1: number, y1: number, x2: number, y2: number) => {
@@ -540,7 +541,7 @@ const digitsOf = (fmt: string) => [...fmt].map((c) => (c === '0' ? null : c));
       for (const [e, fn] of tracks) {
         if (++n0 % 6 === 0) { await idle(); if (my !== gen) { list.forEach((x) => x.cancel()); return; } }
         if (still) { const k = fn(POSTER); for (const [p, val] of Object.entries(k)) e.style.setProperty(p.startsWith('--') ? p : p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(val)); continue; }
-        const an = e.animate(thin(ts.map((t) => ({ offset: t / D, ...fn(t) }))), { duration: D, iterations: Infinity, fill: 'both' });
+        const an = e.animate(lean(thin(ts.map((t) => ({ offset: t / D, ...fn(t) })))), { duration: D, iterations: Infinity, fill: 'both' });
         an.pause(); an.currentTime = START; list.push(an);
       }
       anims.forEach((x) => x.cancel()); anims = list;

@@ -260,6 +260,7 @@ const PAGES = [
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   // The shared motion language (docs/MOTION.md): TRAVEL between shots, ZOOM, SETTLE for UI landing,
   // CALM for slower fades, DISSOLVE for quick ones; the steady scroll profile.
   import { TRAVEL, ZOOM, SETTLE, CALM, DISSOLVE, clamp01 as clamp, seg, mix, travel as travelV, moveMs, siteFrame, scrollOver } from '../scripts/cover-motion';
@@ -491,7 +492,7 @@ const PAGES = [
       const frames = times.map((t) => ({ offset: t / D, ...f(t) }));
       const keys = frames.map((fr) => JSON.stringify({ ...fr, offset: 0 }));
       const thin = frames.filter((_, i) => i === 0 || i === frames.length - 1 || !(keys[i - 1] === keys[i] && keys[i] === keys[i + 1]));
-      out.push(el.animate(thin, { duration: D, iterations: Infinity, fill: 'both' }));
+      out.push(el.animate(lean(thin), { duration: D, iterations: Infinity, fill: 'both' }));
     }
     return out;
   }

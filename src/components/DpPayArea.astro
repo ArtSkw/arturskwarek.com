@@ -948,6 +948,7 @@ const REASON = 'Online consultation on 17 Oct';
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   import { TRAVEL, ZOOM, CALM, SETTLE, DISSOLVE, LEAVE, seg, mix } from '../scripts/cover-motion';
   type Ease = (u: number) => number;
   type Pose = { cx: number; cy: number; vw: number }; // the world region in view: centre and width (world px)
@@ -1496,7 +1497,7 @@ const REASON = 'Online consultation on 17 Oct';
       }
       const keep = anims[0]?.currentTime ?? 0; // the running loop's phase at the hand-over (it played on while this built)
       anims.forEach((a) => a.cancel());
-      anims = frames.map(([el, fr]) => { const an = el.animate(fr, { duration: D, iterations: Infinity, fill: 'both' }); an.pause(); an.currentTime = keep; return an; });
+      anims = frames.map(([el, fr]) => { const an = el.animate(lean(fr), { duration: D, iterations: Infinity, fill: 'both' }); an.pause(); an.currentTime = keep; return an; });
       sync();
     };
 

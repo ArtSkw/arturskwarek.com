@@ -159,6 +159,7 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   // ---------- the shared motion language (docs/MOTION.md) ----------
   import { LIN, TRAVEL, ZOOM, CALM, SETTLE, DISSOLVE, LEAVE as OUT_E, moveMs, scrollOver, siteFrame, type Ease } from '../scripts/cover-motion';
   // A value moving from a to b between t0 and t1 (clamped outside).
@@ -312,13 +313,13 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
         const k = L.k ?? 1;
         el.style.width = `${(L.box.w * k).toFixed(1)}px`; el.style.height = `${(L.box.h * k).toFixed(1)}px`;
         if (name === 'grid') { el.style.gridTemplateColumns = `repeat(5, 1fr)`; el.style.gap = `${(0.06 * W * k).toFixed(2)}px`; }
-        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...frameOf(L, at(t), W, H) })), { duration: D, iterations: Infinity, fill: 'both' }));
+        anims.push(el.animate(lean(times.map((t) => ({ offset: t / D, ...frameOf(L, at(t), W, H) }))), { duration: D, iterations: Infinity, fill: 'both' }));
       }
       // The phone's screens, stacked in their order.
       for (const [name, f] of Object.entries(vr.extra)) {
         const el = cv.querySelector<HTMLElement>(`[data-e="${name}"]`)!;
         el.style.zIndex = String(SEQ.indexOf(name.slice(4)));
-        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(at(t)) })), { duration: D, iterations: Infinity, fill: 'both' }));
+        anims.push(el.animate(lean(times.map((t) => ({ offset: t / D, ...f(at(t)) }))), { duration: D, iterations: Infinity, fill: 'both' }));
       }
       anims.forEach((a) => { a.currentTime = t0 % D; if (!inView) a.pause(); });
     };

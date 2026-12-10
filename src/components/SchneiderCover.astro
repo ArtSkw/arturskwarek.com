@@ -151,6 +151,7 @@ const curls = ['135deg', '45deg'];
 </style>
 
 <script>
+  import { lean } from '../scripts/lean-keyframes';
   // The shared motion language (docs/MOTION.md): TRAVEL for the paper turning, CALM for slow pushes
   // and drifts, the steady scroll profile; the green cut keeps its own curves (the cover's signature).
   import { bez, LIN, TRAVEL, CALM, scrollOver, siteFrame, type Ease } from '../scripts/cover-motion';
@@ -347,7 +348,7 @@ const curls = ['135deg', '45deg'];
       for (const [k, f] of Object.entries(take.tracks)) {
         const el = q(k); if (!el) continue;
         if (still) { Object.assign(el.style, f(S)); continue; }
-        anims.push(el.animate(times.map((t) => ({ offset: t / D, ...f(at(t)) })), { duration: D, iterations: Infinity, fill: 'both' }));
+        anims.push(el.animate(lean(times.map((t) => ({ offset: t / D, ...f(at(t)) }))), { duration: D, iterations: Infinity, fill: 'both' }));
       }
       sync();
     };
