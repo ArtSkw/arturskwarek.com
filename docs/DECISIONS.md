@@ -366,6 +366,13 @@ Dated log of what the author approved, plus open questions. Newest first.
   edge and was cut by it; it now arrives as the curtain slows, and the close still lands mid-wave). The
   mask's radius is baked as half the opening while narrow (no reliance on browsers' radius clamping).
   The stage is a step smaller again: 336 px max on desktop, 224 on phones.
+- **Contact in the hero everywhere; footer is one centred line** (author, 2026-12-10): phones,
+  tablets and small windows get the contact sentence (Reach.astro) as a second hero message, as
+  Split desktop already had, so the footer keeps only "Made with love in Gdańsk © year", centred
+  (Split's left column keeps it on the right, under the chat). Stacked intro: the first message is
+  said beside the face, moves up as the second is typed (FLIP), the second pops in under it; both
+  rows' room is kept from the start, so nothing below moves. In every layout the second dots and
+  message wait 140/160 ms for the first to make room (they used to land on it mid-push).
 - **No listing page; /projects goes home** (author, 2026-12-10): home is the only list of work, so
   there is no /projects page to maintain. The old URL goes to / (Astro's `redirects` writes a
   redirect page; Pages can't send a 301). Ways back from anywhere lead home, or straight to a project.

@@ -68,29 +68,27 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     :root[data-layout='split'] .hero .face { width: 4rem; }
     :root[data-layout='split'] .hero .bubble { font-size: var(--fs-5); }
     /* Two messages from him, grouped like a chat: the first loses its tail when the second (the
-       footer's contact sentence) arrives under it; then "Let's talk". The footer keeps only its
-       last row. */
+       contact sentence) arrives under it; then "Let's talk". */
     :root[data-layout='split'] .hero .msgs { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0.25rem; }
     :root[data-layout='split'] .hero .msgs > * { grid-area: auto; align-self: flex-start; }
     :root[data-layout='split'] .hero .bubble { width: fit-content; max-width: 100%; transition-property: transform, opacity, border-radius; transition-duration: 600ms, 250ms, 200ms; }
     :root[data-layout='split'] .hero .more { display: block; border-radius: 0.5rem 1.5rem 1.5rem 0.1875rem; }
     :root[data-layout='split']:is(:not(.intro), .i-said2) .hero .bubble:not(.more) { border-radius: 1.5rem 1.5rem 1.5rem 0.5rem; }
-    :root[data-layout='split'] footer .say { display: none; }
-    :root[data-layout='split'] footer .base { margin-top: 0; }
     /* Intro: the messages are out of the stack until they arrive (pushes: FLIP in Hero.astro). */
     :root[data-layout='split'].intro:not(.i-said) .hero .bubble:not(.more),
     :root[data-layout='split'].intro:not(.i-said2) .hero .more { display: none; }
     :root[data-layout='split'].intro.i-said .hero .bubble:not(.more),
     :root[data-layout='split'].intro.i-said2 .hero .more { animation: msg-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-    :root[data-layout='split'].intro.i-typing2:not(.i-said2) .hero .typing { display: inline-flex; animation: pop 500ms cubic-bezier(0.34, 1.36, 0.64, 1) both; }
+    /* The second message waits for the first to make room (its push is a 380 ms FLIP), or it lands on it. */
+    :root[data-layout='split'].intro.i-said2 .hero .more { animation-delay: 160ms; }
+    :root[data-layout='split'].intro.i-typing2:not(.i-said2) .hero .typing { display: inline-flex; animation: dots-in 500ms cubic-bezier(0.34, 1.36, 0.64, 1) 140ms both; }
     :root[data-layout='split'].intro.i-said:not(.i-said2) .hero .stamp { opacity: 0; transform: translateY(0.5rem); }
     :root[data-layout='split'].intro.i-said2 .hero .stamp { transition-delay: 250ms; }
     :root[data-layout='split'] main.on-home ~ footer {
       position: fixed; z-index: 3; left: calc(var(--pad) + var(--x)); bottom: var(--pad);
       width: var(--col); margin: 0; padding: 0;
     }
-    :root[data-layout='split'] footer .say { max-width: none; font-size: var(--fs-3); }
-    :root[data-layout='split'] footer .base { margin-top: 0.875rem; font-size: var(--fs-2); }
+    :root[data-layout='split'] footer .base { justify-content: flex-end; font-size: var(--fs-2); }
 
     :root[data-layout='split'] main.on-home {
       margin-left: calc(var(--pad) + var(--col) + var(--cgap) + var(--x));

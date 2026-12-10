@@ -3,8 +3,9 @@
 // a messenger (on phones too, variant A).
 // Under the bubble, like a chat: on the left a timestamp (theme switch + the viewer's
 // clock, JS only); on the right a "Let's talk" reply to cal.com, or a red "not looking"
-// status when site.ts → availability.open is false. The Split home layout adds a second message
-// (the footer's contact sentence, .more; hidden elsewhere, where the footer keeps it).
+// status when site.ts → availability.open is false. A second message under the first carries the
+// contact sentence (Reach.astro, .more): in every layout since 2026-12-10 (author), so the footer
+// no longer has it.
 import HeroVideo from './HeroVideo.astro';
 import Company from './Company.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -66,7 +67,7 @@ import { site, intro, availability, newTab } from '../data/site';
     const V = 400; // (280 → 400, Fable's review of the curtain: the hand comes up as the curtain slows, not on its fastest edge)
     const T = split
       ? { shrink: 2580, dur: 900, rest: 0, typing: 3430, said: 3830, typing2: 4280, said2: 4830, end: 5330 }
-      : { shrink: 2580, dur: 750, rest: 3330, typing: 3430, said: 3780, end: 4500 };
+      : { shrink: 2580, dur: 750, rest: 3330, typing: 3430, said: 3780, typing2: 4230, said2: 4780, end: 5280 };
     const anims: Animation[] = [];
     let started = false, landed = false, done = false;
 
@@ -222,9 +223,10 @@ import { site, intro, availability, newTab } from '../data/site';
       if (T.rest) at(T.rest, () => step('i-rest'));
       at(T.typing, () => step('i-typing'));
       at(T.said, () => step('i-said'));
-      if (split) {
-        // Two messages (spec by Fable 5.2). The stack is anchored to the bottom, so each arrival
-        // pushes the first message up; that push is a FLIP (the arriving one pops in, CSS).
+      {
+        // Two messages (spec by Fable 5.2; stacked too since 2026-12-10). The newest sits beside the
+        // face, so each arrival pushes the first message up; that push is a FLIP (the arriving one
+        // pops in, CSS). Stacked keeps both rows' room from the start, so nothing below moves.
         const first = hero?.querySelector<HTMLElement>('.bubble:not(.more)');
         const push = (c: string, ms: number) => {
           const from = first?.getBoundingClientRect().top ?? 0;
@@ -232,8 +234,8 @@ import { site, intro, availability, newTab } from '../data/site';
           const dy = from - (first?.getBoundingClientRect().top ?? 0);
           if (first && Math.abs(dy) > 0.5) first.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: ms, easing: 'cubic-bezier(0.2, 0, 0, 1)', composite: 'add' });
         };
-        at(T.typing2!, () => push('i-typing2', 300));
-        at(T.said2!, () => push('i-said2', 380));
+        at(T.typing2, () => push('i-typing2', 300));
+        at(T.said2, () => push('i-said2', 380));
       }
       at(T.end, () => finish());
     };
@@ -284,6 +286,24 @@ import { site, intro, availability, newTab } from '../data/site';
   .msgs { grid-row: 1; display: grid; }
   .msgs > * { grid-area: 1 / 1; }
   .more { display: none; }
+  /* Stacked (everywhere but Split's desktop windows; author, 2026-12-10): the contact sentence is a
+     second message under the first, as in Split. Two rows; the dots and the newest message sit in
+     the lower one, beside the face. In the intro the first message is said in the lower row (the
+     upper holds the second's room, unseen), moves up as the second is typed (a FLIP, Hero script)
+     and the second pops in under it: the rows' heights never change, so the page doesn't move. */
+  @media not all and (min-width: 64rem) and (min-height: 40rem) {
+    .msgs { row-gap: 0.25rem; }
+    .msgs > .typing { grid-area: 2 / 1; }
+    .msgs > .more { display: block; grid-area: 2 / 1; justify-self: start; border-radius: 0.5rem 1.5rem 1.5rem 0.1875rem; } /* (.msgs >: outranks .msgs > * above) */
+    .bubble { transition-property: transform, opacity, border-radius; }
+    :global(html:is(:not(.intro), .i-said2)) .bubble:not(.more) { border-radius: 1.5rem 1.5rem 1.5rem 0.5rem; }
+    :global(html.intro:not(.i-typing2)) .bubble:not(.more) { grid-area: 2 / 1; }
+    :global(html.intro:not(.i-typing2)) .more { grid-area: 1 / 1; }
+    :global(html.intro:not(.i-said2)) .more { visibility: hidden; opacity: 0; transform: scale(0.96) translateY(6px); }
+    :global(html.intro.i-typing2:not(.i-said2)) .typing { display: inline-flex; animation: dots-in 500ms cubic-bezier(0.34, 1.36, 0.64, 1) 140ms both; }
+    /* "Let's talk" answers once both are said. */
+    :global(html.intro.i-said:not(.i-said2)) .stamp { transform: translateY(0.5rem); opacity: 0; }
+  }
   .bubble {
     background: var(--surface); color: var(--soft); padding: 1rem 1.25rem 1.125rem;
     border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; transform-origin: 0 100%;
@@ -350,6 +370,8 @@ import { site, intro, availability, newTab } from '../data/site';
   .typing i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--soft); animation: dot 1.1s ease-in-out infinite; }
   .typing i:nth-child(2) { animation-delay: 140ms; }
   .typing i:nth-child(3) { animation-delay: 280ms; }
+  /* The second dots wait until the first message has made room (its push is a 300 ms FLIP). */
+  @keyframes dots-in { from { opacity: 0; transform: scale(0.9) translateY(0.5rem); } }
   @keyframes dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.2rem); } }
 
   /* The rest of the page rises in once the message is said. */
