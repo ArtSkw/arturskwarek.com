@@ -2503,3 +2503,36 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
 
 - ZEN.COM Cash `years` is `2025–now` (the project is ongoing), same format as ZENimator's `2026–now`.
 - Phones stack the cards in one column with ZEN.COM Cash first: content `order` is now Cash 1, ZENimator 2, so the DOM, reading and tab order match what is shown; at 48 rem and up the grid areas swap the two so the desktop layout is unchanged (ZENimator left, Cash right). Side effect: the case studies' "next project" order follows the same list.
+
+## Copy revision for a portfolio review — 2026-12-10
+
+Text-only pass over the six case studies against a hiring team's portfolio brief (shipped work,
+the why behind decisions, constraints and edge cases, rejected options, outcomes, hindsight). No
+new visuals or sections. Proposals and the author's answers stay private in `archive/copy-review/`.
+
+- **User value first** (author): every case study should land on what the work did for its users.
+  Hindsight goes on the page only where the author gave it (Payments, Websites, Twisto); Cash and
+  ZENimator carry none, and Cash closes on a user-value observation instead.
+- **ZENimator:** v1.0 ran on the author's own pipeline; v1.1 moved to Diffusion Studio's framework
+  because it was already tuned for Lottie and its motion was better out of the box, whatever the
+  model (author).
+- **Cash:** problem phrased as cash actions spread across the app; Euronet ATMs' physical side
+  buttons force a fixed grid of eight (extraction, ok-with-care); the confirm-only-what-you-started
+  safeguard kept (author: cardless is live); CashCard at Euronet ATMs is live and the top-up "still
+  to ship" stays (author); the portal rule and no-new-components line were dropped (author: no
+  value on the page); the analytics sentence cut for length.
+- **Payments:** reasons stated per decision; rejected option = a full payments configurator in
+  onboarding (doctors lack time, defaults that work out of the box won); hindsight = two or three
+  ready setups to pick from, based on research (author). The 70% goal kept as is (author).
+- **Websites:** the kit framed as usable by local teams without a developer; Jameda doctor counts
+  cut; doctors checked features in their own accounts, so every feature got a real product example
+  (author); hindsight = hand the kit to local teams sooner (author).
+- **Twisto:** focus groups confirmed it sounded like a loan, so the campaign led with trust;
+  hindsight = test the campaign message before launch (author's picks).
+- **Schneider:** brand approvals handled face to face with the brand team in Warsaw, keeping APC's
+  US and EMEA guidelines (author).
+- **Revision after the local preview** (author): no closing "If I did it again" paragraphs (they
+  read as AI slop); hindsight sits inside the sentence it is about (Payments setup, Websites kit
+  hand-over, Twisto campaign message). Cash's user-value point moved into the intro ("people turn
+  to cash when they need it now"), and the intro says "a product designer", not the title.
+  ZENimator role shortened to "Designer & builder" (the team line already says it was built solo).

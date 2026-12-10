@@ -21,7 +21,7 @@ chapters:
 
     For customers, I designed the launch version of the mobile app for Polish users with the team in Prague and ran usability sessions in our office. People found the app easy to use but missing what other payment apps had, so we added installments, purchase splitting and a longer deferral.
   - |
-    Then people had to hear about it. Focus groups showed how Poles saw fintech products, and the card launch became a prize contest on twistuj.pl, which I designed and coded, alongside social and video ads with partner shops such as Szopi.pl. The contest brought a lot of traffic and sign-ups, and Twisto reported 50,000 registered users within three months of the launch.
+    Then people had to hear about it. Focus groups confirmed that to many Poles Twisto sounded like a loan, so the campaign led with trust, though the message itself went out untested, which I’d do differently now. The card launch became a prize contest on twistuj.pl, which I designed and coded, alongside social and video ads with partner shops such as Szopi.pl. The contest brought a lot of traffic and sign-ups, and Twisto reported 50,000 registered users within three months of the launch.
 
     For shops, we ran UX audits of partners’ checkouts with the research agency EDISONDA and turned them into Koszyk Roku (Cart of the Year), a recurring event for Polish e-commerce.
   - |

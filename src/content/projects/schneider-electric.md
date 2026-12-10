@@ -18,7 +18,7 @@ chapters:
   - |
     Our team waited weeks for other departments to build a page or an email template, so I took on design and front-end myself: a brief on Monday became a draft to test by Friday, and the team no longer queued for anyone else’s time. I built APC’s campaign and product pages in Bootstrap, with Salesforce as the CMS, and added JavaScript for simple interactions and animation on the landing pages.
 
-    Then there was email: newsletters, promotions, event and webinar invitations and partner updates, each send in several language versions for EMEA markets. With the Creative and Tech departments, I set up reusable templates for pages and emails, and checked every draft in Outlook and other email clients, on browsers and phones, and with the local market teams. The hard parts were Salesforce’s limits and Schneider’s brand approvals.
+    Then there was email: newsletters, promotions, event and webinar invitations and partner updates, each send in several language versions for EMEA markets. With the Creative and Tech departments, I set up reusable templates for pages and emails, and checked every draft in Outlook and other email clients, on browsers and phones, and with the local market teams. The hard parts were Salesforce’s limits and Schneider’s brand approvals. Part of the brand team sat in our Warsaw office, so I got their feedback face to face and kept to APC’s US and EMEA guidelines, even when my own ideas pulled another way.
   - |
     Print was part of the job too: brochures, flyers and posters, prepared in InDesign, Illustrator and Photoshop, alongside banners and social ads for the same campaigns.
 

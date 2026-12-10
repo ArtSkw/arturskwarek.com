@@ -14,7 +14,7 @@ sector: Internal tools
 descriptor: "Internal tool that turns images into export-ready animations"
 years: 2026–now
 order: 2
-role: Builder (concept, design & development)
+role: Designer & builder
 team: Me + ZEN.COM Design Team
 teamSize: 14 people testing it daily
 scope: [Product Concept, Product Design, Front-end Development, AI Agent Design, Motion Design]
@@ -24,7 +24,7 @@ chapters:
 
     The animation uses the designer’s own artwork, not a redrawn copy.
   - |
-    The engine builds on Diffusion Studio’s open-source text-to-lottie framework; the harness around the agent, its skills and its rules are mine. The rules came from the 14 people on ZEN.COM’s design team, who tested it daily on their own projects. A blink closes all the way. A breath changes the body’s shape, not only its size. Gear a character wears never floats off. When the agent kept talking its way around a written rule, I turned the rule into an automatic check every animation has to pass.
+    The first version ran on a pipeline of my own. Since v1.1 the engine builds on Diffusion Studio’s open-source text-to-lottie framework: it was already tuned for Lottie, and its motion looked better out of the box, whichever model ran it. The harness around the agent, its skills and its rules are mine. The rules came from the 14 people on ZEN.COM’s design team, who tested it daily on their own projects. A blink closes all the way. A breath changes the body’s shape, not only its size. Gear a character wears never floats off. When the agent kept talking its way around a written rule, I turned the rule into an automatic check every animation has to pass.
 
     Because the rules sit in the tool, animations keep one motion style across ZenDS, whoever makes them.
   - |
