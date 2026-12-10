@@ -22,9 +22,9 @@ chapters:
   - |
     Print was part of the job too: brochures, flyers and posters, prepared in InDesign, Illustrator and Photoshop, alongside banners and social ads for the same campaigns.
 
-    Within a few months I had learned to code and style pages, localize emails for EMEA markets and make creative assets for screen and print, all at once. That is where I started designing and coding at the same time, and I still work that way.
+    Within a few months I had learned to code and style pages, localize emails for EMEA markets and make creative assets for screen and print. That is where I started designing and coding at the same time, and I still work that way.
   - |
-    For APC’s 2018 Edge Computing push, I shaped the concept and carried it into key visuals, banners, partner pages and flyers, with Dominik Bryński, our graphic designer, bringing the puzzle idea. The campaign spoke to partners, resellers and IT managers: it sold NetShelter racks and Rack PDUs and pointed them to the Local Edge Configurator, an online tool for planning an edge setup.
+    For APC’s 2018 Edge Computing push, Dominik Bryński, our graphic designer, brought the puzzle idea; I shaped the concept and carried it into key visuals, banners, partner pages and flyers. The campaign spoke to partners, resellers and IT managers: it sold NetShelter racks and Rack PDUs and pointed them to the Local Edge Configurator, an online tool for planning an edge setup.
 
     Schneider’s 2018 results credited growth in distributed IT power to its new edge computing offers.
 ---

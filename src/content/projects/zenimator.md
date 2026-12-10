@@ -8,7 +8,7 @@ title: ZEN.COM ZENimator
 summary: "ZENimator, a standalone app I designed and built for ZEN.COM’s design team: an agent turns a designer’s own illustration into a Lottie animation, with files ready for developers on web and mobile."
 intro:
   - "At ZEN.COM, motion went to a freelancer or an agency, or was made by hand by whoever on the team had time between projects. One animation could take weeks to reach the app."
-  - "In April 2026 I started ZENimator on my own initiative. I designed, built and tested it myself, in code, and set it up as a standalone app for the design team. It turns a designer’s SVG and a short brief into a Lottie animation."
+  - "In April 2026 I started ZENimator on my own initiative: a standalone app for the design team, which I designed, built and tested myself, in code. It turns a designer’s SVG and a short brief into a Lottie animation."
 company: ZEN.COM
 sector: Internal tools
 descriptor: "Internal tool that turns images into export-ready animations"
@@ -24,12 +24,12 @@ chapters:
 
     The animation uses the designer’s own artwork, not a redrawn copy.
   - |
-    The first version ran on a pipeline of my own. Since v1.1 the engine builds on Diffusion Studio’s open-source text-to-lottie framework: it was already tuned for Lottie, and its motion looked better out of the box, whichever model ran it. The harness around the agent, its skills and its rules are mine. The rules came from the 14 people on ZEN.COM’s design team, who tested it daily on their own projects. A blink closes all the way. A breath changes the body’s shape, not only its size. Gear a character wears never floats off. When the agent kept talking its way around a written rule, I turned the rule into an automatic check every animation has to pass.
+    The first version ran on a pipeline of my own. Since v1.1 the engine builds on Diffusion Studio’s open-source text-to-lottie framework: it was already tuned for Lottie, and its motion looked better out of the box, whichever model ran it. The harness around the agent is mine, and so are its skills and rules. The rules came from the 14 people on ZEN.COM’s design team, who tested it daily on their own projects. A blink closes all the way. A breath changes the body’s shape, not only its size. Gear a character wears never floats off. When the agent kept talking its way around a written rule, I turned the rule into an automatic check every animation has to pass.
 
     Because the rules sit in the tool, animations keep one motion style across ZenDS, whoever makes them.
   - |
-    Designers refine by talking to the same agent or with controls built from the scene’s motion, and text goes into editable slots, so a speech bubble resizes to fit a translation. Exports run from Lottie and video to ready packs for web, React Native, iOS, Android and Flutter.
+    Designers refine an animation by talking to the same agent, or with controls built from the scene’s motion. Text goes into editable slots, so a speech bubble resizes to fit a translation. Exports run from Lottie and video to ready packs for web, React Native, iOS, Android and Flutter.
 
-    A version takes a few minutes, so designers can try several takes on an animation or a screen transition. A good take plus a few minutes of tuning gives developers a file for their platform in about ten minutes. Animations made this way run in the app’s hubs, such as Transfer Hub and Cash Hub, in splash screens and in web onboarding for business customers.
+    A version takes a few minutes, so designers can try several takes on an animation or a screen transition. With a little tuning, a good take becomes a file for the developers’ platform in about ten minutes. Animations made this way run in the app’s hubs, such as Transfer Hub and Cash Hub, in splash screens and in web onboarding for business customers.
 draft: true
 ---
