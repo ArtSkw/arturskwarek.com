@@ -118,14 +118,17 @@ import { site, intro, availability, newTab } from '../data/site';
       const H = s / FD, W = (H * 16) / 9, left = s / 2 - FX * W, top = s / 2 - FY * H;
       Object.assign(reel.style, { width: `${W}px`, height: `${H}px`, left: `${left}px`, top: `${top}px` });
       const vw = document.documentElement.clientWidth, vh = innerHeight;
-      // Two steps smaller than first built (author, 2026-12-10, twice): 32 px narrower on desktop, 24 stacked.
-      const sw = split ? Math.min(vw * 0.26 - 32, 336, vh * 0.36 * (16 / 9) - 32) : Math.min(vw - 160, 224, vh * 0.28 * (16 / 9) - 24);
-      const sh = (sw * 9) / 16, cy = vh / 2; // centred on the view (author, 2026-12-10)
+      // The frame is 3:2 (author, 2026-12-10, B of three): as tall as the 16:9 stage was (that one two steps
+      // smaller than first built: 32 px narrower on desktop, 24 stacked), narrowed around the face, which sits a
+      // little left of centre (46 % across) so the waving hand keeps room on the right.
+      const AR = 3 / 2, AX = 0.46;
+      const sw16 = split ? Math.min(vw * 0.26 - 32, 336, vh * 0.36 * (16 / 9) - 32) : Math.min(vw - 160, 224, vh * 0.28 * (16 / 9) - 24);
+      const sh = (sw16 * 9) / 16, sw = sh * AR, cy = vh / 2; // centred on the view (author, 2026-12-10)
       // The stage shows the frame zoomed in around the face (Z; author, 2026-12-09): less room,
       // more of him; the gestures still fit (desktop hand to ~75 % across, stacked fingers inside).
       const Z = 1.25;
-      const wl = Math.max(0, FX * W - W / (2 * Z)), wt = Math.max(0, FY * H - H / (2 * Z));
-      const wr = Math.max(0, W - FX * W - W / (2 * Z)), wb = Math.max(0, H - FY * H - H / (2 * Z));
+      const wt = Math.max(0, FY * H - H / (2 * Z)), wb = Math.max(0, H - FY * H - H / (2 * Z));
+      const fw = AR * (H - wt - wb), wl = Math.max(0, FX * W - AX * fw), wr = Math.max(0, W - wl - fw);
       const k = sw / (W - wl - wr);
       const tx = (vw - sw) / 2 - (b.left + left + k * wl), ty = cy - sh / 2 - (b.top + top + k * wt);
       const R0 = split ? 20 : 16, R = R0 / k;

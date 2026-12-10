@@ -365,7 +365,9 @@ Dated log of what the author approved, plus open questions. Newest first.
   starts at 400 ms (was 280; Fable's review of the build: the hand came up on the curtain's fastest
   edge and was cut by it; it now arrives as the curtain slows, and the close still lands mid-wave). The
   mask's radius is baked as half the opening while narrow (no reliance on browsers' radius clamping).
-  The stage is a step smaller again: 336 px max on desktop, 224 on phones.
+  The stage is a step smaller again: 336 px max on desktop, 224 on phones. Then (same day, B of three
+  rendered options) the frame became 3:2 at the same height: 284 × 189 px on desktop, 189 × 126 on phones,
+  the face 46 % across so the waving hand keeps ~20 px of room on the right.
 - **Contact in the hero everywhere; footer is one centred line** (author, 2026-12-10): phones,
   tablets and small windows get the contact sentence (Reach.astro) as a second hero message, as
   Split desktop already had, so the footer keeps only "Made with love in Gdańsk © year", centred

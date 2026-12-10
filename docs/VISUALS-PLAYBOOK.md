@@ -233,6 +233,12 @@ Author quotes are translated from Polish.
   as the motion needs, then hand the track to `el.animate(lean(frames), …)`. WebKit walks every
   keyframe list each frame; dense tracks took the home page to ~2 fps in Safari's engine. `lean()` keeps
   the motion within 0.3 px and drops ~85% of the keyframes. Per-keyframe easing or matrices: left as is.
+- **Memory is the iPhone's limit, not frame rate** (2026-12-10): WebKit keeps a full drawing for every
+  composited element, even at opacity 0, so stacked scenes that fade in and out cost their full size
+  all the time. Over ~1.5 GB iOS kills the page and the browser reloads it (Brave first). On home,
+  `src/scripts/clear-hide.ts` hides an element while its animations hold it at exactly 0 (halved the
+  peak). Measure a new cover with `footprint` on Playwright WebKit's WebContent process, not RSS or
+  Chrome's layer tree; `will-change` removal alone changed nothing.
 - **CSS 3D flattening:** `will-change: opacity` (or any grouping property: opacity < 1,
   filter, overflow) on a 3D parent flattens it, and children of a flat parent paint in DOM
   order, not by depth (a tri-fold showed its flap over its cover). Keep the panels inside one
