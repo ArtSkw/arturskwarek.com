@@ -1516,7 +1516,12 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   and the export ends on the exported HTML page open in the browser (the astronaut flies in, the
   bubble appears; ~2 s) instead of the slowed browser-bar shot. 26.5 s. The Save and Open dialogs keep the
   author's real Downloads list visible (author's call, 2026-12-10: harmless, ship as is). All
-  ZENimator videos are remuxed with bt709 colour tags and no metadata (encoder tags stripped). Rendered offline by `archive/zenimator/cover/cut.py` in two framings: 5:3 for
+  ZENimator videos are remuxed with bt709 colour tags and no metadata (encoder tags stripped).
+  Edges (author, 2026-12-10): no crop may show the app window's rim, the white page beyond it,
+  a rounded-corner wedge or the lighter app background around the prompt card; `cut.py` keeps
+  every crop inside a per-shot clean area. On the phone, a shot of a control panel frames the
+  panel's content centred with equal margins, never pushed to one side. The desktop studio
+  shot (gears) is framed a little wider so more of the panels and the chat box show. Rendered offline by `archive/zenimator/cover/cut.py` in two framings: 5:3 for
   the desktop card (1280 × 768, AV1 2.6 MB) and 4:3 below 48rem (960 × 720, the slots' phone
   camera opened 1.3×, three shots reframed by hand; AV1 2.2 MB). Over the 0.9 MB cover budget on
   purpose: quality first; fetched only near the viewport.
