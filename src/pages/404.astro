@@ -1,8 +1,8 @@
 ---
 // 404, "You sent a link" (author, 2026-12-10; concept and spec by Fable 5.2): the home chat, where the
 // address the visitor asked for is their own sent message. Artur starts typing, stops, starts again,
-// then admits he can't find it. "Ask again" gets three ever more resigned answers. A near-miss of a
-// real page ("/twsito") gets a reply pill that goes there.
+// then admits he can't find it. A near-miss of a real page ("/twsito") gets a reply that goes there.
+// No header, no footer: just the chat (author, 2026-12-10); the replies stack like sent messages.
 // Bubbles and pills are styled with :global (the script adds some), scoped under .nf.
 // Without JS: the two bubbles and the two replies, plain. Reduced motion: the final state at once.
 import { getCollection } from 'astro:content';
@@ -16,7 +16,7 @@ const targets = [
 ];
 ---
 
-<Base title="Not found" description="This page doesn't exist." noindex>
+<Base title="Not found" description="This page doesn't exist." noindex bare>
   <script is:inline>
     try {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -30,10 +30,6 @@ const targets = [
     <h1 class="sr-only">Page not found</h1>
     <div class="sent" data-sent hidden>
       <p class="me"><span class="sr-only">You asked for </span><span data-path></span></p>
-      <p class="status" data-status>
-        <span class="st-sending">Delivered</span>
-        <span class="st-done"><span class="dot" aria-hidden="true"></span>Not found<span class="again-wrap" data-again-wrap> · <button type="button" class="again" data-again>Ask again</button></span></span>
-      </p>
     </div>
     <div class="thread">
       <HeroVideo size="4rem" class="face" />
@@ -56,8 +52,7 @@ const targets = [
   const nf = document.querySelector<HTMLElement>('[data-nf]');
   if (nf) {
     const $ = <T extends HTMLElement>(s: string) => nf.querySelector<T>(s)!;
-    const sent = $('[data-sent]'), me = $('.me'), status = $('[data-status]'), again = $<HTMLButtonElement>('[data-again]');
-    const againWrap = $('[data-again-wrap]'), msgs = $('[data-msgs]'), typing = $('[data-typing]');
+    const sent = $('[data-sent]'), me = $('.me'), msgs = $('[data-msgs]'), typing = $('[data-typing]');
     const b1 = $('[data-b1]'), b2 = $('[data-b2]'), replies = $('[data-replies]');
     const face = nf.querySelector<HTMLElement>('.face')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,10 +108,9 @@ const targets = [
       el.animate([{ transform: calm ? 'scale(0.96) translateY(6px)' : 'scale(0.9) translateY(8px)' }, { transform: 'none' }], { duration: calm ? 420 : 560, easing: calm ? CALM : SPRING });
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
     };
-    const fade = (el: HTMLElement) => { if (!still) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); };
     // FLIP: whatever was on screen glides to its new place when the thread grows.
     const flip = (mutate: () => void) => {
-      const els = [face, me, status, ...msgs.children, ...pills] as HTMLElement[];
+      const els = [face, me, ...msgs.children, ...pills] as HTMLElement[];
       const before = new Map(els.filter((e) => e.offsetHeight).map((e) => [e, e.getBoundingClientRect().top]));
       mutate();
       if (still) return;
@@ -137,7 +131,7 @@ const targets = [
       timers.forEach(clearTimeout);
       typing.classList.remove('on');
       [me, b1, b2, ...pills].forEach((e) => e.classList.add('on'));
-      tailOn(b2); status.classList.remove('sending'); status.classList.add('on');
+      tailOn(b2);
       root.classList.remove('nf-run');
       for (const e of ['keydown', 'pointerdown', 'wheel', 'touchstart']) removeEventListener(e, finish);
     };
@@ -145,15 +139,12 @@ const targets = [
     if (!root.classList.contains('nf-run')) finish();
     else {
       for (const e of ['keydown', 'pointerdown', 'wheel', 'touchstart']) addEventListener(e, finish, { passive: true });
-      status.classList.add('sending');
       requestAnimationFrame(() => {
         pop(me);
-        at(600, () => { status.classList.add('on'); fade(status); });
         at(700, () => flip(() => typingOn(true)));
         at(1700, () => { typing.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(0.9)', opacity: 0 }], { duration: 150, easing: 'ease-in' }).finished.then(() => { if (!finished) flip(() => typing.classList.remove('on')); }); });
         at(2300, () => flip(() => typingOn(true)));
         at(3100, () => flip(() => { typing.classList.remove('on'); tailOn(b1); pop(b1, true); }));
-        at(3300, () => { status.classList.remove('sending'); fade(status); });
         at(3500, () => flip(() => typingOn(true)));
         at(4000, () => flip(() => { typing.classList.remove('on'); tailOn(b2); pop(b2, true); }));
         at(4250, () => { flip(() => pills.forEach((p, i) => setTimeout(() => pop(p), i * 80))); });
@@ -162,36 +153,12 @@ const targets = [
     }
     addEventListener('pageshow', (e) => { if (e.persisted) finish(); });
 
-    // Ask again: three answers, each a little more resigned, then the button goes.
-    const answers = ['Still not here.', 'I checked again. Nothing.', 'I admire the persistence. It’s really gone.'];
-    let asked = 0;
-    again.addEventListener('click', () => {
-      finish();
-      const text = answers[asked++];
-      const add = () => {
-        const b = document.createElement('p');
-        b.className = 'bubble on'; b.textContent = text;
-        msgs.insertBefore(b, typing); tailOn(b);
-        if (!still) pop(b, true);
-        if (asked >= answers.length) {
-          const focused = document.activeElement === again;
-          const gone = () => { againWrap.remove(); if (focused) pills[0]?.focus(); };
-          still ? gone() : againWrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150 }).finished.then(gone);
-        }
-        const r = replies.getBoundingClientRect();
-        if (r.bottom > innerHeight) replies.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
-      };
-      if (still) return flip(add);
-      again.disabled = true; status.classList.add('sending');
-      setTimeout(() => flip(() => typingOn(true)), 250);
-      setTimeout(() => { flip(() => { typing.classList.remove('on'); add(); }); status.classList.remove('sending'); }, 1050);
-      setTimeout(() => { again.disabled = false; }, 1250);
-    });
   }
 </script>
 
 <style>
-  .nf { display: grid; gap: 0.75rem; }
+  /* The chat alone, centred on the screen (main keeps its top padding; the same below). */
+  .nf { display: grid; gap: 0.75rem; align-content: center; min-height: calc(100svh - 2 * clamp(3.5rem, 7vw, 4.5rem)); }
   .sent { display: grid; justify-items: end; gap: 0.25rem; }
   .sent[hidden] { display: none; }
   /* The visitor's message: a sent bubble, like "Let's talk", tail bottom right. */
@@ -199,16 +166,6 @@ const targets = [
     max-width: 85%; padding: 0.5rem 1rem; border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem; transform-origin: 100% 100%;
     background: var(--text); color: var(--bg); font-size: var(--fs-4); line-height: var(--lh-base); overflow-wrap: anywhere;
   }
-  .status { display: flex; align-items: center; min-height: 2.25rem; font-size: var(--fs-1); color: var(--soft); }
-  .st-sending { display: none; }
-  .status.sending .st-sending { display: inline; }
-  .status.sending .st-done { display: none; }
-  .st-done { display: inline-flex; align-items: center; gap: 0.4rem; white-space: pre; }
-  .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #e5484d; }
-  .again { padding: 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; text-decoration: underline 1px transparent; text-underline-offset: 0.2em; transition: text-decoration-color 150ms ease-out; }
-  .again:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-  .again:disabled { cursor: default; opacity: 0.5; }
-  @media (pointer: coarse) { .again { min-height: 2.75rem; } }
 
   /* The thread: face at the foot, the messages beside it (as the home chat). */
   .thread { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 0.75rem; }
@@ -231,19 +188,20 @@ const targets = [
   @keyframes nf-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.2rem); } }
 
   /* Replies: the visitor's turn, on the right. */
-  .replies { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem; }
+  .replies { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; margin-top: 0.75rem; }
   .nf :global(.pill) {
-    display: inline-flex; align-items: center; height: 2.25rem; padding: 0 1rem; border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem;
+    display: inline-flex; align-items: center; height: 2.25rem; padding: 0 1rem; border-radius: 1.25rem;
     transform-origin: 100% 100%; background: var(--surface); color: var(--text); text-decoration: none;
     font-size: var(--fs-4); font-weight: var(--fw-medium); white-space: nowrap; transition: transform 200ms var(--ease-out);
   }
+  .nf :global(.pill:last-child) { border-bottom-right-radius: 0.1875rem; }
   .nf :global(.pill.primary) { background: var(--text); color: var(--bg); }
   .nf :global(.pill:active) { transform: scale(0.96); }
   @media (hover: hover) and (pointer: fine) { .nf :global(.pill:hover:not(:active)) { transform: translateY(-1px); } }
   @media (pointer: coarse) { .nf :global(.pill) { height: 2.75rem; } }
 
   /* The opening: each piece waits until the script shows it (html.nf-run; a 6 s fail-safe). */
-  :global(html.nf-run .nf :is(.me, .status, .bubble, .pill):not(.on)) { display: none; }
+  :global(html.nf-run .nf :is(.me, .bubble, .pill):not(.on)) { display: none; }
 
   @media (max-width: 40rem) {
     .thread { column-gap: 0.5rem; }

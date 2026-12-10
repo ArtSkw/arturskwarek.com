@@ -9,8 +9,9 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  bare?: boolean; // no nav and no footer (the 404: just the chat)
 }
-const { title, description = site.description, noindex = false } = Astro.props;
+const { title, description = site.description, noindex = false, bare = false } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // <html data-layout="split">: Split is the site's layout (the author picked it over Current, Stages
@@ -227,11 +228,11 @@ const dev = import.meta.env.DEV;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    {Astro.slots.has('header') ? <slot name="header" /> : !isHome && <CaseNav />}
+    {Astro.slots.has('header') ? <slot name="header" /> : !isHome && !bare && <CaseNav />}
     <main id="main" class:list={{ "on-home": isHome }}>
       <slot />
     </main>
-    <Footer end={isCase} />
+    {!bare && <Footer end={isCase} />}
   </body>
 </html>
 

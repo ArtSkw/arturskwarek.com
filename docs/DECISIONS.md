@@ -333,12 +333,13 @@ Dated log of what the author approved, plus open questions. Newest first.
   progress, no theme toggle).
 - **404: "You sent a link"** (author, 2026-12-10; Fable 5.2 picked it from three: "Missed message",
   this, "Loose bubble"; spec by Fable, built by Opus). The home chat: the address the visitor asked
-  for is their own sent bubble ("Delivered", then a red dot "Not found · Ask again"); Artur types,
+  for is their own sent bubble; Artur types,
   stops, types again, then "Hm. That page isn't here." / "When I rebuilt this site I may have
   misplaced it myself." Replies: "Take me home", "Show me the work", and "I meant {project}" when
   the address is a near-miss of a real page (edit distance ≤ 2, or contains/contained, ties none).
-  "Ask again" three times: "Still not here." / "I checked again. Nothing." / "I admire the
-  persistence. It's really gone.", then it goes. Any input skips to the end; reduced motion shows
+  Revised the same day (author): no nav, no footer, no status line or "Ask again"; the replies
+  stack under each other on the right like sent messages (tail on the last); the chat is centred
+  on the screen. Any input skips to the end; reduced motion shows
   the end; without JS the two bubbles and replies. The face without JS (here and on home) is the
   poster, not a video with native controls.
 - **Spacing audit fixes** (Fable audit, 2026-12-10, applied without a taste call): case-study facts
