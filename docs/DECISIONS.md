@@ -1941,3 +1941,149 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
     treasures (not Giganto's) as a middle row, making 3 × 4. The game's agent proposes candidates,
     the author picks four, and they are painted at the level of the best existing treasures. The
     collection shot is re-planned after that.
+- **Trailer weight is optimised after the last two cards land** (author, 2026-12-07). The four films
+  are the heaviest thing on the home page: about 5.1 MB as AV1 or 8.5 MB as H.264, none of it fetched
+  on arrival. Candidates: a 960×720 source for phones (`<source media>`), HEVC instead of H.264 for
+  Safari, and only the most visible card playing. The first two change the encoding, not the look.
+  Meanwhile the author explores new layouts for the whole portfolio in another workspace, reusing
+  the cards from `main`. A trailer update only swaps files in `src/assets/side-projects/` (and
+  `src/data/side-projects.ts` if needed). `SideProjects.astro` and the cards' CSS are left to the
+  layout work. Films are framed for about 4:3 (Dino and ZEN keep everything inside a 1.79:1 band),
+  so a layout with another card shape may need a re-framed render.
+- **The Book trailer, take E (2026-12-07/08).** It is re-shot from the app's `main` with the
+  painted room all round the desk and candle light C, plus a true aperture depth of field in the
+  dev-only film mode (Storybook branch `film-mode`, never pushed). Takes E and E1 kept direction D
+  and showed two sample spreads of "The Dragon on the Old Bridge" (spread 3, then 9, turning back
+  to 3). Author's feedback on E1 (2026-12-08): the shots look good, but two unrelated spreads
+  turning one after another look odd. New arc:
+  - the book opens smoothly while the camera moves;
+  - the first three pages are shown in reading order: the first tale's title page, then the next
+    page, then the next;
+  - the loop ends smoothly by pulling back and turning right, to show the room's other (left)
+    side, as the opening now shows its right side coming in from the left.
+  The rules of direction D still hold: close-ups at 45–55°, text to picture across the gutter,
+  leaf turns from a high view, no overshoot, no hold over ~1.5 s.
+- **Safari without AV1 gets HEVC** (author, 2026-12-08). Safari decodes AV1 only on hardware with an
+  AV1 decoder (A17 Pro, M3 and later). Most Apple visitors therefore got the H.264 fallback, and at
+  2.3 MB H.264 broke into blocks on The Book's dense frames. A card's sources now run AV1 →
+  HEVC (Main 10, `hvc1`, BT.709) → H.264 (superseded for The Book: HEVC first, see below). `film.hevc` is optional in `src/data/side-projects.ts`.
+  The Book has it first; the other cards get it in the optimisation pass. On The Book, HEVC weighs
+  2.5 MB, against 4.4 MB for an H.264 that stays clean (take E figures; the final file is 4.37 MB).
+- **The Book trailer, take F: plan B** (author, 2026-12-08). Planned by Fable: one 28 s move with
+  no cuts.
+  - Poster (frame 0): the closed book, gold title, candle and fire.
+  - The camera arrives from the left while the cover opens onto the title spread. The title spread
+    is shown whole, with no close-up (author).
+  - A leaf turn from high, then "An Unexpected Meeting": title and drop cap → across the gutter → the
+    bridge picture.
+  - A leaf turn from high, then one diagonal over "A Little Surprise" onto its picture plate and
+    the unpressed choices.
+  - The camera pulls back and turns right to the room's left side while the cover closes (the
+    opening in reverse). Then it arcs left past the hearth, back to the poster.
+  - Picked over closure A, a look-away with a hidden swap to the closed book, and over an open
+    title page as the poster. Full light throughout; film mode with `thickness: "binding"` and the
+    app's own cover motion.
+- **The Book's sources lead with HEVC** (2026-12-08). On take F (28 s, dense text and pictures on
+  the turning leaves), AV1 smears the turning leaf's text into grey bars at 620 px. The cheapest
+  clean AV1 is CRF 52 at 4.9 MB; HEVC was clean at 2.5 MB on take E (4.37 MB on the final take). The Book therefore offers HEVC first
+  (Safari everywhere, Chrome and Edge with hardware HEVC), then clean AV1 at 4.9 MB, then H.264 at
+  4.7 MB. A card with `film.hevc` puts it first; whether the other cards do too is decided per film
+  in the optimisation pass.
+- **Take F feedback** (author, 2026-12-08). The scene plan and the animation are right ("exactly
+  what I meant"); the camera work is not:
+  - The book and desk sit low in the frame, near the bottom edge. The camera keeps aiming at the
+    book's upper part instead of holding the book at the centre.
+  - In the pull-back the room fills at least half the card, with the desk and book pushed down.
+  Rule: the book (with the desk) holds the centre of the frame throughout. The room stays
+  visible, but as a band around it, never about half of the card.
+- **Take F, revision B3** (2026-12-09), reframed to the author's rule:
+  - The book's centre stays at 46–55 % of the frame width and 49–52 % of its height throughout.
+  - The room is a band of at most ~30 % of the frame height; most of the time it is far less.
+  - Close-ups centre the passage being read.
+  - The candle leaves the poster; it enters at ~2.4 s.
+  - Rendered at 256 lens samples. Files on the card: HEVC 4.37 MB (served first), AV1 CRF 52
+    4.94 MB, H.264 4.70 MB, poster 207 KB.
+  - The wrap is smoother than the frames around it: 1.54 against 1.79 for HEVC, 1.51 against 1.75
+    for AV1.
+- **Ship check, take F B3** (2026-12-09). Two fresh reviews (the film; the card's code and weight).
+  - Fixed: H.264 capped at level 4.2 (x264 `ref=8` had made it 5.0, too high for old hardware
+    decoders); `codecs` strings matched to the files (`hvc1.2.4.L123.90`, `av01.0.09M.10`, all four
+    AV1 files are level 4.1).
+  - Left as is: the H.264 fallback blocks on the turning leaf's text at 1:1. It plays only where
+    neither HEVC nor AV1 decodes. Left too: the cool inner face of the cover as it stands upright
+    (~2 s and ~24.7 s), and leaf tips that cross the top edge at the turn peaks.
+  - Weight: on arrival, +4.5 KB (the larger poster). Once the cards are in view, The Book costs
+    4.4–4.9 MB against 1.5–2.3 MB before. This is accepted for clean text, and the optimisation
+    pass deals with it.
+- **Dino Mazes trailer, take G: direction B "Along the golden line"** (author, 2026-12-09). Planned
+  by Fable on the game with the new middle row of treasures and Mazu's full reaction art. It was
+  picked over A (whole pictures, gentle pushes) and C (two quests completing one row).
+  - The camera stays close: it opens inside the parting leaves, pans along the friends to Mazu, and
+    shows her quest with her face large. Then comes the maze and the ride along the golden line, a
+    cut to Mazu cheering close, and the starfish flying to the chest and into its nest in the middle
+    row. It ends on a glide along that row. About 22 s, on a 9×5 maze filling the jungle band.
+  - Three changes (author, from the review of the key sheet):
+    - The whole maze holds about 2.5 s before the push-in, so it reads as a maze.
+    - The collection is fuller, the dandelion among the found treasures, and the starfish
+      completes the middle row.
+    - Clean frames: no clipped "Play" button in the pan along the friends, no labels cut in half.
+  - Nothing covers Mazu. The jungle-edge foliage in front of her lower body is dealt with in the
+    staging.
+  - Take G (2026-12-09, not shipped): 22 s; the author's feedback on it:
+    - The friends are shown once. Either all of them are visible together from a camera far enough
+      back, or one smooth pan along them from a little distance. They don't pop up cropped and then
+      get panned past again, and they are never shown too close.
+    - Most shots are a little wider and show more of the game and the detail around the subject.
+      Mazu with the quest card is too close and the card's edges are cut.
+    - Collection: one treasure close, then the camera pulls back to the whole board with its
+      backdrop (sky, plants). It no longer glides past several treasures at the close-up zoom.
+  - **Take H, then H2, on the card** (2026-12-10, author: "looks great").
+    - All five friends appear in one wide shot, drifting with the sign, and Mazu stands whole
+      beside her quest card. The camera eases into the line ride.
+    - The camera stays close on the starfish landing in its nest, then pulls back to the whole
+      board with the waterfall and the sky. The leaf curtains close for the wrap.
+    - H2 adds the polish from Fable's review:
+      - the friends enter as the leaves clear;
+      - a slow push-in on the whole maze;
+      - the board blurs and shrinks under the closing curtains, so no ghost of it shows through;
+      - tighter catches at the starfish and the chest;
+      - Mazu is clearly inside the desktop band during the ride;
+      - the nest close-up is reframed.
+    - Film-only CSS hides the collection's close and "Next adventure" buttons. The game is
+      unchanged.
+    - 23.6 s at 60 fps: AV1 CRF 63, 1.49 MB (no difference from CRF 60 at card size); H.264
+      High@4.2, 3.97 MB; poster 167 KB. There is no HEVC: on this flat painted art it is no
+      smaller than H.264.
+- **Trailer optimisation for the final layout** (author, 2026-12-10).
+  - **ZEN Design Team is removed** from the portfolio, together with its card, data entry and files.
+  - **Card sizes.** In the final layout (three 4:3 cards in a row, one column on phones) the cards
+    measure at most 411 CSS px wide (1920 px and up), 294 px at 1440 and 358 px on a 390 px phone.
+  - **One 960×720 file set for every screen** replaces the 1280×960 files. That is 822 device px
+    at DPR 2 on the widest card. Weights before → after:
+
+    | Film | HEVC | AV1 | H.264 |
+    |---|---|---|---|
+    | The Book | 4.37 → 3.34 MB | 4.94 → 3.74 MB | 4.70 → 2.83 MB |
+    | Dino | – | 1.49 → 1.06 MB | 3.97 → 2.39 MB |
+    | Forge | – | 1.19 → 0.74 MB | 2.06 → 1.24 MB |
+
+    - The Book's AV1 stays at CRF 50 with grain 2: lower bitrates smear the turning leaf's text.
+    - Forge has no source frames, so its files are downscaled from its H.264.
+    - The new levels are AV1 4.0 (`av01.0.08M.10`), HEVC 4.0 (`hvc1.2.4.L120.90`) and H.264 4.2.
+  - **Forge colour.** The old Forge files were BT.601 and untagged. The 960 files are converted to
+    BT.709 and tagged.
+  - **Playback.**
+    - Desktop and tablet play every card on screen.
+    - Phones (≤ 40rem) play only the most visible one, to spare battery and data.
+    - Nothing is fetched on arrival, and reduced motion and no-JS still show the poster only.
+  - **Posters.** `sizes` now matches the three-up card, with widths 480, 720 and 1080.
+  - **Merge note for the layout workspace.** `main` carries a stopgap three-in-a-row grid for the
+    old card markup. When merging, keep the layout workspace's markup and styles, but take from
+    `main`:
+    - the `<video>` width and height (960×720);
+    - the two `codecs` strings;
+    - the poster `sizes` and widths;
+    - the trailer script block, with the phones-only single-play rule.
+  - **Lighthouse (mobile, home).** Performance 74, accessibility 100, SEO 100, CLS 0. The slow LCP is
+    the hero text behind render-blocking CSS, not the trailers. This is open before launch: the
+    gate is 95.
