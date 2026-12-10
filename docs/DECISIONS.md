@@ -2604,3 +2604,14 @@ new visuals or sections. Proposals and the author's answers stay private in `arc
   hand-over, Twisto campaign message). Cash's user-value point moved into the intro ("people turn
   to cash when they need it now"), and the intro says "a product designer", not the title.
   ZENimator role shortened to "Designer & builder" (the team line already says it was built solo).
+- **Websites restructured** (author): testing, leads and the doctors' "show the real product"
+  lesson belong to the marketing and lead-generation pages (ch. 2), not to the flagship sites.
+  Ch. 3 covers docplanner.com (company visibility: mission, values, corporate information) and
+  docplanner.tech (employer brand: the product and tech teams, what candidates get, job offers
+  from the ATS), keeps the full tech list (front-end/back-end experience) and Google Analytics in
+  the tool list, and ends on the 2022 move to Payments with the sites handed to a colleague.
+- **Home greeting** no longer bold/dark: in the bubble, dark text marks companies and links only.
+- **Websites scale figure** (author picked): "For scale: by late 2021, Docplanner had about 80,000
+  paying doctors across its countries, 20,000 of them in Poland" (Press.pl, 2021-11-05), framed as the
+  pages' goal and scale, not as their result. No per-year paying-doctor counts are public; the
+  Mexico 3M online-appointments figure was dropped (Mexico already appears in Payments).

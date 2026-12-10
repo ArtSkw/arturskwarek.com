@@ -20,7 +20,7 @@ import { site, intro, availability, newTab } from '../data/site';
   <HeroVideo size="7rem" class="face" />
   <div class="msgs">
     <p class="bubble">
-      <span class="greet">{intro.greeting}</span>{' '}
+      {intro.greeting}{' '}
       {intro.parts.map((p) => (typeof p === 'string' ? p : <Company name={p.company} />))}
     </p>
     <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -312,7 +312,6 @@ import { site, intro, availability, newTab } from '../data/site';
     border-radius: 1.5rem 1.5rem 1.5rem 0.1875rem; transform-origin: 0 100%;
     font-size: var(--fs-6); line-height: var(--lh-lead); letter-spacing: var(--tracking-snug);
   }
-  .greet { color: var(--text); font-weight: var(--fw-medium); }
 
   .stamp { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-height: 2.25rem; font-size: var(--fs-1); color: var(--soft); }
   .time { order: -1; display: inline-flex; align-items: center; gap: 0.125rem; font-variant-numeric: tabular-nums; }
