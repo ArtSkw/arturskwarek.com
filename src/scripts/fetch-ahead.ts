@@ -3,8 +3,9 @@
 // with the intro (Hero.astro sends intro-start once its clip can play through): the face owns the main thread
 // and the network is idle, so the work arrives during those seconds. Elsewhere, once the page has loaded.
 // Nearest first, a few at a time; fetching only (decoding stays with the browser, so a long case study can't
-// hold a phone's memory). Building the covers' motion is main-thread work and still waits for the landing
-// (Base.astro holds their observers). Data saver: nothing ahead, they load as you scroll.
+// hold a phone's memory), except the home cards (settle, below). Building the covers' motion is main-thread
+// work and still waits for the landing (Base.astro holds their observers). Data saver: nothing ahead, they load
+// as you scroll.
 const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
 
 let begun = false;
@@ -49,6 +50,24 @@ const start = () => {
     if (v.readyState >= 4) next();
   };
   pump();
+  settle(near);
+};
+
+// The home cards (2026-12-10, a real iPhone): Safari drops the drawings of layers off screen and repaints them
+// on the way back; a cover image painted with async decoding then shows blank for a moment, every time. So
+// each card image is decoded once ahead, off the main thread (after the landing: nothing competes with the
+// intro), and then marked to paint synchronously: a repaint draws it in the same frame instead of a gap.
+// The home page is short, so holding its few dozen images costs little. Each waits for its own load.
+const settle = (near: <T extends Element>(els: T[]) => T[]) => {
+  if (document.documentElement.classList.contains('intro')) { setTimeout(() => settle(near), 400); return; }
+  const list = near([...document.querySelectorAll<HTMLImageElement>('main :is(.grid, .cards) img')]);
+  const one = () => {
+    const im = list.shift();
+    if (!im) return;
+    const loaded = im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); });
+    loaded.then(() => im.decode()).catch(() => {}).then(() => { im.decoding = 'sync'; one(); });
+  };
+  one();
 };
 
 if (!conn?.saveData) {

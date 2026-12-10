@@ -373,6 +373,15 @@ Dated log of what the author approved, plus open questions. Newest first.
   said beside the face, moves up as the second is typed (FLIP), the second pops in under it; both
   rows' room is kept from the start, so nothing below moves. In every layout the second dots and
   message wait 140/160 ms for the first to make room (they used to land on it mid-push).
+- **Home card images paint synchronously** (author, 2026-12-10, real iPhone: covers blinked blank when
+  scrolled back to): iOS Safari drops the drawings of off-screen layers and repaints them on return; an
+  image with async decoding repaints as a gap first. After the landing, `fetch-ahead.ts` decodes each
+  home card image once (`img.decode()`, off the main thread) and sets `decoding = 'sync'`. Case studies
+  keep browser decoding (memory). Measured on the phone layout: 510 compositing layers, ≈940 MB of
+  backing, mostly the DpPay and DpWeb covers (paused WAAPI animations keep their layers; `will-change`
+  alone changes nothing). Parked effects off screen and card-size layout were weighed (Fable 5.2) and
+  left out: the home page is ~4 screens, so parking frees little, and DpPay's camera needs its
+  design-size raster for the close-ups.
 - **No listing page; /projects goes home** (author, 2026-12-10): home is the only list of work, so
   there is no /projects page to maintain. The old URL goes to / (Astro's `redirects` writes a
   redirect page; Pages can't send a 301). Ways back from anywhere lead home, or straight to a project.
