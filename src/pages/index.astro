@@ -98,7 +98,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     }
     :root[data-layout='split'] main .scene { margin-top: 0; }
     :root[data-layout='split'] main .bleed { width: 100%; max-width: none; padding-inline: 0; }
-    :root[data-layout='split'] .laysw { left: auto; right: 16px; }
     /* Work starts at the top with no heading (screen readers keep it); after hours keeps its line. */
     :root[data-layout='split'] #work-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
     :root[data-layout='split'] main .side.scene { margin-top: clamp(3.5rem, 6vw, 5rem); }

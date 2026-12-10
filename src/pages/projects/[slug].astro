@@ -23,7 +23,6 @@ import CashCard from '../../components/CashCard.astro';
 import ScreenVideo from '../../components/ScreenVideo.astro';
 import { companies } from '../../data/site';
 import { visuals } from '../../data/visuals';
-import CopySwitcher from '../../dev/CopySwitcher.astro'; // dev-only copy variants
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -84,7 +83,6 @@ const did = scope; // "What I did": broad chips (DECISIONS 2026-12-09)
   </article>
   <!-- End of the story: three quiet dots, the hero's "typing" dots at rest. -->
   <hr class="end" />
-  {import.meta.env.DEV && <CopySwitcher slug={project.id} />}
 </Base>
 
 <style>

@@ -3,7 +3,6 @@
 :root {
   --bg: #fcfcfc;
   --surface: #f1f1f1;
-  --line: #e8e8e8;
   --text: #171717;
   --soft: #6b6b6b; /* 5.2:1 on --bg */
   --sea: #2a74b0; /* Gdańsk blue, 4.85:1 on --bg */
@@ -11,14 +10,13 @@
   --font-display: var(--font-rethink-sans), var(--font-geist), system-ui, sans-serif; /* headings (.display) */
   --fw-display: 600; /* Rethink Sans SemiBold (author, 2026-12-10, in review; was Ubuntu Sans) */
 
-  /* Type scale (docs/DESIGN.md): seven steps, Geist only. "One step up" = next token. */
+  /* Type scale (docs/DESIGN.md): six steps for Geist, plus the hero and reading sizes. "One step up" = next token. */
   --fs-1: 0.75rem;   /* 12 · timestamp, tooltip, figure caption */
   --fs-2: 0.8125rem; /* 13 · meta: preview caption, status, small links */
   --fs-3: 0.875rem;  /* 14 · secondary: card text, facts, footer last row */
   --fs-4: 0.9375rem; /* 15 · body */
   --fs-5: 1rem;      /* 16 · card titles, footer sentence */
   --fs-6: 1.0625rem; /* 17 · lead: hero bubble, section heading */
-  --fs-7: 1.75rem;   /* 28 · page title */
   --fs-hero: clamp(2.5rem, 1.75rem + 2.5vw, 3.75rem); /* 40 → 60 · case-study title (apple.com-style hero, 2026-12-09) */
   /* Case-study reading text (intro + chapters): 17 → 18 px, after apple.com's
      section copy (17/25), slight negative tracking. */
@@ -31,7 +29,6 @@
   --lh-snug: 1.5;    /* text at 14 px and below */
   --lh-lead: 1.6;    /* lead */
   --lh-base: 1.6667; /* body: 15 / 25 */
-  --tracking-tight: -0.025em; /* page title */
   --tracking-snug: -0.005em;  /* lead */
   --measure: 36rem;
   --wide: 80rem; /* 1280 · wide content: work grid, side projects, case-study visuals */
@@ -71,7 +68,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0f0f0f; --surface: #1a1a1a; --line: #242424; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
+    --bg: #0f0f0f; --surface: #1a1a1a; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
     --dp-plate: radial-gradient(80% 70% at 100% 0%, rgb(31 195 166 / 0.2) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(200deg, #0c3b34 0%, #061f1b 100%);
     --zen-plate: radial-gradient(90% 80% at 0% 0%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 60%), linear-gradient(160deg, #252525 0%, #101010 100%);
     --pay-plate: radial-gradient(90% 80% at 0% 0%, rgb(31 195 166 / 0.22) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(150deg, #0c3b34 0%, #061f1b 100%);
@@ -85,7 +82,7 @@
   }
 }
 :root[data-theme='dark'] {
-  --bg: #0f0f0f; --surface: #1a1a1a; --line: #242424; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
+  --bg: #0f0f0f; --surface: #1a1a1a; --text: #e8e8e8; --soft: #9e9e9e; --sea: #6cb2e8; color-scheme: dark;
   --dp-plate: radial-gradient(80% 70% at 100% 0%, rgb(31 195 166 / 0.2) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(200deg, #0c3b34 0%, #061f1b 100%);
   --zen-plate: radial-gradient(90% 80% at 0% 0%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 60%), linear-gradient(160deg, #252525 0%, #101010 100%);
   --pay-plate: radial-gradient(90% 80% at 0% 0%, rgb(31 195 166 / 0.22) 0%, rgb(31 195 166 / 0) 60%), linear-gradient(150deg, #0c3b34 0%, #061f1b 100%);
@@ -111,7 +108,7 @@ p { margin: 0; }
 img, video { max-width: 100%; display: block; }
 h1, h2, h3 { font-size: inherit; line-height: inherit; font-weight: var(--fw-medium); margin: 0; text-wrap: balance; }
 
-/* Headings in Ubuntu Sans 600 (author, 2026-12-08; Lato before): section headings and the
+/* Headings in Rethink Sans 600 (author, 2026-12-10; Ubuntu Sans, Lato before): section headings and the
    case-study title (.display). Size, tracking and line height come from each heading's own tokens. */
 .display { font-family: var(--font-display); font-weight: var(--fw-display); font-synthesis: none; }
 p, li, dd, figcaption { text-wrap: pretty; }
