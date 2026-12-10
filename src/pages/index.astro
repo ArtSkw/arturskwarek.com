@@ -142,3 +142,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   const foot = document.querySelector<HTMLElement>('body > footer');
   if (foot) new ResizeObserver(() => document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`)).observe(foot);
 </script>
+
+<!-- The covers' transparent scenes hidden while clear (home only: on the case studies it saved little and cost
+     frames; src/scripts/clear-hide.ts). -->
+<script>import '../scripts/clear-hide';</script>

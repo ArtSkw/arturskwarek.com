@@ -373,6 +373,17 @@ Dated log of what the author approved, plus open questions. Newest first.
   said beside the face, moves up as the second is typed (FLIP), the second pops in under it; both
   rows' room is kept from the start, so nothing below moves. In every layout the second dots and
   message wait 140/160 ms for the first to make room (they used to land on it mid-push).
+- **Home covers: transparent scenes hidden while clear** (2026-12-10, real iPhone: Brave reloaded the home
+  page while scrolling, i.e. iOS killed its process for memory). Measured in Playwright WebKit (iPhone 15,
+  `footprint` of the WebContent + GPU processes): peak 1.7–2.1 GB with the cards, ~0.2 GB without; DpPay
+  ~820 MB, Cash ~460, DpWeb ~350, Twisto ~260, Schneider ~200. WebKit keeps a full drawing for every
+  composited element even at opacity 0, and the covers stack their scenes. `src/scripts/clear-hide.ts`
+  (home only) sets `visibility: hidden` on an element only while its script animations hold it at exactly
+  0 now and for the next second, with a per-frame guard for seeks and cancels: peak 1.0–1.1 GB, scrolling
+  frame times unchanged (Chrome 17 ms; WebKit median equal). Gate: `scripts/qa/clear-hide-check.mjs`
+  (0 misses). Reviewed by Codex (gpt-6-astra); its findings fixed. Not on case studies: on Cash it saved
+  ~10 % and cost frames. Left out: `will-change` removal (no effect), card-size layouts (DpPay's camera
+  needs the design-size raster).
 - **Home card images paint synchronously** (author, 2026-12-10, real iPhone: covers blinked blank when
   scrolled back to): iOS Safari drops the drawings of off-screen layers and repaints them on return; an
   image with async decoding repaints as a gap first. After the landing, `fetch-ahead.ts` decodes each
