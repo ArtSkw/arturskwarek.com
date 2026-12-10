@@ -317,15 +317,15 @@ Dated log of what the author approved, plus open questions. Newest first.
   Electric." Case pages keep their own `summary`.
 - **Favicon: chat bubble; social preview: the chat** (author, 2026-12-10, from four favicons: monogram,
   bubble, face, gradient AS; and three previews: chat, work wall, type). Favicon = the hero bubble's
-  shape (tail bottom left) with a lowercase "a" in Ubuntu Sans 600, as outlines; `favicon.svg` inverts
+  shape (tail bottom left) with the initials "as" in Rethink Sans 600, as outlines, as big as the
+  bubble allows (ink 92 of 128 wide; author, 2026-12-10, replacing a single "a"); `favicon.svg` inverts
   in the dark theme, `favicon.ico` (16/32/48) and `apple-touch-icon.png` (180, on #fcfcfc) are the
   light one. `og.jpg` 1200×630 (33 KB): face circle + the greeting bubble + the domain, on the page
   colour; one image for every page (`og:image`, `twitter:card` summary_large_image).
 - **Headings in Rethink Sans 600, approved** (author, 2026-12-10, from a check of twelve faces on a
   case-study header: Ubuntu Sans, Google Sans Flex, Outfit, Lato, Manrope, Figtree, Instrument Sans,
   Onest, Rethink Sans, Schibsted, Hanken, Albert Sans; shortlist Rethink / Outfit / Ubuntu). Wider
-  faces broke "Docplanner Payments" onto two lines. `.display` only; body stays Geist. The favicon's
-  "a" is redrawn in Rethink Sans 600 (outlines).
+  faces broke "Docplanner Payments" onto two lines. `.display` only; body stays Geist.
   "At work" and "After hours, mostly inspired by my son" one step lighter, 500 (author, 2026-12-10); the
   font loads as 500–600 (same files, variable range).
 - **404 and /projects: Home-only nav** (author, 2026-12-10): the old header (avatar, name, theme
@@ -338,7 +338,9 @@ Dated log of what the author approved, plus open questions. Newest first.
   misplaced it myself." Replies: "Take me home", "Show me the work", and "I meant {project}" when
   the address is a near-miss of a real page (edit distance ≤ 2, or contains/contained, ties none).
   Revised the same day (author): no nav, no footer, no status line or "Ask again"; the replies
-  stack under each other on the right like sent messages (tail on the last); the chat is centred
+  stack under each other on the right as messages not sent yet: each has the sent bubble's shape and
+  tail, drawn as a dashed --soft outline, and fills in as the sent message on hover, focus and press;
+  the chat is centred
   on the screen. Any input skips to the end; reduced motion shows
   the end; without JS the two bubbles and replies. The face without JS (here and on home) is the
   poster, not a video with native controls.

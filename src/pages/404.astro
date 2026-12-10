@@ -40,7 +40,7 @@ const targets = [
       </div>
     </div>
     <div class="replies" data-replies>
-      <a class="pill primary" href="/">Take me home</a>
+      <a class="pill" href="/">Take me home</a>
       <a class="pill" href="/projects/">Show me the work</a>
     </div>
   </section>
@@ -95,8 +95,7 @@ const targets = [
     const hit = nearMiss(seg, targets);
     if (hit && hit.href !== location.pathname) {
       const a = document.createElement('a');
-      a.className = 'pill primary'; a.href = hit.href; a.textContent = `I meant ${hit.title}`;
-      replies.querySelector('.primary')?.classList.remove('primary');
+      a.className = 'pill'; a.href = hit.href; a.textContent = `I meant ${hit.title}`;
       replies.prepend(a);
     }
     const pills = [...replies.querySelectorAll<HTMLElement>('.pill')];
@@ -187,17 +186,20 @@ const targets = [
   .typing i:nth-child(3) { animation-delay: 280ms; }
   @keyframes nf-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.2rem); } }
 
-  /* Replies: the visitor's turn, on the right. */
+  /* Replies: the visitor's turn, on the right. Each is a message not sent yet: the sent bubble's
+     shape and tail, drawn as a dashed outline; it fills in as the sent message on hover, focus and
+     press (author, 2026-12-10). The dash is --soft (5.2:1 light), so the outline reads at 3:1+. */
   .replies { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; margin-top: 0.75rem; }
   .nf :global(.pill) {
-    display: inline-flex; align-items: center; height: 2.25rem; padding: 0 1rem; border-radius: 1.25rem;
-    transform-origin: 100% 100%; background: var(--surface); color: var(--text); text-decoration: none;
-    font-size: var(--fs-4); font-weight: var(--fw-medium); white-space: nowrap; transition: transform 200ms var(--ease-out);
+    display: inline-flex; align-items: center; height: 2.25rem; padding: 0 calc(1rem - 1px);
+    border: 1px dashed var(--soft); border-radius: 1.25rem 1.25rem 0.1875rem 1.25rem;
+    transform-origin: 100% 100%; background: transparent; color: var(--text); text-decoration: none;
+    font-size: var(--fs-4); font-weight: var(--fw-medium); white-space: nowrap;
+    transition: transform 200ms var(--ease-out), background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
   }
-  .nf :global(.pill:last-child) { border-bottom-right-radius: 0.1875rem; }
-  .nf :global(.pill.primary) { background: var(--text); color: var(--bg); }
+  .nf :global(.pill:is(:focus-visible, :active)) { border-style: solid; border-color: var(--text); background: var(--text); color: var(--bg); }
   .nf :global(.pill:active) { transform: scale(0.96); }
-  @media (hover: hover) and (pointer: fine) { .nf :global(.pill:hover:not(:active)) { transform: translateY(-1px); } }
+  @media (hover: hover) and (pointer: fine) { .nf :global(.pill:hover) { border-style: solid; border-color: var(--text); background: var(--text); color: var(--bg); } }
   @media (pointer: coarse) { .nf :global(.pill) { height: 2.75rem; } }
 
   /* The opening: each piece waits until the script shows it (html.nf-run; a 6 s fail-safe). */
