@@ -1,0 +1,33 @@
+{
+ "note": "Fable 5.2 'shots' storyboard, 13 shots in 30.38 s. Figma library, the illustration picked > Export panel (SVG, Export button) > save dialog (file name, Save) > ZENimator loads > Attach SVG chip > open dialog (file picked) > preview and Open > prompt card with the attached SVG > the brief > whole card > Loop mode and Generate > waiting canvas and status card > the generated animation, centred, held 5.3 s > back to Figma under the grey dip. The recording has its own zooms; each key lands as they settle. First and last key equal (loop).",
+ "keys": [
+  {"t": 0, "cx": 797, "cy": 388, "w": 620},
+  {"t": 0.5, "cx": 797, "cy": 388, "w": 620},
+  {"t": 1.9, "cx": 1446, "cy": 731, "w": 500},
+  {"t": 4.2, "cx": 1446, "cy": 731, "w": 500},
+  {"t": 4.9, "cx": 1035, "cy": 525, "w": 640},
+  {"t": 5.4, "cx": 1035, "cy": 525, "w": 640},
+  {"t": 6.4, "cx": 835, "cy": 500, "w": 700},
+  {"t": 8.7, "cx": 835, "cy": 500, "w": 700},
+  {"t": 9.4, "cx": 870, "cy": 450, "w": 540},
+  {"t": 9.9, "cx": 870, "cy": 450, "w": 540},
+  {"t": 10.5, "cx": 650, "cy": 525, "w": 580},
+  {"t": 11.3, "cx": 650, "cy": 525, "w": 580},
+  {"t": 11.9, "cx": 840, "cy": 413, "w": 660},
+  {"t": 12.6, "cx": 840, "cy": 413, "w": 660},
+  {"t": 13.3, "cx": 822, "cy": 500, "w": 700},
+  {"t": 13.9, "cx": 822, "cy": 500, "w": 700},
+  {"t": 14.6, "cx": 1150, "cy": 560, "w": 700},
+  {"t": 15.8, "cx": 1150, "cy": 560, "w": 700},
+  {"t": 16.5, "cx": 822, "cy": 525, "w": 700},
+  {"t": 17.4, "cx": 822, "cy": 525, "w": 700},
+  {"t": 18.0, "cx": 790, "cy": 430, "w": 600},
+  {"t": 20.7, "cx": 790, "cy": 430, "w": 600},
+  {"t": 21.5, "cx": 822, "cy": 618, "w": 700},
+  {"t": 23.2, "cx": 822, "cy": 618, "w": 700},
+  {"t": 24.1, "cx": 821, "cy": 419, "w": 670},
+  {"t": 29.4, "cx": 821, "cy": 419, "w": 670},
+  {"t": 30.1, "cx": 797, "cy": 388, "w": 620},
+  {"t": 30.38, "cx": 797, "cy": 388, "w": 620}
+ ]
+}

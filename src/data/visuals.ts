@@ -9,9 +9,13 @@ import szopiPoster from '../assets/projects/twisto/szopi-video.poster.jpg';
 import zmTextAv1 from '../assets/projects/zenimator/demo-text.av1.mp4';
 import zmTextH264 from '../assets/projects/zenimator/demo-text.h264.mp4';
 import zmTextPoster from '../assets/projects/zenimator/demo-text.poster.jpg';
+import zmGenAv1 from '../assets/projects/zenimator/demo-generate.av1.mp4';
+import zmGenH264 from '../assets/projects/zenimator/demo-generate.h264.mp4';
+import zmGenPoster from '../assets/projects/zenimator/demo-generate.poster.jpg';
 import zmParamsAv1 from '../assets/projects/zenimator/demo-params.av1.mp4';
 import zmParamsH264 from '../assets/projects/zenimator/demo-params.h264.mp4';
 import zmParamsPoster from '../assets/projects/zenimator/demo-params.poster.jpg';
+import camV01 from './cameras/zenimator-v01.json';
 import camV02 from './cameras/zenimator-v02.json';
 import camV03 from './cameras/zenimator-v03.json';
 
@@ -64,6 +68,20 @@ export type Visual =
 
 export const visuals: Record<string, Record<number, Visual>> = {
   zenimator: {
+    // The author's v1.3 recording: an illustration goes from Figma to a generated animation. The
+    // browser's link-preview bubble is patched out, the window's dark rim is cropped off.
+    0: {
+      type: 'screen-video',
+      item: {
+        sources: [
+          { src: zmGenAv1, type: 'video/mp4; codecs="av01.0.09M.08"' },
+          { src: zmGenH264, type: 'video/mp4' },
+        ],
+        poster: zmGenPoster.src, width: 1696, height: 1056,
+        label: 'Screen recording of ZENimator: an illustration of Zenek among gears is exported as an SVG from the ZenDS library in Figma, attached in ZENimator with a written brief and generated; the animation then plays in the studio, the gears turning while Zenek floats and writes on his page.',
+        phone: { keys: camV01.keys },
+      },
+    },
     // The author's v1.3 recording: switching projects and tuning layers in the right panel. The
     // browser's link-preview bubble is patched out, the window's dark rim is cropped off.
     1: {

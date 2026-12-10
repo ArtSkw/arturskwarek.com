@@ -1484,6 +1484,42 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   Travel is smoothstep with a mid-move pull-back so the pan stays near the playbook's limit (measured peak 1.4 frame heights/s: the recorded action times
   and the video's height cap it); slot 03 cuts with the recording's hard cut at 16.75 s. Without
   JS: a centred cover crop.
+- **Slot 01 = the author's recording "from Figma to animation" (2026-12-09):** ZenDS Assets in
+  Figma → SVG export → ZENimator → attach + brief → generate → the animation plays. Same treatment
+  as slot 02: 12 px cropped a side (1696 × 1056), the link-preview bubble (25.5–26.6 s) patched
+  with the same region of a clean frame (the play bar that fades in under it is matched per frame).
+  The macOS save/open dialogs and the black loading screen stay (author: they are the story).
+  **Loop seam = "dip with depth" (author's pick of 3, over a dissolve and a plain dip):** 0.9 s,
+  ZENimator eases out to the canvas grey (Y 226) while receding 1 → 0.97, a 0.09 s hold, Figma
+  eases in while settling 1.03 → 1; built per plane in YUV (`archive/zenimator/masters/v01/
+  seam.py`). AV1 4.1 MB, H.264 4.3 MB, 30.4 s, 60 fps; the poster is the loop's first frame.
+  Phones: the same live camera as slots 02–03 (`src/data/cameras/zenimator-v01.json`, Fable 5.2
+  "shots" storyboard, 13 shots): every click, dialog and the brief up close, the generated
+  animation centred and large for its last 5 s; peak pan 1.56 frame heights/s (the short save
+  dialog, 4.2–4.9 s).
+- **Home cover: direction B "The cast" built and rejected (author, 2026-12-10):** the characters
+  alone from the author's 480–512 px exports (30 fps, multiplied onto a #F7F7F8 / #DCDCE0 canvas)
+  looked low-frame-rate, soft and grey next to the other covers, and showed the animations, not the
+  tool. **Picked instead: direction A "Director's cut"** — a re-cut of the three recordings that
+  shows the real UI and controls: Figma → Export → brief, Loop, Generate → the animation in the
+  studio → Jump height 22 → 20 px → typing the Polish bubble line → Export (HTML embed, Download,
+  the file). 60 fps, pure white kept (bt709 throughout, no blending). Second take (author,
+  2026-12-10: "too fast, too dynamic next to the other covers; longer, show the scenes and
+  details"): 25 s, calm 0.6 s depth dissolves (also the built-in loop seam); Jump height holds
+  both sliders, then the recording pulls back to the dance; the Loop/Generate shot is pushed in
+  so the prompt's text and buttons fill the frame; the typing shot is framed wider so the right
+  panel isn't cut. Third take (author, same day): the Loop/Generate push runs together with the
+  recording's own zoom as one move; the slider drags play at 1.7×; the export dialog gets a
+  zoom-in, then the shot pulls out to the downloaded file in the browser bar, held by a gentle
+  slow-down (0.55×, blended frames) before the loop. Fourth take (author: "two things still cut
+  off"): the Figma shot runs on through the macOS Save dialog (DataProcessing problem.svg, Save),
+  and the export ends on the exported HTML page open in the browser (the astronaut flies in, the
+  bubble appears; ~2 s) instead of the slowed browser-bar shot. 26.5 s. The Save and Open dialogs keep the
+  author's real Downloads list visible (author's call, 2026-12-10: harmless, ship as is). All
+  ZENimator videos are remuxed with bt709 colour tags and no metadata (encoder tags stripped). Rendered offline by `archive/zenimator/cover/cut.py` in two framings: 5:3 for
+  the desktop card (1280 × 768, AV1 2.6 MB) and 4:3 below 48rem (960 × 720, the slots' phone
+  camera opened 1.3×, three shots reframed by hand; AV1 2.2 MB). Over the 0.9 MB cover budget on
+  purpose: quality first; fetched only near the viewport.
 
 - **Portal row highlight = lift 2 "focus" (author, 2026-12-03):** the other rows dim to ~45 %
   and a flat 15 % ZenDS hatch band sits behind the chosen row (no container, no shadow). Variants

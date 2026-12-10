@@ -20,6 +20,7 @@ import SchneiderCover from './SchneiderCover.astro';
 import DpWebCover from './DpWebCover.astro';
 import DpPayCover from './DpPayCover.astro';
 import CashCover from './CashCover.astro';
+import ZenimatorCover from './ZenimatorCover.astro';
 interface Props { projects: CollectionEntry<'projects'>[]; headingLevel?: 'h2' | 'h3' }
 const { projects, headingLevel: Heading = 'h3' } = Astro.props;
 ---
@@ -31,7 +32,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
       <li>
         <a href={`/projects/${p.id}/`} class="preview">
           <div class="surface">
-            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : p.id === 'docplanner-payments' ? <DpPayCover /> : p.id === 'cash' ? <CashCover /> : (
+            {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : p.id === 'docplanner-payments' ? <DpPayCover /> : p.id === 'cash' ? <CashCover /> : p.id === 'zenimator' ? <ZenimatorCover /> : (
               /* Placeholder until the project's living cover exists: the company mark only. */
               <span class="ph" aria-hidden="true">
                 <span class="tile"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
@@ -211,7 +212,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   /* Touch: no hover, so the bar is simply there (no mat). */
   @media (hover: none) {
     .preview { --b: var(--bar); }
-    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc) { bottom: var(--bar); }
+    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc), .surface > :global(.zc) { bottom: var(--bar); }
     .caption > * { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -228,7 +229,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
      accessibility tree). Placed last so it wins over the touch and reduced-motion rules. */
   @media (hover: none) and (max-width: 40rem) {
     .preview, .preview:hover, .preview:focus-visible { --mt: 0px; --mr: 0px; --ml: 0px; --b: 0px; box-shadow: none; }
-    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc) { bottom: 0; }
+    .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc), .surface > :global(.zc) { bottom: 0; }
     .glass { display: none; }
     .caption > *, .preview:is(:hover, :focus-visible) .caption > * { opacity: 0; }
   }
