@@ -83,8 +83,10 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   :global(:root[data-theme='dark']) .invert { filter: invert(1); }
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .invert { filter: invert(1); } }
 
-  /* Layout for exactly six projects, from tablet width up. Order: ZENimator, Cash, Payments,
-     Websites, Twisto, Schneider (by each card's top, so reading and tab order follow the eye).
+  /* Layout for exactly six projects, from tablet width up. DOM order (content `order`): Cash,
+     ZENimator, Payments, Websites, Twisto, Schneider, so the one-column phone stack has Cash first
+     with reading and tab order matching (author, 2026-12-10); here Cash takes the right column's
+     top and ZENimator the left's, as before.
      Two columns of 42 rows; a row is 1/20 of a column's width, so rows / 20 is a card's height to
      width. Two heights only: the four main projects 15 rows (1.33:1), ZENimator and Schneider
      12 (1.67:1); the seams of the two columns never line up (left 12 · 27, right 15 · 30: 3 rows
@@ -93,8 +95,8 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   @media (min-width: 48rem) {
     .six .surface { aspect-ratio: auto; }
     .six { grid-template-rows: repeat(42, minmax(0, 1fr)); aspect-ratio: 20 / 21; }
-    .six > :nth-child(1) { grid-area: 1 / 1 / 13 / 2; }
-    .six > :nth-child(2) { grid-area: 1 / 2 / 16 / 3; }
+    .six > :nth-child(1) { grid-area: 1 / 2 / 16 / 3; }
+    .six > :nth-child(2) { grid-area: 1 / 1 / 13 / 2; }
     .six > :nth-child(3) { grid-area: 13 / 1 / 28 / 2; }
     .six > :nth-child(4) { grid-area: 16 / 2 / 31 / 3; }
     .six > :nth-child(5) { grid-area: 28 / 1 / 43 / 2; }
@@ -122,7 +124,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     color: var(--plate-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .desc { font-size: var(--fs-3); line-height: var(--lh-snug); color: var(--plate-soft); text-wrap: pretty; }
-  .yrs { flex: none; font-size: var(--fs-2); color: var(--plate-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .yrs { flex: none; align-self: flex-end; align-self: last baseline; /* shares the descriptor's last line (flex-end where unsupported) */ font-size: var(--fs-2); color: var(--plate-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .preview:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
   /* Hover (fine pointers) and keyboard focus: the plate rises 8 px into place (240 ms), the text

@@ -2493,3 +2493,8 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   - **Lighthouse (mobile, home).** Performance 74, accessibility 100, SEO 100, CLS 0. The slow LCP is
     the hero text behind render-blocking CSS, not the trailers. This is open before launch: the
     gate is 95.
+
+## Cash years and phone order — 2026-12-10
+
+- ZEN.COM Cash `years` is `2025–now` (the project is ongoing), same format as ZENimator's `2026–now`.
+- Phones stack the cards in one column with ZEN.COM Cash first: content `order` is now Cash 1, ZENimator 2, so the DOM, reading and tab order match what is shown; at 48 rem and up the grid areas swap the two so the desktop layout is unchanged (ZENimator left, Cash right). Side effect: the case studies' "next project" order follows the same list.

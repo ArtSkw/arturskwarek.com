@@ -13,7 +13,7 @@ company: ZEN.COM
 sector: Internal tools
 descriptor: "Internal tool that turns images into export-ready animations"
 years: 2026–now
-order: 1
+order: 2
 role: Builder (concept, design & development)
 team: Me + ZEN.COM Design Team
 teamSize: 14 people testing it daily

@@ -10,8 +10,8 @@ intro:
 company: ZEN.COM
 sector: Finance
 descriptor: "Cash products, from the app to e-⁠commerce, ATMs and back office"
-years: 2025–2026
-order: 2
+years: 2025–now
+order: 1
 role: Senior Product Designer
 team: Cash Services
 teamSize: 4 people
