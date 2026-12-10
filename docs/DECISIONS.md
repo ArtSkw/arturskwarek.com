@@ -352,6 +352,11 @@ Dated log of what the author approved, plus open questions. Newest first.
 - **Card hovers: the link alone takes the pointer** (2026-12-10): the cover and the plate are
   `pointer-events: none`, so the cover's moving layers are never hit-tested under a still cursor, and
   the plate's layers exist before the hover (`will-change`, fine pointers only).
+- **Case nav pill centred by layout** (2026-12-10; the author saw it on an iPhone: going floating, the
+  pill grew to the right and snapped back to the centre). It was centred with `translate: -50%`, and
+  Safari ran that transition on the compositor from the pill's narrow width while the progress track
+  widened it. Now: both insets 0, auto margins, `fit-content`; `translate` only lifts it (`0 -0.5rem`).
+  Rule: never centre an element whose size animates with a percentage translate.
 - **No listing page; /projects goes home** (author, 2026-12-10): home is the only list of work, so
   there is no /projects page to maintain. The old URL goes to / (Astro's `redirects` writes a
   redirect page; Pages can't send a 301). Ways back from anywhere lead home, or straight to a project.

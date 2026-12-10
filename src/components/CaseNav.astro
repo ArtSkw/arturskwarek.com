@@ -124,7 +124,11 @@ const links = [
   .pill {
     --btn: 2.5rem; --pad: 0.375rem;
     --hover: color-mix(in srgb, var(--text) 7%, transparent);
-    position: absolute; top: 1.25rem; left: 50%; translate: -50% 0;
+    /* Centred by layout (both insets 0, auto margins, fit-content), not by translate(-50%): the pill
+       widens as it floats (the progress track opens), and Safari ran the -50% on the compositor from
+       the narrow width, so the pill grew to the right and snapped back to the centre at the end. Now
+       it widens from its middle every frame, and translate only lifts it (a fixed length). */
+    position: absolute; top: 1.25rem; left: 0; right: 0; margin-inline: auto; width: fit-content; translate: 0 0;
     display: flex; align-items: center; gap: 0.125rem; padding: var(--pad); border-radius: calc(var(--btn) / 2 + var(--pad));
     background: var(--surface); box-shadow: none;
     transition: translate 350ms var(--glide), padding 350ms var(--glide), border-radius 350ms var(--glide),
@@ -135,7 +139,7 @@ const links = [
   .instant, .instant * { transition: none !important; }
   [data-floating] .pill {
     --pad: 0.25rem;
-    translate: -50% -0.5rem;
+    translate: 0 -0.5rem;
     /* The site's glass (global --glass-* tokens, same as the project-card hover mat): light
        catches the top edge, a softer glint the bottom; a soft shadow lifts it. No hairline. */
     background: var(--glass-bg);
