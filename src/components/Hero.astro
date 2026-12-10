@@ -63,7 +63,7 @@ import { site, intro, availability, newTab } from '../data/site';
     // at the landing, so one thing moves at a time. Split: 500 ms after the second message the
     // whole chat glides to the column's middle (end), and the covers arrive with it.
     // (Fable 5.2's second review, 2026-12-10: shorter still hold, one thing at a time.)
-    const V = 280;
+    const V = 400; // (280 → 400, Fable's review of the curtain: the hand comes up as the curtain slows, not on its fastest edge)
     const T = split
       ? { shrink: 2580, dur: 900, rest: 0, typing: 3430, said: 3830, typing2: 4280, said2: 4830, end: 5330 }
       : { shrink: 2580, dur: 750, rest: 3330, typing: 3430, said: 3780, end: 4500 };
@@ -117,8 +117,8 @@ import { site, intro, availability, newTab } from '../data/site';
       const H = s / FD, W = (H * 16) / 9, left = s / 2 - FX * W, top = s / 2 - FY * H;
       Object.assign(reel.style, { width: `${W}px`, height: `${H}px`, left: `${left}px`, top: `${top}px` });
       const vw = document.documentElement.clientWidth, vh = innerHeight;
-      // A step smaller than first built (author, 2026-12-10): 16 px narrower on desktop, 12 stacked.
-      const sw = split ? Math.min(vw * 0.26 - 16, 352, vh * 0.36 * (16 / 9) - 16) : Math.min(vw - 148, 236, vh * 0.28 * (16 / 9) - 12);
+      // Two steps smaller than first built (author, 2026-12-10, twice): 32 px narrower on desktop, 24 stacked.
+      const sw = split ? Math.min(vw * 0.26 - 32, 336, vh * 0.36 * (16 / 9) - 32) : Math.min(vw - 160, 224, vh * 0.28 * (16 / 9) - 24);
       const sh = (sw * 9) / 16, cy = vh / 2; // centred on the view (author, 2026-12-10)
       // The stage shows the frame zoomed in around the face (Z; author, 2026-12-09): less room,
       // more of him; the gestures still fit (desktop hand to ~75 % across, stacked fingers inside).
@@ -129,35 +129,14 @@ import { site, intro, availability, newTab } from '../data/site';
       const tx = (vw - sw) / 2 - (b.left + left + k * wl), ty = cy - sh / 2 - (b.top + top + k * wt);
       const R0 = split ? 20 : 16, R = R0 / k;
       const big = `inset(${wt}px ${wr}px ${wb}px ${wl}px round ${R}px)`;
-      // At rest: the stage. Arriving (author, 2026-12-09: slower, subtler, out of empty space): over
-      // 1.2 s the frame opens from a small soft window at its centre while it fades in, and the
-      // picture inside settles from a little closer and out of focus. The clip waits still for V.
+      // At rest: the stage. Arriving: the curtain, below. The clip waits still for V.
       const at0 = (x: number, y: number, sc: number) => `translate(${x}px, ${y}px) scale(${sc})`;
       // The stage's mask lives on the inner layer (its opening animation); the close below moves and
       // masks the outer one in a single animation.
       reel.style.transform = at0(tx, ty, k);
       inner.style.clipPath = big;
       reel.style.visibility = 'visible';
-      // One curve for all of it (review by Fable 5.2): it fades in over 420 ms while its window opens
-      // the last few percent (same corners) over 1.1 s and the picture settles from 1.05× over
-      // 1.4 s. No blur: it read as a loading placeholder, and it costs a pass per frame.
-      const ww = W - wl - wr, wh = H - wt - wb, g = 0.07;
-      const opening = `inset(${wt + wh * g}px ${wr + ww * g}px ${wb + wh * g}px ${wl + ww * g}px round ${R}px)`;
-      const glide = 'cubic-bezier(0.32, 0.72, 0, 1)';
-      anims.push(
-        reel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: glide }),
-        inner.animate([{ clipPath: opening }, { clipPath: big }], { duration: 1100, easing: glide }),
-        rv.animate([{ scale: 1.05 }, { scale: 1 }], { duration: 1400, easing: glide }),
-      );
-      rv.pause();
-      at(V, () => rv.play().catch(() => finish(new Event('skip'))));
-      // The close (review by Fable 5.2), baked into keyframes:
-      // - size in ratio space (s = k^(1−p)), so it shrinks evenly to the eye instead of collapsing
-      //   in the first third, as a linear scale from k to 1 does;
-      // - the face is the pivot: its centre travels and the frame is placed around it, y on a
-      //   curve that leads x a little (a shallow arc);
-      // - the mask closes from the rounded frame to the circle on the same progress;
-      // - stacked: the circle gives a little under the weight at the end (0.97), not a separate dip.
+      // (No blur anywhere in the arrival: it read as a loading placeholder, and it costs a pass per frame.)
       const bez = (x1: number, y1: number, x2: number, y2: number) => (t: number) => {
         let u = t;
         for (let n = 0; n < 8; n++) {
@@ -168,6 +147,35 @@ import { site, intro, availability, newTab } from '../data/site';
         }
         return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u ** 2 * y2 + u ** 3;
       };
+      const ww = W - wl - wr, wh = H - wt - wb;
+      // The picture settles around the face, so it never drifts behind the opening mask.
+      rv.style.transformOrigin = `${FX * 100}% ${FY * 100}%`;
+      // The curtain (author's pick of three by Fable 5.2, 2026-12-10): a full-height capsule slit at the
+      // stage's centre (8 % of its width, 92 % of its height) parts sideways to the full width over
+      // 1 s on one curve, quick then a long settle, while the height breathes the last 4 % a side; it
+      // fades in over the first 240 ms and the picture settles from 1.04× on the same curve. The clip
+      // starts (V) as the curtain parts. The mask is baked into keyframes with its radius held to half the
+      // opening (a capsule while narrow), so no browser's radius clamping decides the shape.
+      const e = bez(0.6, 0, 0.1, 1), N = 40;
+      const curtain: Keyframe[] = Array.from({ length: N + 1 }, (_, n) => {
+        const u = 1 - e(n / N), t = wt + 0.04 * wh * u, r = wr + 0.46 * ww * u, b2 = wb + 0.04 * wh * u, l = wl + 0.46 * ww * u;
+        const rad = Math.min(R, (W - l - r) / 2, (H - t - b2) / 2);
+        return { offset: n / N, clipPath: `inset(${t}px ${r}px ${b2}px ${l}px round ${rad}px)` };
+      });
+      anims.push(
+        reel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' }),
+        inner.animate(curtain, { duration: 1000, fill: 'backwards' }),
+        rv.animate([{ scale: 1.04 }, { scale: 1 }], { duration: 1300, easing: 'cubic-bezier(0.6, 0, 0.1, 1)' }), // (the curtain's curve: one gesture)
+      );
+      rv.pause();
+      at(V, () => rv.play().catch(() => finish(new Event('skip'))));
+      // The close (review by Fable 5.2), baked into keyframes:
+      // - size in ratio space (s = k^(1−p)), so it shrinks evenly to the eye instead of collapsing
+      //   in the first third, as a linear scale from k to 1 does;
+      // - the face is the pivot: its centre travels and the frame is placed around it, y on a
+      //   curve that leads x a little (a shallow arc);
+      // - the mask closes from the rounded frame to the circle on the same progress;
+      // - stacked: the circle gives a little under the weight at the end (0.97), not a separate dip.
       const ep = bez(0.6, 0, 0.15, 1), ey = bez(0.4, 0, 0.1, 1);
       const ox = b.left + left, oy = b.top + top; // the reel's untransformed origin
       const c0x = ox + tx + k * FX * W, c0y = oy + ty + k * FY * H; // face centre on the stage

@@ -357,6 +357,15 @@ Dated log of what the author approved, plus open questions. Newest first.
   Safari ran that transition on the compositor from the pill's narrow width while the progress track
   widened it. Now: both insets 0, auto margins, `fit-content`; `translate` only lifts it (`0 -0.5rem`).
   Rule: never centre an element whose size animates with a percentage translate.
+- **Intro arrival: the parting curtain** (author, 2026-12-10; picked A of three by Fable 5.2: A parting
+  curtain, B the avatar's circle unrolling, C a line then parting; seen live on localhost). A
+  full-height capsule slit at the stage's centre (8 % of its width) parts sideways to the full width
+  over 1000 ms, `cubic-bezier(0.6, 0, 0.1, 1)`, the height breathing the last 4 % a side; fade-in
+  240 ms; the picture settles from 1.04× around the face over 1300 ms on the same curve; the clip
+  starts at 400 ms (was 280; Fable's review of the build: the hand came up on the curtain's fastest
+  edge and was cut by it; it now arrives as the curtain slows, and the close still lands mid-wave). The
+  mask's radius is baked as half the opening while narrow (no reliance on browsers' radius clamping).
+  The stage is a step smaller again: 336 px max on desktop, 224 on phones.
 - **No listing page; /projects goes home** (author, 2026-12-10): home is the only list of work, so
   there is no /projects page to maintain. The old URL goes to / (Astro's `redirects` writes a
   redirect page; Pages can't send a 301). Ways back from anywhere lead home, or straight to a project.
