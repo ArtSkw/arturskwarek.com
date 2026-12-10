@@ -1,12 +1,12 @@
 ---
 // Full-bleed project previews that break out of the text column. Click opens the case study
 // (page transition in global.css: the clicked cover grows into the case's first visual).
-// Hover/focus (2026-12-07, replacing the Liquid Glass mat, whose backdrop blur and animated mask
-// dropped frames; "bar" picked by the author from three directions by Fable 5.2): the cover never
-// moves; an opaque plate rises 8 px into place 6 px inside the card's foot, with the project and
-// its plain descriptor on the left and the years on the right, the same space above and below its
-// text. Only transform and opacity move, so it stays at 60 fps. Text sits on the plate, never on
-// the cover. Touch: the plate is simply there and the cover ends above it; phones (touch,
+// Hover/focus (2026-12-07, replacing the Liquid Glass mat; "bar" picked by the author from three
+// directions by Fable 5.2; motion "Tray" picked 2026-12-10): the cover never moves; a plate 6 px
+// inside the card's foot slides up from below the card's edge, with the project and its plain
+// descriptor on the left and the years on the right. Only transform moves, so it stays at 60 fps.
+// Press: the card's content sinks 1.5%; a click holds it until the page swaps. Text sits on the plate,
+// never on the cover. Touch: the plate is simply there and the cover ends above it; phones (touch,
 // ≤ 40rem): the cover alone fills the card. Keyboard focus = hover. Reduced motion: fades only.
 // Layout for six projects: see the .six rules (sizes follow each project's weight).
 import type { CollectionEntry } from 'astro:content';
@@ -27,7 +27,8 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     return (
       <li>
         <span class="lift" aria-hidden="true"></span>
-        <a href={`/projects/${p.id}/`} class="preview edge">
+        <a href={`/projects/${p.id}/`} class="preview" data-go>
+          <div class="press edge">
           <div class="surface">
             {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : p.id === 'docplanner-payments' ? <DpPayCover /> : p.id === 'cash' ? <CashCover /> : p.id === 'zenimator' ? <ZenimatorCover /> : (
               /* Placeholder until the project's living cover exists: the company mark only. */
@@ -44,6 +45,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
             </span>
             {p.data.years && <span class="yrs">{p.data.years}</span>}
           </div>
+          </div>
         </a>
       </li>
     );
@@ -56,6 +58,18 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     for (const e of entries) (e.target as HTMLElement).closest<HTMLElement>('.preview')?.style.setProperty('--bar', `${Math.ceil((e.target as HTMLElement).offsetHeight)}px`);
   });
   document.querySelectorAll('[data-caption]').forEach((c) => ro.observe(c));
+
+  // Press hand-off: a plain click holds the card pressed until the page swaps, so the plate grows
+  // into the case study from what is on screen (Base measures it on pageswap). Cleared on return.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-go]')) {
+    a.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const li = a.closest('li')!;
+      li.classList.add('is-going');
+      setTimeout(() => li.classList.remove('is-going'), 1500);
+    });
+  }
+  addEventListener('pageshow', () => document.querySelectorAll('.is-going').forEach((li) => li.classList.remove('is-going')));
 </script>
 
 <style>
@@ -65,6 +79,15 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     position: relative; display: block; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none;
     --bar: 68px; /* the plate's height (measured); touch covers end above it (CashCover, DpPayCover) */
   }
+  /* Press (2026-12-10, Fable 5.2): the card's content and its lift sink 1.5% (down 100 ms, back 200 ms,
+     --ease-snap); the link itself never shrinks, so a press at its very edge still lands. Fine
+     pointers press on :active; any click on a work card also holds the press until the page swaps
+     (.is-going), so the plate grows into the case study from what is on screen. */
+  .press { position: relative; height: 100%; border-radius: inherit; transition: scale 200ms var(--ease-snap); }
+  @media (hover: hover) and (pointer: fine) {
+    .preview:active .press, li:has(> .preview:active) .lift { scale: 0.985; transition-duration: 100ms; }
+  }
+  li.is-going :is(.press, .lift) { scale: 0.985; transition-duration: 100ms; }
   /* The cover and the plate take no pointer: the card's link is the only thing under the cursor, so a
      cover's hundreds of moving layers are never hit-tested as they pass under it (Safari re-tests hover
      whenever content moves under a still cursor, and the plate's rise stuttered). */
@@ -108,17 +131,16 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
      lifts: a soft shadow, painted once on its own layer behind the card, fades in. */
   .lift {
     position: absolute; inset: 0; z-index: -1; border-radius: var(--radius); pointer-events: none;
-    box-shadow: var(--glass-shadow); opacity: 0; transition: opacity 150ms ease-out;
+    box-shadow: var(--glass-shadow); opacity: 0; transition: opacity 120ms ease-out, scale 200ms var(--ease-snap);
   }
 
   /* ---- Caption: an opaque plate; title over the descriptor on the left, years on the right ---- */
   .caption {
     position: absolute; z-index: 2; inset: auto 6px 6px 6px; padding: 14px 16px 10px 14px; /* optically even: cap top and baseline sit ~16.5 px from the plate's edges (measured) */
     display: flex; align-items: center; gap: 1rem; border-radius: calc(var(--radius) - 6px);
-    opacity: 0; transform: translateY(8px); transition: opacity 150ms ease-out, transform 150ms ease-out;
+    opacity: 0;
   }
   .txt { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }
-  .caption > * { opacity: 0; transform: translateY(4px); transition: opacity 150ms ease-out, transform 150ms ease-out; }
   .caption :is(h2, h3) {
     margin: 0; font-size: var(--fs-5); line-height: 1.3; font-weight: var(--fw-medium);
     color: var(--plate-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -127,20 +149,25 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   .yrs { flex: none; align-self: flex-end; align-self: last baseline; /* shares the descriptor's last line (flex-end where unsupported) */ font-size: var(--fs-2); color: var(--plate-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .preview:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
-  /* Hover (fine pointers) and keyboard focus: the plate rises 8 px into place (240 ms), the text
-     and then the years follow 4 px behind it; out in 150 ms, no stagger. */
+  /* Hover (fine pointers), "Tray" (author's pick, 2026-12-10, over Rise and One piece; spec by
+     Fable 5.2): the plate, never fading, slides up from below the card's edge into place
+     (240 ms in, 160 ms out, one drawer curve); glass on fine pointers; its text rides with it, readable from the first frame.
+     Only the plate's transform moves (the card's clip hides it at rest), plus the lift's opacity. The
+     plate is visibility: hidden at rest, so its always-set glass blur is ready before the first
+     frame and costs no scrolled frame (global.css, VISUALS-PLAYBOOK §6). Keyboard focus shows it at once. */
   @media (hover: hover) and (pointer: fine) {
     /* Their layers exist before the hover (Safari otherwise builds them, and rasterises the text, on the
        transition's first frame). */
-    .lift, .caption, .caption > * { will-change: transform, opacity; }
-    .caption { pointer-events: none; }
-    li:hover .lift { opacity: 1; transition-duration: 240ms; }
-    li:hover .caption { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
-    li:hover .caption > * { opacity: 1; transform: none; transition: opacity 180ms var(--ease-out) 60ms, transform 180ms var(--ease-out) 60ms; }
-    li:hover .caption > .yrs { transition-delay: 100ms; }
+    .lift, .caption { will-change: transform, opacity; }
+    .caption {
+      pointer-events: none; opacity: 1; visibility: hidden; transform: translateY(calc(100% + 6px));
+      transition: transform 160ms var(--ease-drawer), visibility 0s linear 160ms;
+    }
+    li:hover .caption { visibility: visible; transform: none; transition: transform 240ms var(--ease-drawer), visibility 0s; }
+    li:hover .lift { opacity: 1; transition: opacity 180ms ease-out, scale 200ms var(--ease-snap); }
   }
-  li:has(:focus-visible) .lift { opacity: 1; }
-  li:has(:focus-visible) :is(.caption, .caption > *) { opacity: 1; transform: none; }
+  li:has(:focus-visible) .lift { opacity: 1; transition: none; }
+  li:has(:focus-visible) .caption { opacity: 1; visibility: visible; transform: none; transition: none; }
 
   @media (max-width: 40rem) {
     .grid { grid-template-columns: 1fr; }
@@ -148,18 +175,24 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
   }
   /* Touch: no hover, so the plate is simply there and the cover ends above it. */
   @media (hover: none) {
-    .caption, .caption > * { opacity: 1; transform: none; }
+    .caption { opacity: 1; }
     .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc), .surface > :global(.zc) { bottom: calc(var(--bar) + 6px); }
     .ph { margin-bottom: calc(var(--bar) + 6px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .caption, .caption > *, .lift { transform: none !important; transition: opacity 150ms linear !important; }
+    .caption, .lift { transform: none !important; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
+    .press, .lift { scale: none !important; }
+  }
+  /* Reduced motion: the plate fades in place instead of sliding. */
+  @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+    .caption { opacity: 0; }
+    li:is(:hover, :has(:focus-visible)) .caption { opacity: 1; transition-delay: 0s !important; }
   }
   /* Phones (touch, narrow): the cover alone fills the card — no caption (author, 2026-11-28). The
      title stays in the link for screen readers (opacity 0 keeps it in the accessibility tree).
      Placed last so it wins over the touch and reduced-motion rules. */
   @media (hover: none) and (max-width: 40rem) {
-    .caption, .caption > * { opacity: 0 !important; }
+    .caption { opacity: 0 !important; }
     .surface > :global(.cv), .surface > :global(.scv), .surface > :global(.dwc), .surface > :global(.zc) { bottom: 0; }
     .ph { margin-bottom: 0; }
   }

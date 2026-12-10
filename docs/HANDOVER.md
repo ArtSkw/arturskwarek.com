@@ -43,6 +43,17 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
 - **Intro:** the stage arrives as a parting curtain, then a 3:2 frame (284 × 189 desktop, 189 × 126
   phones); the contact sentence is a second hero message on every screen; the footer is one centred line.
 
+## Motion polish (2026-12-10, afternoon; details in `DECISIONS.md`)
+
+- Card hover "Tray" (glass blur always set, plate `visibility: hidden` at rest), presses on every
+  button (0.96) and card (inner `.press` wrapper; a work card holds its press into the Plate
+  transition), theme toggle "Weather" beats + "In character" hover, Home "In + hop", footer "Two
+  currents" (paused off screen). Tokens `--ease-snap`, `--ease-drawer` (`DESIGN.md`).
+- Measured against `origin/main` in headless Chrome: scroll and hover frame times equal (home 390,
+  Cash 1440, all nine cards hovered), Lighthouse mobile home 64 = 64 (python static server, no
+  compression), +1.4 KB gzip per page, bundles unchanged. Not yet felt in real Safari or on an
+  iPhone: the Tray hover's 20 px blur over a live cover is the one to watch (12 px is the next step).
+
 ## Open items
 
 1. **Lighthouse mobile, home: performance 74–83** (gate 95; 77–81 after fetch-ahead). Not the CSS: inlining all stylesheets

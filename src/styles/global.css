@@ -35,6 +35,8 @@
   --gutter: clamp(1rem, 2vw, 1.5rem);
   --radius: 1rem;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1); /* presses: moves on frame one */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* a panel sliding in or out: the card hover plate */
   /* Glass: the one translucent material (project-card hover mat, floating case-study nav).
      After Apple's Liquid Glass "Regular": milky tint, strong blur, light catching the edge
      (--glass-spec, on the edge facing up), lifted by a soft shadow — never a border. */
@@ -254,5 +256,11 @@ html.settle .case .chapters { --sd: 210ms; }
    §6). Touch keeps the opaque plate: there it is always shown over live covers. */
 @media (hover: hover) and (pointer: fine) {
   .plate-bar { background: var(--plate-glass); }
-  li:is(:hover, :has(:focus-visible)) .plate-bar { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+  /* Always set, so the blur is ready before the hover's first frame and held through the exit (Safari
+     built it on frame one when it was switched on with the hover, 2026-12-10); the plate is
+     visibility: hidden at rest (ProjectGrid, SideProjects), which keeps it out of every scrolled
+     frame (VISUALS-PLAYBOOK §6). */
+  .plate-bar { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 }
+/* iOS shows :active only when a touch listener exists (Base.astro adds one); no grey tap flash. */
+:is(button, a.preview, a.reply, a.btn, a.pill) { -webkit-tap-highlight-color: transparent; }

@@ -87,13 +87,16 @@ play/pause buttons on visuals are a separate, theme-inverted control, not this m
 ## Motion
 
 - Easing `--ease-out` cubic-bezier(0.2, 0, 0, 1); springy pops
-  cubic-bezier(0.34, 1.36–1.56, 0.64, 1) for small objects (bubble, marks, icons).
+  cubic-bezier(0.34, 1.36–1.56, 0.64, 1) for small objects (bubble, marks, icons);
+  `--ease-snap` cubic-bezier(0.23, 1, 0.32, 1) for presses (moves on the first frame);
+  `--ease-drawer` cubic-bezier(0.32, 0.72, 0, 1) for a panel sliding in or out (the card hover plate).
 - UI feedback 150–250 ms; the bubble pop 640 ms; ambient loops (wave, status
   ping) 2.4–2.8 s.
 - Text never fades in from invisible: entrances animate transform only.
   Exception: the home intro, which hides then reveals content once per session,
   is skippable by any input and has a 4 s fail-safe (Base.astro).
-- Press: `scale(0.96)` on buttons, never smaller. Hover-only movement sits behind
+- Press: `scale: 0.96` on buttons, never smaller, down 100 ms, back 180 ms (`--ease-snap`); cards
+  sink 1.5–2% through an inner wrapper (the link never shrinks). Hover-only movement sits behind
   `@media (hover: hover) and (pointer: fine)` (no sticky hover after a tap).
 - Tooltips: 400 ms delay on the first, then instant while the pointer stays on the
   group; enter and exit with ease-out (never ease-in).

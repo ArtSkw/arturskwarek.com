@@ -8,7 +8,7 @@ const { end = false } = Astro.props as { end?: boolean };
 
 <footer class:list={['column foot', { end }]}>
   <div class="base">
-    <p class="love">Made with love in{' '}<span class="sea"><svg class="wave" viewBox="0 0 24 16" aria-hidden="true"><g class="flow"><path d="M-24 6c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /><path d="M-24 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /></g></svg>Gda&#324;sk</span>{' '}© {new Date().getFullYear()}</p>
+    <p class="love">Made with love in{' '}<span class="sea"><svg class="wave" viewBox="0 0 24 16" aria-hidden="true"><g class="flow"><path class="w1" d="M-24 6c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /><path class="w2" d="M-24 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3 3-3 6-3 3 3 6 3" /></g></svg>Gda&#324;sk</span>{' '}© {new Date().getFullYear()}</p>
   </div>
 </footer>
 
@@ -19,13 +19,37 @@ const { end = false } = Astro.props as { end?: boolean };
     font-size: var(--fs-3); color: var(--soft); text-align: center;
   }
   .sea { color: var(--sea); white-space: nowrap; }
-  .wave { width: 1.25em; height: 0.85em; margin: 0 0.25em 0 0.1em; vertical-align: -0.1em; overflow: hidden; }
+  .wave { width: 1.4em; height: 0.95em; margin: 0 0.25em 0 0.1em; vertical-align: -0.1em; overflow: hidden; }
   .wave path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
-  .wave path + path { opacity: 0.55; }
+  .wave .w2 { opacity: 0.55; }
+  /* "Two currents" (author's pick, 2026-12-10, over Swell and Boat; spec by Fable 5.2): each line flows
+     one wavelength per loop at its own pace (2.4 s, 3.6 s), half a wavelength apart, while the pair
+     bobs; hovering the line doubles the flow and lifts the swell (script below). Static with reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
-    .flow { animation: flow 2.8s linear infinite; }
-    .flow path + path { animation: drift 2.8s ease-in-out infinite; }
-    @keyframes flow { to { transform: translateX(12px); } } /* one wavelength: seamless loop */
-    @keyframes drift { 50% { transform: translateX(-3px); } }
+    .flow { animation: ft-bob 4.8s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 50% 50%; transition: scale 600ms var(--ease-out); }
+    .w1 { animation: ft-cur1 2.4s linear infinite; }
+    .w2 { animation: ft-cur2 3.6s linear infinite; }
+    .love.rush .flow { scale: 1 1.25; transition-duration: 300ms; }
+    .foot.off :is(.flow, .flow path) { animation-play-state: paused; } /* off screen: no style work per frame */
+    @keyframes ft-cur1 { from { transform: translateX(0); } to { transform: translateX(12px); } }
+    @keyframes ft-cur2 { from { transform: translateX(6px); } to { transform: translateX(18px); } }
+    @keyframes ft-bob { from { translate: 0 -1.2px; } to { translate: 0 1.2px; } }
   }
 </style>
+
+<script>
+  // Hovering the footer line speeds the water up (fine pointers, motion allowed).
+  const love = document.querySelector<HTMLElement>('.foot .love');
+  // The water flows only while the footer is on screen.
+  const foot = document.querySelector<HTMLElement>('.foot');
+  if (foot) new IntersectionObserver(([e]) => foot.classList.toggle('off', !e.isIntersecting)).observe(foot);
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const rush = (on: boolean) => {
+    if (!love || !fine.matches || still.matches) return;
+    love.classList.toggle('rush', on);
+    for (const a of love.querySelectorAll<SVGPathElement>('.flow path')) for (const an of a.getAnimations()) an.updatePlaybackRate(on ? 2 : 1);
+  };
+  love?.addEventListener('pointerenter', () => rush(true));
+  love?.addEventListener('pointerleave', () => rush(false));
+</script>

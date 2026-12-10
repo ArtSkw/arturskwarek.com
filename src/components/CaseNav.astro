@@ -32,7 +32,14 @@ const links = [
     {links.map((l, i) => (
       <>
         <a class:list={['btn', l.cls]} href={l.href} rel={l.rel} aria-label={l.label}>
-          <Icon name={l.icon} />
+          {l.icon === 'home' ? (
+            /* The house inline, split at the eaves, so its door can fill and its roof lag (home.svg, same outline). */
+            <svg class="icon hm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path class="door" d="M9 22l.002-4.002c0-.93.001-1.396.153-1.763a2 2 0 0 1 1.083-1.083C10.605 15 11.07 15 12.001 15c.931 0 1.396 0 1.764.152a2 2 0 0 1 1.083 1.083C15 16.603 15 17.068 15 17.999V22" />
+              <path class="roof" d="M3.407 8.154c.406-.835 1.165-1.427 2.681-2.612l1-.78C9.448 2.92 10.628 2 12 2c1.372 0 2.552.921 4.912 2.762l1 .781c1.516 1.184 2.274 1.776 2.681 2.61" />
+              <path class="walls" d="M3.407 8.154C3 8.988 3 9.952 3 11.88v2.092c0 3.785 0 5.677 1.172 6.853C5.343 22 7.229 22 11 22h2c3.771 0 5.657 0 6.828-1.176C21 19.648 21 17.756 21 13.972V11.88c0-1.928 0-2.892-.407-3.727" />
+            </svg>
+          ) : <Icon name={l.icon} />}
           <span class="tip" aria-hidden="true">{l.tip}</span>
         </a>
         {i === 1 && (
@@ -69,6 +76,15 @@ const links = [
       try { from = prev ? new URL(prev).pathname : document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname : ''; } catch {}
       if (from === '/' && history.length > 1) { e.preventDefault(); history.back(); }
     });
+
+    // Home hop: one-shot on pointer entry, so it always lands.
+    const homeA = nav.querySelector<HTMLAnchorElement>('a.home'), hm = homeA?.querySelector<SVGSVGElement>('.hm');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    homeA?.addEventListener('pointerenter', () => {
+      if (!hm || !fine.matches || calm.matches || hm.classList.contains('hop')) return;
+      hm.classList.add('hop');
+    });
+    hm?.addEventListener('animationend', (e) => { if (e.target === hm) hm.classList.remove('hop'); });
 
     const pill = nav.querySelector<HTMLElement>('[data-pill]')!;
     let first = true;
@@ -155,16 +171,37 @@ const links = [
   .btn, .pill :global(.theme) { width: var(--btn); height: var(--btn); }
   .btn {
     position: relative; display: grid; place-items: center; border-radius: 50%;
-    color: var(--soft); transition: background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out;
+    color: var(--soft); transition: background-color 150ms ease-out, color 150ms ease-out, scale 180ms var(--ease-snap);
   }
   .btn:is(:hover, :focus-visible), .pill :global(.theme:is(:hover, :focus-visible)) { background: var(--hover); color: var(--text); }
-  .btn:active { scale: 0.96; }
+  /* Press: down fast (100 ms), released a little softer (180 ms), the site's one press rule. */
+  .btn:active { scale: 0.96; transition-duration: 150ms, 150ms, 100ms; }
   .btn :global(.icon) { width: 1.125rem; height: 1.125rem; transition: transform 250ms var(--ease-out); }
   /* Arrows lean toward where they lead (pointer devices only: no sticky hover on touch). */
   @media (hover: hover) and (pointer: fine) {
     .prev:hover :global(.icon) { transform: translateX(-0.125rem); }
     .next:hover :global(.icon) { transform: translateX(0.125rem); }
   }
+  /* Home on hover, "In + hop" (author's pick, 2026-12-10, over Lift, Hop and Someone's in; the door
+     versions read as dirt at 18 px; spec by Fable 5.2): the door fills solid, as if someone were in,
+     and the house hops once — squash, jump, land, the roof lagging like a lid (440 ms). The hop is
+     one-shot (script), so it always lands, even when the pointer leaves mid-air. */
+  .hm { overflow: visible; transform-origin: 50% 91.67%; }
+  .roof { transform-box: view-box; transform-origin: 12px 8px; }
+  .hm .door { fill: currentColor; fill-opacity: 0; transition: fill-opacity 100ms linear; }
+  @media (hover: hover) and (pointer: fine) {
+    .home:hover .door { fill-opacity: 1; transition: fill-opacity 120ms linear; }
+    .hm.hop { animation: hm-hop 440ms both; }
+    .hm.hop .roof { animation: hm-lid 440ms both; }
+  }
+  @keyframes hm-hop {
+    0% { transform: none; }
+    18% { transform: scale(1.06, 0.9); animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); }
+    50% { transform: translateY(-2.25px) scale(0.96, 1.06); animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0); }
+    78% { transform: translateY(0) scale(1.08, 0.9); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+    100% { transform: none; }
+  }
+  @keyframes hm-lid { 0%, 18% { transform: none; } 50% { transform: translateY(-1.5px); } 85%, 100% { transform: none; } }
 
   /* Reading progress between the arrows: a 40px track; the fill slides in from the left
      (translate keeps its rounded leading edge). 0 when the article's top meets the top
@@ -175,8 +212,9 @@ const links = [
     padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
     width: 0; margin-inline: 0; border-radius: calc(var(--btn) / 2); opacity: 0; visibility: hidden;
     transition: width 350ms var(--glide), margin 350ms var(--glide), opacity 200ms ease-out, visibility 0s linear 350ms,
-      background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out;
+      background-color 150ms ease-out, color 150ms ease-out, scale 180ms var(--ease-snap);
   }
+  .top:active { transition-duration: 350ms, 350ms, 200ms, 0s, 150ms, 150ms, 100ms; }
   .top:is(:hover, :focus-visible) { background: var(--hover); }
   [data-floating] .top { width: 3.25rem; margin-inline: 0.125rem; opacity: 1; visibility: visible; transition-delay: 0s, 0s, 60ms, 0s, 0s, 0s, 0s; }
   .progress {
@@ -218,7 +256,9 @@ const links = [
     .top, .progress, .top :global(.icon) { transition: opacity 150ms linear, visibility 0s; }
     .top:is(:hover, :focus-visible) .progress { scale: none; }
     .top :global(.icon) { transform: none; }
-    .btn :global(.icon), .tip { transition: opacity 150ms linear; }
+    .btn :global(.icon), .tip, .hm path { transition: opacity 150ms linear; }
+    .home:hover .hm path { transform: none !important; }
+    .hm, .hm .roof { animation: none !important; transform: none !important; }
     .btn:active { scale: none; }
     .btn:is(:hover, :active) :global(.icon), .tip, .btn:is(:hover, :focus-visible) .tip { transform: none; }
   }

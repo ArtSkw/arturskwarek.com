@@ -96,7 +96,7 @@ const dev = import.meta.env.DEV;
         const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
         const split = () => matchMedia('(min-width: 64rem) and (min-height: 40rem)').matches;
         const plate = (here, there) => {
-          if (home(here) && slug(there)) return document.querySelector(`a.preview[href="/projects/${slug(there)}/"] > .surface`);
+          if (home(here) && slug(there)) return document.querySelector(`a.preview[href="/projects/${slug(there)}/"] > .press > .surface`);
           if (slug(here) && home(there)) return document.querySelector('.chapter .bleed > :first-child');
           return null;
         };
@@ -233,6 +233,7 @@ const dev = import.meta.env.DEV;
     </main>
     {!bare && <Footer end={isCase} />}
     <script>import '../scripts/fetch-ahead';</script>
+    <script is:inline>document.addEventListener('touchstart', function () {}, { passive: true });</script>
   </body>
 </html>
 

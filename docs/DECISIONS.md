@@ -25,6 +25,36 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-10 (after launch: motion polish)
+
+- **Card hover "Tray"** (author's pick over Rise and One piece; three directions by Fable 5.2): on
+  fine pointers the plate slides up from below the card's edge (240 ms in, 160 ms out,
+  `--ease-drawer`), never fading; its text rides with it. Work and side-project cards alike. The glass
+  blur is always set on the plate and the plate is `visibility: hidden` at rest, so the blur is ready
+  before the first frame (Safari built it on frame one when it was switched on with the hover, the
+  likely cause of the "sloppy" feel) and costs no scrolled frame. Focus shows it at once; reduced
+  motion fades it in place.
+- **Press everywhere**: buttons and icon buttons `scale: 0.96`, down in 100 ms, back in 180 ms
+  (`--ease-snap`); the visuals' play/pause toggles move from 0.92 to 0.96. Cards: their content (an
+  inner `.press` wrapper, not the link) and lift sink 1.5% (side projects 2%); a click on a work card
+  holds the press until the page swaps, so the Plate transition grows from what is on screen. iOS:
+  a document touch listener makes `:active` work; no tap highlight on these controls.
+- **Theme toggle "Weather"** (author's pick over Breath and Eclipse): now and then a cloud drifts past
+  the sun, or a comet crosses the moon; first beat 3 s after load, then every 10 ± 2 s, at most 6 per
+  page view (author: more often than the first 18 s), only when idle, in view and not in the floating
+  pill; none after a click or with reduced motion. The click is a sunset (old icon sinks, new one
+  rises from above, clipped by the button's circle).
+- **Theme toggle hover "In character"** (author's pick over Hop and Somersault; replaces the plain
+  −20° turn): the sun's disc or the moon fills solid; the sun beams while hovered (rays turn 45° and
+  grow 12%, the disc swells 10%, both ease back on leaving); the moon rocks once like a cradle (640 ms).
+- **Footer wave "Two currents"** (author's pick over Swell and Boat): the two lines flow at their own
+  pace, half a wavelength apart, the pair bobs; hovering the line speeds the water up. Paused while
+  the footer is off screen.
+- **Home icon hover "In + hop"** (author's pick over Lift, Hop and Someone's in): the door fills solid
+  and the house hops once (squash, jump, land, the roof lagging like a lid; 440 ms, one-shot on
+  pointer entry). Every door-opening version (narrowing, a leaf, a gap) read as dirt at 18 px:
+  at this size, move or fill what is there, never add thin strokes.
+
 ## 2026-12-08
 
 - **Home "Stages" settled to one form** (author): Focus hand-over (scenes recede to 25% as they

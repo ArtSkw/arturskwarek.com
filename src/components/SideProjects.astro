@@ -1,7 +1,7 @@
 ---
 // Side projects ("after hours"): three cards in one row (one column on phones). The whole card
-// links to the live project (new tab). Hover/focus (fine pointers): the hover bar's dark glass plate
-// (.plate-bar, as ProjectGrid) rises at the card's foot, as tall as the title and the description,
+// links to the live project (new tab). Hover/focus (fine pointers): the hover bar's glass plate
+// (.plate-bar, as ProjectGrid) slides up from below the card's edge ("Tray", 2026-12-10), as tall as the title and the description,
 // the cover in view above it (author, 2026-12-08). Only opacity and transform move. Touch: a bar with
 // the title at the foot, the cover above it; on phones (touch, ≤ 40rem) the cover alone. Reduced
 // motion: fades only.
@@ -21,7 +21,8 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
     {sideProjects.map((s) => (
       <li class="card" data-sp-card>
         <span class="lift" aria-hidden="true"></span>
-        <a href={s.url} class="preview edge" {...newTab}>
+        <a href={s.url} class="preview" {...newTab} data-tap>
+          <div class="press edge">
           <div class="surface">
             <Picture class="cover" src={s.film.poster} formats={['avif', 'webp']} alt="" widths={[480, 720, 1080]} sizes="(min-width: 120rem) 411px, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, 100vw" loading="lazy" />
             <video class="cover" data-sp-film muted playsinline loop preload="none" width="960" height="720" aria-hidden="true">
@@ -33,6 +34,7 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
           <div class="caption plate-bar" data-sp-caption>
             <h3>{s.name}</h3>
             <p>{s.description}</p>
+          </div>
           </div>
           <NewTab />
         </a>
@@ -50,6 +52,15 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
     }
   });
   for (const card of document.querySelectorAll<HTMLElement>('[data-sp-card]')) ro.observe(card.querySelector('[data-sp-caption]')!);
+
+  // Press on touch (a new tab opens, nothing to hold): a short dip on the tap, then release.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-tap]')) {
+    a.addEventListener('click', () => {
+      const card = a.closest('[data-sp-card]')!;
+      card.classList.add('is-tap');
+      setTimeout(() => card.classList.remove('is-tap'), 120);
+    });
+  }
 
   // Trailers: fetched once the card is within a quarter screen of the viewport (a tablet's first screen
   // ends just above them, so arriving on the page fetches none), played only while on screen (≥ 20% of it). The poster (frame 0)
@@ -102,6 +113,12 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
   /* The card (li) carries the state. */
   .card { position: relative; min-width: 0; border-radius: var(--radius); isolation: isolate; container: card / inline-size; --bar: 3.25rem; }
   .preview { position: relative; display: block; height: 100%; border-radius: inherit; overflow: hidden; text-decoration: none; }
+  /* Press (as ProjectGrid, 2% on these smaller cards): content and lift sink; the link never shrinks. */
+  .press { position: relative; height: 100%; border-radius: inherit; transition: scale 200ms var(--ease-snap); }
+  @media (hover: hover) and (pointer: fine) {
+    .preview:active .press, .card:has(> .preview:active) .lift { scale: 0.98; transition-duration: 100ms; }
+  }
+  .card.is-tap :is(.press, .lift) { scale: 0.98; transition-duration: 100ms; }
   .surface { position: relative; aspect-ratio: 4 / 3; border-radius: inherit; background: var(--surface); overflow: hidden; }
   .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   @media (scripting: none) { video.cover { display: none; } }
@@ -110,7 +127,7 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
   /* ---- Card edge and lift (as ProjectGrid.astro) ---- */
   .lift {
     position: absolute; inset: 0; z-index: -1; border-radius: var(--radius); pointer-events: none;
-    box-shadow: var(--glass-shadow); opacity: 0; transition: opacity 150ms ease-out;
+    box-shadow: var(--glass-shadow); opacity: 0; transition: opacity 120ms ease-out, scale 200ms var(--ease-snap);
   }
 
   /* ---- Caption: the hover bar's plate (as ProjectGrid), 6 px inside the card's foot, as tall as
@@ -118,9 +135,8 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
   .caption {
     position: absolute; z-index: 2; inset: auto 6px 6px 6px; padding: 12px 14px 12px 12px; /* optically even (as ProjectGrid) */
     display: grid; gap: 0.25rem; border-radius: calc(var(--radius) - 6px);
-    opacity: 0; transform: translateY(8px); transition: opacity 150ms ease-out, transform 150ms ease-out;
+    opacity: 0;
   }
-  .caption > * { opacity: 0; transform: translateY(4px); transition: opacity 150ms ease-out, transform 150ms ease-out; }
   .caption h3 { margin: 0; font-size: var(--fs-5); line-height: 1.25; font-weight: var(--fw-medium); color: var(--plate-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .caption p {
     margin: 0; font-size: var(--fs-3); line-height: var(--lh-snug); color: var(--plate-soft); text-wrap: pretty;
@@ -133,33 +149,41 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
   .preview:focus-visible { outline: none; }
   .card:has(.preview:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
 
-  /* Hover (fine pointers) and keyboard focus: the plate rises 8 px (240 ms), the title, then the
-     description, follow; out in 150 ms (as ProjectGrid). */
+  /* Hover (fine pointers), "Tray" (as ProjectGrid): the plate slides up (never fading) from below the
+     card's edge, 240 ms in, 160 ms out; keyboard focus shows it at once. */
   @media (hover: hover) and (pointer: fine) {
-    .card:hover .lift { opacity: 1; transition-duration: 240ms; }
-    .card:hover .caption { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
-    .card:hover .caption > * { opacity: 1; transform: none; transition: opacity 180ms var(--ease-out) 60ms, transform 180ms var(--ease-out) 60ms; }
-    .card:hover .caption > p { transition-delay: 100ms; }
+    .lift, .caption { will-change: transform, opacity; }
+    .caption {
+      opacity: 1; visibility: hidden; transform: translateY(calc(100% + 6px));
+      transition: transform 160ms var(--ease-drawer), visibility 0s linear 160ms;
+    }
+    .card:hover .caption { visibility: visible; transform: none; transition: transform 240ms var(--ease-drawer), visibility 0s; }
+    .card:hover .lift { opacity: 1; transition: opacity 180ms ease-out, scale 200ms var(--ease-snap); }
   }
-  .card:has(:focus-visible) .lift { opacity: 1; }
-  .card:has(:focus-visible) :is(.caption, .caption > *) { opacity: 1; transform: none; }
+  .card:has(:focus-visible) .lift { opacity: 1; transition: none; }
+  .card:has(:focus-visible) .caption { opacity: 1; visibility: visible; transform: none; transition: none; }
 
   /* Touch: no hover, so a bar with the title is simply there and the cover ends above it; the
      description stays for screen readers. */
   @media (hover: none) {
     .caption { padding: 12px 14px 10px 12px; }
-    .caption, .caption > * { opacity: 1; transform: none; }
+    .caption { opacity: 1; }
     .caption p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .cover { height: calc(100% - var(--bar) - 6px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .caption, .caption > *, .lift { transform: none !important; transition: opacity 150ms linear !important; }
+    .caption, .lift { transform: none !important; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
+    .press, .lift { scale: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+    .caption { opacity: 0; }
+    .card:is(:hover, :has(:focus-visible)) .caption { opacity: 1; transition-delay: 0s !important; }
   }
   /* Phones (touch, narrow): the cover alone fills the card — no caption (as the work grid). The
      title and description stay in the link for screen readers (opacity 0 keeps them in the
      accessibility tree). Placed last so it wins. */
   @media (hover: none) and (max-width: 40rem) {
     .cover { bottom: 0; height: 100%; }
-    .caption, .caption > * { opacity: 0 !important; }
+    .caption { opacity: 0 !important; }
   }
 </style>
