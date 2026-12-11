@@ -110,8 +110,8 @@ const dev = import.meta.env.DEV;
         addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a) lastTo = path(a.href); }, true);
         // Cover and visual start-up waits for the transition (they start from IntersectionObserver
         // callbacks, and building their animations is the heaviest work a page does): observe() is
-        // queued until the view transition finishes (at most 1.5 s), or the home intro's face has
-        // landed, so the motion owns the frames.
+        // queued until the view transition finishes (at most 1.5 s), or the home intro's message has
+        // been written (intro-done), so the motion owns the frames.
         if ('onpagereveal' in window) {
           const IO = IntersectionObserver.prototype, observe = IO.observe, queue = [];
           let open = false;
@@ -120,9 +120,11 @@ const dev = import.meta.env.DEV;
           const drain = () => { const q = queue.shift(); if (!q) return; observe.call(q[0], q[1], q[2]); idle(drain, { timeout: 120 }); };
           const flush = () => { if (open) return; open = true; IO.observe = observe; drain(); };
           IO.observe = function (el, o) { if (open) return observe.call(this, el, o); queue.push([this, el, o]); };
-          // The home intro holds them too, until the face has landed (Hero.astro sends intro-landed;
-          // 9 s at most, the intro's own fail-safe): the reel and its close get the main thread.
-          document.addEventListener('intro-landed', flush, { once: true });
+          // The home intro holds them too, until the message has been written (Hero.astro sends
+          // intro-done; 9 s at most, the intro's own fail-safe): the reel, its close and the bubbles get
+          // the main thread (2026-12-11: building the covers as the face landed made the bubbles stutter
+          // on phones).
+          document.addEventListener('intro-done', flush, { once: true });
           addEventListener('pagereveal', (e) => {
             if (e.viewTransition) { e.viewTransition.finished.finally(flush); setTimeout(flush, 1500); }
             else if (root.classList.contains('intro')) setTimeout(flush, 9000);

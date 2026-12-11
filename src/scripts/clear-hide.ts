@@ -10,7 +10,7 @@
 // Left alone: elements with an inline visibility of their own or a CSS animation, effects whose keyframes or
 // timing this doesn't model (iterationStart, reverse, effect easing, composite, a visibility track, keyframes
 // without offsets 0 and 1). The timing of an effect is read once (the covers never update it).
-const TICK = 150, LOOK = 1000;
+const TICK = 250, LOOK = 1000; // (TICK 150 → 250, 2026-12-11: still ≥ 750 ms ahead of every fade-in, 40 % less work)
 
 type Info = { offs: number[]; op: number[]; d: number; n: number; delay: number; end: number; back: boolean; fwd: boolean } | null;
 const cache = new WeakMap<AnimationEffect, Info>();
@@ -97,6 +97,16 @@ const hide = (el: HTMLElement, list: List) => { hidden.set(el, list); el.style.v
 // (only if it is still ours: code that set visibility meanwhile owns it)
 const show = (el: HTMLElement) => { hidden.delete(el); if (el.style.visibility === 'hidden') el.style.removeProperty('visibility'); };
 
+// A paused cover (off screen) holds still, so its verdict from the last tick still stands: an element whose
+// animations are all paused at the same times as then is not judged again (2026-12-11: judging all ~400 every
+// tick cost ~10 ms of every 150 on a phone, 35–49 ms at 4× CPU; most of them are paused).
+const last = new WeakMap<HTMLElement, { sig: string; ok: boolean }>();
+const still = (anims: Animation[]) => {
+  let sig = '';
+  for (const a of anims) { if (a.playState !== 'paused') return ''; sig += `${a.currentTime}|`; }
+  return sig + anims.length;
+};
+
 // Every TICK: hide what stays clear for LOOK ms, show what doesn't.
 const tick = () => {
   const by = new Map<HTMLElement, Animation[]>();
@@ -107,10 +117,13 @@ const tick = () => {
   for (const el of [...hidden.keys()]) if (!by.has(el)) show(el);
   for (const [el, anims] of by) {
     const mine = hidden.has(el);
+    const sig = still(anims), prev = sig ? last.get(el) : undefined;
+    if (prev && prev.sig === sig && prev.ok === mine) continue; // paused as it was: the verdict stands
     const list = (mine || el.style.visibility === '') && follow(anims);
     const ok = !!list && clear(el, list, LOOK);
     if (ok) { if (mine) hidden.set(el, list as List); else hide(el, list as List); }
     else if (mine) show(el);
+    if (sig) last.set(el, { sig, ok }); else last.delete(el);
   }
   if (hidden.size) frame();
 };
@@ -137,5 +150,7 @@ const frame = () => { if (!raf) raf = requestAnimationFrame(guard); };
 let timer = 0;
 const run = () => { tick(); timer = window.setTimeout(run, TICK); };
 const toggle = () => { clearTimeout(timer); if (document.visibilityState === 'visible') run(); };
-document.addEventListener('visibilitychange', toggle);
-toggle();
+// Not during the home intro: nothing is built yet, and the bubbles own the frames (Hero.astro sends intro-done).
+const begin = () => { document.addEventListener('visibilitychange', toggle); toggle(); };
+if (document.documentElement.classList.contains('intro')) document.addEventListener('intro-done', begin, { once: true });
+else begin();

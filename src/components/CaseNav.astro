@@ -29,20 +29,29 @@ const links = [
 <header class="cnav" data-cnav>
   <span class="sentinel" data-cnav-sentinel aria-hidden="true"></span>
   <nav class="pill" aria-label="Site" data-pill>
-    {links.map((l, i) => (
+    {/* The pill's look lives on two plates (the tile at rest, the glass afloat), so the morph only
+        moves and fades layers; the buttons sit in two sides that part to open the progress slot. */}
+    <span class="plate rest" aria-hidden="true"></span>
+    <span class="plate glass" aria-hidden="true"></span>
+    {[links.slice(0, 2), links.slice(2)].map((group, g) => (
       <>
-        <a class:list={['btn', l.cls]} href={l.href} rel={l.rel} aria-label={l.label}>
-          {l.icon === 'home' ? (
-            /* The house inline, split at the eaves, so its door can fill and its roof lag (home.svg, same outline). */
-            <svg class="icon hm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path class="door" d="M9 22l.002-4.002c0-.93.001-1.396.153-1.763a2 2 0 0 1 1.083-1.083C10.605 15 11.07 15 12.001 15c.931 0 1.396 0 1.764.152a2 2 0 0 1 1.083 1.083C15 16.603 15 17.068 15 17.999V22" />
-              <path class="roof" d="M3.407 8.154c.406-.835 1.165-1.427 2.681-2.612l1-.78C9.448 2.92 10.628 2 12 2c1.372 0 2.552.921 4.912 2.762l1 .781c1.516 1.184 2.274 1.776 2.681 2.61" />
-              <path class="walls" d="M3.407 8.154C3 8.988 3 9.952 3 11.88v2.092c0 3.785 0 5.677 1.172 6.853C5.343 22 7.229 22 11 22h2c3.771 0 5.657 0 6.828-1.176C21 19.648 21 17.756 21 13.972V11.88c0-1.928 0-2.892-.407-3.727" />
-            </svg>
-          ) : <Icon name={l.icon} />}
-          <span class="tip" aria-hidden="true">{l.tip}</span>
-        </a>
-        {i === 1 && (
+        <span class:list={['side', g ? 'r' : 'l']}>
+          {group.map((l) => (
+            <a class:list={['btn', l.cls]} href={l.href} rel={l.rel} aria-label={l.label}>
+              {l.icon === 'home' ? (
+                /* The house inline, split at the eaves, so its door can fill and its roof lag (home.svg, same outline). */
+                <svg class="icon hm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path class="door" d="M9 22l.002-4.002c0-.93.001-1.396.153-1.763a2 2 0 0 1 1.083-1.083C10.605 15 11.07 15 12.001 15c.931 0 1.396 0 1.764.152a2 2 0 0 1 1.083 1.083C15 16.603 15 17.068 15 17.999V22" />
+                  <path class="roof" d="M3.407 8.154c.406-.835 1.165-1.427 2.681-2.612l1-.78C9.448 2.92 10.628 2 12 2c1.372 0 2.552.921 4.912 2.762l1 .781c1.516 1.184 2.274 1.776 2.681 2.61" />
+                  <path class="walls" d="M3.407 8.154C3 8.988 3 9.952 3 11.88v2.092c0 3.785 0 5.677 1.172 6.853C5.343 22 7.229 22 11 22h2c3.771 0 5.657 0 6.828-1.176C21 19.648 21 17.756 21 13.972V11.88c0-1.928 0-2.892-.407-3.727" />
+                </svg>
+              ) : <Icon name={l.icon} />}
+              <span class="tip" aria-hidden="true">{l.tip}</span>
+            </a>
+          ))}
+          {g === 1 && <ThemeToggle />}
+        </span>
+        {g === 0 && (
           <button class="btn top" type="button" aria-label="Back to top" data-top>
             <span class="progress" aria-hidden="true"><i data-progress></i></span>
             <Icon name="arrow-up" />
@@ -51,7 +60,6 @@ const links = [
         )}
       </>
     ))}
-    <ThemeToggle />
   </nav>
 </header>
 
@@ -135,38 +143,64 @@ const links = [
   }
   .sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1.5rem; }
   /* Rest: a tile in the bubble's colour. Floating: the same box, a touch smaller, lifted,
-     turned to glass. Corners stay concentric with the round buttons in both states:
-     outer radius = button radius + padding. Buttons are 40px (44px on touch screens). */
+     turned to glass, the progress slot open between the arrows. Corners stay concentric with the
+     round buttons in both states: outer radius = button radius + padding. Buttons are 40px (44px
+     on touch screens).
+     Compositor-only (2026-12-11): animating the pill's padding, radius, slot width, background,
+     shadow or blur repainted it every frame, and on a case study with live visuals every repaint
+     re-layers the whole page (Cash, 390 px at 4x CPU: ~290 ms of paint and layering over the 350 ms
+     morph, stutter on phones). Now the pill keeps its floating layout and the morph moves and fades
+     layers: the sides part to open the slot, and two plates crossfade, each at its own size and
+     scaled to the other's, so the outline grows as one shape (the stretch shows only while a plate
+     is fading out). Sizes in rem from --b, the button in rem: afloat 4 buttons + 4.5rem wide,
+     b + 0.5rem tall; at rest the slot (3.25rem) is shut and the padding is 0.125rem more. */
   .pill {
-    --btn: 2.5rem; --pad: 0.375rem;
+    --b: 2.5; --btn: calc(var(--b) * 1rem);
+    --wf: calc(4 * var(--b) + 4.5); --wr: calc(var(--wf) - 3.25); --hf: calc(var(--b) + 0.5); --hr: calc(var(--b) + 0.75);
     --hover: color-mix(in srgb, var(--text) 7%, transparent);
-    /* Centred by layout (both insets 0, auto margins, fit-content), not by translate(-50%): the pill
-       widens as it floats (the progress track opens), and Safari ran the -50% on the compositor from
-       the narrow width, so the pill grew to the right and snapped back to the centre at the end. Now
-       it widens from its middle every frame, and translate only lifts it (a fixed length). */
-    position: absolute; top: 1.25rem; left: 0; right: 0; margin-inline: auto; width: fit-content; translate: 0 0;
-    display: flex; align-items: center; gap: 0.125rem; padding: var(--pad); border-radius: calc(var(--btn) / 2 + var(--pad));
-    background: var(--surface); box-shadow: none;
-    transition: translate 350ms var(--glide), padding 350ms var(--glide), border-radius 350ms var(--glide),
-      background-color 250ms ease-out, box-shadow 250ms ease-out, backdrop-filter 250ms ease-out;
+    /* Centred by layout (both insets 0, auto margins, fit-content), translate only lifts it. Its
+       box is the floating one; the tile at rest reaches 0.125rem past it (top: same place as ever). */
+    position: absolute; top: 1.375rem; left: 0; right: 0; margin-inline: auto; width: fit-content; translate: 0 0;
+    display: flex; align-items: center; gap: 0.125rem; padding: 0.25rem;
+    transition: translate 350ms var(--glide);
   }
-  @media (pointer: coarse) { .pill { --btn: 2.75rem; } }
+  @media (pointer: coarse) { .pill { --b: 2.75; } }
   .live .pill { position: fixed; }
   .instant, .instant * { transition: none !important; }
-  [data-floating] .pill {
-    --pad: 0.25rem;
-    translate: 0 -0.5rem;
-    /* The site's glass (global --glass-* tokens, same as the project-card hover mat): light
-       catches the top edge, a softer glint the bottom; a soft shadow lifts it. No hairline. */
+  [data-floating] .pill { translate: 0 -0.625rem; }
+
+  .plate { position: absolute; pointer-events: none; transition: opacity 200ms linear 80ms, scale 350ms var(--glide); }
+  .plate.rest {
+    inset: -0.125rem 1.625rem; border-radius: calc(var(--btn) / 2 + 0.375rem); background: var(--surface);
+  }
+  /* The site's glass (global --glass-* tokens, same as the project-card hover mat): light catches
+     the top edge, a softer glint the bottom; a soft shadow lifts it. No hairline. Hidden at rest
+     (visibility, so its blur costs nothing while it waits). */
+  .plate.glass {
+    inset: 0; border-radius: calc(var(--btn) / 2 + 0.25rem);
     background: var(--glass-bg);
     /* Prefixed first: the minifier keeps only the last of the two when they use var(). */
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     box-shadow: inset 0 1px 1px var(--glass-spec), inset 0 -1px 2px var(--glass-spec-soft), var(--glass-shadow-soft);
+    opacity: 0; visibility: hidden; scale: calc(var(--wr) / var(--wf)) calc(var(--hr) / var(--hf));
+    transition: opacity 200ms linear 80ms, scale 350ms var(--glide), visibility 0s linear 350ms;
   }
+  /* The plate coming in leads (220 ms, out of the gate), the one going out follows, so the pill
+     never thins in between. */
+  [data-floating] .plate.rest { opacity: 0; scale: calc(var(--wf) / var(--wr)) calc(var(--hf) / var(--hr)); }
+  [data-floating] .plate.glass { opacity: 1; visibility: visible; scale: 1; transition: opacity 220ms var(--ease-out), scale 350ms var(--glide), visibility 0s; }
+  .cnav:not([data-floating]) .plate.rest { transition: opacity 220ms var(--ease-out), scale 350ms var(--glide); }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    [data-floating] .pill { background: color-mix(in srgb, var(--bg) 90%, transparent); }
+    .plate.glass { background: color-mix(in srgb, var(--bg) 90%, transparent); }
   }
-
+  /* At rest the sides close over the shut slot (half of slot + its margins + one gap each). */
+  .side { display: flex; align-items: center; gap: 0.125rem; transition: translate 350ms var(--glide); }
+  .side.l { translate: 1.75rem 0; }
+  .side.r { translate: -1.75rem 0; }
+  [data-floating] .side { translate: 0 0; }
+  /* Layers ready before the first scroll, so the morph starts without re-layering the page. */
+  .live :is(.plate, .side) { will-change: transform, opacity; }
+  .live .top { will-change: transform, opacity; }
 
   .btn, .pill :global(.theme) { width: var(--btn); height: var(--btn); }
   .btn {
@@ -210,13 +244,15 @@ const links = [
      the track gives way to an up arrow. */
   .top {
     padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
-    width: 0; margin-inline: 0; border-radius: calc(var(--btn) / 2); opacity: 0; visibility: hidden;
-    transition: width 350ms var(--glide), margin 350ms var(--glide), opacity 200ms ease-out, visibility 0s linear 350ms,
+    width: 3.25rem; margin-inline: 0.125rem; border-radius: calc(var(--btn) / 2); opacity: 0; visibility: hidden;
+    /* The track grows open from its middle as the sides part. */
+    transform: scaleX(0.3);
+    transition: opacity 200ms ease-out, transform 350ms var(--glide), visibility 0s linear 350ms,
       background-color 150ms ease-out, color 150ms ease-out, scale 180ms var(--ease-snap);
   }
-  .top:active { transition-duration: 350ms, 350ms, 200ms, 0s, 150ms, 150ms, 100ms; }
+  .top:active { transition-duration: 200ms, 350ms, 0s, 150ms, 150ms, 100ms; }
   .top:is(:hover, :focus-visible) { background: var(--hover); }
-  [data-floating] .top { width: 3.25rem; margin-inline: 0.125rem; opacity: 1; visibility: visible; transition-delay: 0s, 0s, 60ms, 0s, 0s, 0s, 0s; }
+  [data-floating] .top { opacity: 1; visibility: visible; transform: none; transition-delay: 60ms, 0s, 0s, 0s, 0s, 0s; }
   .progress {
     position: absolute; top: 50%; left: 50%; width: 2.5rem; height: 0.25rem; margin: -0.125rem 0 0 -1.25rem;
     border-radius: 0.125rem; overflow: hidden; background: color-mix(in srgb, var(--text) 14%, transparent);
@@ -252,8 +288,12 @@ const links = [
   @media (hover: none) { .tip { display: none; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .pill { transition: background-color 150ms linear, box-shadow 150ms linear; }
+    /* The plates fade where they stand; the sides and the slot are in place at once. */
+    .pill, .side { transition: none; }
+    .plate { scale: none !important; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
+    [data-floating] .plate.glass { transition-delay: 0s !important; }
     .top, .progress, .top :global(.icon) { transition: opacity 150ms linear, visibility 0s; }
+    .top { transform: none; }
     .top:is(:hover, :focus-visible) .progress { scale: none; }
     .top :global(.icon) { transform: none; }
     .btn :global(.icon), .tip, .hm path { transition: opacity 150ms linear; }

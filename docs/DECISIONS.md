@@ -25,6 +25,22 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-11 (smoothness: intro bubbles, case-study pill)
+
+- **Intro bubbles get the main thread** (author: the bubbles after the avatar lands sometimes
+  stuttered, mostly on phones). Measured: the covers' build (held observers released on
+  `intro-landed`) and `clear-hide`'s ticks (~400 animations judged every 150 ms) ran inside the
+  bubble sequence. Now both wait for `intro-done`, sent when the message is written; `clear-hide`
+  reuses its verdict for paused elements and ticks every 250 ms (gate `clear-hide-check.mjs`: 0
+  missed at 390 and 1440).
+- **The pill morphs on the compositor** (author: the top nav turning into the floating pill
+  lagged on Cash and Payments). Animating padding, radius, slot width, background, shadow or blur
+  repainted the pill, and with live visuals on the page every repaint re-layers the whole page.
+  Now the pill's layout is fixed and only transform and opacity move: the tile and the glass are
+  two plates that crossfade, each scaled toward the other's size; the button sides part; the
+  progress slot scales open. Same look at rest and afloat (pixel-identical). Lesson: on pages
+  with visuals, UI motion animates transform and opacity only.
+
 ## 2026-12-10 (after launch: motion polish)
 
 - **Card hover "Tray"** (author's pick over Rise and One piece; three directions by Fable 5.2): on

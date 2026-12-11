@@ -101,6 +101,9 @@ import { site, intro, availability, newTab } from '../data/site';
         if (Math.abs(dy) > 1) hero.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
       }
       document.dispatchEvent(new Event('intro-landed'));
+      // The message has been written (its last pop settles ~140 ms from now): only now may the covers
+      // start building (Base.astro), so the bubbles never share their frames with that work.
+      setTimeout(() => document.dispatchEvent(new Event('intro-done')), e ? 0 : 200);
       if (!started || (e && !landed)) { anims.forEach((a) => a.pause()); swap(e ? 200 : 0); }
       else if (rv && !rv.ended) rv.addEventListener('ended', () => swap(150), { once: true });
       else swap(150);
@@ -212,7 +215,7 @@ import { site, intro, availability, newTab } from '../data/site';
         anims.push(reel.animate(close$, o));
         setTimeout(() => {
           landed = true;
-          // Covers and visuals start building only now (Base.astro holds their observers).
+          // (Covers and visuals wait for intro-done, after the message: Base.astro holds their observers.)
           document.dispatchEvent(new Event('intro-landed'));
         }, T.dur);
       };

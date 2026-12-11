@@ -54,6 +54,19 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
   compression), +1.4 KB gzip per page, bundles unchanged. Not yet felt in real Safari or on an
   iPhone: the Tray hover's 20 px blur over a live cover is the one to watch (12 px is the next step).
 
+## Smoothness pass (2026-12-11; details in `DECISIONS.md`)
+
+- Home intro: covers start building (Base.astro's held observers) and `clear-hide` starts ticking
+  only on `intro-done`, sent ~200 ms after the last bubble pops; `clear-hide` skips paused elements
+  whose times haven't moved and ticks every 250 ms. Bubble window at 390 px, 4x CPU: frames over
+  34 ms 16 → 2, script in long frames 434 → 0 ms; 768 and 1440: none over 50 ms.
+- Case-study pill: the morph is compositor-only (two plates crossfading with scale, sides
+  translating, slot scaling); rest and afloat pixel-identical to before. Cash 390 at 4x, 500 ms of
+  the scroll: paint 244 → 115 ms, layering 210 → 89 ms (a scroll with no morph at all: 81 / 61).
+  Rule: anything that animates over a case study animates transform or opacity only.
+- Measure with Long Animation Frames (`long-animation-frame` entries name the script) and a
+  `devtools.timeline` trace bucketed by Paint / Layerize / TimerFire; LoAF found both causes.
+
 ## Open items
 
 1. **Lighthouse mobile, home: performance 74–83** (gate 95; 77–81 after fetch-ahead). Not the CSS: inlining all stylesheets
@@ -79,13 +92,13 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
 - Dev server: `npx astro dev --background` (port 4321); production check: `npm run build` then
   `npx astro preview`.
 - QA toolkit `scripts/qa/` (README). Headless Chrome:
-  `~/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --remote-debugging-port=<port> --user-data-dir=<scratch>/chrome-prof about:blank`
+  `~/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell --remote-debugging-port=<port> --user-data-dir=<scratch>/chrome-prof about:blank`
   — one port per agent, killed when done.
 - Lighthouse from the npx cache: `~/.npm/_npx/0f94ee7615faf582/node_modules/.bin/lighthouse`. Use
-  Chrome for Testing (`~/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for
+  Chrome for Testing (`~/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for
   Testing.app/Contents/MacOS/Google Chrome for Testing`) as `CHROME_PATH`: the headless shell reports
   NO_LCP on the home page.
-- Memory in Safari's engine: Playwright WebKit (`webkit-2336` in `~/Library/Caches/ms-playwright`,
+- Memory in Safari's engine: Playwright WebKit (`webkit-2388` in `~/Library/Caches/ms-playwright`,
   driven by the playwright-core in the npx cache) with the iPhone 15 device, then
   `footprint -p <pid>` of its `com.apple.WebKit.WebContent` and `.GPU` processes while scrolling
   (match the `ms-playwright` path: Safari's own processes have the same name). RSS and Chrome's
