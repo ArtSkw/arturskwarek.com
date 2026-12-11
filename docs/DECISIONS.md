@@ -40,6 +40,16 @@ Dated log of what the author approved, plus open questions. Newest first.
   two plates that crossfade, each scaled toward the other's size; the button sides part; the
   progress slot scales open. Same look at rest and afloat (pixel-identical). Lesson: on pages
   with visuals, UI motion animates transform and opacity only.
+- **Fixes are universal** (author, after the pill still lagged on Websites: a fix works on every
+  page and every transition, not only the pages named). The lag's cause was shared: every visual
+  starts or builds in an IntersectionObserver callback, the browser runs all of them in one task,
+  and the pill waited in that task behind whichever visual entered as the user scrolled (Websites:
+  the editor, 200 ms at 4x CPU). Now (1) the pill reads the scroll position in the scroll event,
+  so it changes in the frame the page crosses its edge, and (2) Base.astro delivers every
+  observer callback on every page as its own task after the next frame is drawn, so no start-up
+  blocks a frame that UI is answering in. Measured on all six case studies at 390 and 1440: the
+  pill switches 1–8 ms after the crossing frame; during a 206 ms start-up the compositor still
+  drew 12 frames of the morph.
 
 ## 2026-12-10 (after launch: motion polish)
 

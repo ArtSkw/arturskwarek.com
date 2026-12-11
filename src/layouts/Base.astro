@@ -76,6 +76,29 @@ const dev = import.meta.env.DEV;
         addEventListener('pageshow', (e) => { if (e.persisted) apply(); });
       }
     </script>
+    <!-- Observers answer after the frame (2026-12-11, every page). The browser runs all
+         IntersectionObserver callbacks in one task, and the covers and visuals start (play hundreds
+         of animations) or build in theirs: up to 200 ms on a phone, and whatever else was waiting
+         for that task (the nav pill, a hover) waited with it, on whichever page a visual happened to
+         enter as the user scrolled. Now each callback runs as its own task after the next frame is
+         drawn, so what the scroll changed this frame is painted first and no start-up blocks it. A
+         frame late is nothing for any of them (they start, pause or fetch ahead). -->
+    <script is:inline>
+      {
+        const Native = window.IntersectionObserver;
+        if (Native) {
+          // After the next frame (or 100 ms, a hidden tab draws none), then a task of its own.
+          const later = (fn) => {
+            let done = false;
+            const go = () => { if (!done) { done = true; setTimeout(fn, 0); } };
+            requestAnimationFrame(go); setTimeout(go, 100);
+          };
+          window.IntersectionObserver = class extends Native {
+            constructor(cb, options) { super((entries, observer) => later(() => cb(entries, observer)), options); }
+          };
+        }
+      }
+    </script>
     <!-- Page transitions home ↔ case study ("Plate", author's pick 2026-12-09; spec by Fable 5.2;
          CSS in global.css). A cross-document view transition: this script tags the direction and
          names the one shared element, the clicked card's cover on home ↔ the case study's first

@@ -64,6 +64,11 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
   translating, slot scaling); rest and afloat pixel-identical to before. Cash 390 at 4x, 500 ms of
   the scroll: paint 244 → 115 ms, layering 210 → 89 ms (a scroll with no morph at all: 81 / 61).
   Rule: anything that animates over a case study animates transform or opacity only.
+- Universal (same day): the pill follows the scroll event, not an observer; every
+  IntersectionObserver callback site-wide runs after the next frame in its own task (Base.astro).
+  Checked on all six case studies at 390 and 1440, plus home intro, clear-hide gate, mid-page
+  reload, home ↔ case navigation (animation counts equal to production). Still there: a visual's
+  first start is one main-thread task (up to ~200 ms at 4x CPU); compositor motion runs through it.
 - Measure with Long Animation Frames (`long-animation-frame` entries name the script) and a
   `devtools.timeline` trace bucketed by Paint / Layerize / TimerFire; LoAF found both causes.
 

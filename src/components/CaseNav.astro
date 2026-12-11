@@ -95,16 +95,23 @@ const links = [
     hm?.addEventListener('animationend', (e) => { if (e.target === hm) hm.classList.remove('hop'); });
 
     const pill = nav.querySelector<HTMLElement>('[data-pill]')!;
-    let first = true;
-    new IntersectionObserver(([e]) => {
-      if (first) {
-        // A reload in the middle of the page lands in place, without the glide.
-        first = false;
-        nav.classList.add('live', 'instant');
-        requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.remove('instant')));
-      }
-      nav.toggleAttribute('data-floating', !e.isIntersecting);
-    }).observe(nav.querySelector('[data-cnav-sentinel]')!);
+    // Floating once the sentinel (the nav's top 1.5rem) has scrolled out, read in the scroll event
+    // itself: the pill answers in the very frame the page crosses it, on every page, never queued
+    // behind the observers of the visuals (2026-12-11: on Websites the editor visual started in the
+    // same observer task and held the pill 200 ms at 4x CPU).
+    const sentinel = nav.querySelector<HTMLElement>('[data-cnav-sentinel]')!;
+    let edge = 0, floating: boolean | null = null;
+    const measure = () => { edge = sentinel.getBoundingClientRect().bottom + scrollY; };
+    const check = () => {
+      const f = scrollY > edge;
+      if (f !== floating) { floating = f; nav.toggleAttribute('data-floating', f); }
+    };
+    // A reload in the middle of the page lands in place, without the glide.
+    nav.classList.add('live', 'instant');
+    measure(); check();
+    requestAnimationFrame(() => requestAnimationFrame(() => { check(); nav.classList.remove('instant'); }));
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', () => { measure(); check(); }, { passive: true });
 
     // Reading progress fallback: browsers without CSS scroll timelines get --p from scroll.
     const bar = nav.querySelector<HTMLElement>('[data-progress]');
