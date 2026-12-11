@@ -72,6 +72,15 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
 - Measure with Long Animation Frames (`long-animation-frame` entries name the script) and a
   `devtools.timeline` trace bucketed by Paint / Layerize / TimerFire; LoAF found both causes.
 
+## Theme toggle beats (2026-12-12; details in `DECISIONS.md`)
+
+- Four compositor-only beats, alternating per theme; measured on home, Cash and Twisto at 390 px,
+  4x CPU, scrolling: equal to no beat. Rule: on pages with visuals, animate whole elements by
+  transform/opacity; SVG-internal motion, moving masks, dash offsets and individual `rotate`/`scale`
+  repaint and re-layer the whole page.
+- Pre-existing, not fixed: duplicate SVG ids from Figma-exported phone status bars in the visuals
+  (`Vector`, `Battery`, …), on every page with them.
+
 ## Open items
 
 1. **Lighthouse mobile, home: performance 74–83** (gate 95; 77–81 after fetch-ahead). Not the CSS: inlining all stylesheets

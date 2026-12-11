@@ -9,31 +9,69 @@
 // now and then, so it reads as something to press: by day a small cloud drifts past the sun, at night
 // a comet crosses the moon's hollow. The click is a sunset: the old icon sinks out (160 ms), the new
 // one rises in from above (300 ms, from 80 ms), clipped by the button's circle.
-// Idle beats: first 3 s after load, then every 10 ± 2 s, at most 6 per page view; only while the tab
-// is visible, the button wholly in view, not hovered or focused, no input for 1.5 s, and not in the
-// floating case-study pill (it never plays over reading). None after a click, none with reduced motion.
+// Second beats (2026-12-12, author: more often, and two effects per theme; spec by Fable 5.2): the beats
+// alternate, by day the cloud and "Stretch" (a slow morning stretch: the rays gather, unfurl a quarter
+// turn as the disc swells, hold, and settle; never touching the disc, which read as a cog), at night the
+// comet and "Star" (a bold four-point star pops in the moon's hollow, twinkles once and spins out, the
+// crescent glancing up at it).
+// Idle beats: first 2.5 s after load, then every 6.5 ± 1.5 s, at most 10 per theme; also in the floating
+// case-study pill and while the page scrolls (author, 2026-12-12). Only while the tab is visible, the
+// button wholly in view, not hovered or focused, and 0.6 s after a click, tap or key. A switch of theme
+// gives the new icon 3 s of calm, then its own beats begin (from its first effect). None with reduced
+// motion.
+// Compositor-only (2026-12-12): every moving part is its own layer (an <svg> or a span) and moves by
+// transform and opacity only, so a beat never repaints: on a page with live visuals one repaint re-layers
+// the whole page (a beat played over the scrolling Cash case study cost ~300 ms of layering per second at
+// 4x CPU when it moved shapes inside one SVG). So the cloud's mask stays still: the two rays it covers
+// are their own layer, and the disc is drawn twice under the beat, outside and inside the cloud's shape,
+// the inside part fading as the cloud arrives. The comet is a rounded streak sliding along its line in a
+// clipping slot.
 const uid = `tt${Math.random().toString(36).slice(2, 7)}`;
-const cloud = 'M15 21h5.5a2.5 2.5 0 0 0 .4-4.97A3.5 3.5 0 0 0 14.2 17a2 2 0 0 0 .8 4Z';
+// The cloud (2026-12-12, author: larger, placed so every ray it meets is hidden whole or left whole;
+// the old one left a sliver of the lower ray beside it, which read as a smudge): the original shape at
+// 1.25x, 1.5 left and 1.5 lower. It hides the lower and lower-right rays, clears the right one.
+const cloud = 'M12.0 22.5h6.88a3.12 3.12 0 0 0 0.5-6.21A4.38 4.38 0 0 0 11.0 17.5a2.5 2.5 0 0 0 1.0 5.0Z';
 ---
 
 <button type="button" class="theme" aria-label="Switch to dark mode" hidden data-theme-toggle>
   <span class="glyph" aria-hidden="true">
-    <svg class="ico sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <!-- The cloud's shape, 2 units larger, hides the rays behind it (the tile's colour varies, so no fill). -->
-      <mask id={`${uid}-cm`} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
-        <rect x="-4" y="-4" width="32" height="32" fill="#fff" />
-        <path class="cloud" d={cloud} fill="#000" stroke="#000" stroke-width="4" />
-      </mask>
-      <g mask={`url(#${uid}-cm)`}>
-        <path class="rays" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-        <circle class="disc" cx="12" cy="12" r="4" />
-      </g>
-      <path class="cloud" d={cloud} stroke-width="1.75" stroke-linejoin="round" />
-    </svg>
-    <svg class="ico moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-      <path class="crescent" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
-      <path class="comet" d="M23 1 13 10" pathLength="1" stroke-width="1.5" />
-    </svg>
+    <span class="ico sun">
+      <svg class="rays" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 2.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+      </svg>
+      <!-- The two rays the cloud covers (whole: it never cuts one). -->
+      <svg class="rays under" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 19.5v2M17.3 17.3l1.4 1.4" />
+      </svg>
+      <svg class="disc whole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" /></svg>
+      <!-- Under a cloud beat only: the disc outside the cloud's shape (2 units larger, so the cloud stands
+           clear; crisp edges, so the two halves meet without a seam) and the part inside it. -->
+      <svg class="disc out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <mask id={`${uid}-o`} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
+          <rect x="-4" y="-4" width="32" height="32" fill="#fff" />
+          <path d={cloud} fill="#000" stroke="#000" stroke-width="4" shape-rendering="crispEdges" />
+        </mask>
+        <circle cx="12" cy="12" r="4" mask={`url(#${uid}-o)`} />
+      </svg>
+      <svg class="disc in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <mask id={`${uid}-i`} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
+          <path d={cloud} fill="#fff" stroke="#fff" stroke-width="4" shape-rendering="crispEdges" />
+        </mask>
+        <circle cx="12" cy="12" r="4" mask={`url(#${uid}-i)`} />
+      </svg>
+      <svg class="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d={cloud} /></svg>
+    </span>
+    <span class="ico moon">
+      <svg class="crescent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+      </svg>
+      <!-- The comet's line, (23, 1) → (13, 10): a slot along it (0.75 longer at each end, for the round
+           caps) that clips the streak sliding through. -->
+      <span class="slot"><span class="comet"></span></span>
+      <svg class="star" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+        <path d="M16.5 4.25Q17.3 6.7 19.75 7.5 17.3 8.3 16.5 10.75 15.7 8.3 13.25 7.5 15.7 6.7 16.5 4.25Z" />
+      </svg>
+    </span>
   </span>
   <span class="tip" aria-hidden="true" data-tip>Switch to dark mode</span>
 </button>
@@ -54,51 +92,55 @@ const cloud = 'M15 21h5.5a2.5 2.5 0 0 0 .4-4.97A3.5 3.5 0 0 0 14.2 17a2 2 0 0 0 
 
   // Idle beats (see the header).
   let lastInput = performance.now();
-  for (const ev of ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart'])
+  for (const ev of ['pointerdown', 'keydown', 'touchstart'])
     addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true });
-  const BEAT = { sun: 2050, moon: 520 };
-  const beat = (b: HTMLButtonElement) => {
+  // (Hover only counts under a real pointer: a phone keeps :hover on the button after a tap, which held
+  // every beat after a switch of theme.)
+  const pointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const BEAT = { sun: 2050, sun2: 2000, moon: 520, moon2: 1100 };
+  // The n-th beat of a button: the first effect on even beats, the second on odd ones.
+  const beat = (b: HTMLButtonElement, n: number) => {
     if (b.dataset.beat) return;
-    const kind = isDark() ? 'moon' : 'sun';
+    const kind = `${isDark() ? 'moon' : 'sun'}${n % 2 ? '2' : ''}` as keyof typeof BEAT;
     b.dataset.beat = kind;
     setTimeout(() => { delete b.dataset.beat; }, BEAT[kind] + 50);
   };
 
   for (const b of btns) {
     b.hidden = false;
-    let inView = false, plays = 0, clicked = false;
+    let inView = false, plays = 0, calmUntil = 0;
     new IntersectionObserver(([e]) => { inView = e.intersectionRatio >= 0.99; }, { threshold: [0, 0.99, 1] }).observe(b);
     const ready = () => !still.matches && inView && document.visibilityState === 'visible'
-      && !root.classList.contains('intro') && !b.matches(':hover, :focus-visible') && !b.closest('[data-floating]')
-      && performance.now() - lastInput > 1500;
+      && !root.classList.contains('intro') && !b.matches(':focus-visible') && !(pointer.matches && b.matches(':hover'))
+      && performance.now() - lastInput > 600 && performance.now() > calmUntil;
     const schedule = (ms: number) => setTimeout(() => {
-      if (clicked || plays >= 6) return;
-      if (!ready()) return schedule(1000);
-      plays++;
-      beat(b);
-      schedule(10000 + (Math.random() * 2 - 1) * 2000);
+      if (plays >= 10) return;
+      if (!ready()) return schedule(400);
+      beat(b, plays++);
+      schedule(6500 + (Math.random() * 2 - 1) * 1500);
     }, ms);
-    schedule(3000);
+    schedule(2500);
 
     // Hover: the moon rocks once like a cradle (one-shot, so it always settles); the sun's beaming is a
     // held hover state in CSS.
-    const fine = matchMedia('(hover: hover) and (pointer: fine)');
     b.addEventListener('pointerenter', () => {
-      if (!isDark() || !fine.matches || still.matches || b.dataset.shot) return;
-      const moon = b.querySelector<SVGSVGElement>('.moon')!;
+      if (!isDark() || !pointer.matches || still.matches || b.dataset.shot) return;
+      const moon = b.querySelector<HTMLElement>('.moon')!;
       b.dataset.shot = '1';
       moon.classList.add('rock');
       setTimeout(() => { moon.classList.remove('rock'); delete b.dataset.shot; }, 670);
     });
 
     b.addEventListener('click', () => {
-      clicked = true;
+      // The new icon settles first; its beats start over (the loop stopped if the cap was reached).
+      calmUntil = performance.now() + 3000;
+      if (plays >= 10) { plays = 0; schedule(3000); } else plays = 0;
       const next = isDark() ? 'light' : 'dark';
       root.dataset.theme = next;
       for (const m of metas) m.content = next === 'dark' ? '#0f0f0f' : '#fcfcfc';
       try { sessionStorage.setItem('theme', next); } catch {}
       if (!still.matches) { // sunset / moonrise
-        const sun = b.querySelector<SVGSVGElement>('.sun')!, moon = b.querySelector<SVGSVGElement>('.moon')!;
+        const sun = b.querySelector<HTMLElement>('.sun')!, moon = b.querySelector<HTMLElement>('.moon')!;
         const [out, inn] = next === 'dark' ? [sun, moon] : [moon, sun];
         // `translate`, not `transform`: the hover may still be moving the outgoing icon.
         out.animate([{ translate: '0 0' }, { translate: '0 8px' }], { duration: 160, easing: 'cubic-bezier(0.4, 0, 1, 1)' });
@@ -124,19 +166,22 @@ const cloud = 'M15 21h5.5a2.5 2.5 0 0 0 .4-4.97A3.5 3.5 0 0 0 14.2 17a2 2 0 0 0 
   /* The glyph sits in a circle the button's size, so the sunset is clipped by the button's round
      edge, never by the icon's box. */
   .glyph { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; overflow: hidden; pointer-events: none; }
-  .ico { width: 1.125rem; height: 1.125rem; grid-area: 1 / 1; overflow: visible; }
+  .ico { --u: calc(1.125rem / 24); position: relative; width: 1.125rem; height: 1.125rem; grid-area: 1 / 1; }
+  .ico > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* Layers ready before a beat, so it starts without re-layering the page. */
+  .rays, .disc, .cloud, .crescent, .star, .comet { will-change: transform, opacity; }
 
   /* Hover "In character" (author's pick, 2026-12-10, over Hop and Somersault; spec by Fable 5.2): the
      sun's disc or the moon fills solid (as the Home door). The sun beams, held while hovered: its rays
      turn 45° and grow, its disc swells; both ease back on leaving. The moon rocks once like a cradle. */
-  .rays, .disc { transform-box: view-box; transform-origin: 12px 12px; }
-  .crescent { transform-box: view-box; transform-origin: 12.6px 11.4px; }
-  .disc, .crescent { fill: currentColor; fill-opacity: 0; transition: fill-opacity 100ms linear; }
+  .crescent { transform-origin: 52.5% 47.5%; } /* (12.6, 11.4) */
+  .disc circle, .crescent path { fill: currentColor; fill-opacity: 0; transition: fill-opacity 100ms linear; }
   @media (hover: hover) and (pointer: fine) {
-    .rays, .disc { transition: transform 200ms var(--ease-out), fill-opacity 100ms linear; }
-    .theme:hover .crescent { fill-opacity: 1; transition: fill-opacity 120ms linear; }
+    .rays, .disc { transition: transform 200ms var(--ease-out); }
+    .theme:hover .crescent path { fill-opacity: 1; transition: fill-opacity 120ms linear; }
     .theme:hover .rays { transform: rotate(45deg) scale(1.12); transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .theme:hover .disc { fill-opacity: 1; transform: scale(1.1); transition: transform 280ms cubic-bezier(0.34, 1.36, 0.64, 1), fill-opacity 120ms linear; }
+    .theme:hover .disc { transform: scale(1.1); transition: transform 280ms cubic-bezier(0.34, 1.36, 0.64, 1); }
+    .theme:hover .disc circle { fill-opacity: 1; transition: fill-opacity 120ms linear; }
     .moon.rock .crescent { animation: tt-rock 640ms cubic-bezier(0.37, 0, 0.63, 1) both; }
   }
   @keyframes tt-rock { 0% { transform: none; } 22% { transform: rotate(-24deg); } 48% { transform: rotate(14deg); } 70% { transform: rotate(-7deg); } 88% { transform: rotate(3deg); } 100% { transform: none; } }
@@ -148,20 +193,81 @@ const cloud = 'M15 21h5.5a2.5 2.5 0 0 0 .4-4.97A3.5 3.5 0 0 0 14.2 17a2 2 0 0 0 
     :global(:root:not([data-theme='light'])) .moon { opacity: 1; }
   }
 
-  /* Beats: the cloud drifts in over the lower rays, rests, drifts on; the comet's dash runs along its
-     line (pathLength 1) and fades over its last 30%. */
-  .cloud, .comet { opacity: 0; }
-  .comet { stroke-dasharray: 0.35 1; stroke-dashoffset: 0.35; }
+  /* Beats. Cloud: it drifts in over the lower rays, rests, drifts on; what it covers (two rays, the
+     inside part of the disc) fades as it arrives and returns as it leaves, while the whole disc steps
+     aside for its two halves. */
+  .cloud, .star, .comet, .disc.out, .disc.in { opacity: 0; }
   .theme[data-beat='sun'] .cloud { animation: tt-cloud 2050ms both; }
-  .theme[data-beat='moon'] .comet { animation: tt-comet 520ms cubic-bezier(0.3, 0, 0.2, 1) both, tt-tail 520ms linear both; }
+  .theme[data-beat='sun'] :is(.rays.under, .disc.in) { animation: tt-covered 2050ms both; }
+  .theme[data-beat='sun'] .disc.whole { animation: tt-hide 2050ms both; }
+  .theme[data-beat='sun'] .disc.out { animation: tt-show 2050ms both; }
   @keyframes tt-cloud {
-    0% { opacity: 0; transform: translateX(14px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    0% { opacity: 0; transform: translateX(calc(14 * var(--u))); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
     34% { opacity: 1; transform: none; }
     78% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
-    100% { opacity: 0; transform: translateX(-6px); }
+    100% { opacity: 0; transform: translateX(calc(-6 * var(--u))); }
   }
-  @keyframes tt-comet { from { stroke-dashoffset: 0.35; } to { stroke-dashoffset: -1; } }
-  @keyframes tt-tail { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes tt-covered {
+    0% { opacity: 1; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    22%, 84% { opacity: 0; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    100% { opacity: 1; }
+  }
+  /* (Held for the whole beat: the swap back happens as the beat ends, in one style change.) */
+  @keyframes tt-hide { from, to { opacity: 0; } }
+  @keyframes tt-show { from, to { opacity: 1; } }
+
+  /* Stretch: transform keyframes (individual scale and rotate measured off the compositor here: they
+     re-layered the page every frame). A beat never starts under the pointer, so it doesn't fight the
+     hover. Retimed by Fable 5.2 (2026-12-12, author: 900 ms was too quick to notice): a slow morning
+     stretch, a small gather (320 ms), one long unfurl through a quarter turn (800 ms), a held open pose
+     (280 ms), one 600 ms settle without a bounce. 90°, since a 45° turn of eight rays barely reads at
+     18 px; it ends where it looks like it started. Rays ≥ 0.94, disc ≤ 1.08: they never touch. */
+  .theme[data-beat='sun2'] .rays { animation: tt-stretch-rays 2000ms both; }
+  .theme[data-beat='sun2'] .disc.whole { animation: tt-stretch-disc 2000ms both; }
+  @keyframes tt-stretch-rays {
+    0% { transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+    16% { transform: rotate(-8deg) scale(0.94); animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+    56% { transform: rotate(90deg) scale(1.2); }
+    70% { transform: rotate(90deg) scale(1.2); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    100% { transform: rotate(90deg); }
+  }
+  @keyframes tt-stretch-disc {
+    0% { transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+    16% { transform: scale(0.96); animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+    50% { transform: scale(1.08); }
+    70% { transform: scale(1.08); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    100% { transform: none; }
+  }
+
+  /* Comet: a rounded streak (its dash, 0.35 of the line, plus caps) slides through the slot from
+     before the line's start to past its end, fading over its last 30%. */
+  .slot {
+    position: absolute; left: calc(23 * var(--u)); top: calc(0.25 * var(--u));
+    width: calc(14.95 * var(--u)); height: calc(1.5 * var(--u)); overflow: hidden;
+    transform-origin: 0 50%; transform: rotate(138.01deg) translateX(calc(-0.75 * var(--u)));
+  }
+  .comet {
+    display: block; width: calc(6.21 * var(--u)); height: 100%; border-radius: calc(0.75 * var(--u));
+    background: currentColor; transform: translateX(calc(-6.21 * var(--u)));
+  }
+  .theme[data-beat='moon'] .comet { animation: tt-comet 520ms cubic-bezier(0.3, 0, 0.2, 1) both, tt-tail 520ms linear both; }
+  @keyframes tt-comet { from { transform: translateX(calc(-6.21 * var(--u))); } to { transform: translateX(calc(14.95 * var(--u))); } }
+  @keyframes tt-tail { 0% { opacity: 0; } 6%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* Star: pops in the hollow, dims and comes back once (the twinkle), spins out; the crescent glances
+     up at it (transform, on the compositor). */
+  .star { transform-origin: 68.75% 31.25%; } /* (16.5, 7.5) */
+  .theme[data-beat='moon2'] .star { animation: tt-star 1100ms both; }
+  .theme[data-beat='moon2'] .crescent { animation: tt-glance 1100ms cubic-bezier(0.37, 0, 0.63, 1) both; }
+  @keyframes tt-star {
+    0% { opacity: 0; transform: scale(0) rotate(-45deg); animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1); }
+    24% { opacity: 1; transform: scale(1) rotate(0deg); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+    46% { opacity: 0.5; transform: scale(0.65) rotate(0deg); }
+    66% { opacity: 1; transform: scale(1.08) rotate(0deg); }
+    80% { opacity: 1; transform: scale(1) rotate(0deg); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    100% { opacity: 0; transform: scale(0) rotate(45deg); }
+  }
+  @keyframes tt-glance { 0%, 10% { transform: none; } 34% { transform: rotate(-8deg); } 70%, 100% { transform: none; } }
 
   /* Tooltip: right-aligned under the button so it never leaves the viewport. */
   .tip {
@@ -177,8 +283,8 @@ const cloud = 'M15 21h5.5a2.5 2.5 0 0 0 .4-4.97A3.5 3.5 0 0 0 14.2 17a2 2 0 0 0 
   @media (hover: none) { .tip { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     .ico, .tip { transition: opacity 150ms linear; }
-    .ico, .rays, .disc, .crescent { animation: none !important; transform: none !important; }
-    .disc, .crescent { transition: fill-opacity 150ms linear !important; }
+    .ico, .rays, .disc, .crescent, .star, .cloud, .comet { animation: none !important; transform: none !important; }
+    .disc circle, .crescent path { transition: fill-opacity 150ms linear !important; }
     .theme:active { scale: none; }
     .tip, .theme:is(:hover, :focus-visible) .tip { transform: none; }
   }

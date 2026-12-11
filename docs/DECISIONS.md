@@ -25,6 +25,21 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-12 (theme toggle: second beats, compositor-only)
+
+- **Two beats per theme, alternating** (author; ideas and timing by Fable 5.2): by day the cloud and
+  "Stretch" (2 s: the rays gather, unfurl a quarter turn as the disc swells, hold, settle; first cut
+  at 900 ms was too quick to notice), at night the comet and "Star" (a filled four-point star pops in
+  the moon's hollow, twinkles, spins out; the crescent glances at it). Cloud enlarged 1.25x and moved
+  so every ray it meets is hidden whole or left whole (the old one left a sliver: "a smudge").
+- **Cadence**: first at 2.5 s, then every 6.5 ± 1.5 s, at most 10 per theme; also in the floating
+  pill and while scrolling (author). Held only by hover under a real pointer, focus, or a click, tap
+  or key in the last 0.6 s. After a switch the new icon gets 3 s of calm, then its own beats (phones
+  keep :hover after a tap, which had held them for good).
+- **Compositor-only**: every moving part is its own layer moved by `transform`/`opacity` (no moving
+  mask, no dash offset, no individual `rotate`/`scale`, which measured off the compositor). A beat
+  played over scrolling Cash at 4x CPU went from ~300 ms of page re-layering per second to noise.
+
 ## 2026-12-11 (smoothness: intro bubbles, case-study pill)
 
 - **Intro bubbles get the main thread** (author: the bubbles after the avatar lands sometimes
