@@ -58,7 +58,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     :root[data-layout='split'] .hello {
       position: fixed; z-index: 2; top: 0; bottom: 0; left: calc(var(--pad) + var(--x)); width: var(--col);
       display: flex; flex-direction: column; justify-content: center;
-      padding-block: var(--pad) calc(var(--pad) + var(--foot-h, 7rem) + 2rem);
+      padding-block: var(--pad) calc(var(--pad) + var(--foot-h, 1.5rem) + 2rem);
     }
     /* Intro B (author, 2026-12-09): the face lands at the column's foot, just above the footer, and
        the chat is written there, growing upward; once said, it glides to the middle (Hero.astro). */
@@ -138,9 +138,14 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 </style>
 
 <script>
-  // Split: the footer's height, so the left column's content stays clear of it (CSS --foot-h).
+  // Split: the footer's height, set synchronously before the intro measures .face (and kept in sync
+  // via ResizeObserver), so the intro stage never shifts downward on the first ResizeObserver tick.
   const foot = document.querySelector<HTMLElement>('body > footer');
-  if (foot) new ResizeObserver(() => document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`)).observe(foot);
+  if (foot) {
+    const syncFoot = () => document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`);
+    syncFoot();
+    new ResizeObserver(syncFoot).observe(foot);
+  }
 </script>
 
 <!-- The covers' transparent scenes hidden while clear (home only: on the case studies it saved little and cost

@@ -25,6 +25,29 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-13 (intro arrival: circular opening + Living Dither, centering fix)
+
+- **Circular opening + Living Dither** (author, replacing the parting curtain; explored alongside
+  stepped pixel lock-in, tile mosaic and RPG pixel art — bespoke animated RPG pixel art deferred to
+  a later pass): the intro now emerges from a zero-radius circle centred on the face into the 3:2
+  rounded frame (`820 ms`, `cubic-bezier(0.45, 0, 0.15, 1)`), mirroring the circular close into the
+  avatar. The clip plays continuously from `t = 0` (no 400 ms pause/resume). During the friendly
+  salute (`0 -> 0.90 s`), `src/scripts/intro-fx.ts` renders a 5-tone ordered 4×4 Bayer dither in
+  theme-matched ink/surface tones (`189×126` desktop / `126×84` phones — uniform ~1.5 CSS px dots,
+  zero moiré, ~86 KB / ~42 KB WebKit GPU backing) with local clarity and contrast boosted on the
+  face and beard. From `0.90 -> 1.60 s`, warm real colour blooms outward from the face through the
+  dither, and from `1.28 s` a pure GPU-composited `opacity: 1 -> 0` fade (`720 ms`, backdated if a
+  frame slips) melts it seamlessly into live waving video; the canvas tears down (`width = height = 0`,
+  removed) only on `fade.finished`, cleanly before the close at `2.18 s`. Zero extra network assets;
+  readbacks skip duplicate frames on 120 Hz displays; skipped immediately on input or reduced motion.
+- **Intro vertical centering fix** (author: the intro frame occasionally sat ~90 px too low): in
+  Split layout, `.hello` fell back to `--foot-h: 7rem` (112 px, left over from the taller pre-launch
+  footer) until `index.astro`'s `ResizeObserver` updated it to the real single-line footer (~21 px);
+  when `begin()` measured `.face` before that tick, `.reel` shifted down by ~91 px. Now
+  `--foot-h` defaults to `1.5rem` and is set synchronously before `ResizeObserver`, and `Hero.astro`
+  keeps `.reel` pinned to the viewport centre via `placeStage()` across `hero`/`footer` resizes and
+  `document.fonts.ready`, snapshotting the live `.face` rect when `close()` starts.
+
 ## 2026-12-12 (intro close: the circle never turns back into a rectangle)
 
 - **Author:** on the way from the centre to the avatar the circle sometimes flashed a square or

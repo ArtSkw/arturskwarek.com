@@ -37,12 +37,14 @@ import { site, intro, availability, newTab } from '../data/site';
 </section>
 
 <script>
-  // Intro B (author, 2026-12-09; spec by Fable 5.2), html.intro set in Base.astro before first paint.
-  // Only the author shows first: the reel (HeroVideo.astro), big and mid-screen, a rounded landscape
-  // frame. He greets (desktop: points, then waves; stacked: waves, then points down at the work),
-  // and while the gesture is still going the frame closes into the face circle at its home spot in
-  // one move, the face kept as the pivot. As it lands the message is written and the page assembles
-  // around it. When the clip ends, the face loop takes over under it (same crop).
+  import { runIntroDither } from '../scripts/intro-fx';
+
+  // Intro B (author, 2026-12-09; spec by Fable 5.2; Living Dither + circular opening 2026-12-13),
+  // html.intro set in Base.astro before first paint.
+  // Only the author shows first: the reel (HeroVideo.astro), big and mid-screen, emerges from a
+  // zero-radius circle centered on the face into a 3:2 rounded frame in crisp 5-tone Living Dither.
+  // He salutes, warm color blooms through the dither and fades on the GPU compositor into live
+  // waving video, then the frame closes back into the face circle at its home spot in one move.
   // Any key, click, wheel or touch skips to the finished page. No stage when the clip isn't ready
   // within 800 ms or the visitor saves data: the finished page at once.
   const root = document.documentElement;
@@ -57,18 +59,14 @@ import { site, intro, availability, newTab } from '../data/site';
     const reel = face?.querySelector<HTMLElement>('[data-reel]');
     const inner = reel?.querySelector<HTMLElement>('.reel-x');
     const rv = reel?.querySelector('video');
-    // Times in ms from the stage's first frame. One clip everywhere for now (author, 2026-12-09):
-    // the frame emerges still for V ms, then the clip plays (he points, then waves from about
-    // V + 1700) and the frame closes mid-wave (started by the clip's own frames when it can, so it
-    // always lands mid-wave). The message starts once the face has landed. Stacked: the work rises
-    // at the landing, so one thing moves at a time. Split: 500 ms after the second message the
-    // whole chat glides to the column's middle (end), and the covers arrive with it.
-    // (Fable 5.2's second review, 2026-12-10: shorter still hold, one thing at a time.)
-    const V = 400; // (280 → 400, Fable's review of the curtain: the hand comes up as the curtain slows, not on its fastest edge)
+    // Times in ms from the stage's first frame (clip plays continuously from t = 0 so the salute
+    // runs inside Living Dither and the close cues at mediaTime 2.18 s mid-wave).
     const T = split
-      ? { shrink: 2580, dur: 900, rest: 0, typing: 3430, said: 3830, typing2: 4280, said2: 4830, end: 5330 }
-      : { shrink: 2580, dur: 750, rest: 3330, typing: 3430, said: 3780, typing2: 4230, said2: 4780, end: 5280 };
+      ? { shrink: 2180, dur: 900, rest: 0, typing: 3030, said: 3430, typing2: 3880, said2: 4430, end: 4930 }
+      : { shrink: 2180, dur: 750, rest: 2930, typing: 3030, said: 3380, typing2: 3830, said2: 4380, end: 4880 };
     const anims: Animation[] = [];
+    let stopFx: (() => void) | null = null;
+    let stopPin: (() => void) | null = null;
     let started = false, landed = false, done = false;
 
     // The loop takes over under the reel (same crop), and the reel fades out and lets go of its clip.
@@ -84,6 +82,10 @@ import { site, intro, availability, newTab } from '../data/site';
     const finish = (e?: Event) => {
       if (done) return;
       done = true;
+      stopFx?.();
+      stopFx = null;
+      stopPin?.();
+      stopPin = null;
       timers.forEach(clearTimeout);
       // Skipped (or no stage): the message lands at once, the rest fades in (i-skipped, index.astro);
       // a big frame fades where it is rather than jumping to the circle.
@@ -117,30 +119,46 @@ import { site, intro, availability, newTab } from '../data/site';
       // crop, HeroVideo.astro) covers the button exactly; then the transform that makes it the stage.
       // The stage is small and quiet (author, 2026-12-09): a modest frame, not a takeover.
       const FX = 0.4703, FY = 0.4444, FD = 0.6;
-      const s = face.offsetWidth, b = face.getBoundingClientRect();
+      const s = face.offsetWidth;
       const H = s / FD, W = (H * 16) / 9, left = s / 2 - FX * W, top = s / 2 - FY * H;
       Object.assign(reel.style, { width: `${W}px`, height: `${H}px`, left: `${left}px`, top: `${top}px` });
       const vw = document.documentElement.clientWidth, vh = innerHeight;
-      // The frame is 3:2 (author, 2026-12-10, B of three): as tall as the 16:9 stage was (that one two steps
-      // smaller than first built: 32 px narrower on desktop, 24 stacked), narrowed around the face, which sits a
-      // little left of centre (46 % across) so the waving hand keeps room on the right.
+      // The frame is 3:2 (author, 2026-12-10, B of three): as tall as the 16:9 stage was, narrowed
+      // around the face, which sits a little left of centre (46 % across) so the waving hand keeps room.
       const AR = 3 / 2, AX = 0.46;
       const sw16 = split ? Math.min(vw * 0.26 - 32, 336, vh * 0.36 * (16 / 9) - 32) : Math.min(vw - 160, 224, vh * 0.28 * (16 / 9) - 24);
-      const sh = (sw16 * 9) / 16, sw = sh * AR, cy = vh / 2; // centred on the view (author, 2026-12-10)
-      // The stage shows the frame zoomed in around the face (Z; author, 2026-12-09): less room,
-      // more of him; the gestures still fit (desktop hand to ~75 % across, stacked fingers inside).
+      const sh = (sw16 * 9) / 16, sw = sh * AR;
       const Z = 1.25;
       const wt = Math.max(0, FY * H - H / (2 * Z)), wb = Math.max(0, H - FY * H - H / (2 * Z));
       const fw = AR * (H - wt - wb), wl = Math.max(0, FX * W - AX * fw), wr = Math.max(0, W - wl - fw);
       const k = sw / (W - wl - wr);
-      const tx = (vw - sw) / 2 - (b.left + left + k * wl), ty = cy - sh / 2 - (b.top + top + k * wt);
       const R0 = split ? 20 : 16, R = R0 / k;
       const big = `inset(${wt}px ${wr}px ${wb}px ${wl}px round ${R}px)`;
-      // At rest: the stage. Arriving: the curtain, below. The clip waits still for V.
       const at0 = (x: number, y: number, sc: number) => `translate(${x}px, ${y}px) scale(${sc})`;
-      // The stage's mask lives on the inner layer (its opening animation); the close below moves and
-      // masks the outer one in a single animation.
-      reel.style.transform = at0(tx, ty, k);
+      let closing = false;
+      let b = face.getBoundingClientRect();
+      let tx = 0, ty = 0;
+      // Keep the stage dead-centred on the viewport even if a late footer ResizeObserver, webfont
+      // swap or viewport chrome change shifts .face while the stage is open (2026-12-13).
+      const placeStage = () => {
+        if (closing || done) return;
+        b = face.getBoundingClientRect();
+        const cvw = document.documentElement.clientWidth, cvh = innerHeight;
+        tx = (cvw - sw) / 2 - (b.left + left + k * wl);
+        ty = cvh / 2 - sh / 2 - (b.top + top + k * wt);
+        reel.style.transform = at0(tx, ty, k);
+      };
+      placeStage();
+      const stageRo = new ResizeObserver(placeStage);
+      if (hero) stageRo.observe(hero);
+      const foot = document.querySelector<HTMLElement>('body > footer');
+      if (foot) stageRo.observe(foot);
+      addEventListener('resize', placeStage, { passive: true });
+      document.fonts?.ready.then(placeStage);
+      stopPin = () => {
+        stageRo.disconnect();
+        removeEventListener('resize', placeStage);
+      };
       inner.style.clipPath = big;
       reel.style.visibility = 'visible';
       // (No blur anywhere in the arrival: it read as a loading placeholder, and it costs a pass per frame.)
@@ -157,61 +175,60 @@ import { site, intro, availability, newTab } from '../data/site';
       const ww = W - wl - wr, wh = H - wt - wb;
       // The picture settles around the face, so it never drifts behind the opening mask.
       rv.style.transformOrigin = `${FX * 100}% ${FY * 100}%`;
-      // The curtain (author's pick of three by Fable 5.2, 2026-12-10): a full-height capsule slit at the
-      // stage's centre (8 % of its width, 92 % of its height) parts sideways to the full width over
-      // 1 s on one curve, quick then a long settle, while the height breathes the last 4 % a side; it
-      // fades in over the first 240 ms and the picture settles from 1.04× on the same curve. The clip
-      // starts (V) as the curtain parts. The mask is baked into keyframes with its radius held to half the
-      // opening (a capsule while narrow), so no browser's radius clamping decides the shape.
-      const e = bez(0.6, 0, 0.1, 1), N = 40;
-      const curtain: Keyframe[] = Array.from({ length: N + 1 }, (_, n) => {
-        const u = 1 - e(n / N), t = wt + 0.04 * wh * u, r = wr + 0.46 * ww * u, b2 = wb + 0.04 * wh * u, l = wl + 0.46 * ww * u;
-        const rad = Math.min(R, (W - l - r) / 2, (H - t - b2) / 2);
+      let presented = 0;
+      // Circular opening (author, 2026-12-13): emerges from a zero-radius circle centred on the
+      // face into the full 3:2 rounded frame (mirroring the circular close into the avatar), while
+      // Living Dither plays the salute and melts on the GPU compositor into crisp waving video.
+      const eo = bez(0.45, 0, 0.15, 1), N = 48;
+      const fx = FX * W, fy = FY * H, midX = wl + ww / 2;
+      const circleOpen: Keyframe[] = Array.from({ length: N + 1 }, (_, n) => {
+        const s0 = eo(n / N);
+        const sy = s0;
+        const sx = (2 / 3) * s0 + (1 / 3) * (s0 ** 3.2);
+        const hh = (wh * sy) / 2;
+        const hw = (ww * sx) / 2;
+        const cx = Math.min(wl + ww - hw, Math.max(wl + hw, fx + (midX - fx) * (s0 ** 2.4)));
+        const t = fy - hh, b2 = H - (fy + hh), l = cx - hw, r = W - (cx + hw);
+        const rad = Math.max(0, Math.min(hw, hh, hh + (R - hh) * (s0 ** 3)));
         return { offset: n / N, clipPath: `inset(${t}px ${r}px ${b2}px ${l}px round ${rad}px)` };
       });
       anims.push(
-        reel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' }),
-        inner.animate(curtain, { duration: 1000, fill: 'backwards' }),
-        rv.animate([{ scale: 1.04 }, { scale: 1 }], { duration: 1300, easing: 'cubic-bezier(0.6, 0, 0.1, 1)' }), // (the curtain's curve: one gesture)
+        reel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }),
+        inner.animate(circleOpen, { duration: 820, fill: 'backwards' }),
+        rv.animate([{ scale: 1.03 }, { scale: 1 }], { duration: 1050, easing: 'cubic-bezier(0.45, 0, 0.15, 1)' }),
       );
-      rv.pause();
-      at(V, () => rv.play().catch(() => finish(new Event('skip'))));
-      // The close (review by Fable 5.2), baked into keyframes:
-      // - size in ratio space (s = k^(1−p)), so it shrinks evenly to the eye instead of collapsing
-      //   in the first third, as a linear scale from k to 1 does;
-      // - the face is the pivot: its centre travels and the frame is placed around it, y on a
-      //   curve that leads x a little (a shallow arc);
-      // - the mask closes from the rounded frame to the circle on the same progress;
-      // - stacked: the circle gives a little under the weight at the end (0.97), not a separate dip.
+      stopFx = runIntroDither({
+        inner,
+        video: rv,
+        presentedTime: () => presented,
+        wl, wt, ww, wh, W, H,
+        sw,
+        ax: (FX * W - wl) / ww,
+        ay: (FY * H - wt) / wh,
+        settleMs: 1050,
+      });
+      // The close (review by Fable 5.2), movement and mask set together per frame from one progress
+      // (2026-12-12: WebKit split compositor transform and main-thread clip-path when animated via WAAPI).
       const ep = bez(0.6, 0, 0.15, 1), ey = bez(0.4, 0, 0.1, 1);
-      const ox = b.left + left, oy = b.top + top; // the reel's untransformed origin
-      const c0x = ox + tx + k * FX * W, c0y = oy + ty + k * FY * H; // face centre on the stage
-      const c1x = b.left + s / 2, c1y = b.top + s / 2; // face centre at home
       const ins = [-top, W + left - s, H + top - s, -left], from = [wt, wr, wb, wl];
-      // Movement and mask set together, by the script, in the same frame (author, 2026-12-10 and again
-      // 2026-12-11: "the circle sometimes jumps to a rectangle and back" on the way to the corner). As two
-      // layers, the transform ran on the compositor and the mask on the main thread; as one animation,
-      // Chrome kept them together but Safari's engine still split it (measured: with the main thread held
-      // 400 ms mid-close, WebKit carried the full frame to the corner and showed a 74 × 50 rectangle there
-      // for ~0.4 s, then snapped to the circle). Set per frame from one progress, they can only ever match
-      // in every engine; a busy frame makes the whole close wait, never come apart. The clip-path on .reel
-      // is in the same local box as .reel-x's opening mask, which it only ever narrows.
-      const pose = (t: number) => {
-        const p = ep(t), q = ey(t);
-        const give = !split && t > 0.85 ? 1 - 0.03 * Math.sin((Math.PI * (t - 0.85)) / 0.15) : 1;
-        const sc = k ** (1 - p) * give;
-        const cx = c0x + (c1x - c0x) * p, cy = c0y + (c1y - c0y) * q;
-        const r = (R0 + (s / 2 - R0) * p) / sc;
-        reel.style.transform = at0(cx - sc * FX * W - ox, cy - sc * FY * H - oy, sc);
-        reel.style.clipPath = `inset(${ins.map((v, i) => `${from[i] + (v - from[i]) * p}px`).join(' ')} round ${r}px)`;
-      };
-      // Started by the clip's own frames (it is the wave that must be mid-way), a timer as fallback;
-      // the steps after it stay on the timeline (they drift by a frame or two at most). A skip holds it
-      // where it is (finish sets done; the frame then fades out in place).
-      let closing = false;
       const close = () => {
         if (closing || done) return;
+        placeStage();
         closing = true;
+        stopPin?.();
+        stopPin = null;
+        const ox = b.left + left, oy = b.top + top; // live untransformed origin
+        const c0x = ox + tx + k * FX * W, c0y = oy + ty + k * FY * H; // face centre on the stage
+        const c1x = b.left + s / 2, c1y = b.top + s / 2; // live face centre at home
+        const pose = (t: number) => {
+          const p = ep(t), q = ey(t);
+          const give = !split && t > 0.85 ? 1 - 0.03 * Math.sin((Math.PI * (t - 0.85)) / 0.15) : 1;
+          const sc = k ** (1 - p) * give;
+          const cx = c0x + (c1x - c0x) * p, cy = c0y + (c1y - c0y) * q;
+          const r = (R0 + (s / 2 - R0) * p) / sc;
+          reel.style.transform = at0(cx - sc * FX * W - ox, cy - sc * FY * H - oy, sc);
+          reel.style.clipPath = `inset(${ins.map((v, i) => `${from[i] + (v - from[i]) * p}px`).join(' ')} round ${r}px)`;
+        };
         pose(0);
         let t0 = 0;
         const frame = (now: number) => {
@@ -228,9 +245,13 @@ import { site, intro, availability, newTab } from '../data/site';
           document.dispatchEvent(new Event('intro-landed'));
         }, T.dur);
       };
-      const cue = (T.shrink - V) / 1000;
+      const cue = 2.18;
       if ('requestVideoFrameCallback' in rv) {
-        const watch = () => rv.requestVideoFrameCallback((_, m) => (m.mediaTime >= cue ? close() : watch()));
+        const watch = () => rv.requestVideoFrameCallback((_, m) => {
+          if (done || closing) return;
+          presented = m.mediaTime;
+          if (presented >= cue) close(); else watch();
+        });
         watch();
       }
       at(T.shrink + 120, close);
