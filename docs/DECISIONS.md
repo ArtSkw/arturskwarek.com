@@ -25,6 +25,17 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-12 (intro close: the circle never turns back into a rectangle)
+
+- **Author:** on the way from the centre to the avatar the circle sometimes flashed a square or
+  rectangle and back. Reproduced in Safari's engine (WebKit) by holding the main thread 400 ms
+  mid-close: the movement kept going on the compositor while the mask stayed behind, so the full frame
+  travelled to the corner and a 74 × 50 rectangle sat on the avatar for ~0.4 s before snapping to the
+  circle. Chrome kept the one animation together; WebKit split it.
+- **Fix:** the close sets movement and mask together each frame from one progress (same curves,
+  timing and shapes as before). In every engine a busy frame now makes the whole close wait, never
+  come apart. Verified in WebKit and Chrome at 390 and 1440, with and without the held thread.
+
 ## 2026-12-12 (theme toggle: second beats, compositor-only)
 
 - **Two beats per theme, alternating** (author; ideas and timing by Fable 5.2): by day the cloud and

@@ -188,31 +188,40 @@ import { site, intro, availability, newTab } from '../data/site';
       const c0x = ox + tx + k * FX * W, c0y = oy + ty + k * FY * H; // face centre on the stage
       const c1x = b.left + s / 2, c1y = b.top + s / 2; // face centre at home
       const ins = [-top, W + left - s, H + top - s, -left], from = [wt, wr, wb, wl];
-      // Movement and mask in one animation on one element (author, 2026-12-10: an occasional glitch on
-      // the way to the corner): split across two layers, the transform ran on the compositor and the
-      // mask on the main thread, so a busy frame left the mask behind (a rounded frame at home size,
-      // then a snap to the circle). Together they always match; the clip-path on .reel is in the same
-      // local box as .reel-x's opening mask, which it only ever narrows.
-      const close$: Keyframe[] = [];
-      for (let n = 0, N = 36; n <= N; n++) {
-        const t = n / N, p = ep(t), q = ey(t);
+      // Movement and mask set together, by the script, in the same frame (author, 2026-12-10 and again
+      // 2026-12-11: "the circle sometimes jumps to a rectangle and back" on the way to the corner). As two
+      // layers, the transform ran on the compositor and the mask on the main thread; as one animation,
+      // Chrome kept them together but Safari's engine still split it (measured: with the main thread held
+      // 400 ms mid-close, WebKit carried the full frame to the corner and showed a 74 × 50 rectangle there
+      // for ~0.4 s, then snapped to the circle). Set per frame from one progress, they can only ever match
+      // in every engine; a busy frame makes the whole close wait, never come apart. The clip-path on .reel
+      // is in the same local box as .reel-x's opening mask, which it only ever narrows.
+      const pose = (t: number) => {
+        const p = ep(t), q = ey(t);
         const give = !split && t > 0.85 ? 1 - 0.03 * Math.sin((Math.PI * (t - 0.85)) / 0.15) : 1;
         const sc = k ** (1 - p) * give;
         const cx = c0x + (c1x - c0x) * p, cy = c0y + (c1y - c0y) * q;
         const r = (R0 + (s / 2 - R0) * p) / sc;
-        close$.push({
-          transform: at0(cx - sc * FX * W - ox, cy - sc * FY * H - oy, sc),
-          clipPath: `inset(${ins.map((v, i) => `${from[i] + (v - from[i]) * p}px`).join(' ')} round ${r}px)`,
-        });
-      }
+        reel.style.transform = at0(cx - sc * FX * W - ox, cy - sc * FY * H - oy, sc);
+        reel.style.clipPath = `inset(${ins.map((v, i) => `${from[i] + (v - from[i]) * p}px`).join(' ')} round ${r}px)`;
+      };
       // Started by the clip's own frames (it is the wave that must be mid-way), a timer as fallback;
-      // the steps after it stay on the timeline (they drift by a frame or two at most).
+      // the steps after it stay on the timeline (they drift by a frame or two at most). A skip holds it
+      // where it is (finish sets done; the frame then fades out in place).
       let closing = false;
       const close = () => {
         if (closing || done) return;
         closing = true;
-        const o = { duration: T.dur, fill: 'forwards' as const };
-        anims.push(reel.animate(close$, o));
+        pose(0);
+        let t0 = 0;
+        const frame = (now: number) => {
+          if (done) return;
+          if (!t0) t0 = now;
+          const t = Math.min(1, (now - t0) / T.dur);
+          pose(t);
+          if (t < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
         setTimeout(() => {
           landed = true;
           // (Covers and visuals wait for intro-done, after the message: Base.astro holds their observers.)
