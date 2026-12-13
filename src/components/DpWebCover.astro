@@ -2,7 +2,7 @@
 // Docplanner Websites home-card cover (author's brief, 2026-11-25): an overview of the sites first —
 // docplanner.com, docplanner.tech and the clinics blog. Each comes in at its very top, holds its hero
 // briefly, then eases into one steady scroll that never slows or stops, down to just above its foot
-// (each page is shown as long as that takes). Then the website builder: six kit modules dragged
+// (each page is shown as long as that takes); the blog only a glimpse: its top, then a short scroll. Then the website builder: six kit modules dragged
 // quickly from HubSpot's Add panel onto an empty page (header, stats, two cards, three cards, FAQ,
 // CTA), and a zoom into the page they built, which scrolls through it briskly to its CTA — the end of
 // the loop. Then docplanner.com (the seam).
@@ -314,13 +314,16 @@ const PAGES = [
       const foot = k === 'blog' ? q('s-blog').querySelector<HTMLElement>('.ft')!.offsetTop * blogK : h - 0.015 * h;
       return Math.max(0, Math.min(h, foot) - view);
     };
-    const SITES = SHOTS.slice(0, BLD), ends = SITES.map(endOf);
-    // Every site gets the same time (author: the blog as long as the others); each scrolls at its own
-    // steady speed so it reaches its end as the next page lands, never stopping in view.
+    // The blog is a glimpse (author, 2026-12-13: its articles aren't the draw, and further down its
+    // right column runs empty): its scroll eases in as it lands (no still on its top), 0.3 of the view
+    // into the first row of articles, and on to the builder while still moving.
+    const BLOG_SCROLL = 0.3, BLOG_LEAD = 2600;
+    const SITES = SHOTS.slice(0, BLD), ends = SITES.map((k) => (k === 'blog' ? Math.min(endOf(k), BLOG_SCROLL * view) : endOf(k)));
+    // docplanner.com and docplanner.tech get the same time; each scrolls at its own steady speed so it
+    // reaches its end as the next page lands, never stopping in view.
     const T_SITE = W < 450 ? 4300 : 4600;
-    // (the blog a little shorter: it is the shortest page, so it would otherwise crawl)
     // (tech is the longest page: 300 ms more keeps it within 15% of docplanner.com's speed)
-    const LEAD_SITES = SITES.map((k) => (k === 'blog' ? T_SITE - 700 : k === 'tech' ? T_SITE + 300 : T_SITE));
+    const LEAD_SITES = SITES.map((k) => (k === 'blog' ? BLOG_LEAD : k === 'tech' ? T_SITE + 300 : T_SITE));
 
     // ---- the builder's beats, from its entrance's start: six quick drags, a zoom into the built
     // page, a brisk scroll through all of it that eases into its CTA, a beat there, then the loop ----
@@ -391,9 +394,9 @@ const PAGES = [
       tracks[`z:f-${k}`] = (t) => ({ zIndex: frame(i, t).z });
       if (k === 'bld') return;
       // Scroll: from its top once it has landed, a short still, then one steady speed until it is gone,
-      // ending just above its foot.
+      // ending just above its foot (the blog: a short scroll, above).
       const max = ends[i];
-      const go = E + HOLD, sp = max / (life(i) - go - RAMP / 2);
+      const go = E + (k === 'blog' ? 0 : HOLD), sp = max / (life(i) - go - RAMP / 2);
       tracks[`s-${k}`] = (t) => {
         const r = since(t, A[i]), y = r > life(i) + 40 ? 0 : Math.min(max, travel(Math.min(r, life(i)) - go, sp));
         return { transform: `translateY(${px(-y)})${k === 'blog' ? ` scale(${blogK.toFixed(5)})` : ''}` };

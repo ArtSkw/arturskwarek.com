@@ -213,11 +213,14 @@ const curls = ['135deg', '45deg'];
       return { x: W / 2 - (s * bp) / 2, y: H / 2 - (s * bh) / 2, w: s * bp, h: s * bh };
     };
     // 3 · two flyers drifting right. 4 · PERFORMANCE panning, filling the card's height (below).
-    const fw = (n ? 0.6 : 0.46) * W, gap = 0.04 * W, fh = fw * FR, rowW = 2 * fw + gap;
-    // The flyers drift (0.10 W over the scene, the print band); on a phone card the row pans instead,
-    // from the left flyer whole to the right flyer whole, so no headline rests cut by the card's edge.
-    const flyU = (t: number) => CALM(clamp((t - T[1]) / (T[2] - T[1] + 700)));
-    const fly = (i: number) => (t: number): Box => ({ x: (n ? lerp(0.04 * W, -0.28 * W, flyU(t)) : (W - rowW) / 2 - 0.05 * W + 0.1 * W * clamp((t - T[1]) / (T[2] - T[1] + 700))) + i * (fw + gap), y: (H - fh) / 2, w: fw, h: fh });
+    // The flyers stand whole in the card, with room on every side (author, 2026-12-13: they touched the
+    // card's top and bottom): 94% of its height at most, and the row 92% of its width at most.
+    const gap = 0.04 * W, fh = Math.min((n ? 0.6 : 0.46) * W, 0.94 * H / FR, (0.92 * W - gap) / 2) * FR;
+    const fw = fh / FR, rowW = 2 * fw + gap;
+    // They drift right over the scene (the print band): 0.10 W, less where the row is wide for the card
+    // (a phone card), so it keeps 0.03 W clear of the sides.
+    const dr = Math.min(0.1 * W, W - rowW - 0.06 * W);
+    const fly = (i: number) => (t: number): Box => ({ x: (W - rowW - dr) / 2 + dr * clamp((t - T[1]) / (T[2] - T[1] + 700)) + i * (fw + gap), y: (H - fh) / 2, w: fw, h: fh });
     // PERFORMANCE opens the loop (frame 0 = START, the cut into it gone): at rest with the whole word
     // in the card, centred (the word spans source x 131–1445 of 1594), for PF_HOLD; then a ramp in
     // (PF_RAMP, velocity continuous) to a steady pan that runs on into the next cut. The pose leaves

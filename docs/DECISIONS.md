@@ -25,6 +25,16 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-13 (home covers: Schneider flyers, the Websites blog)
+
+- **Schneider Electric, the two Edge Computing flyers (approved):** they touched the card's top and
+  bottom. They now stand whole in the card: at most 94% of its height and the row at most 92% of
+  its width, drifting right 0.10 W (less on a phone card, keeping 0.03 W clear of the sides).
+- **Docplanner Websites, the clinics blog (approved):** its articles aren't the draw and further
+  down its right column runs empty, so it is a glimpse now: no still on its top, its scroll eases in
+  as it lands, 0.3 of the view into the first row of articles, and on to the builder while still
+  moving (2.6 s lead instead of 3.9 s; the loop is ~20.9 s).
+
 ## 2026-12-13 (intro arrival: circular opening + Living Dither, centering fix)
 
 - **Circular opening + Living Dither** (author, replacing the parting curtain; explored alongside
