@@ -2651,6 +2651,34 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   - **Lighthouse (mobile, home).** Performance 74, accessibility 100, SEO 100, CLS 0. The slow LCP is
     the hero text behind render-blocking CSS, not the trailers. This is open before launch: the
     gate is 95.
+- **Dino Mazes trailer: the busts' cut showed** (author, 2026-12-13). The trailer was captured on a
+  16:9 stage, framed for the old 1.79:1 desktop band, with painted jungle filling the rest of the
+  4:3 frame. The final layout shows the whole 4:3 frame, so the friends' straight waist cut now
+  floats above the bottom edge. It shows in the welcome cast, at Mazu's quest card and in the maze.
+  - The fix, approved by the author:
+    - The game boots at 4:3, at 1280×960 (its own 4:3 layout; at 1024×768 the collection labels
+      collide on the reward path), so its own layout rests every bust on the frame's bottom edge.
+    - Close shots that show a character are anchored to the bottom edge: zoom from the bottom and
+      pan only sideways.
+    - A per-frame gate in the render fails any frame where a visible character's cut (less its
+      `baseHidden` band) sits above the video frame's bottom.
+    - A trailer-only foliage layer in front of a base is used only if a shot must keep a character
+      high. There is no new art, and the game is not changed.
+  - The story, order, pace and finish of take H2 stay; the bar stays at its level. Before and after
+    stills of every character shot go to the author before the full render.
+  - **Take I on the card** (2026-12-14):
+    - The gate reports 0 failures over all 1414 frames; H2 failed on 768 story steps.
+    - Fable reviewed the stills and four fixes followed:
+      - Mazu and the quest card are framed closer from the bottom;
+      - the payoff board is scaled to 0.88, film-only, so the waterfall and sky show above it;
+      - the crop of the reward lift is now deliberate;
+      - the banner is gone during the flight to the chest.
+    - In the ride, Mazu stays out of frame.
+    - 23.57 s at 960×720. AV1 CRF 63 is 1.04 MB and H.264 High@4.2 is 2.46 MB. The poster is frame 0.
+    - Peak camera speed is 13.7 px/f (H2: 15.6), with no holds and a clean wrap.
+  - **Game bug, reported, not fixed:** after boot, a window resize changes the canvas but not the
+    scene's layout. The busts' cut then floats and the cast runs off the edge. Booting at the final
+    size is correct.
 
 ## Cash years and phone order — 2026-12-10
 
