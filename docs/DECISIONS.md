@@ -2679,6 +2679,47 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
   - **Game bug, reported, not fixed:** after boot, a window resize changes the canvas but not the
     scene's layout. The busts' cut then floats and the cast runs off the edge. Booting at the final
     size is correct.
+  - **Take J** (author, 2026-12-14): two notes on take I.
+    - Reward lift: the deliberate crop is gone. The camera is wider and anchored to the bottom, so
+      the whole maze, the big starfish and the toast sit centred, with Mazu whole in her corner.
+      Mazu's cheer hop would lift her cut off the edge, so the film drops 0.35 s of story there,
+      hidden in the existing cut. The film is now 23.22 s.
+    - Flight to the nest: the starfish took off over the board's Strawberry row. The take moves the
+      chest bottom-right, below the maze, film-only, so the flight starts on the grass outside the
+      board, as on a wide screen.
+    - Game bug, reported, not fixed: `stageSpots()` in the game puts the chest under the maze's
+      middle whenever there is sand below it, and the collection board then covers that spot. This
+      happens at 1920×1080 (on the board's rim), 1440×900, 1280×960 and 1024×768; only screens like
+      1280×720 start the flight outside the board.
+    - Gate 0 failures; motion is the same as take I (peak 13.7 px/f, no holds, same wrap).
+      AV1 1.02 MB, H.264 2.42 MB.
+  - **Take K** (author, 2026-12-14):
+    - Payoff board centred film-only, with a translate added to the 0.88 scale. The game's
+      `collectionFrame()` (`src/platform/layout.ts`) leaves 200 px on the left and 271 px on the
+      right of a 1280 screen: the right rail makes room for the "Next adventure" button, and even
+      rails only apply when the board can keep 60 % of the width. The author may fix this in the game.
+    - The final hold on the board is 0.6 s shorter. The payoff pull-back ends at zoom 1.13 instead
+      of 1.0.
+    - Maze drawing: the camera no longer follows the pen, so the maze stopped "flying around". It
+      cuts into a lock with the hedge centred on both axes (zoom 1.61; Mazu is out of frame). Then
+      one ease-in push ends with the starfish at the frame centre (zoom 2.3), followed by a 0.4 s
+      hold on the solve.
+      - Author's rule: the subject of a shot sits centred; no edge-hugging crops.
+    - From Fable's review: the pen starts at 6.3 s, with no static wide shot first. The nest
+      close-up holds 0.5 s, and the leaves rest shorter across the wrap.
+    - 21.45 s. AV1 0.88 MB, H.264 2.23 MB. Gate 0 failures. Peak camera speed 12.7 px/f.
+  - **Take L2, shipped** (author, 2026-12-14): the hard cut into the drawing lock is replaced.
+    - The wide maze holds first. Mazu, risen in her corner, says her real line "First we look, then
+      we draw. That's what scientists do!" (`VOICES.mazu.cheers[0]`, triggered by the game's own
+      companion tap). The bubble is scaled 1.9x film-only so it reads at card size.
+    - The bubble appears only once her rise has settled, and stays 1.4 s. Then one smooth eased push
+      lands on K's centred lock.
+    - A push never needs Mazu pinned: from a bottom-anchored frame, zooming in only raises the bottom
+      edge past her cut.
+    - Fable ship check: the toast popped back for 6 frames as the starfish dropped into the chest
+      (the game's banner exit animation beat the film's opacity); hidden with !important. The end
+      crossfade into the jungle now takes ~14 frames, with no step.
+    - 23.45 s. AV1 0.95 MB, H.264 2.43 MB. Gate 0 failures.
 
 ## Cash years and phone order — 2026-12-10
 
