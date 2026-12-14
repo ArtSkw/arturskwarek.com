@@ -2720,6 +2720,14 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
       (the game's banner exit animation beat the film's opacity); hidden with !important. The end
       crossfade into the jungle now takes ~14 frames, with no step.
     - 23.45 s. AV1 0.95 MB, H.264 2.43 MB. Gate 0 failures.
+  - **Take L4: Mazu's mouth calmed** (author, 2026-12-14). While her bubble showed, the game swapped
+    her painted talk frames every 66 ms. Each frame has its own eyes and head shape, so at card size
+    her whole face shimmered.
+    - Film only: half-open mouth on each phrase, closed between them, then her rest frame. That is
+      five swaps in the line instead of one every 66 ms.
+    - The game still builds its own talk chart, with the same random draws and length, so the rest
+      of the film is unchanged. Only frames 360–569 were re-rendered, with no seam at either end.
+    - The game itself still swaps at that rate. Whether to calm it there is a game decision.
 - **Phones play every trailer on screen** (author, 2026-12-14). This replaces the 2026-12-10 rule
   that phones play only the most visible one. Side projects now behave like the case-study covers:
   each card plays while at least 20% of it is on screen, at every width.
