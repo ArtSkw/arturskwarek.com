@@ -74,12 +74,17 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
   const films = [...document.querySelectorAll<HTMLVideoElement>('[data-sp-film]')];
   const shown = new Map<HTMLVideoElement, number>(); // the visible share of each film ≥ 20% on screen
   const sync = () => {
-    // The most visible one; between two (nearly) whole ones, the one nearer the screen's middle (at the foot of
-    // the page the last two are both whole, and the last card would otherwise never play).
+    // The most visible one; between two (nearly) whole ones, the one nearer a focus line. The line sits at the
+    // screen's middle and slides to its bottom over the last half screen of scroll: at the foot of the page the
+    // last two cards are both whole and the upper one is nearer the middle, so the last card would never play.
     let top: HTMLVideoElement | undefined, max = 0, near = Infinity;
-    if (phone.matches) for (const [v, r] of shown) {
-      const b = v.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - innerHeight / 2);
-      if (r > max + 0.05 || (r > max - 0.05 && d < near)) { max = Math.max(max, r); near = d; top = v; }
+    if (phone.matches && shown.size) {
+      const left = document.documentElement.scrollHeight - innerHeight - scrollY; // < 0 in iOS overscroll
+      const focus = innerHeight * (1 - 0.5 * Math.min(1, Math.max(0, left / (innerHeight / 2))));
+      for (const [v, r] of shown) {
+        const b = v.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - focus);
+        if (r > max + 0.05 || (r > max - 0.05 && d < near)) { max = Math.max(max, r); near = d; top = v; }
+      }
     }
     for (const v of films) {
       const on = !reduce.matches && shown.has(v) && (!phone.matches || v === top);
@@ -99,6 +104,12 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
   for (const v of films) { near.observe(v); seen.observe(v); }
   reduce.addEventListener('change', () => { if (reduce.matches) for (const v of films) v.currentTime = 0; sync(); });
   phone.addEventListener('change', sync);
+  // Whole cards cross no new threshold while scrolling, so the pick between them is redone on scroll (once a frame).
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued || !phone.matches || shown.size < 2) return;
+    queued = true; requestAnimationFrame(() => { queued = false; sync(); });
+  }, { passive: true });
 </script>
 
 <style>
