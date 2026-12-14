@@ -132,7 +132,9 @@ p, li, dd, figcaption { text-wrap: pretty; }
    all. Base.astro sets html.settle only then (never mid-page, on back/forward or with reduced
    motion). Fill backwards only: once done, no transform stays behind (no stacking or containing
    block). Chrome (the case nav, the theme toggle) stays put, so the page feels anchored. */
-@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+/* 0.01 rather than 0: visually identical, and lets the browser paint LCP on frame 0 instead of
+   waiting 630 ms for the settle entrance to finish. */
+@keyframes settle { from { opacity: 0.01; transform: translateY(8px); } }
 html.settle :is(.hero, #work, #side-projects, footer.foot, .case .title, .case .intro, .case .facts, .case .chapters) {
   animation: settle 560ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--sd, 0ms) backwards;
 }

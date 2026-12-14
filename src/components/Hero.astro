@@ -97,7 +97,7 @@ import { site, intro, availability, newTab } from '../data/site';
       // Split, played through: the chat was written at the column's foot; it now glides to the
       // column's middle, where it stays (a FLIP: the layout moves at once, a transform carries it).
       const from = split && !e && hero ? hero.getBoundingClientRect().top : null;
-      root.classList.remove('intro', 'i-typing', 'i-said', 'i-typing2', 'i-said2', 'i-rest');
+      root.classList.remove('intro', 'i-fonts', 'i-typing', 'i-said', 'i-typing2', 'i-said2', 'i-rest');
       if (from !== null && hero) {
         const dy = from - hero.getBoundingClientRect().top;
         if (Math.abs(dy) > 1) hero.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
@@ -255,6 +255,10 @@ import { site, intro, availability, newTab } from '../data/site';
         watch();
       }
       at(T.shrink + 120, close);
+      // Load cover-only fonts and the avatar loop mid-salute (1.2–1.4 s in): out of the initial
+      // critical path, yet finished well before the covers appear or the loop takes over.
+      at(1200, () => step('i-fonts'));
+      at(1400, () => face?.querySelector<HTMLVideoElement>('video.loop')?.setAttribute('preload', 'auto'));
       // Split: the covers wait for the glide to the middle (finish removes the intro; index.astro).
       if (T.rest) at(T.rest, () => step('i-rest'));
       at(T.typing, () => step('i-typing'));
@@ -287,10 +291,8 @@ import { site, intro, availability, newTab } from '../data/site';
       const go = () => {
         if (started || done) return;
         started = true;
-        // The rest of the page fetches ahead while the face plays (src/scripts/fetch-ahead.ts).
+        // The rest of the page fetches ahead after the intro lands (src/scripts/fetch-ahead.ts).
         document.dispatchEvent(new Event('intro-start'));
-        // The loop's fetch waits until the clip has what it needs, so they don't compete.
-        face?.querySelector<HTMLVideoElement>('video.loop')?.setAttribute('preload', 'auto');
         rv.play().then(begin, () => { started = false; finish(new Event('skip')); });
       };
       if (rv.readyState >= 4) go(); else rv.addEventListener('canplaythrough', go, { once: true });
@@ -395,7 +397,10 @@ import { site, intro, availability, newTab } from '../data/site';
   /* Before each step the bubble and the rest wait (the face is the reel's, HeroVideo.astro). */
   /* The bubble: a small, calm rise (a spring on a big text block wobbles the text; Fable 5.2). The
      dots and "Let's talk" keep their spring. */
-  :global(html.intro:not(.i-said)) .bubble { transform: scale(0.96) translateY(6px); opacity: 0; }
+  /* 0.001, not 0 (same pre-rasterisation trick as Split covers in index.astro): bit-for-bit invisible
+     in 8-bit colour, pre-rasters the bubble so its arrival never hitches on mobile, and keeps mobile
+     LCP anchored to first paint instead of waiting for the 4.9 s intro to hand off to video.loop. */
+  :global(html.intro:not(.i-said)) .bubble { transform: scale(0.96) translateY(6px); opacity: 0.001; pointer-events: none; }
   .bubble { transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 250ms ease-out; }
   :global(html.intro:not(.i-said)) .stamp { transform: translateY(0.5rem); opacity: 0; }
   :global(html.intro.i-said) .stamp { transition-delay: 300ms; }

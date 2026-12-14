@@ -1,44 +1,27 @@
 ---
-// Case study. Same structure as the current site: title, intro, Role / Team / Scope,
-// then three chapters, each opened by a visual (placeholder until the animated,
-// Figma-built visuals exist). The first visual receives the home preview's morph.
+// Shared case-study layout (extracted from [slug].astro so each project route imports ONLY its
+// own 3 visual components, preventing Vite from bundling all six projects' CSS into one 41 KB sheet).
 import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import CaseNav from '../../components/CaseNav.astro';
-import VideoPair from '../../components/VideoPair.astro';
-import TwistoBrand from '../../components/TwistoBrand.astro';
-import TwistoFilm from '../../components/TwistoFilm.astro';
-import SchneiderWeb from '../../components/SchneiderWeb.astro';
-import SchneiderBrochure from '../../components/SchneiderBrochure.astro';
-import SchneiderCampaign from '../../components/SchneiderCampaign.astro';
-import DocplannerEditor from '../../components/DocplannerEditor.astro';
-import DocplannerPages from '../../components/DocplannerPages.astro';
-import DocplannerSites from '../../components/DocplannerSites.astro';
-import DpPayArea from '../../components/DpPayArea.astro';
-import DpPayWallet from '../../components/DpPayWallet.astro';
-import DpPayLoop from '../../components/DpPayLoop.astro';
-import CashHub from '../../components/CashHub.astro';
-import CashEuronet from '../../components/CashEuronet.astro';
-import CashCard from '../../components/CashCard.astro';
-import ScreenVideo from '../../components/ScreenVideo.astro';
-import { companies } from '../../data/site';
-import { visuals } from '../../data/visuals';
+import Base from '../layouts/Base.astro';
+import CaseNav from './CaseNav.astro';
+import { companies } from '../data/site';
 
-export async function getStaticPaths() {
-  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-  return projects.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, prev: projects[(i - 1 + projects.length) % projects.length], next: projects[(i + 1) % projects.length] },
-  }));
+interface Props {
+  slug: string;
 }
+const { slug } = Astro.props;
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const idx = projects.findIndex((p) => p.id === slug);
+if (idx === -1) throw new Error(`Unknown project slug: ${slug}`);
+const project = projects[idx];
+const prev = projects[(idx - 1 + projects.length) % projects.length];
+const next = projects[(idx + 1) % projects.length];
 
-const { project, prev, next } = Astro.props;
 const { title, summary, intro, company, years, role, team, teamSize, scope, chapters, draft } = project.data;
 const co = companies[company];
 const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
 const slots = [0, 1, 2].map((i) => chapters[i]);
-const real = visuals[project.id] ?? {};
-const did = scope; // "What I did": broad chips (DECISIONS 2026-12-09)
+const did = scope;
 ---
 
 <Base title={title} description={summary} noindex={draft}>
@@ -67,12 +50,15 @@ const did = scope; // "What I did": broad chips (DECISIONS 2026-12-09)
       {slots.map((text, i) => (
         <section class="chapter">
           <div class="bleed">
-            {real[i]?.type === 'video-pair' ? <VideoPair items={real[i].items} label={real[i].label} /> : real[i]?.type === 'twisto-brand' ? <TwistoBrand /> : real[i]?.type === 'twisto-film' ? <TwistoFilm /> : real[i]?.type === 'se-web' ? <SchneiderWeb /> : real[i]?.type === 'se-brochure' ? <SchneiderBrochure /> : real[i]?.type === 'se-campaign' ? <SchneiderCampaign /> : real[i]?.type === 'dp-editor' ? <DocplannerEditor /> : real[i]?.type === 'dp-pages' ? <DocplannerPages /> : real[i]?.type === 'dp-sites' ? <DocplannerSites /> : real[i]?.type === 'pay-area' ? <DpPayArea /> : real[i]?.type === 'pay-wallet' ? <DpPayWallet /> : real[i]?.type === 'pay-loop' ? <DpPayLoop /> : real[i]?.type === 'cash-hub' ? <CashHub /> : real[i]?.type === 'cash-euronet' ? <CashEuronet /> : real[i]?.type === 'cash-card' ? <CashCard /> : real[i]?.type === 'screen-video' ? <ScreenVideo item={real[i].item} /> : (
-            <figure class="visual">
-              <span class="tile" aria-hidden="true"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
-              <figcaption class="soft">Visual {i + 1} of 3 · coming soon</figcaption>
-            </figure>
-            )}
+            {i === 0 && Astro.slots.has('v0') ? <slot name="v0" />
+              : i === 1 && Astro.slots.has('v1') ? <slot name="v1" />
+              : i === 2 && Astro.slots.has('v2') ? <slot name="v2" />
+              : (
+                <figure class="visual">
+                  <span class="tile" aria-hidden="true"><img class:list={{ invert: 'dark' in co }} src={co.icon.src} alt="" width="36" height="36" loading="lazy" /></span>
+                  <figcaption class="soft">Visual {i + 1} of 3 · coming soon</figcaption>
+                </figure>
+              )}
           </div>
           <div class="text">
             {text ? paragraphs(text).map((p) => <p>{p}</p>) : (draft && i === 0 && <p class="soft">Case study in progress.</p>)}
@@ -146,5 +132,4 @@ const did = scope; // "What I did": broad chips (DECISIONS 2026-12-09)
     background: radial-gradient(circle closest-side, color-mix(in srgb, var(--soft) 55%, transparent) 96%, transparent) 0 0 / 0.875rem 100% repeat-x;
   }
   :global(body:has(hr.end) > footer.foot) { padding-top: clamp(3.5rem, 8vw, 5.5rem); }
-
 </style>

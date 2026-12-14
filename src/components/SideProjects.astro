@@ -21,10 +21,10 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
     {sideProjects.map((s) => (
       <li class="card" data-sp-card>
         <span class="lift" aria-hidden="true"></span>
-        <a href={s.url} class="preview" {...newTab} data-tap>
+        <a href={s.url} class="preview" aria-label={`${s.name} — ${s.description}`} {...newTab} data-tap>
           <div class="press edge">
           <div class="surface">
-            <Picture class="cover" src={s.film.poster} formats={['avif', 'webp']} alt="" widths={[480, 720, 1080]} sizes="(min-width: 120rem) 411px, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, 100vw" loading="lazy" />
+            <Picture class="cover" src={s.film.poster} formats={['avif', 'webp']} alt="" widths={[400, 640, 960]} sizes="(min-width: 120rem) 411px, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, 92vw" loading="lazy" />
             <video class="cover" data-sp-film muted playsinline loop preload="none" width="960" height="720" aria-hidden="true">
               {s.film.hevc && <source src={s.film.hevc} type='video/mp4; codecs="hvc1.2.4.L120.90"' />}
               <source src={s.film.av1} type='video/mp4; codecs="av01.0.08M.10"' />

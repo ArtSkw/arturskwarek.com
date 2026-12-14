@@ -26,10 +26,10 @@ import perf from '../assets/projects/schneider-electric/campaign/performance.png
 // Rendered widths: the page ≈ 1.12 × the card (1.5 × on phones); the open spread ≈ 1.04 × the card;
 // a flyer ≈ 0.46 × (0.6 ×); PERFORMANCE ≈ 1.3 × (1.43 ×). The card is ≈ 44vw wide on desktop,
 // ≈ 46vw in the two-column tablet layout (phone framing: card < 450 px) and ≈ 92vw on phones.
-const PAGE = '(min-width: 64rem) 52vw, (min-width: 40rem) 72vw, 140vw'; // 48–64rem: the page is ~72vw on the card
-const SPREAD = '(min-width: 48rem) 48vw, (min-width: 40rem) 50vw, 100vw';
-const SHEET = '(min-width: 48rem) 22vw, (min-width: 40rem) 30vw, 60vw';
-const WIDE = '(min-width: 48rem) 58vw, (min-width: 40rem) 70vw, 135vw';
+const PAGE = '(min-width: 64rem) 34vw, (min-width: 48rem) 52vw, 95vw';
+const SPREAD = '(min-width: 64rem) 32vw, (min-width: 48rem) 48vw, 92vw';
+const SHEET = '(min-width: 64rem) 16vw, (min-width: 48rem) 22vw, 45vw';
+const WIDE = '(min-width: 64rem) 42vw, (min-width: 48rem) 58vw, 100vw';
 // Tri-fold faces: outside = [inner flap | back | cover], inside = three panels. [sheet, panel, side, folds]
 const faces = {
   m: [[inside, 1, 'front', 'lr'], [outside, 1, 'back', 'lr']],
@@ -40,7 +40,7 @@ const curls = ['135deg', '45deg'];
 ---
 
 <div class="scv" data-scv aria-hidden="true">
-  <div class="el pg" data-k="b-page"><Image src={home} alt="" widths={[960, 1600, 1920]} sizes={PAGE} /></div>
+  <div class="el pg" data-k="b-page"><Image src={home} alt="" widths={[480, 720, 960, 1440]} sizes={PAGE} loading="lazy" /></div>
   <div class="el bro" data-k="b-bro">
     <span class="ground" data-k="b-ground"></span>
     <div class="turn" data-k="b-turn">
@@ -48,7 +48,7 @@ const curls = ['135deg', '45deg'];
         <div class={`panel p-${p}`} data-k={`b-${p}`}>
           {fs.map(([src, i, side, folds]) => (
             <div class={`face ${side} fold-${folds}`} style={`--i: ${i}`}>
-              <Image src={src} alt="" widths={[960, 1600]} sizes={SPREAD} />
+              <Image src={src} alt="" widths={[480, 720, 960, 1440]} sizes={SPREAD} loading="lazy" />
               <span class="grain"></span>
               {side === 'front' && <span class="shade" data-k={`b-${p}-shade`}></span>}
               <span class="tshade" data-k={`b-${p}-${side}-ts`}></span>
@@ -59,9 +59,9 @@ const curls = ['135deg', '45deg'];
     </div>
   </div>
   {[fDesign, fConfig].map((src, i) => (
-    <div class="el flyer" data-k={`b-f${i}`} style={`--curl: ${curls[i]}`}><Image src={src} alt="" widths={[595]} sizes={SHEET} /></div>
+    <div class="el flyer" data-k={`b-f${i}`} style={`--curl: ${curls[i]}`}><Image src={src} alt="" widths={[320, 480, 595]} sizes={SHEET} loading="lazy" /></div>
   ))}
-  <div class="el bleed" data-k="b-perf"><Image src={perf} alt="" widths={[960, 1594]} sizes={WIDE} loading="eager" /></div>
+  <div class="el bleed" data-k="b-perf"><Image src={perf} alt="" widths={[640, 960, 1594]} sizes={WIDE} loading="lazy" /></div>
   <span class="el wipe" data-k="b-wipe"><i data-k="b-wipe-c"></i><i class="sheen" data-k="b-wipe-s"></i></span>
 </div>
 

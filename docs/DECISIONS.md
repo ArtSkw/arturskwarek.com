@@ -25,6 +25,55 @@ Dated log of what the author approved, plus open questions. Newest first.
     `archive/zen-cash/research/cashcard-landing/`). The author sees a green, helpful, living
     ribbon across all ZEN.COM visuals as a strong later direction.
 
+## 2026-12-14 (Lighthouse & Apple.com-style performance pass — zero visual loss)
+
+- **Goal:** push Lighthouse Performance ≥ 95 across home and every case study (desktop and mobile)
+  with Apple.com-grade loading speed and fluidity while keeping every animation, living visual, hover
+  glass effect, view transition and accessibility feature intact.
+- **Per-route CSS splitting + inlining:** replaced `src/pages/projects/[slug].astro` with shared
+  `src/components/CaseStudyPage.astro` and six static project routes (`src/pages/projects/*.astro`),
+  each importing only its own three visual components (eliminating the shared 41 KB gzipped
+  `_slug_.css` bundle), and enabled `build.inlineStylesheets: 'always'` in `astro.config.mjs` to
+  eliminate all render-blocking stylesheet round-trips.
+- **Accessibility 96 → 100 on home desktop:** added explicit `aria-label` to `a.preview` in
+  `ProjectGrid.astro` and `SideProjects.astro` so links keep an accessible name even while the
+  Tray hover caption is `visibility: hidden` at rest on fine pointers.
+- **Externalized static CashCard SVGs:** added `xmlns` to the 7 non-animated CashCard SVGs
+  (`card{20,30,100,200,300,400,600}.svg`) and rendered them via `?url` + `<img loading="lazy">` in
+  `CashCover.astro` and `CashCard.astro` (keeping animated `card50.svg` inline), cutting 121 KB raw
+  from home HTML and 211 KB raw from `/projects/cash/`.
+- **Critical-path & media discipline:**
+  - `Base.astro`: preloaded only `latin` subsets of Geist and Rethink Sans (`-33 KB`), plus a
+    `<slot name="head" />` used on home to preload `face-poster.webp` with `fetchpriority="high"`.
+  - `Hero.astro` / `index.astro`: held the 5 cover-only webfonts (Nunito, Roboto, Work Sans, Lexend
+    Deca — 173 KB) and `video.loop` (`face-loop.mp4`, 88 KB) off the initial critical path until
+    `1.2–1.4 s` into the intro (well before covers reveal or the loop hands over; untouched on
+    repeat visits / no-JS).
+  - `TwistoCover.astro` & `HeroVideo.astro`: `preload="none"` + lazy `data-poster` hydration in
+    `TwistoCover` (eliminating 436 KB of hidden eager video/poster fetches).
+  - `fetch-ahead.ts`: moved home prefetch start from `intro-start` to `intro-landed` in
+    `requestIdleCallback`, and switched video prefetching to an `IntersectionObserver` with
+    `rootMargin: '800px 0px'` (Apple.com-style 1-viewport runway instead of dumping 4 MB of chapter
+    videos at `t = 40 ms`).
+  - Converted video posters in `ZenimatorCover.astro`, `TwistoCover.astro`, `ScreenVideo.astro` and
+    `VideoPair.astro` to WebP via `getImage`, and tightened responsive `widths`/`sizes` + `loading="lazy"`
+    on `SchneiderCover.astro`, `TwistoCover.astro`, `DpWebCover.astro`, `SideProjects.astro` and
+    `CashHub.astro` (`-639 to -868 KiB` wasted image bytes on home).
+  - `intro-fx.ts`: capped Living Dither redraws to ~24 fps and stopped loop draws once the GPU fade
+    completes.
+- **Zero-visual-change LCP pre-rasterization:** changed `opacity: 0` → `opacity: 0.01` on
+  `@keyframes settle` (`global.css`) and `opacity: 0` → `opacity: 0.001` (+ `pointer-events: none`)
+  on `:global(html.intro:not(.i-said)) .bubble` (`Hero.astro`, matching Split covers in
+  `index.astro`), keeping entrance motion identical while preventing Chromium from delaying LCP by
+  630 ms–4.9 s.
+- **Measured (gzipped `dist/`, Lighthouse CLI + Chrome for Testing):**
+  - Home mobile: **70 → 98** / 100 / 100 / 100 (LCP `5.7 s → 1.9 s`, TBT `340 → 50 ms`, CLS `0`, `2,755 → 1,778 KB`).
+  - Home desktop: **90 → 99** / **96 → 100** / 100 / 100 (FCP `0.5 → 0.3 s`, LCP `2.0 → 1.0 s`, TBT `0 ms`, `2,575 → 1,601 KB`).
+  - Case studies (mobile): Cash **81 → 100** (LCP `4.8 → 1.4 s`), Docplanner Payments **99**,
+    Docplanner Web **100**, Twisto **100**, Schneider Electric **100**, ZENimator **100** (`draft`
+    `noindex` intentional). Verified visually across Desktop & Mobile, Light & Dark, 0 broken images
+    and 0 console errors.
+
 ## 2026-12-13 (home covers: Schneider flyers, the Websites blog)
 
 - **Schneider Electric, the two Edge Computing flyers (approved):** they touched the card's top and

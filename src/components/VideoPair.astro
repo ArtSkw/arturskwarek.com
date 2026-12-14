@@ -9,13 +9,15 @@
 // shows on hover (always on touch screens); once paused it stays, showing Play, until
 // the video runs again. A click anywhere on the plate does the same.
 // Without JS the videos keep their native controls.
+import { getImage } from 'astro:assets';
 import type { MotionItem as Item } from '../data/visuals';
 interface Props { items: [Item, Item]; label: string }
 const { items, label } = Astro.props;
+const posters = await Promise.all(items.map((it) => getImage({ src: it.poster, width: Math.min(it.width, 1080), format: 'webp', quality: 82 })));
 ---
 
 <section class="pair" aria-label={label} data-motion-pair>
-  {items.map((it) => (
+  {items.map((it, idx) => (
     <div
       class:list={['plate', it.width < it.height ? 'is-portrait' : 'is-landscape']}
       style={`--hue-l: ${it.hue}; --glow-l: ${it.glow ?? it.hue}` + (it.dark ? `; --hue-d: ${it.dark.hue}; --glow-d: ${it.dark.glow ?? it.dark.hue}; --kd: ${it.dark.boost}` : '')}
@@ -25,7 +27,7 @@ const { items, label } = Astro.props;
         class="media"
         style={`aspect-ratio: ${it.width} / ${it.height}`}
         muted loop playsinline controls preload="none"
-        poster={it.poster}
+        poster={posters[idx].src}
         width={it.width} height={it.height}
         aria-label={it.label}
       >

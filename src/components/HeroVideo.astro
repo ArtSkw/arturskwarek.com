@@ -30,7 +30,7 @@ const clips = [
 ---
 
 <button type="button" class:list={['hero-video', className]} style={`--size: ${size}; --poster: url(${poster.src})`} aria-label="Play intro video" disabled data-hero-video>
-  <video class="loop" muted loop playsinline preload="metadata" poster={poster.src} aria-hidden="true">
+  <video class="loop" muted loop playsinline preload="none" poster={poster.src} aria-hidden="true">
     <source src={loopHevc} type='video/mp4; codecs="hvc1.1.6.L63.B0"' />
     <source src={loopAv1} type='video/mp4; codecs="av01.0.01M.08"' />
     <source src={loopH264} type="video/mp4" />
@@ -49,7 +49,7 @@ const clips = [
     btn.disabled = false;
     const play = () => video.play().then(sync, sync);
     // During the intro the reel plays first; the intro asks for the loop when it hands over.
-    if (root.classList.contains('intro')) btn.addEventListener('avatar-loop', () => { if (!reduce.matches) play(); }, { once: true });
+    if (root.classList.contains('intro')) btn.addEventListener('avatar-loop', () => { video.style.visibility = 'visible'; if (!reduce.matches) play(); }, { once: true });
     else if (!reduce.matches) play(); else sync();
     // A click that skipped the intro is not a request to pause.
     btn.addEventListener('click', () => { if (root.classList.contains('i-skipped')) return; video.paused ? play() : (video.pause(), sync()); });
@@ -77,6 +77,6 @@ const clips = [
   .reel video { display: block; width: 100%; height: 100%; object-fit: cover; }
   /* While the reel is out, the button lets it leave the circle and shows nothing of its own. */
   :global(html.intro) .hero-video { overflow: visible; clip-path: none; background: transparent; z-index: 5; }
-  :global(html.intro) .loop { opacity: 0; }
+  :global(html.intro) .loop { opacity: 0; visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { .hero-video { transition: none; } }
 </style>

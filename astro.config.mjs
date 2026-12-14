@@ -8,7 +8,9 @@ export default defineConfig({
   output: 'static',
   // No dev toolbar (author's call): it overlaps the page.
   devToolbar: { enabled: false },
-  build: { format: 'directory' },
+  // Inline per-route CSS so no page waits on render-blocking stylesheet round-trips; each project
+  // route only imports its own visuals, keeping inlined CSS small and route-scoped.
+  build: { format: 'directory', inlineStylesheets: 'always' },
   // No listing page: home is the only one (author, 2026-12-10). The old /projects URL goes home
   // (Pages can't send a 301, so this writes a redirect page: meta refresh + canonical to /).
   redirects: { '/projects': '/' },

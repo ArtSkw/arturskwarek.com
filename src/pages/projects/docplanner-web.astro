@@ -1,0 +1,12 @@
+---
+import CaseStudyPage from '../../components/CaseStudyPage.astro';
+import DocplannerPages from '../../components/DocplannerPages.astro';
+import DocplannerEditor from '../../components/DocplannerEditor.astro';
+import DocplannerSites from '../../components/DocplannerSites.astro';
+---
+
+<CaseStudyPage slug="docplanner-web">
+  <DocplannerPages slot="v0" />
+  <DocplannerEditor slot="v1" />
+  <DocplannerSites slot="v2" />
+</CaseStudyPage>

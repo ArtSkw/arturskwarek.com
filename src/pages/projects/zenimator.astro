@@ -1,0 +1,13 @@
+---
+import CaseStudyPage from '../../components/CaseStudyPage.astro';
+import ScreenVideo from '../../components/ScreenVideo.astro';
+import { visuals } from '../../data/visuals';
+
+const v = visuals.zenimator;
+---
+
+<CaseStudyPage slug="zenimator">
+  {v[0]?.type === 'screen-video' && <ScreenVideo slot="v0" item={v[0].item} />}
+  {v[1]?.type === 'screen-video' && <ScreenVideo slot="v1" item={v[1].item} />}
+  {v[2]?.type === 'screen-video' && <ScreenVideo slot="v2" item={v[2].item} />}
+</CaseStudyPage>

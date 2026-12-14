@@ -52,7 +52,7 @@ const FAQ = {
 // A page's largest on screen: its frame (≈ 42vw on a desktop card, 88–100vw on a phone); the built
 // page is zoomed to the frame's width. Only docplanner.com loads with the page; the script loads the
 // rest as the card comes near (the frames wait under the card, where lazy images would never load).
-const WEB = { widths: [720, 1080, 1440], sizes: '(min-width: 48rem) 42vw, 88vw' }, PG = WEB;
+const WEB = { widths: [480, 720, 1080], sizes: '(min-width: 64rem) 30vw, (min-width: 48rem) 42vw, 88vw' }, PG = WEB;
 const PAGES = [
   { k: 'com', src: comD },
   { k: 'tech', src: techD },
@@ -64,7 +64,7 @@ const PAGES = [
   {PAGES.map((p) => (
     <div class="fr" data-e={`f-${p.k}`}>
       <div class:list={['scr', { blog: !p.src }]} data-e={`s-${p.k}`}>
-        {p.src ? <Image src={p.src} alt="" widths={WEB.widths} sizes={WEB.sizes} loading={p.k === 'com' ? 'eager' : 'lazy'} /> : <DpBlog w="d" more />}
+        {p.src ? <Image src={p.src} alt="" widths={WEB.widths} sizes={WEB.sizes} loading="lazy" /> : <DpBlog w="d" more />}
       </div>
     </div>
   ))}

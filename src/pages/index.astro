@@ -1,15 +1,19 @@
 ---
 import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import SideProjects from '../components/SideProjects.astro';
 import { headings } from '../data/site';
+import facePosterSrc from '../assets/avatar/face-poster.jpg';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const facePoster = await getImage({ src: facePosterSrc, width: 336, format: 'webp' });
 ---
 
 <Base>
+  <link slot="head" rel="preload" as="image" href={facePoster.src} fetchpriority="high" />
   <!-- Split (the site's layout, author 2026-12-08): on desktop-sized windows .hello is the fixed
        left column (avatar, messages); below that the page reads top to bottom and .hello is
        display: contents. -->
@@ -38,6 +42,10 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
 
 <style is:global>
+  /* Hold cover-only webfonts (Nunito, Roboto, Work Sans, Lexend Deca — 173 KB) off the initial
+     critical path while the intro opens; Hero.astro adds .i-fonts at 1.2 s (well before any cover
+     reveals), and repeat visits / no-JS never set html.intro. */
+  :root.intro:not(.i-fonts) #work .grid * { font-family: system-ui, -apple-system, sans-serif !important; }
   /* The chat bubbles' arrival (Split intro). */
   @keyframes msg-in { from { opacity: 0; transform: scale(0.96) translateY(6px); } }
 

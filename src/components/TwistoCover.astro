@@ -14,7 +14,7 @@
 // laid out at its pulled-back size. Paused off-screen; it keeps playing under the hover glass.
 // Reduced motion and no JS show frame 0 (the phone). Sits on slot 01's plate (the card morphs into
 // slot 01). Real assets only; guidebook page 30 stays out (personal data).
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import page from '../assets/projects/twisto/launch/web/page.jpg';
 import overview from '../assets/projects/twisto/launch/web/screen-overview.png';
 import scrPay from '../assets/projects/twisto/launch/screen-payment.png';
@@ -23,20 +23,22 @@ import frame from '../assets/projects/twisto/launch/phone-frame.png';
 import onb from '../assets/projects/twisto/launch/web/screen-onb-1.png';
 import adAv1 from '../assets/projects/twisto/apple-watch-social.av1.mp4';
 import adH264 from '../assets/projects/twisto/apple-watch-social.h264.mp4';
-import adPoster from '../assets/projects/twisto/apple-watch-social.poster.jpg';
+import adPosterSrc from '../assets/projects/twisto/apple-watch-social.poster.jpg';
 import p04 from '../assets/projects/twisto/brand/page-04.jpg';
+
+const adPoster = await getImage({ src: adPosterSrc, width: 696, format: 'webp', quality: 82 });
 
 const pages = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/projects/twisto/brand/page-*.jpg', { eager: true }))
   .map((m) => m.default).filter((im) => im.src !== p04.src);
 let n = 0;
 // 5 × 4 grid; page 04's cell (column 2, row 1) stays empty: the sharp page-04 layer sits there.
 const cells = Array.from({ length: 20 }, (_, i) => (i === 7 ? null : pages[(n++ * 7) % pages.length]));
-const BIG = '(min-width: 64rem) 60vw, (min-width: 48rem) 75vw, 100vw'; // 48–64rem: page 04 is ~74vw
-const PH = '(min-width: 48rem) 22vw, 45vw';
-const SMALL = '(min-width: 48rem) 14vw, 28vw';
+const BIG = '(min-width: 64rem) 34vw, (min-width: 48rem) 56vw, 92vw';
+const PH = '(min-width: 64rem) 16vw, (min-width: 48rem) 22vw, 42vw';
+const SMALL = '(min-width: 64rem) 10vw, (min-width: 48rem) 14vw, 24vw';
 // Page 04's neighbours are in frame at nearly its own size when the camera starts pulling back,
 // so they get the 960 px cut on 2× / 3× screens (the far cells only ever show small).
-const NEAR = '(min-width: 48rem) 36vw, 72vw';
+const NEAR = '(min-width: 64rem) 24vw, (min-width: 48rem) 36vw, 60vw';
 const near = new Set([1, 2, 3, 6, 8, 11, 12, 13]);
 // The phone's screens, in order (the first is seen in close-up: its full 981 px source).
 const SCREENS = [['overview', overview], ['payment', scrPay], ['split', scrSplit], ['onb', onb]] as const;
@@ -46,16 +48,16 @@ const SCREENS = [['overview', overview], ['payment', scrPay], ['split', scrSplit
 // screen's arrow, 20 × 14 pt), over the captures' three different arrows.
 const NAV = 66;
 const SHIFT: Record<string, number> = { payment: NAV - 1.012 * 56.1, split: NAV - 1.012 * 69.9, onb: NAV - 1.012 * 61.2 };
-const CLOSE = '(min-width: 48rem) 30vw, 68vw';
+const CLOSE = '(min-width: 64rem) 22vw, (min-width: 48rem) 30vw, 56vw';
 ---
 
 <div class="cv" aria-hidden="true">
-  <div class="el sheet" data-e="page"><Image class="pg" src={page} alt="" widths={[1137, 2274]} sizes={BIG} loading="lazy" /></div>
+  <div class="el sheet" data-e="page"><Image class="pg" src={page} alt="" widths={[480, 720, 1137]} sizes={BIG} loading="lazy" /></div>
   <div class="el phone" data-e="phone">
     <div class="vp">
       {SCREENS.map(([k, src], i) => (
         <div class="scr" data-e={`scr-${k}`}>
-          <Image src={src} alt="" widths={i ? [436, 872] : [436, 872, 981]} sizes={i ? PH : CLOSE} loading={i ? 'lazy' : 'eager'} style={SHIFT[k] ? `margin-top: ${((SHIFT[k] / 375) * 100).toFixed(3)}%` : undefined} />
+          <Image src={src} alt="" widths={i ? [320, 480, 720] : [360, 540, 872]} sizes={i ? PH : CLOSE} loading="lazy" style={SHIFT[k] ? `margin-top: ${((SHIFT[k] / 375) * 100).toFixed(3)}%` : undefined} />
           {SHIFT[k] && (
             <svg class="back" viewBox="0 0 375 100" aria-hidden="true">
               <rect class="bg" x="10" y={NAV - 13} width="46" height="26" />
@@ -81,10 +83,10 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
       </svg>
       <span class="hi"></span>
     </div>
-    <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes={CLOSE} loading="eager" />
+    <Image class="frame" src={frame} alt="" widths={[503, 1006]} sizes={CLOSE} loading="lazy" />
   </div>
   <div class="el sheet" data-e="ad">
-    <video muted playsinline loop preload="metadata" poster={adPoster.src} width="696" height="872">
+    <video muted playsinline loop preload="none" data-poster={adPoster.src} width="696" height="872">
       <source src={adAv1} type='video/mp4; codecs="av01.0.04M.08"' />
       <source src={adH264} type="video/mp4" />
     </video>
@@ -92,7 +94,7 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
   <div class="el grid" data-e="grid">
     {cells.map((im, i) => <div class="cell">{im && <Image src={im} alt="" widths={[480, 960]} sizes={near.has(i) ? NEAR : SMALL} loading="lazy" />}</div>)}
   </div>
-  <div class="el sheet" data-e="p04"><Image src={p04} alt="" widths={[960, 1920]} sizes={BIG} loading="lazy" /></div>
+  <div class="el sheet" data-e="p04"><Image src={p04} alt="" widths={[480, 720, 960, 1440]} sizes={BIG} loading="lazy" /></div>
 </div>
 
 <style>
@@ -345,6 +347,8 @@ const CLOSE = '(min-width: 48rem) 30vw, 68vw';
     const near = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       near.disconnect(); cv.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      if (video.dataset.poster) { video.poster = video.dataset.poster; delete video.dataset.poster; }
+      if (video.preload === 'none') video.preload = 'metadata';
     }, { rootMargin: '100% 0px' });
     near.observe(cv);
   }

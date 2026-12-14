@@ -50,8 +50,9 @@ const dev = import.meta.env.DEV;
     <!-- Page transitions opt in here too, inline and first, so the browser knows before any stylesheet
          loads (Chrome decides from the old page's opt-in; global.css has the same rule). -->
     <style is:inline>@view-transition { navigation: auto; }</style>
-    <Font cssVariable="--font-geist" preload />
-    <Font cssVariable="--font-rethink-sans" preload />
+    <Font cssVariable="--font-geist" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-rethink-sans" preload={[{ subset: 'latin' }]} />
+    <slot name="head" />
     <!-- Theme follows the device/browser setting by default (CSS prefers-color-scheme).
          A choice made with the toggle lasts for this visit (sessionStorage); applied before
          first paint so there is no flash. A page restored from the back/forward cache (closing the

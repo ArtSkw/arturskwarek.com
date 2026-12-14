@@ -1,0 +1,15 @@
+---
+import CaseStudyPage from '../../components/CaseStudyPage.astro';
+import TwistoFilm from '../../components/TwistoFilm.astro';
+import VideoPair from '../../components/VideoPair.astro';
+import TwistoBrand from '../../components/TwistoBrand.astro';
+import { visuals } from '../../data/visuals';
+
+const v1 = visuals.twisto[1];
+---
+
+<CaseStudyPage slug="twisto">
+  <TwistoFilm slot="v0" />
+  {v1?.type === 'video-pair' && <VideoPair slot="v1" items={v1.items} label={v1.label} />}
+  <TwistoBrand slot="v2" />
+</CaseStudyPage>

@@ -19,10 +19,12 @@
 // with his happy double blink on success (payment completed, top-up successful).
 import ingLogo from '../assets/projects/cash/logos/ing.svg';
 
-const ccA = import.meta.glob('../assets/projects/cash/cashcard/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const ccA = import.meta.glob('../assets/projects/cash/cashcard/card50.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const ccU = import.meta.glob('../assets/projects/cash/cashcard/card*.svg', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const uiA = import.meta.glob('../assets/projects/cash/cashcard/ui/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const hubA = import.meta.glob('../assets/projects/cash/hub/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const A = (n: string) => ccA[`../assets/projects/cash/cashcard/${n}.svg`];
+const AU = (n: string) => ccU[`../assets/projects/cash/cashcard/${n}.svg`];
 const U = (n: string) => uiA[`../assets/projects/cash/cashcard/ui/${n}.svg`];
 const I = (n: string) => hubA[`../assets/projects/cash/hub/${n}.svg`];
 const zdA = import.meta.glob('../assets/projects/cash/zends/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -68,7 +70,7 @@ const dot = (r: number) => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 
 const rig = (svg: string, v: string) => svg.replace(/<path data-r="grnw"[^>]*\/>/, '').replace(/^<svg /, `<svg id="cc-c${v}" `).replace(/data-r="(\w+)"/g, (_m, r) => `data-k="c${v}-${r}"`);
 const stampH = `<span class="stp" ${K('stp')} style="opacity:0">${hatch}<b>Redeemed</b></span>`;
 const cards = VALS.map((v, i) => `<div class="kd" ${K(`cd${i}`)} style="z-index:${2 * (20 - i)}"><i class="ksh" ${K(`cs${i}`)}></i>${v === '50' ? `<i class="kgs" ${K('cg50')}></i>` : ''}`
-  + `<div class="kf${v === '50' ? ' kfp' : ''}"${v === '50' ? ` ${K('cf50')}` : ''}>${v === '50' ? rig(A(`card${v}`), v) : A(`card${v}`).replace(/ data-r="\w+"/g, '')}<i class="kv" ${K(`cv${i}`)}></i></div>${v === '50' ? stampH : ''}</div>`).join('');
+  + `<div class="kf${v === '50' ? ' kfp' : ''}"${v === '50' ? ` ${K('cf50')}` : ''}>${v === '50' ? rig(A(`card${v}`), v) : `<img src="${AU(`card${v}`)}" alt="" width="200" height="308" loading="lazy" decoding="async" />`}<i class="kv" ${K(`cv${i}`)}></i></div>${v === '50' ? stampH : ''}</div>`).join('');
 
 // ---------------- the browser window inside the laptop (1120 × 700 su: a 48 su bar and a 652 su page) ----------------
 const chevL = `<svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="#9a9a9a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -436,7 +438,7 @@ const cardCss = `${f0('w')}@media (min-width:58.7501rem) and (max-width:75rem){$
   .cc .kd { position: absolute; left: 0; top: 0; width: 200em; height: 307.692em; margin: -153.846em 0 0 -100em; font-size: calc(var(--cw) / 200); }
   .cc .kf { position: absolute; inset: 0; border-radius: 15.385em; overflow: hidden; background: #fff; box-shadow: var(--ksh); }
   .cc .ksh { position: absolute; inset: 0; border-radius: 15.385em; box-shadow: var(--ksh2); opacity: 0; }
-  .cc .kf > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cc .kf > :is(svg, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .cc .kv { position: absolute; inset: 0; background: var(--veil); opacity: 0; }
   .cc .kf [data-k$='-sw'] { transform-box: view-box; transform-origin: 100px 262px; }
   .cc .kf [data-k$='-eyes'] { transform-box: fill-box; transform-origin: 50% 50%; }

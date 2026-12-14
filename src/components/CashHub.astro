@@ -297,7 +297,7 @@ const CHIPS = ['Cash-in', 'ATM', 'Ria', 'Paysafecash', 'Cash-out', '24/7'];
 const sLoc = (p: string, Pq: Q = P0) => `<div class="scr s-loc" ${K(p, 's-loc')}>`
   + `<div class="mapw" ${K(p, 'mapw')}><i class="pbase"></i>`
   + `<img class="map" ${K(p, 'mw')} src="${mapWide}" alt="" style="width:${em((WE.x1 - WE.x0) * LW)};${restMap(WE, LW, Pq)};opacity:0" loading="lazy" decoding="async" />`
-  + `<img class="map" ${K(p, 'ms')} src="${illuMap}" alt="" style="width:${em((SE.x1 - SE.x0) * LS)};${restMap(SE, LS, Pq)}" loading="eager" decoding="async" />`
+  + `<img class="map" ${K(p, 'ms')} src="${illuMap}" alt="" style="width:${em((SE.x1 - SE.x0) * LS)};${restMap(SE, LS, Pq)}" loading="lazy" decoding="async" />`
   + lbls.map((s, i) => `<span class="lb" ${K(p, `lb${i}`)} data-x="${s.x}" data-y="${s.y}" data-a="${s.a}" style="${restT(s, ` rotate(${s.a}deg)`, Pq)}"><span>${s.name}</span></span>`).join('')
   + POINTS.map((m) => `<span class="pt" ${K(p, `p-${m.id}`)} data-id="${m.id}" style="${restT(m, '', Pq)}"><img class="pa" ${K(p, `pa-${m.id}`)} src="${pinApp}" alt="" />${SEL.includes(m.id) ? `<img class="pas" ${K(p, `ps-${m.id}`)} src="${pinAppSel}" alt="" />` : ''}</span>`).join('')
   + ['w', 'e'].map((g) => `<span class="gp" ${K(p, `g${g}`)} style="${restT(GC[g], '', Pq)};opacity:0"><i class="go" ${K(p, `go${g}`)}></i><i class="gi" ${K(p, `gi${g}`)}></i><span class="gn" ${K(p, `gn${g}`)}><b>${GC[g].n}</b></span></span>`).join('')

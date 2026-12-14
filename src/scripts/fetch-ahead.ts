@@ -21,7 +21,7 @@ const start = () => {
   const films = near([...document.querySelectorAll<HTMLVideoElement>('video:is([preload="none"], [preload="metadata"])')]
     .filter((v) => !v.closest('[data-reel]') && (v.getAttribute('src') || v.querySelector('source'))));
 
-  const IMG_AT_ONCE = 6;
+  const IMG_AT_ONCE = 4;
   let open = 0;
   const pump = () => {
     while (open < IMG_AT_ONCE && imgs.length) {
@@ -33,22 +33,21 @@ const start = () => {
       im.addEventListener('load', done, { once: true });
       im.addEventListener('error', done, { once: true });
     }
-    if (!open && !imgs.length) film();
   };
-  // Films one at a time, after the images (they are the heavy part): until it can play through, 8 s at most.
-  // During the intro they wait for the landing, so they never take bandwidth from the face's own clip.
-  const film = () => {
-    if (document.documentElement.classList.contains('intro')) { setTimeout(film, 400); return; }
-    const v = films.shift();
-    if (!v) return;
-    let t = 0, moved = false;
-    const next = () => { if (moved) return; moved = true; clearTimeout(t); v.removeEventListener('canplaythrough', next); v.removeEventListener('error', next); film(); };
-    v.addEventListener('canplaythrough', next, { once: true });
-    v.addEventListener('error', next, { once: true });
-    t = window.setTimeout(next, 8000);
-    v.preload = 'auto';
-    if (v.readyState >= 4) next();
-  };
+  // Videos (Apple.com pattern): buffer each film once it is within ~1 viewport (800 px) of the
+  // scroll position instead of dumping multi-MB below-the-fold clips at t = 40 ms. Still ready
+  // before the visitor reaches it, without saturating initial load or main-thread decode.
+  if (films.length && 'IntersectionObserver' in window) {
+    const pre = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const v = e.target as HTMLVideoElement;
+        pre.unobserve(v);
+        if (v.preload !== 'auto') v.preload = 'auto';
+      }
+    }, { rootMargin: '800px 0px' });
+    for (const v of films) pre.observe(v);
+  }
   pump();
   settle(near);
 };
@@ -70,10 +69,16 @@ const settle = (near: <T extends Element>(els: T[]) => T[]) => {
   one();
 };
 
+const idle = (fn: () => void) => {
+  const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(fn, { timeout: 1200 }); else setTimeout(fn, 200);
+};
+
 if (!conn?.saveData) {
   if (document.documentElement.classList.contains('intro')) {
-    document.addEventListener('intro-start', start, { once: true });
-    document.addEventListener('intro-landed', start, { once: true }); // (skipped, or the clip never came)
-  } else if (document.readyState === 'complete') start();
-  else addEventListener('load', start, { once: true });
+    // Wait until the intro lands (after hero LCP & Living Dither finish) so 62 lazy images never
+    // compete with initial paint; still ~2 s ahead of Split covers appearing and before scrolling.
+    document.addEventListener('intro-landed', () => idle(start), { once: true });
+  } else if (document.readyState === 'complete') idle(start);
+  else addEventListener('load', () => idle(start), { once: true });
 }

@@ -168,6 +168,8 @@ export function runIntroDither(opts: IntroDitherOptions): () => void {
 
   let srcData: Uint8ClampedArray | null = null;
   let lastVt = -1;
+  let lastDraw = -999;
+  const FRAME_MS = 42; // ~24 fps cinema cadence: indistinguishable on graphic Bayer dither, ~2.5× less CPU
 
   const sampleFrame = () => {
     srcCtx.imageSmoothingEnabled = true;
@@ -175,7 +177,7 @@ export function runIntroDither(opts: IntroDitherOptions): () => void {
     srcData = srcCtx.getImageData(0, 0, BW, BH).data;
 
     for (let i = 0, p4 = 0; i < count; i++, p4 += 4) {
-      lumBuf[i] = (0.299 * srcData[p4] + 0.587 * srcData[p4 + 1] + 0.114 * srcData[p4 + 2]) / 255;
+      lumBuf[i] = (0.299 * srcData[p4] + 0.587 * srcData[p4 + 1] + 0.114 * srcData[p4 + 2]) * (1 / 255);
     }
 
     for (let y = 0; y < BH; y++) {
@@ -192,24 +194,26 @@ export function runIntroDither(opts: IntroDitherOptions): () => void {
 
         let l = c + (c - avg) * (0.55 + fm * 0.55);
         l = (l - (0.49 - fm * 0.03)) * (1.24 + fm * 0.34) + 0.5;
+        if (l < 0) l = 0; else if (l > 1) l = 1;
         if (fm > 0.01) {
-          l = clamp01(l);
           const sCurve = l * l * (3 - 2 * l);
-          l = l + (sCurve - l) * (0.38 * fm);
+          l += (sCurve - l) * (0.38 * fm);
         }
-        sharpLum[idx] = clamp01(l);
+        sharpLum[idx] = l;
       }
     }
   };
 
-  const render = () => {
+  const render = (now: number) => {
     const vt = Math.max(video.currentTime, presentedTime());
     if (!fadeAnim && vt >= FADE_START_S) {
       startFade((FADE_START_S - vt) * 1000);
     }
+    // Once GPU opacity is nearly invisible (< ~8%), let the compositor finish silently
+    if (vt >= 1.88 && fadeAnim) return;
+    if (srcData && now - lastDraw < FRAME_MS) return;
 
     const inColor = vt >= COLOR_START_S;
-    // Skip redundant readbacks on duplicate 120Hz frames when video hasn't advanced yet
     if (!srcData || vt !== lastVt) {
       sampleFrame();
       lastVt = vt;
@@ -217,8 +221,10 @@ export function runIntroDither(opts: IntroDitherOptions): () => void {
       return;
     }
     if (!srcData) return;
+    lastDraw = now;
 
     const colorT = inColor ? easeSineInOut((vt - COLOR_START_S) / COLOR_DUR_S) : 0;
+    const cScale = colorT * 1.45;
 
     for (let y = 0; y < BH; y++) {
       const rowOff = y * BW;
@@ -228,7 +234,9 @@ export function runIntroDither(opts: IntroDitherOptions): () => void {
         const p4 = idx << 2;
         const bayer = BAYER_4X4[by | (x & 3)];
 
-        const q = Math.round(clamp01(sharpLum[idx] + bayer * BAYER_SPREAD) * TONE_STEPS) / TONE_STEPS;
+        let v = sharpLum[idx] + bayer * BAYER_SPREAD;
+        if (v < 0) v = 0; else if (v > 1) v = 1;
+        const q = ((v * TONE_STEPS + 0.5) | 0) * (1 / TONE_STEPS);
         const inkT = dark ? q : 1 - q;
         const monoR = paperR + dR * inkT;
         const monoG = paperG + dG * inkT;
@@ -240,11 +248,13 @@ export function runIntroDither(opts: IntroDitherOptions): () => void {
           outData[p4 + 2] = monoB;
           outData[p4 + 3] = 255;
         } else {
-          const localColor = smoothstep(0.0, 1.0, (colorT * 1.45 - dists[idx] * 0.45) / 0.85);
+          let lt = (cScale - dists[idx] * 0.45) * (1 / 0.85);
+          if (lt < 0) lt = 0; else if (lt > 1) lt = 1;
+          const localColor = lt * lt * (3 - 2 * lt);
           const qBias = bayer * (1 - localColor * 0.85) * 28;
-          const colR = clamp255(srcData[p4] + qBias);
-          const colG = clamp255(srcData[p4 + 1] + qBias);
-          const colB = clamp255(srcData[p4 + 2] + qBias);
+          let colR = srcData[p4] + qBias; if (colR < 0) colR = 0; else if (colR > 255) colR = 255;
+          let colG = srcData[p4 + 1] + qBias; if (colG < 0) colG = 0; else if (colG > 255) colG = 255;
+          let colB = srcData[p4 + 2] + qBias; if (colB < 0) colB = 0; else if (colB > 255) colB = 255;
 
           outData[p4] = monoR + (colR - monoR) * localColor;
           outData[p4 + 1] = monoG + (colG - monoG) * localColor;
@@ -257,10 +267,10 @@ export function runIntroDither(opts: IntroDitherOptions): () => void {
     ctx.putImageData(outImg, 0, 0);
   };
 
-  render();
-  const tick = () => {
+  render(performance.now());
+  const tick = (now: number) => {
     if (stopped) return;
-    render();
+    render(now);
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);

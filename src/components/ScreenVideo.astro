@@ -14,10 +14,12 @@
 // 4:5 frame with no plate and a virtual camera (item.phone.keys) pans and zooms over it, synced to
 // the playing frame, so the UI stays readable and every interaction is in view. Without JS the
 // frame shows a centred cover crop.
+import { getImage } from 'astro:assets';
 import type { ScreenItem } from '../data/visuals';
 interface Props { item: ScreenItem }
 const { item } = Astro.props;
 const phone = item.phone;
+const poster = await getImage({ src: item.poster, width: Math.min(item.width, 1280), format: 'webp', quality: 82 });
 ---
 
 <figure class="sv" data-screen-video data-camera={phone ? JSON.stringify(phone.keys) : undefined} data-w={item.width} data-h={item.height}>
@@ -26,7 +28,7 @@ const phone = item.phone;
       class="media"
       style={`--ar: ${item.width} / ${item.height}`}
       muted loop playsinline controls preload="none"
-      poster={item.poster}
+      poster={poster.src}
       width={item.width} height={item.height}
       aria-label={item.label}
     >

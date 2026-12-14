@@ -213,10 +213,12 @@ const sDdet = `<div class="scr s-det" data-k="s-ddet">${histBg('dd', `+ ${C.amou
 // CashCard.astro (slot 03): the cards, the gamer's 50, the top-up in the app
 // =====================================================================================================================
 const CARD = (() => {
-const ccA = import.meta.glob('../assets/projects/cash/cashcard/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const ccA = import.meta.glob('../assets/projects/cash/cashcard/card50.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const ccU = import.meta.glob('../assets/projects/cash/cashcard/card*.svg', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const uiA = import.meta.glob('../assets/projects/cash/cashcard/ui/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const hubA = import.meta.glob('../assets/projects/cash/hub/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const A = (n: string) => ccA[`../assets/projects/cash/cashcard/${n}.svg`];
+const AU = (n: string) => ccU[`../assets/projects/cash/cashcard/${n}.svg`];
 const U = (n: string) => uiA[`../assets/projects/cash/cashcard/ui/${n}.svg`];
 const I = (n: string) => hubA[`../assets/projects/cash/hub/${n}.svg`];
 const NB = ' ';
@@ -253,7 +255,7 @@ const rig = (svg: string, v: string) => svg.replace(/<path data-r="grnw"[^>]*\/>
   // the cover's deck: five of the eight values (the 50 in the middle); the 50 rigged as in the slot, without its stamp
   const DECK = ['20', '30', '50', '100', '200'];
   const cardsCv = DECK.map((v, i) => `<div class="kd" ${K(`cd${i}`)} style="z-index:${v === '50' ? 30 : 20 - Math.abs(i - 2) * 2 - (i > 2 ? 1 : 0)}"><i class="ksh" ${K(`cs${i}`)}></i>${v === '50' ? `<i class="kgs" ${K('cg50')}></i>` : ''}`
-    + `<div class="kf${v === '50' ? ' kfp' : ''}">${v === '50' ? rig(A(`card${v}`), v) : A(`card${v}`).replace(/ data-r="\w+"/g, '')}</div></div>`);
+    + `<div class="kf${v === '50' ? ' kfp' : ''}">${v === '50' ? rig(A(`card${v}`), v) : `<img src="${AU(`card${v}`)}" alt="" width="200" height="308" loading="lazy" decoding="async" />`}</div></div>`);
   // ---- slot 03's laptop (1120 × 700 su: a 48 su bar and a 652 su page). Adapted for the cover (author, 2026-12-06): the
   // controller costs the card's whole 50.00 PLN, so the purchase goes from the shop straight to the CashCard page (no
   // method list), the card pays it all (no "remaining" line), then processing → completed (one ring, as the slot) ----
@@ -562,7 +564,7 @@ const html = (kiosk('kio') + kioskB('kib') + `<i class="cv-haze" data-k="haze"><
   .cvc .cv-k .kd { position: absolute; left: 0; top: 0; width: 200em; height: 307.692em; margin: -153.846em 0 0 -100em; font-size: calc(var(--cw) / 200); }
   .cvc .cv-k .kf { position: absolute; inset: 0; border-radius: 15.385em; overflow: hidden; background: #fff; box-shadow: var(--ksh); }
   .cvc .cv-k .ksh { position: absolute; inset: 0; border-radius: 15.385em; box-shadow: var(--ksh2); opacity: 0; }
-  .cvc .cv-k .kf > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cvc .cv-k .kf > :is(svg, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .cvc .cv-k .kf [data-k$='-sw'] { transform-box: view-box; transform-origin: 100px 262px; }
   .cvc .cv-k .kf [data-k$='-eyes'] { transform-box: fill-box; transform-origin: 50% 50%; }
   .cvc .cv-k .kf [data-k$='-padm'], .cvc .cv-k .kf [data-k$='-sw2m'] { transform-box: view-box; transform-origin: 0 0; visibility: hidden; }

@@ -27,7 +27,7 @@ const { projects, headingLevel: Heading = 'h3' } = Astro.props;
     return (
       <li>
         <span class="lift" aria-hidden="true"></span>
-        <a href={`/projects/${p.id}/`} class="preview" data-go>
+        <a href={`/projects/${p.id}/`} class="preview" aria-label={`${p.data.title} — ${p.data.descriptor}`} data-go>
           <div class="press edge">
           <div class="surface">
             {p.id === 'twisto' ? <TwistoCover /> : p.id === 'schneider-electric' ? <SchneiderCover /> : p.id === 'docplanner-web' ? <DpWebCover /> : p.id === 'docplanner-payments' ? <DpPayCover /> : p.id === 'cash' ? <CashCover /> : p.id === 'zenimator' ? <ZenimatorCover /> : (

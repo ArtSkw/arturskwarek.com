@@ -83,14 +83,10 @@ For the next session. Read with `CLAUDE.md`, `docs/BRIEF.md`, `docs/DECISIONS.md
 
 ## Open items
 
-1. **Lighthouse mobile, home: performance 74–83** (gate 95; 77–81 after fetch-ahead). Not the CSS: inlining all stylesheets
-   measured no gain (LCP 6.0 → 5.9 s simulated; FCP 1.8 s). Observed LCP is ~1 s: the hero bubble
-   appears when the intro reveals it, and Lighthouse's simulation charges everything requested
-   before then (~2.4 MB: cover images and posters, nine webfonts incl. the covers' Nunito, Roboto,
-   Lexend Deca and Work Sans, the intro video) to LCP. A fix means deferring cover images/fonts until
-   after the intro, which changes how the covers arrive: an author call.
-2. Small, low-risk follow-ups not done: preload only the `latin` subsets of Geist and Rethink Sans
-   (`<Font preload={[{ subset: 'latin' }]}>`; latin-ext is preloaded today, ~34 KB).
+1. ~~**Lighthouse mobile, home**~~ — **Done (2026-12-14):** home mobile **98 / 100 / 100 / 100**
+   (LCP 1.9 s, TBT 50 ms), home desktop **99 / 100 / 100 / 100**, all six case studies **99–100**
+   on mobile (details in `DECISIONS.md`).
+2. ~~Preload only `latin` subsets of Geist and Rethink Sans~~ — **Done (2026-12-14).**
 3. Verify `arturskwarek.com` in GitHub account settings (Pages → verified domains, a TXT record at
    OVH) so no other account can claim it. `CHECK_URLS=true` is set, so CI runs the legacy-URL gate.
 4. Type checking: `astro check` needs `@astrojs/check` + `typescript` (not installed; ask first).
