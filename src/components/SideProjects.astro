@@ -67,49 +67,25 @@ const [afterHead, afterSub] = headings.after.split(/,\s*(.*)/s);
   // is a lazy image under the video, not its poster attribute (that would load with the page): it shows until
   // the video draws, and stays with reduced motion. Without JS only the image shows: browsers give a video
   // native controls when scripting is off, so the video is hidden then (CSS below).
-  // Phones (≤ 40rem, one card under another): only the most visible trailer plays, to spare battery and data.
-  // Wider screens play every card on screen (author, 2026-12-10).
+  // Every size plays each card on screen, like the case-study covers (author, 2026-12-14: phones played only the
+  // most visible one, which saved no data, since each film is fetched as it nears the screen anyway).
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const phone = matchMedia('(max-width: 40rem)');
   const films = [...document.querySelectorAll<HTMLVideoElement>('[data-sp-film]')];
-  const shown = new Map<HTMLVideoElement, number>(); // the visible share of each film ≥ 20% on screen
+  const shown = new Set<HTMLVideoElement>(); // films with ≥ 20% on screen
   const sync = () => {
-    // The most visible one; between two (nearly) whole ones, the one nearer a focus line. The line sits at the
-    // screen's middle and slides to its bottom over the last half screen of scroll: at the foot of the page the
-    // last two cards are both whole and the upper one is nearer the middle, so the last card would never play.
-    let top: HTMLVideoElement | undefined, max = 0, near = Infinity;
-    if (phone.matches && shown.size) {
-      const left = document.documentElement.scrollHeight - innerHeight - scrollY; // < 0 in iOS overscroll
-      const focus = innerHeight * (1 - 0.5 * Math.min(1, Math.max(0, left / (innerHeight / 2))));
-      for (const [v, r] of shown) {
-        const b = v.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - focus);
-        if (r > max + 0.05 || (r > max - 0.05 && d < near)) { max = Math.max(max, r); near = d; top = v; }
-      }
-    }
     for (const v of films) {
-      const on = !reduce.matches && shown.has(v) && (!phone.matches || v === top);
-      if (on) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+      if (!reduce.matches && shown.has(v)) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
     }
   };
   const near = new IntersectionObserver((es) => {
     for (const e of es) if (e.isIntersecting && !reduce.matches) (e.target as HTMLVideoElement).preload = 'auto';
   }, { rootMargin: '25% 0px' });
   const seen = new IntersectionObserver((es) => {
-    for (const e of es) {
-      if (e.isIntersecting && e.intersectionRatio >= 0.2) shown.set(e.target as HTMLVideoElement, e.intersectionRatio);
-      else shown.delete(e.target as HTMLVideoElement);
-    }
+    for (const e of es) shown[e.intersectionRatio >= 0.2 ? 'add' : 'delete'](e.target as HTMLVideoElement);
     sync();
-  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+  }, { threshold: [0, 0.2] });
   for (const v of films) { near.observe(v); seen.observe(v); }
   reduce.addEventListener('change', () => { if (reduce.matches) for (const v of films) v.currentTime = 0; sync(); });
-  phone.addEventListener('change', sync);
-  // Whole cards cross no new threshold while scrolling, so the pick between them is redone on scroll (once a frame).
-  let queued = false;
-  addEventListener('scroll', () => {
-    if (queued || !phone.matches || shown.size < 2) return;
-    queued = true; requestAnimationFrame(() => { queued = false; sync(); });
-  }, { passive: true });
 </script>
 
 <style>

@@ -2720,6 +2720,12 @@ inventory and visuals brief draft in `archive/zenimator/` (git-ignored).
       (the game's banner exit animation beat the film's opacity); hidden with !important. The end
       crossfade into the jungle now takes ~14 frames, with no step.
     - 23.45 s. AV1 0.95 MB, H.264 2.43 MB. Gate 0 failures.
+- **Phones play every trailer on screen** (author, 2026-12-14). This replaces the 2026-12-10 rule
+  that phones play only the most visible one. Side projects now behave like the case-study covers:
+  each card plays while at least 20% of it is on screen, at every width.
+  - The old rule saved no data: each film is fetched as it nears the screen anyway.
+  - It left the last card (Dino Mazes) still at the foot of the page, beside a moving one.
+  - Nothing is fetched on arrival. Reduced motion and no-JS still show the poster only.
 
 ## Cash years and phone order — 2026-12-10
 
